@@ -44,7 +44,7 @@ jobs:
           done
       - name: Upload the executables
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: executables-unsigned
           path: executables/*.exe
@@ -67,7 +67,7 @@ jobs:
           github-artifact-id: ${{ needs.build.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: executables-signed
           path: signed/*.exe
@@ -96,7 +96,7 @@ jobs:
           scripts/build-windows-installer.sh client executables "$PWD/installers/DeskMelt-$version-windows-x64-setup.exe"
       - name: Upload the installers
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installers-unsigned
           path: installers/*.exe
@@ -117,7 +117,7 @@ jobs:
           github-artifact-id: ${{ needs.installers.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installers-signed
           path: signed/*.exe
