@@ -1,0 +1,2257 @@
+{
+ "about": "Who gets a hardware key while a window types with the device's own input method (P-local-ime): ime (the device's input method composes, the text goes as InputEvent.text) or remote (the key goes to the remote window). Three rules: mobile (iPad, iPhone, Android: LocalIMEKeyOwner / local_ime_keys), mac (the Mac client's RemoteContentView.takesKeyForLocalInput) and windows (KeyRouter::local_input_takes). The intended differences: on the iPad and Android ⌘Space / ⌃Space stay with the device (its input source switch); on Windows ⌥ (Alt) is a shortcut modifier too (it types nothing there). The editing keys (Return, Tab, Delete, Escape, cursor and editing keys, F1-F20) go to the remote window unless text is being composed; the input method keys and Caps Lock always stay with the input method. Read by Packages/DeskMeltKit/Tests/DMInputTests/LocalIMEOwnershipFixtureTests.swift and dm-client-core/src/local_ime_keys.rs.",
+ "typingKeys": [
+  {
+   "key": "a",
+   "keyCode": 0,
+   "isTyping": true
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "isTyping": true
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "isTyping": true
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "isTyping": false
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "isTyping": false
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "isTyping": false
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "isTyping": false
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "isTyping": false
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "isTyping": false
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "isTyping": false
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "isTyping": false
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "isTyping": false
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "isTyping": false
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "isTyping": false
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "isTyping": false
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "isTyping": false
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "isTyping": false
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "isTyping": false
+  }
+ ],
+ "cases": [
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "a",
+   "keyCode": 0,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "1",
+   "keyCode": 18,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "space",
+   "keyCode": 49,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "return",
+   "keyCode": 36,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "tab",
+   "keyCode": 48,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "delete",
+   "keyCode": 51,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "escape",
+   "keyCode": 53,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "left",
+   "keyCode": 123,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "forwardDelete",
+   "keyCode": 117,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f5",
+   "keyCode": 96,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "f13",
+   "keyCode": 105,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "kana",
+   "keyCode": 104,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "eisu",
+   "keyCode": 102,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "henkan",
+   "keyCode": 256,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "muhenkan",
+   "keyCode": 257,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "hankakuZenkaku",
+   "keyCode": 258,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "katakanaHiragana",
+   "keyCode": 259,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 0,
+   "modifierNames": "none",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 131072,
+   "modifierNames": "shift",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "ime"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": false,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 524288,
+   "modifierNames": "option",
+   "isComposing": true,
+   "mobile": "ime",
+   "mac": "ime",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 262144,
+   "modifierNames": "control",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 1048576,
+   "modifierNames": "command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": false,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  },
+  {
+   "key": "capsLock",
+   "keyCode": 57,
+   "modifiers": 1179648,
+   "modifierNames": "shift+command",
+   "isComposing": true,
+   "mobile": "remote",
+   "mac": "remote",
+   "windows": "remote"
+  }
+ ]
+}

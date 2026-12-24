@@ -1,0 +1,63 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "kana_apple_held_1500ms_en_us",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID), Apple かな (Lang1)",
+ "recordedAt": "2026-12-06",
+ "source": "key logger (scripts/live/hid_rawinput_hook.ps1, low-level hook) keys.log of the K4 session (2026-12-06) 10000-12500 ms",
+ "knownDefect": "W-89: with the en-US layout in force Windows gives かな only key-ups, and while it is held a key-up every 31 ms; they pair up into a press each (18 for a 1.5 s push). Closed as an edge case on 2026-12-06, not fixed.",
+ "note": "The viewer window's input language was set to en-US (04090409) for this run. かな does not depend on the layout or the modifier mapping.",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "osKeyboardLayouts": [
+   "4090409"
+  ]
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "104": 18
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.515, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.546, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.577, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.608, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.639, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.67, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.701, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.732, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.78, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.811, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.841, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.871, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.902, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.933, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 0.963, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.009, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.041, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.071, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.103, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.133, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.164, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.193, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.24, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.271, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.302, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.331, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.361, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.392, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.439, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.469, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.5, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.532, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.564, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}},
+  {"t": 1.566, "in": {"vk": 255, "scan": 114, "flags": 128, "message": "keyUp"}}
+ ]
+}

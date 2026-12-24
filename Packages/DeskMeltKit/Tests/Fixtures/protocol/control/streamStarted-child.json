@@ -1,0 +1,30 @@
+{
+  "streamStarted" : {
+    "_0" : {
+      "encoding" : {
+        "codec" : "h264",
+        "lowLatency" : true,
+        "maxFrameRate" : 60,
+        "scale" : "oneX"
+      },
+      "parentStreamID" : 3,
+      "streamID" : 4,
+      "window" : {
+        "appName" : "A",
+        "frame" : [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "processID" : 2,
+        "title" : "Font",
+        "windowID" : 10
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "input" : {
+    "event" : {
+      "mouseMove" : {
+        "modifiers" : 0,
+        "position" : {
+          "x" : 0.25,
+          "y" : 0.75
+        }
+      }
+    },
+    "streamID" : 1
+  }
+}

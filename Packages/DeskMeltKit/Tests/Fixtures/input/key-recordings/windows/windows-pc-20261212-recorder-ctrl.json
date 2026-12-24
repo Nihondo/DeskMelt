@@ -1,0 +1,48 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "ctrl",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 1, modifier mapping Physical): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✗ (OS / client / server): observed \"mods ['ctrl']\"",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "detectsJapaneseKeyboard": true,
+  "sentShortcuts": [
+   "appSwitcher",
+   "windowsKey"
+  ],
+  "localInput": false,
+  "acceptsInjected": false
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "0": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 0,
+    "mods": [
+     "ctrl"
+    ]
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 162, "scan": 29, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 59, "modifiers": 262145}}]}},
+  {"t": 0.093, "in": {"vk": 65, "scan": 30, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 0, "isDown": true, "isRepeat": false, "modifiers": 262145}}]}},
+  {"t": 0.25, "in": {"vk": 65, "scan": 30, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 0, "isDown": false, "isRepeat": false, "modifiers": 262145}}]}},
+  {"t": 0.375, "in": {"vk": 162, "scan": 29, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 59, "modifiers": 0}}]}}
+ ]
+}

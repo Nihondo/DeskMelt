@@ -1,0 +1,16 @@
+[package]
+name = "dm-client-core"
+description = "DeskMelt client logic that does not depend on the operating system (the Windows client, G-35)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+dm-core.workspace = true
+dm-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+unsafe-libopus.workspace = true
+socket2 = { version = "0.6", features = ["all"] }

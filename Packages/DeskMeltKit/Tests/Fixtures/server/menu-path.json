@@ -1,0 +1,15 @@
+{
+  "about": "How a server finds one step of a menu path (P-menu-path): an item whose own index and title both match wins; otherwise only a title that is unique among the siblings is safe, because a changed menu must never press an unrelated or ambiguous command. items are [index, title] in order; expected is the position in items, or null. Read by Packages/DeskMeltKit/Tests/DMProtocolTests/MenuPathMatcherTests.swift and Apps/DeskMeltRust/crates/dm-core/src/menu_path.rs.",
+  "cases": [
+    {"name": "index and title match", "items": [[0, "New"], [1, "Open"], [2, "Close"]], "step": [1, "Open"], "expected": 1},
+    {"name": "moved item with a unique title", "items": [[0, "New"], [1, "Open"], [2, "Close"]], "step": [5, "Close"], "expected": 2},
+    {"name": "moved item with a duplicate title is refused", "items": [[0, "New"], [1, "Open"], [2, "Open"]], "step": [0, "Open"], "expected": null},
+    {"name": "exact index and title among duplicates", "items": [[0, "New"], [1, "Open"], [2, "Open"]], "step": [2, "Open"], "expected": 2},
+    {"name": "index points at another title, the title is unique elsewhere", "items": [[0, "New"], [1, "Save"], [2, "Open"]], "step": [1, "Open"], "expected": 2},
+    {"name": "negative index falls back to the title", "items": [[0, "New"], [1, "Open"]], "step": [-1, "New"], "expected": 0},
+    {"name": "title not present", "items": [[0, "New"], [1, "Open"]], "step": [100, "Quit"], "expected": null},
+    {"name": "empty menu", "items": [], "step": [0, "New"], "expected": null},
+    {"name": "titles are compared exactly", "items": [[0, "open"], [1, "Open…"]], "step": [3, "Open"], "expected": null},
+    {"name": "own index differs from position (Windows lists may skip)", "items": [[0, "New"], [3, "Open"], [4, "Close"]], "step": [3, "Open"], "expected": 1}
+  ]
+}

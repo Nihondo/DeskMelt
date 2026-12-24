@@ -1,0 +1,25 @@
+{
+  "offerFiles" : {
+    "_0" : {
+      "items" : [
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "file" : {
+
+            }
+          },
+          "relativePath" : "a.png",
+          "size" : 5
+        }
+      ],
+      "purpose" : {
+        "dragOut" : {
+          "dragID" : 2
+        }
+      },
+      "totalBytes" : 5,
+      "transferID" : 2147483649
+    }
+  }
+}

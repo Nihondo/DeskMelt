@@ -1,0 +1,14 @@
+{
+  "requestElements" : {
+    "query" : {
+      "at" : {
+        "x" : 0.5,
+        "y" : 0.5
+      },
+      "maxNodes" : 200,
+      "scope" : "window"
+    },
+    "requestID" : 13,
+    "streamID" : 3
+  }
+}

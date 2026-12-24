@@ -1,0 +1,1771 @@
+{
+ "about": "Server stream policies shared by the Mac and the Windows server (P-bitrate, P-capture-scale, P-video-limit, P-stream-activity). Read by the Swift tests StreamPolicyFixtureTests (DMVideoTests, DMProtocolTests) and the Rust tests of dm-core flow.rs, scale.rs, video_limit.rs and stream_activity.rs. Expected values are the outputs of the rules on 2026-11-30; changing one is a change of the rule in both languages.",
+ "recommendedBitRate": [
+  {
+   "codec": "hevc",
+   "width": 3200,
+   "height": 2000,
+   "frameRate": 60,
+   "expected": 23040000
+  },
+  {
+   "codec": "h264",
+   "width": 3200,
+   "height": 2000,
+   "frameRate": 60,
+   "expected": 38400000
+  },
+  {
+   "codec": "hevc",
+   "width": 640,
+   "height": 480,
+   "frameRate": 30,
+   "expected": 4000000
+  },
+  {
+   "codec": "h264",
+   "width": 3840,
+   "height": 2160,
+   "frameRate": 60,
+   "expected": 40000000
+  },
+  {
+   "codec": "hevc",
+   "width": 1920,
+   "height": 1080,
+   "frameRate": 60,
+   "expected": 7464960
+  }
+ ],
+ "bitrateMaximum": [
+  {
+   "recommended": 20000000,
+   "priority": "smoothness",
+   "expected": 20000000
+  },
+  {
+   "recommended": 20000000,
+   "priority": "sharpness",
+   "expected": 20000000
+  },
+  {
+   "recommended": 20000000,
+   "priority": "lowQuality",
+   "expected": 10000000
+  },
+  {
+   "recommended": 1500000,
+   "priority": "lowQuality",
+   "expected": 1000000
+  }
+ ],
+ "bitrate": [
+  {
+   "name": "congestion lowers, three clear intervals raise, a middle one neither counts nor resets (W-23)",
+   "maximum": 20000000,
+   "steps": [
+    {
+     "delay": 50
+    },
+    {
+     "delay": 50
+    },
+    {
+     "delay": 50
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": null
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": 20
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": 5
+    },
+    {
+     "delay": 5
+    },
+    {
+     "setMaximum": 8000000
+    }
+   ],
+   "expected": [
+    14000000,
+    9800000,
+    6860000,
+    6860000,
+    6860000,
+    7888999,
+    7888999,
+    7888999,
+    7888999,
+    7888999,
+    9072348,
+    9072348,
+    8000000
+   ]
+  },
+  {
+   "name": "the rate never goes below 250 kbps (M-09), climbs back by 1.5 below 1 Mbps, and never above the maximum",
+   "maximum": 4000000,
+   "steps": [
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 100
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    },
+    {
+     "delay": 1
+    }
+   ],
+   "expected": [
+    2800000,
+    1959999,
+    1371999,
+    960399,
+    672279,
+    470595,
+    329416,
+    250000,
+    250000,
+    250000,
+    375000,
+    375000,
+    375000,
+    562500,
+    562500,
+    562500,
+    843750,
+    843750,
+    843750,
+    1265625,
+    1265625,
+    1265625,
+    1455468,
+    1455468,
+    1455468,
+    1673788,
+    1673788,
+    1673788,
+    1924856,
+    1924856,
+    1924856,
+    2213584,
+    2213584,
+    2213584,
+    2545621,
+    2545621,
+    2545621,
+    2927464,
+    2927464,
+    2927464,
+    3366583,
+    3366583,
+    3366583,
+    3871570,
+    3871570,
+    3871570,
+    4000000,
+    4000000,
+    4000000,
+    4000000,
+    4000000,
+    4000000,
+    4000000
+   ]
+  }
+ ],
+ "ackTracker": {
+  "ops": [
+   {
+    "send": [
+     1,
+     0.0
+    ]
+   },
+   {
+    "send": [
+     2,
+     0.016
+    ]
+   },
+   {
+    "send": [
+     3,
+     0.033
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "ack": [
+     2,
+     0.066
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "ack": [
+     3,
+     0.133
+    ]
+   },
+   {
+    "takeDelay": 0.133
+   },
+   {
+    "takeDelay": 0.133
+   },
+   {
+    "ack": [
+     3,
+     0.2
+    ]
+   },
+   {
+    "send": [
+     4,
+     1.0
+    ]
+   },
+   {
+    "expire": 1.5
+   },
+   {
+    "check": 30
+   },
+   {
+    "expire": 2.0
+   },
+   {
+    "check": 30
+   },
+   {
+    "send": [
+     5,
+     19.99
+    ]
+   },
+   {
+    "ack": [
+     5,
+     20.0
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "check": 120
+   }
+  ],
+  "expected": [
+   {
+    "unacknowledged": 3,
+    "baseRoundTrip": null,
+    "limit": 5
+   },
+   {
+    "unacknowledged": 1,
+    "baseRoundTrip": 0.05,
+    "limit": 5
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "queueDelay": null
+   },
+   {
+    "unacknowledged": 1,
+    "baseRoundTrip": 0.05,
+    "limit": 4
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.05,
+    "limit": 4
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.010000000000001563,
+    "limit": 4
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.010000000000001563,
+    "limit": 4
+   }
+  ]
+ },
+ "ackTrackerFrames": {
+  "about": "W-23 (2026-12-03): frames with sizes on an 8 Mbps path with a 4 ms base. A lone 112 KB frame takes its own 112 ms on the path and is no queueing delay; refinements (the fourth element false) are no samples; an interval's delay is its smallest sample, so frames that all wait behind others still count; the path's speed is the fastest large frame (>= 16384 bytes) of the last ten seconds, worked out against the current base: at a stream's start (time 30) the first key frame is the only round trip known, and the second one's speed is corrected once a small frame shows the real base. Time 60 (ten seconds after the rest): a large frame 0.5 ms above the base is jitter and gives no speed; a round trip must be at least 10 ms above the base to count, or the path looked like gigabits per second (review R1, 2026-12-03). Time 80: when the base is a small frame's round trip, a large frame 8 ms above it is its own time (50 KB at 50 Mbps) and gives the speed; a 50 KB frame 63 ms above the base then waited 55 ms and lowers the bit rate, while with the 10 ms minimum the delayed frame was the only speed and measured its wait as its own time (review of f1bbcef..f1c51b2, 2026-12-04).",
+  "ops": [
+   {
+    "send": [
+     1,
+     0.0,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     1,
+     0.004
+    ]
+   },
+   {
+    "send": [
+     2,
+     3.0,
+     112000
+    ]
+   },
+   {
+    "ack": [
+     2,
+     3.116
+    ]
+   },
+   {
+    "takeDelay": 3.116
+   },
+   {
+    "send": [
+     3,
+     3.5,
+     85000,
+     false
+    ]
+   },
+   {
+    "send": [
+     4,
+     3.52,
+     2000,
+     false
+    ]
+   },
+   {
+    "ack": [
+     3,
+     3.589
+    ]
+   },
+   {
+    "ack": [
+     4,
+     3.591
+    ]
+   },
+   {
+    "takeDelay": 3.591
+   },
+   {
+    "check": 60
+   },
+   {
+    "send": [
+     5,
+     6.0,
+     20000
+    ]
+   },
+   {
+    "ack": [
+     5,
+     6.084
+    ]
+   },
+   {
+    "send": [
+     6,
+     6.016,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     6,
+     6.09
+    ]
+   },
+   {
+    "takeDelay": 6.09
+   },
+   {
+    "check": 60
+   },
+   {
+    "send": [
+     7,
+     14.5,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     7,
+     14.504
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "takeDelay": 14.504
+   },
+   {
+    "send": [
+     8,
+     30.0,
+     85000
+    ]
+   },
+   {
+    "ack": [
+     8,
+     30.089
+    ]
+   },
+   {
+    "send": [
+     9,
+     30.1,
+     222000
+    ]
+   },
+   {
+    "ack": [
+     9,
+     30.326
+    ]
+   },
+   {
+    "takeDelay": 30.326
+   },
+   {
+    "check": 60
+   },
+   {
+    "send": [
+     10,
+     30.4,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     10,
+     30.404
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "send": [
+     11,
+     33.0,
+     113000
+    ]
+   },
+   {
+    "ack": [
+     11,
+     33.117
+    ]
+   },
+   {
+    "takeDelay": 33.117
+   },
+   {
+    "send": [
+     12,
+     60.0,
+     85000
+    ]
+   },
+   {
+    "ack": [
+     12,
+     60.089
+    ]
+   },
+   {
+    "send": [
+     13,
+     61.0,
+     85000
+    ]
+   },
+   {
+    "ack": [
+     13,
+     61.0895
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "takeDelay": 61.0895
+   },
+   {
+    "send": [
+     14,
+     80.0,
+     100
+    ]
+   },
+   {
+    "ack": [
+     14,
+     80.008
+    ]
+   },
+   {
+    "send": [
+     15,
+     80.1,
+     50000
+    ]
+   },
+   {
+    "ack": [
+     15,
+     80.116
+    ]
+   },
+   {
+    "check": 60
+   },
+   {
+    "takeDelay": 80.116
+   },
+   {
+    "send": [
+     16,
+     81.1,
+     50000
+    ]
+   },
+   {
+    "ack": [
+     16,
+     81.171
+    ]
+   },
+   {
+    "takeDelay": 81.171
+   }
+  ],
+  "expected": [
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "queueDelay": null
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.004,
+    "limit": 4,
+    "pathBitsPerSecond": 8000000.000000004
+   },
+   {
+    "queueDelay": 59.99999999999964
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.004,
+    "limit": 4,
+    "pathBitsPerSecond": 8000000.000000004
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.0039999999999995595,
+    "limit": 4,
+    "pathBitsPerSecond": 1999999.9999999981
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.08899999999999864,
+    "limit": 8,
+    "pathBitsPerSecond": 12963503.649634993
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.004000000000001336,
+    "limit": 4,
+    "pathBitsPerSecond": 8000000.000000254
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.089,
+    "limit": 8,
+    "pathBitsPerSecond": null
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "unacknowledged": 0,
+    "baseRoundTrip": 0.007999999999995566,
+    "limit": 4,
+    "pathBitsPerSecond": 49999999.99993889
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "queueDelay": 55.00000000000682
+   }
+  ]
+ },
+ "ackTrackerCongestion": {
+  "about": "M-09 (2026-12-06): a path slower than the video. Frames stay in the window while acknowledgements keep coming, late ones (1.44 s) are still samples, a frame counts as lost only after a second without any acknowledgement (frame 4 at 3.5). From time 20: a 1 KB frame gives a 4 ms base, a 100 KB one an 8 Mbps path; an interval without a sample takes the oldest sample frame on its way (not refinement 13) when its wait beyond the base and its own 100 ms is above 40 ms (none at 24.13, 896 ms at 25), and a sample wins over it. takeDelay is the time of the call; checks list unacknowledged frames.",
+  "ops": [
+   {
+    "send": [
+     1,
+     0.0
+    ]
+   },
+   {
+    "ack": [
+     1,
+     0.01
+    ]
+   },
+   {
+    "takeDelay": 0.01
+   },
+   {
+    "send": [
+     2,
+     0.05
+    ]
+   },
+   {
+    "send": [
+     3,
+     0.1
+    ]
+   },
+   {
+    "ack": [
+     2,
+     1.5
+    ]
+   },
+   {
+    "expire": 1.6
+   },
+   {
+    "check": 30
+   },
+   {
+    "ack": [
+     3,
+     2.4
+    ]
+   },
+   {
+    "takeDelay": 2.4
+   },
+   {
+    "send": [
+     4,
+     2.5
+    ]
+   },
+   {
+    "expire": 3.3
+   },
+   {
+    "check": 30
+   },
+   {
+    "expire": 3.5
+   },
+   {
+    "check": 30
+   },
+   {
+    "send": [
+     11,
+     20.0,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     11,
+     20.004
+    ]
+   },
+   {
+    "send": [
+     12,
+     21.0,
+     100000
+    ]
+   },
+   {
+    "ack": [
+     12,
+     21.104
+    ]
+   },
+   {
+    "takeDelay": 21.104
+   },
+   {
+    "send": [
+     13,
+     22.0,
+     100000,
+     false
+    ]
+   },
+   {
+    "takeDelay": 23.0
+   },
+   {
+    "ack": [
+     13,
+     23.0
+    ]
+   },
+   {
+    "send": [
+     14,
+     24.0,
+     100000
+    ]
+   },
+   {
+    "takeDelay": 24.13
+   },
+   {
+    "takeDelay": 25.0
+   },
+   {
+    "ack": [
+     14,
+     25.2
+    ]
+   },
+   {
+    "takeDelay": 25.5
+   }
+  ],
+  "expected": [
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "unacknowledged": 1
+   },
+   {
+    "queueDelay": 1440.0
+   },
+   {
+    "unacknowledged": 1
+   },
+   {
+    "unacknowledged": 0
+   },
+   {
+    "queueDelay": 0.0
+   },
+   {
+    "queueDelay": null
+   },
+   {
+    "queueDelay": null
+   },
+   {
+    "queueDelay": 896.0000000000008
+   },
+   {
+    "queueDelay": 1096.0
+   }
+  ]
+ },
+ "ackTrackerIdle": {
+  "about": "M-09 review (2026-12-06): the silence after which frames count as lost is measured from the later of the last acknowledgement and the oldest frame on its way, and each frame is kept for a second plus its own time on the path. A 1 KB frame gives a 250 ms base and a 100 KB one an 800 kbps path (1 s each). After 2.75 s with nothing sent, frame 3 (100 KB, 1 s on the path) is still on its way at 6.1 although the last acknowledgement is 3.85 s old, and counts as lost at 7.1.",
+  "ops": [
+   {
+    "send": [
+     1,
+     0.0,
+     1000
+    ]
+   },
+   {
+    "ack": [
+     1,
+     0.25
+    ]
+   },
+   {
+    "send": [
+     2,
+     1.0,
+     100000
+    ]
+   },
+   {
+    "ack": [
+     2,
+     2.25
+    ]
+   },
+   {
+    "check": 30
+   },
+   {
+    "send": [
+     3,
+     5.0,
+     100000
+    ]
+   },
+   {
+    "expire": 6.1
+   },
+   {
+    "check": 30
+   },
+   {
+    "expire": 7.1
+   },
+   {
+    "check": 30
+   }
+  ],
+  "expected": [
+   {
+    "unacknowledged": 0,
+    "pathBitsPerSecond": 800000.0
+   },
+   {
+    "unacknowledged": 1
+   },
+   {
+    "unacknowledged": 0
+   }
+  ]
+ },
+ "captureScale": [
+  {
+   "name": "overload steps down after two intervals, settles, headroom steps up after five",
+   "init": {
+    "limit": 2.0,
+    "priority": "smoothness",
+    "frameRate": 60
+   },
+   "steps": [
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      30,
+      5
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      12,
+      60
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 2.0,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": true
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": true
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": true
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    }
+   ]
+  },
+  {
+   "name": "low quality stays at 1x; leaving it starts from the limit",
+   "init": {
+    "limit": 2.0,
+    "priority": "lowQuality",
+    "frameRate": 60
+   },
+   "steps": [
+    {
+     "update": [
+      40,
+      60
+     ]
+    },
+    {
+     "setLimit": [
+      2.0,
+      "smoothness"
+     ]
+    },
+    {
+     "setLimit": [
+      2.0,
+      "smoothness"
+     ]
+    },
+    {
+     "setLimit": [
+      1.5,
+      "sharpness"
+     ]
+    },
+    {
+     "setLimit": [
+      1.5,
+      "sharpness"
+     ]
+    },
+    {
+     "update": [
+      40,
+      60
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 2.0,
+     "changed": true
+    },
+    {
+     "scale": 2.0,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": true
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": false
+    }
+   ]
+  },
+  {
+   "name": "a limit between steps never goes above it",
+   "init": {
+    "limit": 1.25,
+    "priority": "smoothness",
+    "frameRate": 30
+   },
+   "steps": [
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    }
+   ]
+  },
+  {
+   "name": "a 125 % monitor's own scale is a step: down to 1x under load, back up with headroom (W-124)",
+   "init": {
+    "limit": 1.25,
+    "priority": "smoothness",
+    "frameRate": 60,
+    "nativeScale": 1.25
+   },
+   "steps": [
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    },
+    {
+     "update": [
+      4,
+      60
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 1.25,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": true
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.25,
+     "changed": true
+    }
+   ]
+  },
+  {
+   "name": "a 175 % monitor starts at 1.75 and steps down to 1.5; a new limit starts again from its highest step",
+   "init": {
+    "limit": 1.75,
+    "priority": "smoothness",
+    "frameRate": 60,
+    "nativeScale": 1.75
+   },
+   "steps": [
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "update": [
+      25,
+      60
+     ]
+    },
+    {
+     "setLimit": [
+      1.0,
+      "smoothness"
+     ]
+    },
+    {
+     "setLimit": [
+      1.75,
+      "sharpness"
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 1.75,
+     "changed": false
+    },
+    {
+     "scale": 1.5,
+     "changed": true
+    },
+    {
+     "scale": 1.0,
+     "changed": true
+    },
+    {
+     "scale": 1.75,
+     "changed": true
+    }
+   ]
+  },
+  {
+   "name": "the monitor's step is never above the limit (a 1x client of a 125 % monitor)",
+   "init": {
+    "limit": 1.0,
+    "priority": "smoothness",
+    "frameRate": 60,
+    "nativeScale": 1.25
+   },
+   "steps": [
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    },
+    {
+     "update": [
+      1,
+      60
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    },
+    {
+     "scale": 1.0,
+     "changed": false
+    }
+   ]
+  }
+ ],
+ "videoLimit": {
+  "valid": [
+   {
+    "width": 1920,
+    "height": 1088,
+    "expected": true
+   },
+   {
+    "width": null,
+    "height": 1088,
+    "expected": false
+   },
+   {
+    "width": 1920,
+    "height": null,
+    "expected": false
+   },
+   {
+    "width": 1,
+    "height": 100,
+    "expected": false
+   },
+   {
+    "width": 2,
+    "height": 2,
+    "expected": true
+   },
+   {
+    "width": 4096,
+    "height": 2176,
+    "expected": true
+   }
+  ],
+  "limitedFactor": [
+   {
+    "limit": [
+     1920,
+     1088
+    ],
+    "factor": 2.0,
+    "size": [
+     1512,
+     982
+    ],
+    "expected": 1.1084521384928716
+   },
+   {
+    "limit": [
+     1920,
+     1088
+    ],
+    "factor": 1.0,
+    "size": [
+     800,
+     600
+    ],
+    "expected": 1.0
+   },
+   {
+    "limit": [
+     1920,
+     1200
+    ],
+    "factor": 2.0,
+    "size": [
+     1920,
+     1200
+    ],
+    "expected": 1.0002604166666667
+   },
+   {
+    "limit": [
+     1920,
+     1088
+    ],
+    "factor": 2.0,
+    "size": [
+     0,
+     600
+    ],
+    "expected": 2.0
+   },
+   {
+    "limit": [
+     4096,
+     2176
+    ],
+    "factor": 2.0,
+    "size": [
+     3008,
+     1692
+    ],
+    "expected": 1.2863475177304964
+   }
+  ]
+ },
+ "activity": {
+  "effective": [
+   {
+    "requested": "active",
+    "isMinimized": false,
+    "expected": "active"
+   },
+   {
+    "requested": "active",
+    "isMinimized": true,
+    "expected": "suspended"
+   },
+   {
+    "requested": "background",
+    "isMinimized": false,
+    "expected": "background"
+   },
+   {
+    "requested": "background",
+    "isMinimized": true,
+    "expected": "suspended"
+   },
+   {
+    "requested": "suspended",
+    "isMinimized": false,
+    "expected": "suspended"
+   },
+   {
+    "requested": "suspended",
+    "isMinimized": true,
+    "expected": "suspended"
+   }
+  ],
+  "holdsFrame": [
+   {
+    "activity": "active",
+    "secondsSinceLastSent": 0,
+    "needsKeyFrame": false,
+    "expected": false
+   },
+   {
+    "activity": "background",
+    "secondsSinceLastSent": 0.1,
+    "needsKeyFrame": false,
+    "expected": true
+   },
+   {
+    "activity": "background",
+    "secondsSinceLastSent": 0.5,
+    "needsKeyFrame": false,
+    "expected": false
+   },
+   {
+    "activity": "background",
+    "secondsSinceLastSent": 3,
+    "needsKeyFrame": false,
+    "expected": false
+   },
+   {
+    "activity": "suspended",
+    "secondsSinceLastSent": 100,
+    "needsKeyFrame": false,
+    "expected": true
+   },
+   {
+    "activity": "active",
+    "secondsSinceLastSent": 0,
+    "needsKeyFrame": true,
+    "expected": false
+   },
+   {
+    "activity": "background",
+    "secondsSinceLastSent": 0,
+    "needsKeyFrame": true,
+    "expected": false
+   },
+   {
+    "activity": "suspended",
+    "secondsSinceLastSent": 0,
+    "needsKeyFrame": true,
+    "expected": false
+   }
+  ],
+  "captureInterval": [
+   {
+    "activity": "active",
+    "expected": null
+   },
+   {
+    "activity": "background",
+    "expected": 0.5
+   },
+   {
+    "activity": "suspended",
+    "expected": 1.0
+   }
+  ]
+ }
+}

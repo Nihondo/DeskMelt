@@ -1,0 +1,12 @@
+{
+  "about": "G-81 (2026-12-06), P-server-silence: a server closes a connection from which nothing came for longer than limitSeconds. Clients and the MCP helper ping every second and close the connection themselves after 10 s of silence; an iPad keeps running about 30 s after it is left (I-54). Read by the Swift tests ServerSilenceFixtureTests (DMProtocolTests) and the Rust tests of dm-core tests/server_silence.rs. A hand-written specification: a change of the expected values is a change of the rule.",
+  "limitSeconds": 30,
+  "cases": [
+    { "silentSeconds": 0, "closes": false },
+    { "silentSeconds": 10, "closes": false },
+    { "silentSeconds": 29.9, "closes": false },
+    { "silentSeconds": 30, "closes": false },
+    { "silentSeconds": 30.1, "closes": true },
+    { "silentSeconds": 600, "closes": true }
+  ]
+}

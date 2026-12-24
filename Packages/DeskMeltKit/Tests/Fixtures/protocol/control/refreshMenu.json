@@ -1,0 +1,11 @@
+{
+  "refreshMenu" : {
+    "path" : [
+      {
+        "index" : 2,
+        "title" : "ファイル"
+      }
+    ],
+    "streamID" : 3
+  }
+}

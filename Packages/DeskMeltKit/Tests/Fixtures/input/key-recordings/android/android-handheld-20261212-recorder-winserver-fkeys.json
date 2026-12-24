@@ -1,0 +1,119 @@
+{
+ "format": 1,
+ "client": "android",
+ "row": "fkeys",
+ "machine": "android-handheld",
+ "os": "Android 13",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 against a Windows server (G-89 Phase 3): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔✗✔ (OS / client / server): observed 'all arrived'",
+ "context": {
+  "server": "windows",
+  "keyboardLayout": "automatic",
+  "identified": {
+   "kbd-1": 42
+  },
+  "evidence": {
+   "kbd-1": {
+    "japaneseKeySeen": true,
+    "inferredType": 40
+   }
+  }
+ },
+ "observed": {
+  "by": "the Key Probe on a Windows server",
+  "presses": {
+   "112": 1,
+   "113": 1,
+   "114": 1,
+   "115": 1,
+   "116": 1,
+   "117": 1,
+   "118": 1,
+   "119": 1,
+   "120": 1,
+   "121": 1,
+   "122": 1,
+   "123": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 112,
+    "mods": []
+   },
+   {
+    "keyCode": 113,
+    "mods": []
+   },
+   {
+    "keyCode": 114,
+    "mods": []
+   },
+   {
+    "keyCode": 115,
+    "mods": []
+   },
+   {
+    "keyCode": 116,
+    "mods": []
+   },
+   {
+    "keyCode": 117,
+    "mods": []
+   },
+   {
+    "keyCode": 118,
+    "mods": []
+   },
+   {
+    "keyCode": 119,
+    "mods": []
+   },
+   {
+    "keyCode": 120,
+    "mods": []
+   },
+   {
+    "keyCode": 121,
+    "mods": []
+   },
+   {
+    "keyCode": 122,
+    "mods": []
+   },
+   {
+    "keyCode": 123,
+    "mods": []
+   }
+  ]
+ },
+ "events": [
+  {"t": 0.0, "in": {"path": "preIme", "keyCode": 131, "scanCode": 59, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 122, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 0.131, "in": {"path": "preIme", "keyCode": 131, "scanCode": 59, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 122, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 2.34, "in": {"path": "preIme", "keyCode": 132, "scanCode": 60, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 120, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 2.474, "in": {"path": "preIme", "keyCode": 132, "scanCode": 60, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 120, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 4.666, "in": {"path": "preIme", "keyCode": 133, "scanCode": 61, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 99, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 4.798, "in": {"path": "preIme", "keyCode": 133, "scanCode": 61, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 99, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 6.901, "in": {"path": "preIme", "keyCode": 134, "scanCode": 62, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 118, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 7.042, "in": {"path": "preIme", "keyCode": 134, "scanCode": 62, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 118, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 9.08, "in": {"path": "preIme", "keyCode": 135, "scanCode": 63, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 96, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 9.207, "in": {"path": "preIme", "keyCode": 135, "scanCode": 63, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 96, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 11.469, "in": {"path": "preIme", "keyCode": 136, "scanCode": 64, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 97, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 11.597, "in": {"path": "preIme", "keyCode": 136, "scanCode": 64, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 97, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 13.688, "in": {"path": "preIme", "keyCode": 137, "scanCode": 65, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 98, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 13.82, "in": {"path": "preIme", "keyCode": 137, "scanCode": 65, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 98, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 15.904, "in": {"path": "preIme", "keyCode": 138, "scanCode": 66, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 100, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 16.037, "in": {"path": "preIme", "keyCode": 138, "scanCode": 66, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 100, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 18.072, "in": {"path": "preIme", "keyCode": 139, "scanCode": 67, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 101, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 18.205, "in": {"path": "preIme", "keyCode": 139, "scanCode": 67, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 101, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 20.269, "in": {"path": "preIme", "keyCode": 140, "scanCode": 68, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 109, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 20.396, "in": {"path": "preIme", "keyCode": 140, "scanCode": 68, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 109, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 21.979, "in": {"path": "preIme", "keyCode": 140, "scanCode": 68, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 109, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 22.117, "in": {"path": "preIme", "keyCode": 140, "scanCode": 68, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 109, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 23.89, "in": {"path": "preIme", "keyCode": 141, "scanCode": 87, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 103, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 24.017, "in": {"path": "preIme", "keyCode": 141, "scanCode": 87, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 103, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 26.101, "in": {"path": "preIme", "keyCode": 142, "scanCode": 88, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 111, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 26.229, "in": {"path": "preIme", "keyCode": 142, "scanCode": 88, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 111, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}}
+ ]
+}

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Runs the publication check before a push: the source, every commit to be pushed (contents and messages) and annotated
+# tags must hold no secret and none of the maintainer's machine names. It is the maintainer's hook: it needs gitleaks,
+# betterleaks and the ignored Config/LiveTest.local.json and Config/Publication.local.txt.
+#
+# Install a copy, and again when this file changes (never point core.hooksPath at this folder: a checked-out pull request
+# could then change what a push runs):
+#   install -m 755 scripts/git-hooks/pre-push "$(git rev-parse --git-path hooks)/pre-push"
+# For the same reason the check and its list of reviewed findings come from origin/main and not from the working tree. DESKMELT_CHECK_REF names
+# another trusted ref, for a remote that has no main yet.
+set -euo pipefail
+
+remote=$1
+arguments=()
+while read -r _ local_object _ remote_object; do
+    [[ $local_object =~ ^0+$ ]] && continue   # a deleted branch or tag
+    arguments+=(--tag "$local_object")
+    if [[ ! $remote_object =~ ^0+$ ]] && git cat-file -e "$remote_object" 2>/dev/null; then
+        arguments+=(--commits "$remote_object..$local_object")
+    else
+        arguments+=(--commits "$local_object --not --remotes=$remote")
+    fi
+done
+[[ ${#arguments[@]} -gt 0 ]] || exit 0
+
+checker=$(mktemp -d)
+trap 'rm -f "$checker"/scripts/*.py "$checker"/scripts/*.json; rmdir "$checker/scripts" "$checker"' EXIT
+git archive "${DESKMELT_CHECK_REF:-refs/remotes/origin/main}" \
+    scripts/check-publication.py scripts/build-paths.py scripts/betterleaks-reviewed.json | tar -x -C "$checker"
+python3 -I "$checker/scripts/check-publication.py" --repository "$(git rev-parse --show-toplevel)" --require-local-config "${arguments[@]}"

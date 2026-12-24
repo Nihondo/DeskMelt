@@ -1,0 +1,22 @@
+{
+  "serverStats" : {
+    "_0" : {
+      "averageEncodeMilliseconds" : 12.25,
+      "baseRoundTripMilliseconds" : 24.5,
+      "bitRate" : 7000000,
+      "capturedFrames" : 58,
+      "changedArea" : 0.125,
+      "interval" : 1.002,
+      "lastDirtyCount" : 0,
+      "maxEncodeMilliseconds" : 18.5,
+      "pixelHeight" : 2798,
+      "pixelWidth" : 3116,
+      "queueDelayMilliseconds" : 3.25,
+      "scale" : 1.5,
+      "sentFrames" : 54,
+      "skippedFrames" : 4,
+      "streamID" : 3,
+      "unchangedFrames" : 40
+    }
+  }
+}

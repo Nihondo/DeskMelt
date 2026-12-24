@@ -1,0 +1,41 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "muhenkan",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-06",
+ "source": "key matrix run 2026-12-06 (K4, modifier mapping Physical): keys.log (key logger, low-level hook), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed 'Japanese -> ABC'",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "osKeyboardLayouts": [
+   "4110411"
+  ]
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "102": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 102,
+    "mods": []
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104,
+   "258": 102
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 29, "scan": 123, "flags": 0, "message": "keyDown"}},
+  {"t": 0.131, "in": {"vk": 29, "scan": 123, "flags": 128, "message": "keyUp"}}
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "input" : {
+    "event" : {
+      "key" : {
+        "isDown" : true,
+        "isRepeat" : false,
+        "keyCode" : 104,
+        "modifiers" : 256
+      }
+    },
+    "streamID" : 1
+  }
+}

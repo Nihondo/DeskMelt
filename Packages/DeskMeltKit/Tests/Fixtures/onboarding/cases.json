@@ -1,0 +1,34 @@
+{
+  "description": "P-onboarding (G-76): whether the welcome tutorial opens at launch, which hint an event shows and how a shown hint is remembered. Run by DMClientTests/OnboardingRuleTests.swift and dm-client-core/src/onboarding.rs (the Windows and Android clients).",
+  "welcome": [
+    { "name": "first launch", "showsWelcomeOnLaunch": true, "isSuppressed": false, "shows": true },
+    { "name": "turned off with Don't show again", "showsWelcomeOnLaunch": false, "isSuppressed": false, "shows": false },
+    { "name": "suppressed by -DMNoWelcome (UI tests)", "showsWelcomeOnLaunch": true, "isSuppressed": true, "shows": false },
+    { "name": "off and suppressed", "showsWelcomeOnLaunch": false, "isSuppressed": true, "shows": false }
+  ],
+  "launchOrder": [
+    { "name": "welcome first, then Identify Keyboard", "showsWelcome": true, "asksWhichKeyboard": true, "first": "welcome" },
+    { "name": "Identify Keyboard alone", "showsWelcome": false, "asksWhichKeyboard": true, "first": "identifyKeyboard" },
+    { "name": "welcome alone", "showsWelcome": true, "asksWhichKeyboard": false, "first": "welcome" },
+    { "name": "nothing", "showsWelcome": false, "asksWhichKeyboard": false, "first": null }
+  ],
+  "hints": [
+    { "name": "first stage", "event": "stageOpened", "seenHints": [], "hint": "stage.firstOpen" },
+    { "name": "stage again", "event": "stageOpened", "seenHints": ["stage.firstOpen"], "hint": null },
+    { "name": "first window", "event": "windowOpened", "seenHints": [], "hint": "window.firstOpen" },
+    { "name": "window after the stage hint", "event": "windowOpened", "seenHints": ["stage.firstOpen"], "hint": "window.firstOpen" },
+    { "name": "window again", "event": "windowOpened", "seenHints": ["keyPalette.firstShow", "window.firstOpen"], "hint": null },
+    { "name": "first key palette", "event": "keyPaletteShown", "seenHints": ["stage.firstOpen"], "hint": "keyPalette.firstShow" },
+    { "name": "key palette again", "event": "keyPaletteShown", "seenHints": ["keyPalette.firstShow"], "hint": null },
+    { "name": "first server screen", "event": "serverShown", "seenHints": [], "hint": "server.firstShow" },
+    { "name": "server screen after the stage hint", "event": "serverShown", "seenHints": ["stage.firstOpen", "window.firstOpen"], "hint": "server.firstShow" },
+    { "name": "server screen again", "event": "serverShown", "seenHints": ["server.firstShow"], "hint": null },
+    { "name": "names of a newer build are kept and do not count", "event": "stageOpened", "seenHints": ["later.hint"], "hint": "stage.firstOpen" }
+  ],
+  "marking": [
+    { "name": "first hint", "seenHints": [], "hint": "stage.firstOpen", "result": ["stage.firstOpen"] },
+    { "name": "appended in order", "seenHints": ["stage.firstOpen"], "hint": "keyPalette.firstShow", "result": ["stage.firstOpen", "keyPalette.firstShow"] },
+    { "name": "seen once only", "seenHints": ["window.firstOpen"], "hint": "window.firstOpen", "result": ["window.firstOpen"] },
+    { "name": "a newer build's name stays", "seenHints": ["later.hint"], "hint": "window.firstOpen", "result": ["later.hint", "window.firstOpen"] }
+  ]
+}

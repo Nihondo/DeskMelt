@@ -1,0 +1,266 @@
+{
+  "comment": "P-log-query: the lines a server answers to requestLogs. Mac ServerLogReader.select (OSLog entries; the date of an entry is its timestamp) and dm-core log_query::select (the Windows log's text). 'generate' makes count lines '<at> <prefix>[index]<fill x fillCount>'. Intended differences, not in this file: the Windows log compares whole seconds (the Mac milliseconds), counts a line without a timestamp with the line before it (an OSLog entry always has a date), and keeps the file order (the Mac sorts by date). Line length counts Unicode scalars on both.",
+  "now": "2026-11-14 10:06:00.000",
+  "cases": [
+    {
+      "name": "the newest two",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "maxLines": 2
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": true
+      }
+    },
+    {
+      "name": "everything by default",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {},
+      "expected": {
+        "lines": [
+          "2026-11-14 10:00:00.100 starting",
+          "2026-11-14 10:00:30.000 client connected",
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "a time window keeps a line exactly at its start",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "sinceSeconds": 60
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "a fraction of a second is rounded up",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "sinceSeconds": 329.2
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:00:30.000 client connected",
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "a negative window is ignored",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "sinceSeconds": -5
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:00:00.100 starting",
+          "2026-11-14 10:00:30.000 client connected",
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "a huge window keeps everything",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "sinceSeconds": 1e+300
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:00:00.100 starting",
+          "2026-11-14 10:00:30.000 client connected",
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "contains ignores case",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "contains": "error"
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "an empty needle matches everything",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "contains": ""
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:00:00.100 starting",
+          "2026-11-14 10:00:30.000 client connected",
+          "2026-11-14 10:05:00.000 window opened",
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "no match",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "contains": "absent"
+      },
+      "expected": {
+        "lines": [],
+        "truncated": false
+      }
+    },
+    {
+      "name": "zero lines asks for one",
+      "lines": [
+        "2026-11-14 10:00:00.100 starting",
+        "2026-11-14 10:00:30.000 client connected",
+        "2026-11-14 10:05:00.000 window opened",
+        "2026-11-14 10:05:10.500 ERROR capture failed"
+      ],
+      "query": {
+        "maxLines": 0
+      },
+      "expected": {
+        "lines": [
+          "2026-11-14 10:05:10.500 ERROR capture failed"
+        ],
+        "truncated": true
+      }
+    },
+    {
+      "name": "the count is capped at 1000",
+      "generate": {
+        "count": 2000,
+        "at": "2026-11-14 10:00:00.000",
+        "prefix": "line ",
+        "withIndex": true
+      },
+      "query": {
+        "maxLines": 50000
+      },
+      "expected": {
+        "count": 1000,
+        "last": "2026-11-14 10:00:00.000 line 1999",
+        "truncated": true
+      }
+    },
+    {
+      "name": "a long line is cut to 2000 characters and an ellipsis",
+      "generate": {
+        "count": 1,
+        "at": "2026-11-14 10:00:00.000",
+        "prefix": "",
+        "fill": "あ",
+        "fillCount": 5000
+      },
+      "query": {},
+      "expected": {
+        "count": 1,
+        "firstScalars": 2001,
+        "firstSuffix": "…",
+        "truncated": false
+      }
+    },
+    {
+      "name": "line length counts Unicode scalars, not characters",
+      "generate": {
+        "count": 1,
+        "at": "2026-11-14 10:00:00.000",
+        "prefix": "",
+        "fill": "é",
+        "fillCount": 1500
+      },
+      "query": {},
+      "expected": {
+        "count": 1,
+        "firstScalars": 2001,
+        "firstSuffix": "…",
+        "truncated": false
+      }
+    },
+    {
+      "name": "the answer is capped at 256 KiB, oldest lines first",
+      "generate": {
+        "count": 1000,
+        "at": "2026-11-14 10:00:00.000",
+        "prefix": "",
+        "fill": "x",
+        "fillCount": 1500
+      },
+      "query": {
+        "maxLines": 1000
+      },
+      "expected": {
+        "count": 171,
+        "truncated": true
+      }
+    }
+  ]
+}

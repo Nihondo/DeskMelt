@@ -1,0 +1,159 @@
+//! The stage's "…" menu of the iPad / iPhone and Android (G-95, the first part of A-62): which rows it has, in which
+//! order and submenus, and which are enabled and checked. Each client gives the rows their words and pictures by `id`
+//! and does what they ask. The Swift side is `DMClient/StageMenuLayout.swift`; both are checked against
+//! `Packages/DeskMeltKit/Tests/Fixtures/stage/stage-menu.json`.
+//!
+//! The top level holds what is used most (stop viewing, the other window actions, the toolbar), one row per topic
+//! in the order of the settings pages (keyboard, touch, key palette, game controller), then the server's widgets (only
+//! when it offers them), the servers, the settings and the help.
+
+/// How a finger points at the app's windows, when the app has a mode of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AppTouch {
+    Touch,
+    Trackpad,
+}
+
+/// A preset or a profile in a list, and whether it is the app's.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Choice {
+    pub id: String,
+    pub is_chosen: bool,
+}
+
+/// What the menu depends on, read when it opens.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Context {
+    /// A sheet or the file picker is up: nothing in the menu acts.
+    pub is_modal_open: bool,
+    /// The menu has a window on the stage to act on.
+    pub has_window: bool,
+    /// The window is an entire screen (no size of its own, nothing to minimize or close).
+    pub is_display: bool,
+    /// The window is a server's child window on a stage of its own (`child_stage`): it keeps its size and cannot be
+    /// minimized, but can be closed there.
+    pub is_child: bool,
+    pub can_take_picture: bool,
+    pub can_send_files: bool,
+    pub keeps_remote_size: bool,
+    pub is_zoomed_in: bool,
+    /// The app's own touch mode; `None` follows the default.
+    pub app_touch: Option<AppTouch>,
+    pub uses_local_input_method: bool,
+    pub is_palette_floating: bool,
+    pub presets: Vec<Choice>,
+    pub shows_on_screen_gamepad: bool,
+    /// The window's server can show a virtual game controller.
+    pub can_send_as_controller: bool,
+    pub sends_as_controller: bool,
+    pub profiles: Vec<Choice>,
+    /// The window's server offers its desktop widgets (G-102).
+    pub has_widgets: bool,
+    /// Some of that server's widgets are chosen: the row shows them; otherwise it asks to choose.
+    pub has_chosen_widgets: bool,
+}
+
+/// A row, a separator (`separator:` and a name) or a list entry (`preset:` / `profile:` and the choice's id).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Item {
+    pub id: String,
+    pub is_enabled: bool,
+    pub is_checked: bool,
+    pub is_destructive: bool,
+    /// A submenu's rows; `None` for a row.
+    pub children: Option<Vec<Item>>,
+}
+
+pub const SEPARATOR_PREFIX: &str = "separator:";
+pub const PRESET_PREFIX: &str = "preset:";
+pub const PROFILE_PREFIX: &str = "profile:";
+
+impl Item {
+    pub fn is_separator(&self) -> bool {
+        self.id.starts_with(SEPARATOR_PREFIX)
+    }
+
+    fn row(id: &str, is_enabled: bool) -> Self {
+        Self { id: id.to_string(), is_enabled, is_checked: false, is_destructive: false, children: None }
+    }
+
+    fn checked(id: &str, is_enabled: bool, is_checked: bool) -> Self {
+        Self { is_checked, ..Self::row(id, is_enabled) }
+    }
+
+    fn submenu(id: &str, is_enabled: bool, children: Vec<Item>) -> Self {
+        Self { children: Some(children), ..Self::row(id, is_enabled) }
+    }
+
+    fn separator(name: &str) -> Self {
+        Self::row(&format!("{SEPARATOR_PREFIX}{name}"), false)
+    }
+}
+
+// parity: P-stage-menu
+/// The menu's rows (`DMClient.StageMenuLayout.items`).
+pub fn items(context: &Context) -> Vec<Item> {
+    let enabled = !context.is_modal_open && context.has_window;
+    let free = !context.is_modal_open;
+
+    let mut window = vec![
+        Item::row("picture", enabled && context.can_take_picture),
+        Item::row("sendFiles", enabled && context.can_send_files),
+        Item::separator("size"),
+    ];
+    if !context.is_display && !context.is_child {
+        window.push(Item::checked("keepSize", enabled, context.keeps_remote_size));
+    }
+    window.push(Item::row("showWholeWindow", enabled && context.is_zoomed_in));
+    if !context.is_display {
+        window.push(Item::separator("remote"));
+        if !context.is_child {
+            window.push(Item::row("minimizeRemote", enabled));
+        }
+        window.push(Item { is_destructive: true, ..Item::row("closeRemote", enabled) });
+    }
+
+    let touch = vec![
+        Item::checked("touchOneFinger", enabled, context.app_touch == Some(AppTouch::Touch)),
+        Item::checked("touchTrackpad", enabled, context.app_touch == Some(AppTouch::Trackpad)),
+        Item::separator("touchDefault"),
+        Item::checked("touchDefault", enabled, context.app_touch.is_none()),
+    ];
+
+    let mut palette = vec![Item::checked("floatKeyPalette", enabled, context.is_palette_floating), Item::separator("presets")];
+    palette.extend(context.presets.iter().map(|preset| Item::checked(&format!("{PRESET_PREFIX}{}", preset.id), enabled, preset.is_chosen)));
+    palette.push(Item::separator("managePresets"));
+    palette.push(Item::row("managePresets", free));
+
+    let mut gamepad = vec![
+        Item::checked("showOnScreenGamepad", enabled, context.shows_on_screen_gamepad),
+        Item::checked(
+            "sendAsController",
+            enabled && context.can_send_as_controller,
+            context.can_send_as_controller && context.sends_as_controller,
+        ),
+        Item::separator("profiles"),
+    ];
+    gamepad.extend(context.profiles.iter().map(|profile| Item::checked(&format!("{PROFILE_PREFIX}{}", profile.id), enabled, profile.is_chosen)));
+
+    let mut rows = vec![
+        Item::row("stopViewing", enabled),
+        Item::submenu("windowActions", enabled, window),
+        Item::row("toolbar", enabled),
+        Item::separator("topics"),
+        Item::submenu("keyboard", enabled, vec![Item::checked("localInput", enabled, context.uses_local_input_method)]),
+        Item::submenu("touch", enabled, touch),
+        Item::submenu("keyPalette", enabled, palette),
+        Item::submenu("gameController", enabled, gamepad),
+        Item::separator("navigation"),
+    ];
+    if context.has_widgets {
+        rows.push(Item::row(if context.has_chosen_widgets { "widgets" } else { "chooseWidgets" }, enabled));
+    }
+    rows.extend([
+        Item::row("servers", free),
+        Item::row("settings", free),
+        Item::submenu("help", free, vec![Item::row("shortcuts", free), Item::row("tutorial", free)]),
+    ]);
+    rows
+}

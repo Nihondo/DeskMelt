@@ -1,0 +1,3 @@
+# Additional private strings to look for, one per line.
+# Actual test machine names also come from LiveTest.local.json when available.
+retired-test-host.example

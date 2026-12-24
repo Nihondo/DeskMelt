@@ -1,0 +1,9103 @@
+{
+"about": "The clients' audio jitter queue (P-audio-jitter): AudioJitterPolicy (DMAudio, Mac and iPad) and dm_client_core::jitter (Windows, Android). Each op is decide [queuedSeconds, packetSeconds, sincePrevious], underrun or reset; expected has, after each op, the decision (null for underrun and reset), margin, isPlaying, dropped packets and underruns. Values are the current rules' outputs (generated with the same floating-point steps). Read by Packages/DeskMeltKit/Tests/DMAudioTests/AudioJitterFixtureTests.swift and dm-client-core/src/jitter.rs.",
+"scenarios": [
+{
+"name": "starts once a margin is queued, drains a backlog down to the margin",
+"ops": [
+{
+"decide": [
+0.0,
+0.02,
+0
+]
+},
+{
+"decide": [
+0.02,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.2,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.1,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.03,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.02,
+0.02,
+0.02
+]
+}
+],
+"expected": [
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "scheduleAndStart",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "drop",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "drop",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 2,
+"underruns": 0
+},
+{
+"decision": "drop",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 3,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 3,
+"underruns": 0
+}
+]
+},
+{
+"name": "an underrun soon after grows the margin; a pause does not",
+"ops": [
+{
+"decide": [
+0.02,
+0.02,
+0
+]
+},
+{
+"underrun": true
+},
+{
+"decide": [
+0.0,
+0.02,
+0.03
+]
+},
+{
+"decide": [
+0.1,
+0.02,
+0.02
+]
+},
+{
+"underrun": true
+},
+{
+"decide": [
+0.0,
+0.02,
+0.9
+]
+},
+{
+"reset": true
+},
+{
+"decide": [
+0.0,
+0.02,
+0.02
+]
+}
+],
+"expected": [
+{
+"decision": "scheduleAndStart",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": null,
+"margin": 0.02,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "scheduleAndStart",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": null,
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": null,
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 0
+}
+]
+},
+{
+"name": "ten steady seconds relax the margin by a packet",
+"ops": [
+{
+"decide": [
+0.02,
+0.02,
+0
+]
+},
+{
+"underrun": true
+},
+{
+"decide": [
+0.0,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.04,
+0.02,
+0.02
+]
+}
+],
+"expected": [
+{
+"decision": "scheduleAndStart",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": null,
+"margin": 0.02,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": false,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "scheduleAndStart",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.04,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 1
+},
+{
+"decision": "drop",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 1
+}
+]
+},
+{
+"name": "a queue a whole packet above the margin for two seconds loses one packet",
+"ops": [
+{
+"decide": [
+0.02,
+0.02,
+0
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+},
+{
+"decide": [
+0.05,
+0.02,
+0.02
+]
+}
+],
+"expected": [
+{
+"decision": "scheduleAndStart",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 0,
+"underruns": 0
+},
+{
+"decision": "drop",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+},
+{
+"decision": "schedule",
+"margin": 0.02,
+"isPlaying": true,
+"dropped": 1,
+"underruns": 0
+}
+]
+}
+]
+}

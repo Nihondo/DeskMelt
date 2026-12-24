@@ -1,0 +1,630 @@
+{
+  "comment": "P-user-opened-window: UserOpenedWindowRule (Swift) and dm_core::user_opened_window (Rust). Times are in seconds. chains: the window events of one session in order; sincePreviousWindow is what WindowChain.note returns, inTime what isInOperationTime gives with it.",
+  "operationWindow": 3.0,
+  "followingWindow": 1.0,
+  "longestChain": 6.0,
+  "cases": [
+    {
+      "name": "settings window inside, opened by a key",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "settings window inside, created and focused",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "document window by a key (cmd+N)",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "independent"
+    },
+    {
+      "name": "document window focused by a click",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "click",
+        "isDeclined": false
+      },
+      "decision": "independent"
+    },
+    {
+      "name": "dialog reaching outside, nobody operated",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": true,
+        "isTab": false,
+        "isFocused": false,
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "dialog reaching outside, only focused, nobody operated",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": true,
+        "isTab": false,
+        "isFocused": true,
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "document window reaching outside, nobody operated",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": true,
+        "isTab": false,
+        "isFocused": true,
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "another client operated last",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "operation 2.9 s before",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 2.9,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "operation exactly at the limit",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.0,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "operation 3.1 s before",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.1,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "operation after the event",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": -0.1,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "made without the focus",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": false,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "focus event of a window whose focus moved on before the lookup",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": false,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "child"
+    },
+    {
+      "name": "native tab",
+      "candidate": {
+        "trigger": "created",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": true,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "sheet",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": false,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "stopped viewing, clicked",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "click",
+        "isDeclined": true
+      },
+      "decision": "none"
+    },
+    {
+      "name": "stopped viewing, key again",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": true
+      },
+      "decision": "child"
+    },
+    {
+      "name": "stopped viewing document window, key again",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 0.3,
+        "operationKind": "key",
+        "isDeclined": true
+      },
+      "decision": "independent"
+    },
+    {
+      "name": "second cmd+N window past the grace, 0.59 s after the first (Finder on an Intel Mac, A-64)",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.27,
+        "operationKind": "key",
+        "isDeclined": false,
+        "sincePreviousWindow": 0.59
+      },
+      "decision": "independent"
+    },
+    {
+      "name": "first cmd+N window that lost the focus to the second",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": false,
+        "sinceOperation": 2.68,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "independent"
+    },
+    {
+      "name": "window past the grace with no earlier window",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.5,
+        "operationKind": "key",
+        "isDeclined": false
+      },
+      "decision": "none"
+    },
+    {
+      "name": "window past the grace, too long after the earlier window",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.5,
+        "operationKind": "key",
+        "isDeclined": false,
+        "sincePreviousWindow": 1.2
+      },
+      "decision": "none"
+    },
+    {
+      "name": "window following another past the longest chain",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 6.2,
+        "operationKind": "key",
+        "isDeclined": false,
+        "sincePreviousWindow": 0.5
+      },
+      "decision": "none"
+    },
+    {
+      "name": "settings window following another past the grace",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": true,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.4,
+        "operationKind": "key",
+        "isDeclined": false,
+        "sincePreviousWindow": 0.4
+      },
+      "decision": "child"
+    },
+    {
+      "name": "declined window following another, by a click",
+      "candidate": {
+        "trigger": "focused",
+        "isWindowRole": true,
+        "isChildKind": false,
+        "reachesOutside": false,
+        "isTab": false,
+        "isFocused": true,
+        "sinceOperation": 3.4,
+        "operationKind": "click",
+        "isDeclined": true,
+        "sincePreviousWindow": 0.4
+      },
+      "decision": "none"
+    }
+  ],
+  "chains": [
+    {
+      "name": "two cmd+N windows from Finder on an Intel Mac (2026-12-17 20:26)",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 2.68,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.16,
+          "sincePreviousWindow": 0.48,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.27,
+          "sincePreviousWindow": 0.11,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.62,
+          "sincePreviousWindow": 0.35,
+          "inTime": true
+        }
+      ]
+    },
+    {
+      "name": "nothing came in time: nothing to follow",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 3.5,
+          "sincePreviousWindow": null,
+          "inTime": false
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.9,
+          "sincePreviousWindow": null,
+          "inTime": false
+        }
+      ]
+    },
+    {
+      "name": "too long after the window in time, which stays the one to follow",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 2.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.5,
+          "sincePreviousWindow": 1.5,
+          "inTime": false
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.8,
+          "sincePreviousWindow": 1.8,
+          "inTime": false
+        }
+      ]
+    },
+    {
+      "name": "an event out of order follows at once",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 0.8,
+          "sincePreviousWindow": 0.0,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.9,
+          "sincePreviousWindow": 2.9,
+          "inTime": false
+        }
+      ]
+    },
+    {
+      "name": "the chain ends at the longest chain",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 2.9,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.8,
+          "sincePreviousWindow": 0.9,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 4.7,
+          "sincePreviousWindow": 0.9,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 5.6,
+          "sincePreviousWindow": 0.9,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 6.4,
+          "sincePreviousWindow": 0.8,
+          "inTime": false
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 6.5,
+          "sincePreviousWindow": 0.9,
+          "inTime": false
+        }
+      ]
+    },
+    {
+      "name": "operations are kept apart",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 2.5,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 2,
+          "sinceOperation": 3.2,
+          "sincePreviousWindow": null,
+          "inTime": false
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.2,
+          "sincePreviousWindow": 0.7,
+          "inTime": true
+        }
+      ]
+    },
+    {
+      "name": "the oldest of nine operations is forgotten",
+      "events": [
+        {
+          "generation": 1,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 2,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 3,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 4,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 5,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 6,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 7,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 8,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 9,
+          "sinceOperation": 1.0,
+          "sincePreviousWindow": null,
+          "inTime": true
+        },
+        {
+          "generation": 1,
+          "sinceOperation": 3.5,
+          "sincePreviousWindow": null,
+          "inTime": false
+        },
+        {
+          "generation": 9,
+          "sinceOperation": 3.5,
+          "sincePreviousWindow": 2.5,
+          "inTime": false
+        },
+        {
+          "generation": 9,
+          "sinceOperation": 1.5,
+          "sincePreviousWindow": 0.5,
+          "inTime": true
+        }
+      ]
+    }
+  ]
+}

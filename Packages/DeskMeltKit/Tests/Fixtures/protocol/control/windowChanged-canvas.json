@@ -1,0 +1,28 @@
+{
+  "windowChanged" : {
+    "_0" : {
+      "isMinimized" : false,
+      "streamID" : 6,
+      "videoCanvasSize" : [
+        384,
+        448
+      ],
+      "window" : {
+        "appName" : "A",
+        "frame" : [
+          [
+            100,
+            200
+          ],
+          [
+            240,
+            352
+          ]
+        ],
+        "processID" : 2,
+        "title" : "",
+        "windowID" : 11
+      }
+    }
+  }
+}

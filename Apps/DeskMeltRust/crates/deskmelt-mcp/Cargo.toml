@@ -1,0 +1,20 @@
+[package]
+name = "deskmelt-mcp"
+description = "DeskMelt Model Context Protocol (MCP) server for window-scoped remote automation"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace = true
+dm-client-core.workspace = true
+dm-core.workspace = true
+dm-protocol.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+dm-win.workspace = true

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The files the app hands to other apps through its FileProvider: the server's clipboard picture (A-33), and later the
+     window pictures (A-34). Only this folder of the cache is shared. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

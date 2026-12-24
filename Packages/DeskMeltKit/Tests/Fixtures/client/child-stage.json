@@ -1,0 +1,10 @@
+{
+ "comment": "P-child-stage: whether a server's child window gets a stage of its own on the iPad and Android (true) or floats over the stage that is shown (false). A child with a close button of its own (closeButtonOrigin [x, y]: a Mac window with a title bar, such as a settings window or an Open panel) does; a menu, a list, an input-method candidate window or an alert has none. A top-level window or the entire screen is no child. Decided when the stream starts. DMClient ChildStage.isStaged and dm-client-core child_stage::is_staged (I-60 / A-65).",
+ "cases": [
+  { "name": "a settings window", "isChild": true, "isDisplay": false, "closeButtonOrigin": [8, 8], "expected": true },
+  { "name": "a menu or an alert", "isChild": true, "isDisplay": false, "closeButtonOrigin": null, "expected": false },
+  { "name": "a top-level window", "isChild": false, "isDisplay": false, "closeButtonOrigin": [8, 8], "expected": false },
+  { "name": "the entire screen", "isChild": false, "isDisplay": true, "closeButtonOrigin": null, "expected": false },
+  { "name": "a child of the entire screen", "isChild": true, "isDisplay": true, "closeButtonOrigin": [8, 8], "expected": false }
+ ]
+}

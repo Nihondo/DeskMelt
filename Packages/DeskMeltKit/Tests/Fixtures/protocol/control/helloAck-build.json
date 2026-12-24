@@ -1,0 +1,30 @@
+{
+  "helloAck" : {
+    "_0" : {
+      "capabilities" : [
+
+      ],
+      "defaultEncoding" : {
+        "codec" : "h264",
+        "lowLatency" : true,
+        "maxFrameRate" : 60,
+        "scale" : "oneX"
+      },
+      "protocolVersion" : 29,
+      "serverBuild" : {
+        "appVersion" : "0.1.0 (42)",
+        "executableModifiedAt" : 1700000000.5,
+        "executableSize" : 9876543,
+        "startedAt" : 1700000100.25
+      },
+      "serverID" : "6F9619FF-8B86-D011-B42D-00C04FC964FF",
+      "serverInstanceID" : "0E984725-C51C-4BF4-9960-E1C80E27ABA0",
+      "serverName" : "iMac",
+      "serverPlatform" : "macOS",
+      "supportedCodecs" : [
+        "hevc",
+        "h264"
+      ]
+    }
+  }
+}

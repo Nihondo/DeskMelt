@@ -1,0 +1,62 @@
+{
+ "about": "When a client's key recorder runs (G-89, P-key-recording-trigger): dm_client_core::key_recording_trigger (Windows, Android) and DMInput KeyRecordingTrigger (iPad). Times are Unix seconds; an expected null means no recording. A reading is the trigger file's text (null when there is none) read at now: the change it makes and whether keys are recorded then. The end is fixed when a trigger is first read.",
+ "longestSeconds": 14400,
+ "until": [
+  {"name": "an end ahead", "trigger": "{\"until\": 1000600}", "now": 1000000, "expected": 1000600},
+  {"name": "an end past the longest recording", "trigger": "{\"until\": 9999999999}", "now": 1000000, "expected": 1014400},
+  {"name": "an end with a field of the test's own", "trigger": "{\"until\": 1000600, \"id\": \"a1\"}", "now": 1000000, "expected": 1000600},
+  {"name": "the end has come", "trigger": "{\"until\": 1000000}", "now": 1000000, "expected": null},
+  {"name": "the end has passed", "trigger": "{\"until\": 999000}", "now": 1000000, "expected": null},
+  {"name": "a stopped trigger", "trigger": "{\"until\": 0}", "now": 1000000, "expected": null},
+  {"name": "an empty file", "trigger": "", "now": 1000000, "expected": null},
+  {"name": "no end", "trigger": "{\"from\": 1000600}", "now": 1000000, "expected": null},
+  {"name": "an end that is not a number", "trigger": "{\"until\": \"soon\"}", "now": 1000000, "expected": null},
+  {"name": "a negative end", "trigger": "{\"until\": -5}", "now": 1000000, "expected": null},
+  {"name": "an end with a fraction", "trigger": "{\"until\": 1000600.5}", "now": 1000000, "expected": null}
+ ],
+ "readings": [
+  {"name": "a trigger came, stayed and went", "steps": [
+    {"trigger": null, "now": 999999, "change": "same", "recording": false},
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 1000600}", "now": 1000001, "change": "same", "recording": true},
+    {"trigger": null, "now": 1000002, "change": "stopped", "recording": false},
+    {"trigger": null, "now": 1000003, "change": "same", "recording": false}
+  ]},
+  {"name": "another trigger took its place", "steps": [
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 1001200}", "now": 1000001, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 1001200}", "now": 1000700, "change": "same", "recording": true}
+  ]},
+  {"name": "the same trigger read again does not move the end past the longest recording", "steps": [
+    {"trigger": "{\"until\": 9999999999}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 9999999999}", "now": 1014399, "change": "same", "recording": true},
+    {"trigger": "{\"until\": 9999999999}", "now": 1014400, "change": "stopped", "recording": false},
+    {"trigger": "{\"until\": 9999999999}", "now": 1028800, "change": "same", "recording": false}
+  ]},
+  {"name": "after its end the same trigger stays stopped and another starts again", "steps": [
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 1000600}", "now": 1000600, "change": "stopped", "recording": false},
+    {"trigger": "{\"until\": 1000600}", "now": 1000700, "change": "same", "recording": false},
+    {"trigger": "{\"until\": 9999999999, \"id\": \"b2\"}", "now": 1000800, "change": "started", "recording": true}
+  ]},
+  {"name": "after its end the same trigger stays stopped when the clock goes back", "steps": [
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 1000600}", "now": 1000600, "change": "stopped", "recording": false},
+    {"trigger": "{\"until\": 1000600}", "now": 1000599, "change": "same", "recording": false},
+    {"trigger": "{\"until\": 1000600, \"id\": \"c3\"}", "now": 1000500, "change": "started", "recording": true}
+  ]},
+  {"name": "a trigger whose end has passed starts nothing", "steps": [
+    {"trigger": "{\"until\": 999000}", "now": 1000000, "change": "same", "recording": false},
+    {"trigger": "{\"until\": 999000}", "now": 1000001, "change": "same", "recording": false}
+  ]},
+  {"name": "a trigger whose end has passed takes the place of one in force", "steps": [
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": "{\"until\": 0}", "now": 1000001, "change": "stopped", "recording": false}
+  ]},
+  {"name": "the same trigger put back after it went", "steps": [
+    {"trigger": "{\"until\": 1000600}", "now": 1000000, "change": "started", "recording": true},
+    {"trigger": null, "now": 1000001, "change": "stopped", "recording": false},
+    {"trigger": "{\"until\": 1000600}", "now": 1000002, "change": "started", "recording": true}
+  ]}
+ ]
+}

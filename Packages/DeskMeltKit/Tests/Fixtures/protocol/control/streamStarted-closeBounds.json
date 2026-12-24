@@ -1,0 +1,39 @@
+{
+  "streamStarted" : {
+    "_0" : {
+      "encoding" : {
+        "codec" : "h264",
+        "lowLatency" : true,
+        "maxFrameRate" : 60,
+        "scale" : "oneX"
+      },
+      "streamID" : 7,
+      "window" : {
+        "appName" : "Notepad",
+        "closeButtonBounds" : [
+          [
+            754,
+            0
+          ],
+          [
+            46,
+            30
+          ]
+        ],
+        "frame" : [
+          [
+            -100,
+            20
+          ],
+          [
+            800,
+            500
+          ]
+        ],
+        "processID" : 3,
+        "title" : "Note",
+        "windowID" : 12
+      }
+    }
+  }
+}

@@ -1,0 +1,1288 @@
+{
+  "about": "Whether an open remote menu can take a menu read again in place (P-menu-shape): the same number of items, separators in the same places, and every other item with the same title and with a submenu or not, as before. Enabled, checked, the key equivalent, the position number (index) and a submenu's own items are not compared. Swift: DMProtocol RemoteMenuShape (NSMenu.applyStatesInPlace on the Mac client and the Dock proxies); Rust: dm_client_core::menu_shape::same_shape (Windows client). same false means the menu is filled again once it is closed.",
+  "cases": [
+    {
+      "name": "the same items",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "only enabled, checked and shortcuts differ",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": false,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 1
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": true,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": false,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": false,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "an item more",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        },
+        {
+          "index": 5,
+          "title": "Save",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "s",
+          "keyModifiers": 0
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "an item less",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "a title differs",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New Window",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "a separator moved",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "a separator's title is not compared",
+      "current": [
+        {
+          "index": 0,
+          "title": "A",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "A",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "ignored",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "a plain item became a submenu",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": []
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "a submenu became a plain item",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": false
+    },
+    {
+      "name": "an unread submenu and a read one have the same shape",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": []
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "the submenu's own items are not compared",
+      "current": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "a.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 0,
+          "title": "New",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "n",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "Open…",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "o",
+          "keyModifiers": 0
+        },
+        {
+          "index": 2,
+          "title": "Open Recent",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0,
+          "children": [
+            {
+              "index": 0,
+              "title": "b.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            },
+            {
+              "index": 1,
+              "title": "c.txt",
+              "isEnabled": true,
+              "isSeparator": false,
+              "isChecked": false,
+              "keyEquivalent": "",
+              "keyModifiers": 0
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "",
+          "isEnabled": true,
+          "isSeparator": true,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 4,
+          "title": "Close",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "w",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "positions (index) are not compared",
+      "current": [
+        {
+          "index": 0,
+          "title": "A",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 1,
+          "title": "B",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "new": [
+        {
+          "index": 3,
+          "title": "A",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        },
+        {
+          "index": 7,
+          "title": "B",
+          "isEnabled": true,
+          "isSeparator": false,
+          "isChecked": false,
+          "keyEquivalent": "",
+          "keyModifiers": 0
+        }
+      ],
+      "same": true
+    },
+    {
+      "name": "both empty",
+      "current": [],
+      "new": [],
+      "same": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "fileTransferEnded" : {
+    "outcome" : {
+      "failed" : {
+        "reason" : "Disk full"
+      }
+    },
+    "transferID" : 7
+  }
+}

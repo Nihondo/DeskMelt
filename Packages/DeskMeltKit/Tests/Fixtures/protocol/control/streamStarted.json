@@ -1,0 +1,29 @@
+{
+  "streamStarted" : {
+    "_0" : {
+      "encoding" : {
+        "codec" : "hevc",
+        "lowLatency" : false,
+        "maxFrameRate" : 30,
+        "scale" : "native"
+      },
+      "streamID" : 1,
+      "window" : {
+        "appName" : "A",
+        "frame" : [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "processID" : 1,
+        "title" : "",
+        "windowID" : 42
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "menuUpdated" : {
+    "items" : [
+      {
+        "index" : 0,
+        "isChecked" : true,
+        "isEnabled" : true,
+        "isSeparator" : false,
+        "keyEquivalent" : "",
+        "keyModifiers" : 0,
+        "title" : "新規"
+      }
+    ],
+    "path" : [
+      {
+        "index" : 2,
+        "title" : "ファイル"
+      }
+    ],
+    "streamID" : 3
+  }
+}

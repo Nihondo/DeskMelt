@@ -1,0 +1,1417 @@
+{
+  "rules": {
+    "macServer": [
+      {
+        "from": 257,
+        "to": {
+          "keyCode": 102,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 105,
+        "to": {
+          "keyCode": 123,
+          "modifiers": [
+            "control",
+            "option",
+            "command"
+          ]
+        }
+      },
+      {
+        "from": 102,
+        "to": {
+          "keyCode": 104,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 55,
+        "to": {
+          "keyCode": 0,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 57,
+        "to": {
+          "keyCode": 0,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 1,
+        "to": {
+          "keyCode": 57,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 2,
+        "to": {
+          "keyCode": 63,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 3,
+        "to": {
+          "keyCode": 56,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 257,
+        "to": {
+          "keyCode": 0,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 4,
+        "to": {
+          "keyCode": 0,
+          "modifiers": [
+            "hyper"
+          ]
+        }
+      },
+      {
+        "from": 5
+      }
+    ],
+    "windowsServer": [
+      {
+        "from": 104,
+        "to": {
+          "keyCode": 256,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 0,
+        "to": {
+          "keyCode": 123,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 11,
+        "to": {
+          "keyCode": 123,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 258,
+        "to": {
+          "keyCode": 259,
+          "modifiers": []
+        }
+      },
+      {
+        "from": 260,
+        "to": {
+          "keyCode": 123,
+          "modifiers": []
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a remapped press, its repeat and its release",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": true,
+          "repeat": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": true,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each server platform has its own set",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        },
+        {
+          "id": 31,
+          "key": 104,
+          "down": true
+        },
+        {
+          "id": 31,
+          "key": 104,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 256,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 256,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the other platform's rule does not apply",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 31,
+          "key": 104,
+          "down": true
+        },
+        {
+          "id": 31,
+          "key": 104,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "physical modifiers are kept and leaked bits are dropped",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true,
+          "modifiers": [
+            "shift",
+            "function",
+            "capsLock",
+            "numericPad"
+          ]
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": [
+                "shift"
+              ]
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": [
+                "shift"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a chord as the target",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 40,
+          "key": 105,
+          "down": true
+        },
+        {
+          "id": 40,
+          "key": 105,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": [
+                "control",
+                "option",
+                "command"
+              ]
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": [
+                "control",
+                "option",
+                "command"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the chord's modifiers are added to the physical ones",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 40,
+          "key": 105,
+          "down": true,
+          "modifiers": [
+            "shift"
+          ]
+        },
+        {
+          "id": 40,
+          "key": 105,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": [
+                "shift",
+                "control",
+                "option",
+                "command"
+              ]
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": [
+                "shift",
+                "control",
+                "option",
+                "command"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the release is what the press was, whatever the modifiers are by then",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true,
+          "modifiers": [
+            "command"
+          ]
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": [
+                "command"
+              ]
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": [
+                "command"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a rule is not applied to the result of another rule",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        },
+        {
+          "id": 31,
+          "key": 102,
+          "down": true
+        },
+        {
+          "id": 31,
+          "key": 102,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 104,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 104,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tap source gives one press and release, whatever its own events are",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 50,
+          "key": 258,
+          "down": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 258,
+          "down": true,
+          "repeat": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 258,
+          "down": false,
+          "tap": true
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 259,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            },
+            {
+              "key": 259,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        }
+      ]
+    },
+    {
+      "name": "two keys with the same target: the first press sends it down, the last release up",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 2,
+          "key": 11,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        },
+        {
+          "id": 2,
+          "key": 11,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two keys with the same target, released in the other order",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 2,
+          "key": 11,
+          "down": true
+        },
+        {
+          "id": 2,
+          "key": 11,
+          "down": false
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a key that is down already keeps the target down when a rule's key goes down and up",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "a key pressed while a rule holds its target is not sent again; its release sends the target up when it is the last",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "suppress"
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the natural key let go first while a rule still holds the target",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "suppress"
+        },
+        {
+          "result": "suppress"
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a key with no rule passes",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 60,
+          "key": 36,
+          "down": true
+        },
+        {
+          "id": 60,
+          "key": 36,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "rules that cannot work are dropped when read",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 1,
+          "key": 55,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 55,
+          "down": false
+        },
+        {
+          "id": 2,
+          "key": 57,
+          "down": true
+        },
+        {
+          "id": 2,
+          "key": 57,
+          "down": false
+        },
+        {
+          "id": 3,
+          "key": 1,
+          "down": true
+        },
+        {
+          "id": 3,
+          "key": 1,
+          "down": false
+        },
+        {
+          "id": 4,
+          "key": 2,
+          "down": true
+        },
+        {
+          "id": 4,
+          "key": 2,
+          "down": false
+        },
+        {
+          "id": 5,
+          "key": 3,
+          "down": true
+        },
+        {
+          "id": 5,
+          "key": 3,
+          "down": false
+        },
+        {
+          "id": 6,
+          "key": 4,
+          "down": true
+        },
+        {
+          "id": 6,
+          "key": 4,
+          "down": false
+        },
+        {
+          "id": 7,
+          "key": 5,
+          "down": true
+        },
+        {
+          "id": 7,
+          "key": 5,
+          "down": false
+        },
+        {
+          "id": 8,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 8,
+          "key": 257,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "release all lets go of what the rules hold, once",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 2,
+          "key": 11,
+          "down": true
+        },
+        {
+          "releaseAll": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the key that sent the target down is let go first: the rule's key sends it up",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "suppress"
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a new press of a key whose release was lost starts afresh",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 30,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": true
+        },
+        {
+          "id": 30,
+          "key": 257,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            },
+            {
+              "key": 102,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 102,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tap source without a rule is left to the client and is never held",
+      "platform": "mac",
+      "steps": [
+        {
+          "id": 50,
+          "key": 258,
+          "down": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 258,
+          "down": true,
+          "repeat": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 258,
+          "down": false,
+          "tap": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        },
+        {
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "a tap source whose target a rule's key holds sends nothing and leaves the target down",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 1,
+          "key": 0,
+          "down": true
+        },
+        {
+          "id": 50,
+          "key": 260,
+          "down": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 260,
+          "down": false,
+          "tap": true
+        },
+        {
+          "id": 1,
+          "key": 0,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tap source whose target a key without a rule holds sends nothing and leaves the target to that key",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 9,
+          "key": 123,
+          "down": true
+        },
+        {
+          "id": 50,
+          "key": 260,
+          "down": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 260,
+          "down": false,
+          "tap": true
+        },
+        {
+          "id": 9,
+          "key": 123,
+          "down": false
+        }
+      ],
+      "expected": [
+        {
+          "result": "pass"
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "remap",
+          "events": []
+        },
+        {
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "a tap source whose target nothing holds gives one press and release",
+      "platform": "windows",
+      "steps": [
+        {
+          "id": 50,
+          "key": 260,
+          "down": true,
+          "tap": true
+        },
+        {
+          "id": 50,
+          "key": 260,
+          "down": false,
+          "tap": true
+        }
+      ],
+      "expected": [
+        {
+          "result": "remap",
+          "events": [
+            {
+              "key": 123,
+              "down": true,
+              "repeat": false,
+              "modifiers": []
+            },
+            {
+              "key": 123,
+              "down": false,
+              "repeat": false,
+              "modifiers": []
+            }
+          ]
+        },
+        {
+          "result": "remap",
+          "events": []
+        }
+      ]
+    }
+  ]
+}

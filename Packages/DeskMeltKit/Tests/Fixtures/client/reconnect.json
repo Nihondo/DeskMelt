@@ -1,0 +1,308 @@
+{
+ "comment": "P-reconnect: when a client tries to connect again (DMClient ReconnectPolicy, dm-client-core reconnect; used by HostConnection and connection.rs). afterClose: the connection ended; 'attempt' is the reconnect attempt that was running, null when the client was connected. reconnectNow: the app came back (wake, foreground) while reconnecting; null when there is nothing to do. Steps: close (the user disconnected: closed, windows close), fail (never connected: failed with the reason, or closed without one), retry (attempt, delay in seconds), giveUp (failed 'Could not reconnect.', windows close). 'walk' is every step from a lost connection whose attempts all fail.",
+ "delays": [
+  1,
+  2,
+  4,
+  8,
+  15
+ ],
+ "maxAttempts": 30,
+ "attemptTimeout": 10,
+ "reattachTimeout": 5,
+ "cases": [
+  {
+   "name": "the user disconnected",
+   "afterClose": {
+    "isDisconnecting": true,
+    "hasConnected": true,
+    "attempt": null
+   },
+   "expected": {
+    "step": "close"
+   }
+  },
+  {
+   "name": "the user disconnected while reconnecting",
+   "afterClose": {
+    "isDisconnecting": true,
+    "hasConnected": true,
+    "attempt": 3
+   },
+   "expected": {
+    "step": "close"
+   }
+  },
+  {
+   "name": "never connected",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": false,
+    "attempt": null
+   },
+   "expected": {
+    "step": "fail"
+   }
+  },
+  {
+   "name": "a connection that was up is lost",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": null
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 1,
+    "delay": 1
+   }
+  },
+  {
+   "name": "the first attempt failed",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": 1
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 2,
+    "delay": 2
+   }
+  },
+  {
+   "name": "the fourth attempt failed",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": 4
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 5,
+    "delay": 15
+   }
+  },
+  {
+   "name": "the fifth: the last delay repeats",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": 5
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 6,
+    "delay": 15
+   }
+  },
+  {
+   "name": "the 29th attempt failed",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": 29
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 30,
+    "delay": 15
+   }
+  },
+  {
+   "name": "the 30th attempt failed: give up",
+   "afterClose": {
+    "isDisconnecting": false,
+    "hasConnected": true,
+    "attempt": 30
+   },
+   "expected": {
+    "step": "giveUp"
+   }
+  },
+  {
+   "name": "not reconnecting: nothing to do",
+   "reconnectNow": {
+    "attempt": null
+   },
+   "expected": null
+  },
+  {
+   "name": "now, during the first attempt",
+   "reconnectNow": {
+    "attempt": 1
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 1,
+    "delay": 0
+   }
+  },
+  {
+   "name": "now, during the twelfth",
+   "reconnectNow": {
+    "attempt": 12
+   },
+   "expected": {
+    "step": "retry",
+    "attempt": 12,
+    "delay": 0
+   }
+  }
+ ],
+ "walk": [
+  {
+   "step": "retry",
+   "attempt": 1,
+   "delay": 1
+  },
+  {
+   "step": "retry",
+   "attempt": 2,
+   "delay": 2
+  },
+  {
+   "step": "retry",
+   "attempt": 3,
+   "delay": 4
+  },
+  {
+   "step": "retry",
+   "attempt": 4,
+   "delay": 8
+  },
+  {
+   "step": "retry",
+   "attempt": 5,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 6,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 7,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 8,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 9,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 10,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 11,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 12,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 13,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 14,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 15,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 16,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 17,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 18,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 19,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 20,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 21,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 22,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 23,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 24,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 25,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 26,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 27,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 28,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 29,
+   "delay": 15
+  },
+  {
+   "step": "retry",
+   "attempt": 30,
+   "delay": 15
+  },
+  {
+   "step": "giveUp"
+  }
+ ]
+}

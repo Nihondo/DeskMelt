@@ -1,0 +1,9 @@
+{
+  "openStream" : {
+    "_0" : {
+      "clientScale" : 1,
+      "priority" : "sharpness",
+      "windowID" : 42
+    }
+  }
+}

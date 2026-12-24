@@ -1,0 +1,87 @@
+{
+ "comment": "P-server-color: a server's colour (the sidebar dot and the window's inner border) on the Mac, the iPad and Windows. index: DMClient ServerColor.index(for:) / dm-client-core server_color::index, FNV-1a 64 over the UTF-8 bytes of host:port, modulo 6 (values computed apart in Python). colors: DMTheme.serverColorComponents / server_color::rgb, red, green and blue in 0...1 for the light and the dark appearance, compared within 0.001; the first is the brand blue (#5674B9, #6A8ECF in dark).",
+ "count": 6,
+ "index": {
+  "win-pc:47800": 4,
+  "mac-a:47800": 3,
+  "mac-b:47800": 2,
+  "example.ts.net:47801": 5,
+  "": 5,
+  "192.168.0.1:47800": 0,
+  "日本語:47800": 0
+ },
+ "colors": [
+  {
+   "light": [
+    0.3373,
+    0.4549,
+    0.7255
+   ],
+   "dark": [
+    0.4157,
+    0.5569,
+    0.8118
+   ]
+  },
+  {
+   "light": [
+    0.12,
+    0.52,
+    0.38
+   ],
+   "dark": [
+    0.35,
+    0.78,
+    0.58
+   ]
+  },
+  {
+   "light": [
+    0.65,
+    0.35,
+    0.08
+   ],
+   "dark": [
+    0.96,
+    0.68,
+    0.32
+   ]
+  },
+  {
+   "light": [
+    0.52,
+    0.32,
+    0.72
+   ],
+   "dark": [
+    0.74,
+    0.58,
+    0.94
+   ]
+  },
+  {
+   "light": [
+    0.72,
+    0.27,
+    0.38
+   ],
+   "dark": [
+    0.96,
+    0.53,
+    0.63
+   ]
+  },
+  {
+   "light": [
+    0.06,
+    0.48,
+    0.6
+   ],
+   "dark": [
+    0.29,
+    0.75,
+    0.88
+   ]
+  }
+ ]
+}

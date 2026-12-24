@@ -1,0 +1,6 @@
+{
+  "about": "W-109 (2026-12-06), P-tcp-keepalive: the TCP keep-alive of every DeskMelt connection, on both ends. Until W-109 the Mac set only the idle time (macOS filled in its defaults, 75 s and 8 probes) and the Windows server and client set only the idle time too, for which socket2 gave Windows a 0 ms interval: a client that only stopped reading was cut off after 10 s instead of the 30 s of P-server-silence. With these values a peer that has gone is given up after about 10 minutes, so the 30 s silence rule (and a client's own 10 s) always comes first. Read by the Swift tests TCPKeepaliveFixtureTests (DMTransportTests) and the Rust tests of dm-core tests/tcp_keepalive.rs. A hand-written specification.",
+  "idleSeconds": 10,
+  "intervalSeconds": 75,
+  "probes": 8
+}

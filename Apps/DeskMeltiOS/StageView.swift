@@ -1,0 +1,868 @@
+import DMClient
+import DMClientUI
+import DMInput
+import DMLocalization
+import DMProtocol
+import DMTheme
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The remote window on the stage, its dialogs, its overlays and the bar above it.
+struct StageView: View {
+    let manager: ConnectionManager
+    let stage: WindowStage
+    let menuModel: StageMenuModel
+    @State private var showsSwitcher = false
+    @State private var unlockingSurface: RemoteSurface?
+    /// The text bar's height when it was last shown: text mode keeps that much room under the window (I-52). Not reset when the
+    /// bar leaves, so that the room comes back with the bar's own animation next time.
+    @State private var textBarHeight: CGFloat = 0
+    /// The hint shown over the stage (G-76): the stage's the first time a window is on it, then the key palette's.
+    @State private var hint: OnboardingHint?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            VStack(spacing: 0) {
+                if !stage.isBarHidden { bar }
+                if showsMenuStrip, !stage.isBarHidden {
+                    // Always there, so that switching between apps does not resize a fitted window.
+                    RemoteMenuBarView(model: stage.menus)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.bar)
+                }
+                if let surface = stage.current {
+                    SurfaceStack(surface: surface, stage: stage, touchMode: stage.keyPalette.touchMode,
+                                 scrollsAtEdges: manager.settings.scrollsAtEdgesInTrackpadMode,
+                                 longPressDuration: manager.settings.longPressDuration,
+                                 closeButtonAction: manager.settings.closeButtonAction) { unlockingSurface = $0 }
+                        .id(ObjectIdentifier(surface))
+                        // Over the window only (not the bar above it), in either key mode, and not resized by the keyboard.
+                        .overlay {
+                            // The pad under the palette, so that a palette moved over a corner stays usable.
+                            if stage.keyPalette.showsVirtualGamepad {
+                                VirtualGamepadOverlay(stage: stage)
+                                    .transition(.opacity)
+                            }
+                        }
+                        .overlay {
+                            if stage.keyPalette.isFloating {
+                                FloatingKeyPalette(stage: stage, settings: manager.settings, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
+                                    .transition(.opacity)
+                            }
+                        }
+                }
+                // Text mode keeps the text bar's room under the window (I-52), keyboard or not: with the keyboard put away the
+                // bar stays and the whole window is above it; the keyboard then covers this room and does not resize the window.
+                if stage.keyInputMode == .text {
+                    Color.clear
+                        .frame(height: textBarHeight)
+                        .allowsHitTesting(false)
+                }
+            }
+            // The software keyboard covers the window instead of shrinking it (which would resize a fitted window);
+            // only the text bar rides on the keyboard, and the window's video moves up above it (`RemoteCanvasView`).
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            if stage.isBarHidden {
+                showBarButton
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            if stage.keyInputMode == .text {
+                // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
+                TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
+                             remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
+                             wireCode: { stage.wireKeyCode(forHIDUsage: $0) },
+                             setFloating: { stage.setKeyPaletteFloating($0) }, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stage.textBarTop = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textBarHeight = $0 }
+                    .onDisappear {
+                        stage.textBarTop = nil
+                        // The bar is gone: the video takes the keys it may not have got while the field still held them.
+                        DispatchQueue.main.async { stage.keySurface?.keyInputModeChanged() }
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(DeskMeltTheme.animation, value: stage.keyInputMode)
+        .animation(DeskMeltTheme.animation, value: stage.isBarHidden)
+        .animation(DeskMeltTheme.animation, value: stage.keyPalette.isFloating)
+        .animation(DeskMeltTheme.animation, value: stage.keyPalette.showsVirtualGamepad)
+        .overlay(alignment: .top) {
+            if let hint {
+                HintCallout(hint: hint, onShowShortcuts: hint == .stageFirstOpen ? {
+                    self.hint = nil
+                    menuModel.sheet = .shortcuts
+                } : nil) {
+                    self.hint = nil
+                    offerHints()
+                }
+                .padding(.top, 72)
+                .padding(.horizontal, 16)
+                .transition(.opacity)
+            }
+        }
+        .animation(DeskMeltTheme.animation, value: hint)
+        // The server's widgets (G-102): over the bar and the key palette, under the sheets.
+        .overlay {
+            if let hostKey = stage.widgetOverlayHostKey, let connection = manager.connection(hostKey: hostKey) {
+                WidgetOverlayContent(connection: connection, close: { menuModel.closeWidgets() },
+                                     choose: { menuModel.chooseWidgets(hostKey: hostKey) })
+                    .gesture(ThreeFingerSwipe(direction: [.up, .down]) { menuModel.closeWidgets() })
+                    .transition(.opacity)
+            }
+        }
+        .animation(DeskMeltTheme.animation, value: stage.widgetOverlayHostKey)
+        .onAppear { offerHints() }
+        .onChange(of: stage.current != nil) { _, _ in offerHints() }
+        .onChange(of: isKeyPaletteShown) { _, _ in offerHints() }
+        .onChange(of: menuModel.sheet == nil) { _, _ in offerHints() }
+        .background(Color.black.ignoresSafeArea())
+        .background { shortcuts }
+        .sheet(item: $unlockingSurface) { surface in
+            UnlockView(serverName: surface.hostName, unlock: { surface.unlock(password: $0) },
+                       close: { unlockingSurface = nil })
+        }
+    }
+
+    /// The key palette is on the screen: floating over the window, or docked in the text bar.
+    private var isKeyPaletteShown: Bool {
+        stage.current != nil && (stage.keyPalette.isFloating || stage.keyInputMode == .text)
+    }
+
+    /// Shows the next hint that has not been seen, one at a time and never under a sheet (G-76).
+    private func offerHints() {
+        guard hint == nil, menuModel.sheet == nil, stage.current != nil, !OnboardingRule.isSuppressedOnThisDevice else { return }
+        let settings = manager.settings
+        let next = OnboardingRule.hint(for: .stageOpened, seenHints: settings.seenHints)
+            ?? (isKeyPaletteShown ? OnboardingRule.hint(for: .keyPaletteShown, seenHints: settings.seenHints) : nil)
+        guard let next else { return }
+        settings.seenHints = OnboardingRule.marking(next, seen: settings.seenHints)
+        hint = next
+    }
+
+    private var bar: some View {
+        ViewThatFits(in: .horizontal) {
+            barRow(isCompact: false)
+            barRow(isCompact: true)
+            VStack(spacing: 4) {
+                HStack(spacing: 8) {
+                    serversButton
+                    switcherButton(isCompact: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    optionsButton
+                }
+                HStack(spacing: 12) { inputButtons }.frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 8)
+        }
+        .labelStyle(.iconOnly)
+        .font(.title3)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+
+    private func barRow(isCompact: Bool) -> some View {
+        let spacing: CGFloat = isCompact ? 4 : 8
+        // Budget for Paste even when sharing is off, so that toggling it does not change the chosen row layout.
+        let itemCount: CGFloat = showsMenuStrip ? 6 : 7
+        let minimumWidth = (isCompact ? 44 : 160) + (itemCount - 1) * (44 + spacing)
+        return HStack(spacing: spacing) {
+            serversButton
+            switcherButton(isCompact: isCompact)
+            if isCompact { Spacer(minLength: 0) }
+            inputButtons
+            optionsButton
+        }
+        .frame(minWidth: minimumWidth)
+        .padding(.horizontal, isCompact ? 8 : 16)
+    }
+
+    private var serversButton: some View {
+        Button { stage.isPresented = false } label: {
+            Label(L10n.text("Servers"), systemImage: "sidebar.left").frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityIdentifier("StageServers")
+    }
+
+    @ViewBuilder private var inputButtons: some View {
+        if !showsMenuStrip { RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44) }
+        if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
+        keyInputModeButton.frame(minWidth: 44, minHeight: 44)
+        touchButton
+    }
+
+    private var optionsButton: some View {
+        Menu {
+            let snapshot = menuModel.snapshot()
+            StageMenuRows(entries: menuModel.entries(in: snapshot)) { menuModel.perform($0, in: snapshot) }
+        } label: {
+            Label(L10n.text("Window Options"), systemImage: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
+        }
+        .menuOrder(.fixed)
+        .accessibilityIdentifier("WindowOptions")
+    }
+
+    /// One tap switches between pointing with the finger (Touch) and the cursor (Trackpad); a long press opens the menu, which
+    /// also offers the app's default.
+    private var touchButton: some View {
+        let mode = stage.keyPalette.touchMode
+        return Menu {
+            let snapshot = menuModel.snapshot()
+            Section(snapshot.appName) {
+                StageMenuRows(entries: menuModel.touchEntries(in: snapshot)) { menuModel.perform($0, in: snapshot) }
+            }
+        } label: {
+            Label(L10n.text("Touch"), systemImage: StageMenuModel.touchImage(mode))
+                .frame(minWidth: 44, minHeight: 44)
+        } primaryAction: {
+            menuModel.perform(mode == .trackpad ? .touchOneFinger : .touchTrackpad, in: menuModel.snapshot())
+        }
+        .menuOrder(.fixed)
+        .accessibilityIdentifier("TouchMode")
+        .accessibilityValue(StageMenuModel.touchName(mode) + " — " + stage.keyPalette.appName)
+        .help(StageMenuModel.touchName(mode) + " — " + stage.keyPalette.appName)
+    }
+
+    /// While the bar is hidden: a faint handle at the top edge that brings it back, over the window's own top edge.
+    private var showBarButton: some View {
+        Button {
+            stage.isBarHidden = false
+        } label: {
+            Image(systemName: "chevron.compact.down")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 28)
+                .background(.black.opacity(0.35), in: Capsule())
+                .opacity(0.45)
+                .frame(minWidth: 88, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.text("Show Toolbar"))
+        .accessibilityIdentifier("ShowToolbar")
+    }
+
+    /// iPads before iPadOS 26 show the remote menus as a strip below the bar. The iPad's own menu bar shows them on
+    /// later versions (`RemoteMenuBar`), and an iPhone has no room for a strip: both get a Menus button instead.
+    private var showsMenuStrip: Bool {
+        guard sizeClass == .regular else { return false }
+        if #available(iOS 26, *) { return UIDevice.current.userInterfaceIdiom != .pad }
+        return true
+    }
+
+    /// Pastes what this device copied into the remote window: makes it the remote clipboard, then presses ⌘V there.
+    /// iOS alerts whenever an app reads what another app copied, except through this button, so the clipboard does not
+    /// go to the remote Mac by itself as it does from a Mac.
+    private var pasteButton: some View {
+        StagePasteButton { providers in
+            Task { @MainActor in
+                guard let content = await IOSClipboard.content(from: providers) else { return }
+                #if DEBUG
+                if DemoWindow.isRequested, ProcessInfo.processInfo.arguments.contains("-DMPasteTest") {
+                    if let data = content.representations.first(where: { $0.type == UTType.utf8PlainText.identifier })?.data,
+                       let text = String(data: data, encoding: .utf8) { DemoInputLog.shared.note("pasted text: " + text) }
+                    return
+                }
+                #endif
+                guard let surface = stage.keySurface,
+                      let connection = manager.connection(hostKey: surface.hostKey) else { return }
+                connection.sendClipboard(content)
+                // The server sets its pasteboard on its main thread; ⌘V must not overtake it.
+                try? await Task.sleep(for: .milliseconds(150))
+                for isDown in [true, false] {
+                    surface.send(.key(keyCode: 0x09, isDown: isDown, isRepeat: false, modifiers: ModifierKey.commandMask))
+                }
+            }
+        }
+        .frame(width: 44, height: 44)
+    }
+
+    /// Keys: hardware keys go to the remote input method. Text: this device's input method composes.
+    private var keyInputModeButton: some View {
+        Button {
+            stage.keyInputMode = stage.keyInputMode == .keys ? .text : .keys
+        } label: {
+            Label(stage.keyInputMode == .keys ? L10n.text("Type with This Device's Keyboard") : L10n.text("Send Keys to the Remote Machine"),
+                  systemImage: stage.keyInputMode == .keys ? "keyboard" : "keyboard.fill")
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityIdentifier("StageKeyboard")
+    }
+
+    private func switcherButton(isCompact: Bool) -> some View {
+        Button {
+            showsSwitcher = true
+        } label: {
+            Group {
+                if isCompact {
+                    Image(systemName: "macwindow.on.rectangle")
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(stage.current?.title ?? "").font(.headline)
+                        Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .lineLimit(1)
+            .frame(minWidth: isCompact ? 44 : 160, idealWidth: isCompact ? 44 : 160,
+                   maxWidth: isCompact ? 44 : .infinity, minHeight: 44,
+                   alignment: isCompact ? .center : .leading)
+        }
+        .tint(.primary)
+        .accessibilityLabel(L10n.text("Windows"))
+        .accessibilityValue((stage.current?.title ?? "") + " — " + subtitle)
+        .help((stage.current?.title ?? "") + " — " + subtitle)
+        .accessibilityIdentifier("WindowSwitcher")
+        .popover(isPresented: $showsSwitcher) {
+            WindowSwitcherView(stage: stage) { showsSwitcher = false }
+                .frame(minWidth: 320, minHeight: 360)
+                .presentationCompactAdaptation(.sheet)
+        }
+    }
+
+    private var subtitle: String {
+        guard let surface = stage.current else { return "" }
+        return "\(surface.appSurface.remoteWindow.appName) — \(surface.hostName)"
+    }
+
+    /// ⌃⌥⌘ shortcuts stay on this device (`KeyForwardingPolicy`).
+    private var shortcuts: some View {
+        Group {
+            Button(L10n.text("Next Window")) { stage.showNext() }
+                .keyboardShortcut(.rightArrow, modifiers: [.control, .option, .command])
+            Button(L10n.text("Previous Window")) { stage.showPrevious() }
+                .keyboardShortcut(.leftArrow, modifiers: [.control, .option, .command])
+            Button(L10n.text("Stop Viewing Window")) { stage.current?.close() }
+                .keyboardShortcut("w", modifiers: [.control, .option, .command])
+            Button(L10n.text("Show Widgets")) { menuModel.toggleWidgets() }
+                .keyboardShortcut("g", modifiers: [.control, .option, .command])
+            if stage.widgetOverlayHostKey != nil {
+                Button(L10n.text("Close Widgets")) { menuModel.closeWidgets() }
+                    .keyboardShortcut(.cancelAction)
+            }
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A swipe of three fingers in one direction, for the widgets over the stage.
+private struct ThreeFingerSwipe: UIGestureRecognizerRepresentable {
+    let direction: UISwipeGestureRecognizer.Direction
+    let action: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UISwipeGestureRecognizer {
+        let swipe = UISwipeGestureRecognizer()
+        swipe.direction = direction
+        swipe.numberOfTouchesRequired = 3
+        return swipe
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UISwipeGestureRecognizer, context: Context) {
+        if recognizer.state == .ended { action() }
+    }
+}
+
+/// Giving the native control its actual bounds avoids PasteButton keeping a smaller intrinsic touch target.
+private struct StagePasteButton: UIViewRepresentable {
+    let onPaste: ([NSItemProvider]) -> Void
+
+    func makeCoordinator() -> PasteTarget { PasteTarget(onPaste: onPaste) }
+
+    func makeUIView(context: Context) -> UIPasteControl {
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = .iconOnly
+        configuration.cornerStyle = .capsule
+        let control = UIPasteControl(configuration: configuration)
+        control.target = context.coordinator
+        control.accessibilityIdentifier = "StagePaste"
+        return control
+    }
+
+    func updateUIView(_ view: UIPasteControl, context: Context) { context.coordinator.onPaste = onPaste }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPasteControl, context: Context) -> CGSize? {
+        CGSize(width: 44, height: 44)
+    }
+
+    final class PasteTarget: UIView {
+        var onPaste: ([NSItemProvider]) -> Void
+        init(onPaste: @escaping ([NSItemProvider]) -> Void) {
+            self.onPaste = onPaste
+            super.init(frame: .zero)
+            pasteConfiguration = UIPasteConfiguration(acceptableTypeIdentifiers: (IOSClipboard.types + [.image]).map(\.identifier))
+        }
+        required init?(coder: NSCoder) { nil }
+        override func paste(itemProviders: [NSItemProvider]) { onPaste(itemProviders) }
+    }
+}
+
+extension RemoteSurface: Identifiable {
+    nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
+}
+
+/// A window's canvas with its dialogs floating over it and its overlays.
+private struct SurfaceStack: View {
+    let surface: RemoteSurface
+    let stage: WindowStage
+    let touchMode: TouchMode
+    let scrollsAtEdges: Bool
+    let longPressDuration: TimeInterval
+    let closeButtonAction: CloseButtonAction
+    let requestUnlock: (RemoteSurface) -> Void
+
+    var body: some View {
+        GeometryReader { geometry in
+            // Dialogs follow where the window's video is (zoom and pan in keep mode).
+            let _ = surface.layoutRevision
+            // What the keyboard and the text bar cover; dialogs stay above it. With the keyboard put away the bar's top is the
+            // canvas's bottom (I-52): a rounding remainder must not count as covered (it would start following the caret).
+            let coveredHeight = max(0, geometry.frame(in: .global).maxY - (stage.textBarTop ?? .infinity))
+            let obscured = coveredHeight < 0.5 ? 0 : coveredHeight
+            let visible = CGSize(width: geometry.size.width, height: max(geometry.size.height - obscured, 1))
+            let visibleRect = CGRect(origin: .zero, size: visible)
+            // Placed here and handed over as data: `ForEach` skips its content when what it captures is unchanged, and
+            // the window's video frame is UIKit state that SwiftUI does not see change.
+            let dialogs = surface.children.map { DialogPlacement(surface: $0, frame: dialogFrame($0, in: visible)) }
+            // The map of the window's video, while part of it is out of sight (zoomed in, or behind the keyboard).
+            let navigator = surface.canvas.navigator
+            ZStack {
+                CanvasView(canvas: surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
+                           longPressDuration: longPressDuration, obscuredBottom: obscured)
+                if surface.isDropTargeted {
+                    dropTargetHighlight(in: surface.canvas.displayedVideoFrame, cornerRadius: 8)
+                }
+                // A child on a stage of its own has a close button only, as when it floats.
+                windowButtons(of: surface, shownAt: surface.canvas.displayedVideoFrame, isDialog: surface.parentStreamID != nil,
+                              visible: visibleRect)
+                ForEach(dialogs) { dialog in
+                    CanvasView(canvas: dialog.surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
+                               longPressDuration: longPressDuration)
+                        .frame(width: dialog.frame.width, height: dialog.frame.height)
+                        .position(x: dialog.frame.midX, y: dialog.frame.midY)
+                        .shadow(radius: 20)
+                        // Trackpad mode: fingers move the window's one cursor, which goes over the dialog (I-60).
+                        .allowsHitTesting(touchMode != .trackpad)
+                    if dialog.surface.isDropTargeted {
+                        dropTargetHighlight(in: dialog.frame, cornerRadius: 10)
+                    }
+                    windowButtons(of: dialog.surface, shownAt: dialog.frame, isDialog: true, visible: visibleRect)
+                }
+                // The cursor over everything the window shows, its buttons included (I-60); the statistics and the status
+                // are above it.
+                CursorLayerView(canvases: [surface.canvas] + dialogs.map(\.surface.canvas), revision: surface.layoutRevision)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
+            .overlay(alignment: surface.statisticsCorner.alignment) {
+                statistics.padding(.bottom, surface.statisticsCorner.isTop ? 0 : obscured)
+            }
+            .overlay(alignment: surface.statisticsCorner == .bottomTrailing ? .bottomLeading : .bottomTrailing) {
+                navigatorView(navigator, isShown: surface.canvas.isNavigatorShown).padding(.bottom, obscured)
+            }
+            .overlay(alignment: .bottom) {
+                // A child's transfers are in its window's list.
+                if !surface.transferSurface.transferList.entries.isEmpty {
+                    TransferListView(list: surface.transferSurface.transferList)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, obscured + 12)
+                        .accessibilityIdentifier("TransferList")
+                }
+            }
+            .overlay { status }
+        }
+    }
+
+    private func dropTargetHighlight(in rect: CGRect, cornerRadius: CGFloat) -> some View {
+        let target = rect.isEmpty ? .zero : rect
+        return RoundedRectangle(cornerRadius: cornerRadius)
+            .strokeBorder(Color.accentColor, lineWidth: 3)
+            .background(RoundedRectangle(cornerRadius: cornerRadius).fill(Color.accentColor.opacity(0.12)))
+            .frame(width: target.width, height: target.height)
+            .position(x: target.midX, y: target.midY)
+            .allowsHitTesting(false)
+            .accessibilityLabel(L10n.text("Drop Files to Send"))
+            .accessibilityIdentifier("DropTargetHighlight")
+    }
+
+    @ViewBuilder
+    private func navigatorView(_ navigator: ViewportNavigator?, isShown: Bool) -> some View {
+        Group {
+            if let navigator, isShown {
+                ViewportNavigatorView(navigator: navigator, canvas: surface.canvas)
+                    .padding(12)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: navigator != nil && isShown)
+    }
+
+    @ViewBuilder
+    private var statistics: some View {
+        if surface.showsStatistics, !surface.overlay.lines.isEmpty {
+            StatisticsOverlay(content: surface.overlay)
+                .padding(8)
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if let status = surface.status {
+            StatusOverlay(text: status.message, kind: kind(status), action: action(status), secondaryAction: secondaryAction(status))
+                .padding(24)
+        }
+    }
+
+    private func kind(_ status: WindowStatus) -> StatusOverlay.Kind {
+        switch status {
+        case .reconnecting: .reconnecting
+        case .locked, .lockedAtServer: .locked
+        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog: .other
+        }
+    }
+
+    private func action(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
+        switch status {
+        case .locked: (L10n.text("Unlock…"), { requestUnlock(surface) })
+        case .inputBlocked: (L10n.text("OK"), { surface.onStatusAction?() })
+        case .systemDialog: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        default: nil
+        }
+    }
+
+    /// Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20).
+    private func secondaryAction(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
+        guard status == .locked, surface.canOpenDisplay else { return nil }
+        return (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+    }
+
+    /// The window's close, minimize and zoom buttons where the remote ones are: macOS covers those of captured windows
+    /// with its sharing indicator, whose menu cannot be captured (S13). Close stops viewing the window or closes it on
+    /// the remote Mac (`ClientSettings.closeButtonAction`), and touching and holding it always closes it there; minimize
+    /// hides it there and stops viewing it; zoom switches between fitting the window to the screen and keeping its size.
+    /// Dialogs get only close.
+    @ViewBuilder
+    private func windowButtons(of window: RemoteSurface, shownAt shown: CGRect, isDialog: Bool, visible: CGRect) -> some View {
+        if let bounds = RemoteCloseButton.target(bounds: window.remoteWindow.closeButtonBounds, windowSize: window.remoteWindow.frame.size,
+                                                 serverPlatform: window.serverPlatform, isDisplay: window.remoteWindow.isDisplay,
+                                                 isChild: window.parentStreamID != nil),
+           shown.width > 0 {
+            // In trackpad mode a touch moves the cursor, wherever it is: the cursor's click is taken instead
+            // (`RemoteSurface.takeRemoteCloseClick`), so no clear button lies over the video (review R4).
+            if touchMode != .trackpad {
+                // A Windows window's own close button is in the video: a touch on it follows the Close Button setting like the
+                // Mac and Windows clients' (a clear button over it; touch and hold closes it there).
+                let scale = shown.width / window.remoteWindow.frame.width
+                let frame = CGRect(x: shown.minX + bounds.minX * scale, y: shown.minY + bounds.minY * scale,
+                                   width: bounds.width * scale, height: bounds.height * scale)
+                let part = frame.intersection(visible)
+                if !part.isNull, !part.isEmpty {
+                    let closesOnRemote = closeButtonAction == .closeRemote
+                    WindowButton(kind: .close, scale: scale, tappableRegion: part.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                                 closesOnRemote: closesOnRemote, clearSize: frame.size,
+                                 onLongPress: { Self.close(window, setting: closeButtonAction, isForced: true) }) {
+                        Self.close(window, setting: closeButtonAction, isForced: false)
+                    }
+                    .position(x: frame.midX, y: frame.midY)
+                }
+            }
+        } else if !window.remoteWindow.isDisplay, let origin = window.remoteWindow.closeButtonOrigin, window.remoteWindow.frame.width > 0,
+           shown.width > 0 {
+            let scale = shown.width / window.remoteWindow.frame.width
+            // Buttons are 16 pt, 23 pt apart; the indicator reaches about 12 pt beyond the outer ones. It is as wide for
+            // windows that can only be closed, so the background always spans three buttons.
+            let center = CGPoint(x: shown.minX + (origin.x + 8) * scale, y: shown.minY + (origin.y + 8) * scale)
+            let reach = 46 * scale
+            if let background = window.remoteWindow.buttonBackground {
+                Capsule()
+                    .fill(Color(red: background.red, green: background.green, blue: background.blue))
+                    .frame(width: reach + 24 * scale, height: 26 * scale)
+                    .position(x: center.x + reach / 2, y: center.y)
+                    .allowsHitTesting(false)
+            }
+            let closesOnRemote = closeButtonAction == .closeRemote
+            // A button the video was scrolled away from (behind the bar, under the keyboard) has nothing to touch.
+            let closeCenter = center
+            if let region = tappableRegion(centeredAt: closeCenter, scale: scale, visible: visible) {
+                WindowButton(kind: .close, scale: scale, tappableRegion: region, closesOnRemote: closesOnRemote,
+                             onLongPress: { Self.close(window, setting: closeButtonAction, isForced: true) }) {
+                    Self.close(window, setting: closeButtonAction, isForced: false)
+                }
+                .position(closeCenter)
+            }
+            if !isDialog {
+                let minimizeCenter = CGPoint(x: center.x + 23 * scale, y: center.y)
+                if let region = tappableRegion(centeredAt: minimizeCenter, scale: scale, visible: visible) {
+                    WindowButton(kind: .minimize, scale: scale, tappableRegion: region) { window.minimizeOnRemote() }
+                        .position(minimizeCenter)
+                }
+                let zoomCenter = CGPoint(x: center.x + 46 * scale, y: center.y)
+                if let region = tappableRegion(centeredAt: zoomCenter, scale: scale, visible: visible) {
+                    WindowButton(kind: .zoom, scale: scale, tappableRegion: region) {
+                        window.sizeMode = window.sizeMode == .fit ? .keep : .fit
+                    }
+                    .position(zoomCenter)
+                }
+            }
+        }
+    }
+
+    /// Follows the Close Button setting, or with `isForced` (touch and hold) closes the window on the remote machine; while it
+    /// cannot be reached (reconnecting, locked) it only stops viewing it, as every client does (P-window-close-action).
+    private static func close(_ window: RemoteSurface, setting: CloseButtonAction, isForced: Bool) {
+        switch WindowCloseAction.resolve(requested: setting, isReachable: window.status == nil, isForced: isForced) {
+        case .closeRemote: window.closeOnRemote()
+        case .stopViewing: window.close()
+        }
+    }
+
+    /// The part of a window button's touch target that is on the stage, in the target's own coordinates; nil when none is.
+    private func tappableRegion(centeredAt center: CGPoint, scale: CGFloat, visible: CGRect) -> CGRect? {
+        let size = WindowButton.targetSize(scale: scale)
+        let target = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        let part = target.intersection(visible)
+        guard !part.isNull, !part.isEmpty else { return nil }
+        return part.offsetBy(dx: -target.minX, dy: -target.minY)
+    }
+
+    /// A dialog where it is on the remote Mac relative to its window, at the scale the window is shown at, kept on the
+    /// stage (scaled down if it does not fit there).
+    private func dialogFrame(_ child: RemoteSurface, in space: CGSize) -> CGRect {
+        let parent = surface.remoteWindow.frame
+        let dialog = child.remoteWindow.frame
+        // The rule is shared with Android (P-dialog-frame, `DialogFrame`).
+        return DialogFrame.place(parentWidth: parent.width, offsetX: dialog.minX - parent.minX, offsetY: dialog.minY - parent.minY,
+                                 size: dialog.size, shown: surface.canvas.displayedVideoFrame, space: space) ?? .zero
+    }
+}
+
+/// A clear layer over a window's canvas, its dialogs and their buttons, on which their cursors are drawn
+/// (`RemoteVideoView.cursorHost`): a cursor drawn in a canvas went under the buttons drawn over it (I-60).
+private struct CursorLayerView: UIViewRepresentable {
+    let canvases: [RemoteCanvasView]
+    /// Changes when the video or a dialog moves: the cursors are placed again.
+    let revision: Int
+
+    /// The layer's view, which knows whose cursors it holds.
+    final class HostView: UIView {
+        let clients = NSHashTable<RemoteVideoView>.weakObjects()
+        /// SwiftUI took the layer down: a `host` still on its way (`updateUIView` defers it) does nothing, so that no
+        /// canvas is left lent to a layer that is gone (review c31532d..09b174a, agy R14).
+        private var isDismantled = false
+
+        func host(_ videos: [RemoteVideoView]) {
+            guard !isDismantled else { return }
+            for video in clients.allObjects where !videos.contains(where: { $0 === video }) {
+                release(video)
+            }
+            for video in videos {
+                clients.add(video)
+                video.cursorHost = self
+                video.refreshCursor()
+            }
+        }
+
+        func releaseAll() {
+            isDismantled = true
+            clients.allObjects.forEach(release)
+        }
+
+        private func release(_ video: RemoteVideoView) {
+            clients.remove(video)
+            // A canvas the stage shows again may have another layer by now.
+            if video.cursorHost === self { video.cursorHost = nil }
+        }
+    }
+
+    func makeUIView(context: Context) -> HostView {
+        let view = HostView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ view: HostView, context: Context) {
+        // After this layout pass: the dialogs' canvases may only now be where SwiftUI put them.
+        let videos = canvases.map(\.videoView)
+        DispatchQueue.main.async { [weak view] in view?.host(videos) }
+    }
+
+    static func dismantleUIView(_ view: HostView, coordinator: ()) {
+        view.releaseAll()
+    }
+}
+
+/// A dialog and where it floats on the stage.
+private struct DialogPlacement: Identifiable {
+    let surface: RemoteSurface
+    let frame: CGRect
+    var id: ObjectIdentifier { ObjectIdentifier(surface) }
+}
+
+/// Puts a canvas, which lives as long as its remote window, into SwiftUI.
+private struct CanvasView: UIViewRepresentable {
+    let canvas: RemoteCanvasView
+    let touchMode: TouchMode
+    let scrollsAtEdges: Bool
+    let longPressDuration: TimeInterval
+    var obscuredBottom: CGFloat = 0
+
+    func makeUIView(context: Context) -> RemoteCanvasView { canvas }
+
+    func updateUIView(_ view: RemoteCanvasView, context: Context) {
+        view.touchMode = touchMode
+        view.isEdgeScrollEnabled = scrollsAtEdges
+        view.longPressDuration = longPressDuration
+        // Moving the video changes the stage's layout revision, which must not happen while SwiftUI updates.
+        // Do not compare with the applied value: an older callback may still be queued.
+        view.scheduleKeyboardCoverage(obscuredBottom)
+    }
+}
+
+/// A map of a window's video with the part that is visible. Two fingers always scroll the remote window; touching or
+/// dragging the map moves the visible part. Only drawn here (so that UI tests find it and it shares the corners with
+/// the statistics): the canvas takes the touches (`RemoteCanvasView.navigatorFrame`), so that a pinch with a finger over
+/// the map still zooms.
+private struct ViewportNavigatorView: View {
+    let navigator: ViewportNavigator
+    let canvas: RemoteCanvasView
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(.black.opacity(0.5))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.6), lineWidth: 1))
+            Rectangle()
+                .fill(.white.opacity(0.25))
+                .overlay(Rectangle().stroke(.white, lineWidth: 2))
+                .frame(width: navigator.visibleFrame.width, height: navigator.visibleFrame.height)
+                .offset(x: navigator.visibleFrame.minX, y: navigator.visibleFrame.minY)
+        }
+        .frame(width: navigator.size.width, height: navigator.size.height)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            canvas.navigatorFrame = canvas.convert(frame, from: nil)
+        }
+        // A faded map keeps its place: touches there reach the remote window and do not bring it back.
+        .onDisappear { if canvas.navigator == nil { canvas.navigatorFrame = nil } }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("ViewportNavigator")
+        .accessibilityLabel(L10n.text("Visible Area"))
+        .accessibilityValue(position)
+    }
+
+    /// Where the visible part's top-left corner is, as percentages of the video (UI tests read it).
+    private var position: String {
+        String(format: "%.0f, %.0f", navigator.visibleFrame.minX / navigator.size.width * 100,
+               navigator.visibleFrame.minY / navigator.size.height * 100)
+    }
+}
+
+/// One of a remote window's title bar buttons, drawn at the window's scale with a touch-sized target. A long press, if
+/// it has an action for one, replaces the tap: `Button` would also run its action when the finger lifts.
+private struct WindowButton: View {
+    enum Kind {
+        case close, minimize, zoom
+    }
+
+    let kind: Kind
+    let scale: CGFloat
+    /// The part of the touch target (in its own coordinates) that takes touches: only what is on the stage, since a
+    /// button the video scrolled behind the bar would otherwise still take the bar's taps (`SurfaceStack.clipped()`
+    /// does not clip hit testing).
+    var tappableRegion: CGRect?
+    /// Close: whether it closes the window on the remote Mac rather than only here.
+    var closesOnRemote = true
+    /// A clear button of this size over a close button that is in the video (a Windows window's), instead of a drawn one.
+    var clearSize: CGSize?
+    var onLongPress: (() -> Void)?
+    let action: () -> Void
+    @State private var didLongPress = false
+    @State private var longPresses = 0
+
+    var body: some View {
+        Button {
+            if didLongPress { didLongPress = false } else { action() }
+        } label: {
+            face
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.5)
+            .onChanged { _ in didLongPress = false }
+            .onEnded { _ in
+                guard let onLongPress else { return }
+                didLongPress = true
+                longPresses += 1
+                onLongPress()
+            }, including: onLongPress == nil ? .subviews : .all)
+        .sensoryFeedback(.impact, trigger: longPresses)
+        .accessibilityLabel(title)
+        .accessibilityHint(onLongPress == nil || closesOnRemote ? "" : L10n.text("Touch and hold to close on the remote machine."))
+        .accessibilityActions {
+            if let onLongPress { Button(L10n.text("Close on Remote Machine"), action: onLongPress) }
+        }
+        .accessibilityIdentifier("WindowButton.\(kind)")
+    }
+
+    /// The touch target: touch-sized, but no wider than the gap to the next button.
+    static func targetSize(scale: CGFloat) -> CGSize {
+        let diameter = max(16 * scale, 10)
+        return CGSize(width: max(diameter, 23 * scale), height: max(diameter, 30))
+    }
+
+    @ViewBuilder
+    private var face: some View {
+        if let clearSize {
+            Color.clear
+                .frame(width: clearSize.width, height: clearSize.height)
+                .contentShape(Path(tappableRegion ?? CGRect(origin: .zero, size: clearSize)))
+        } else {
+            drawnFace
+        }
+    }
+
+    private var drawnFace: some View {
+        let diameter = max(16 * scale, 10)
+        let target = Self.targetSize(scale: scale)
+        return ZStack {
+            Circle()
+                .fill(color)
+                .overlay(Circle().strokeBorder(.black.opacity(0.2), lineWidth: 0.5))
+            Image(systemName: symbol)
+                .font(.system(size: diameter * 0.55, weight: .bold))
+                .foregroundStyle(.black.opacity(0.5))
+        }
+        .frame(width: diameter, height: diameter)
+        .frame(width: target.width, height: target.height)
+        .contentShape(Path(tappableRegion ?? CGRect(origin: .zero, size: target)))
+    }
+
+    private var color: Color {
+        switch kind {
+        case .close: Color(red: 1, green: 0.37, blue: 0.34)
+        case .minimize: Color(red: 1, green: 0.74, blue: 0.18)
+        case .zoom: Color(red: 0.16, green: 0.78, blue: 0.25)
+        }
+    }
+
+    private var symbol: String {
+        switch kind {
+        case .close: "xmark"
+        case .minimize: "minus"
+        case .zoom: "arrow.up.left.and.arrow.down.right"
+        }
+    }
+
+    private var title: String {
+        switch kind {
+        case .close: closesOnRemote ? L10n.text("Close on Remote Machine") : L10n.text("Stop Viewing Window")
+        case .minimize: L10n.text("Minimize on Remote Machine")
+        case .zoom: L10n.text("Switch Window Size")
+        }
+    }
+}
+

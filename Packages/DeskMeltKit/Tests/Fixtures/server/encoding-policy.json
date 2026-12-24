@@ -1,0 +1,21 @@
+{
+  "about": "What a server accepts from openStream and requestThumbnail (P-encoding-policy): the frame rate a client asks for never exceeds the server's setting and stays within 1...120 (no request means the server's setting); a thumbnail's largest side stays within 16...2048 pixels. Read by Packages/DeskMeltKit/Tests/DMProtocolTests/EncodingPolicyTests.swift and Apps/DeskMeltRust/crates/dm-core/src/encoding_policy.rs.",
+  "frameRate": [
+    {"name": "request below the setting", "requested": 30, "serverMaximum": 60, "expected": 30},
+    {"name": "request above the setting", "requested": 120, "serverMaximum": 60, "expected": 60},
+    {"name": "no request takes the setting", "requested": null, "serverMaximum": 60, "expected": 60},
+    {"name": "zero is raised to one", "requested": 0, "serverMaximum": 60, "expected": 1},
+    {"name": "negative is raised to one", "requested": -5, "serverMaximum": 60, "expected": 1},
+    {"name": "a huge request is capped by the setting", "requested": 100000, "serverMaximum": 30, "expected": 30},
+    {"name": "a setting above 120 is capped", "requested": null, "serverMaximum": 240, "expected": 120},
+    {"name": "a broken setting of zero still gives one", "requested": 60, "serverMaximum": 0, "expected": 1}
+  ],
+  "thumbnailPixelSize": [
+    {"name": "within the range", "requested": 320, "expected": 320},
+    {"name": "too small", "requested": 0, "expected": 16},
+    {"name": "negative", "requested": -1, "expected": 16},
+    {"name": "too large", "requested": 100000, "expected": 2048},
+    {"name": "lower bound", "requested": 16, "expected": 16},
+    {"name": "upper bound", "requested": 2048, "expected": 2048}
+  ]
+}

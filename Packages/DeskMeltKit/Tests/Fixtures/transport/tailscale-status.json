@@ -1,0 +1,130 @@
+{
+ "about": "Reading `tailscale status --json` and `tailscale whois --json` on a server (P-tailscale-status): the own user (only devices of that user may connect, unless the server allows others), how clients reach this computer (MagicDNS name without the trailing dot, else the first IPv4 address, else the first address), and a peer's user. userID / address null: not logged in / no address. Read by Packages/DeskMeltKit/Tests/DMTransportTests/TailscaleStatusFixtureTests.swift and dm-core/tests/tailscale_status.rs. The clients' peer lists are not part of this file (they differ on purpose: the Mac probes MagicDNS names, the Rust clients the literal addresses; see docs/ref/logic-parity.md).",
+ "status": [
+  {
+   "name": "logged in with a MagicDNS name",
+   "json": {
+    "BackendState": "Running",
+    "Self": {
+     "UserID": 123,
+     "DNSName": "mac.example.ts.net.",
+     "TailscaleIPs": [
+      "100.64.0.5",
+      "fd7a:115c:a1e0::5"
+     ]
+    }
+   },
+   "userID": 123,
+   "address": "mac.example.ts.net"
+  },
+  {
+   "name": "no MagicDNS name: the first IPv4 address",
+   "json": {
+    "Self": {
+     "UserID": 7,
+     "DNSName": "",
+     "TailscaleIPs": [
+      "fd7a:115c:a1e0::9",
+      "100.64.0.9"
+     ]
+    }
+   },
+   "userID": 7,
+   "address": "100.64.0.9"
+  },
+  {
+   "name": "only an IPv6 address",
+   "json": {
+    "Self": {
+     "UserID": 8,
+     "TailscaleIPs": [
+      "fd7a:115c:a1e0::8"
+     ]
+    }
+   },
+   "userID": 8,
+   "address": "fd7a:115c:a1e0::8"
+  },
+  {
+   "name": "a name of dots only counts as none",
+   "json": {
+    "Self": {
+     "UserID": 9,
+     "DNSName": "..",
+     "TailscaleIPs": [
+      "100.64.0.1"
+     ]
+    }
+   },
+   "userID": 9,
+   "address": "100.64.0.1"
+  },
+  {
+   "name": "no address at all",
+   "json": {
+    "Self": {
+     "UserID": 10
+    }
+   },
+   "userID": 10,
+   "address": null
+  },
+  {
+   "name": "logged out",
+   "json": {
+    "BackendState": "NeedsLogin",
+    "Self": null
+   },
+   "userID": null,
+   "address": null
+  },
+  {
+   "name": "no Self key",
+   "json": {
+    "BackendState": "Stopped"
+   },
+   "userID": null,
+   "address": null
+  },
+  {
+   "name": "other keys are ignored",
+   "json": {
+    "Version": "1.99",
+    "Self": {
+     "UserID": 11,
+     "DNSName": "pc.example.ts.net.",
+     "OS": "windows",
+     "Extra": [
+      1
+     ]
+    }
+   },
+   "userID": 11,
+   "address": "pc.example.ts.net"
+  }
+ ],
+ "whois": [
+  {
+   "name": "with a login name",
+   "json": {
+    "UserProfile": {
+     "ID": 123,
+     "LoginName": "someone@example.com",
+     "DisplayName": "S"
+    }
+   },
+   "id": 123,
+   "loginName": "someone@example.com"
+  },
+  {
+   "name": "without a login name",
+   "json": {
+    "UserProfile": {
+     "ID": 456
+    }
+   },
+   "id": 456,
+   "loginName": ""
+  }
+ ]
+}

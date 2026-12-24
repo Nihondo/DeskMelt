@@ -1,0 +1,44 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "alt",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-06",
+ "source": "key matrix run 2026-12-06 (K4, modifier mapping Physical): keys.log (key logger, low-level hook), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed \"mods ['alt']\"",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "osKeyboardLayouts": [
+   "4110411"
+  ]
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "0": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 0,
+    "mods": [
+     "alt"
+    ]
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 164, "scan": 56, "flags": 32, "message": "sysKeyDown"}},
+  {"t": 0.096, "in": {"vk": 65, "scan": 30, "flags": 32, "message": "sysKeyDown"}},
+  {"t": 0.264, "in": {"vk": 65, "scan": 30, "flags": 160, "message": "sysKeyUp"}},
+  {"t": 0.371, "in": {"vk": 164, "scan": 56, "flags": 128, "message": "keyUp"}}
+ ]
+}

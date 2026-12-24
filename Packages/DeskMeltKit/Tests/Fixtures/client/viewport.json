@@ -1,0 +1,701 @@
+{
+ "comment": "P-viewport: the pure parts of the stage's view on the iPad (DMClient ViewportNavigator, KeyboardViewport, EdgeAutoScroll) and Android (dm-client-core viewport::ViewportNavigator, keyboard, edge_scroll). Rects are [x, y, width, height] in stage points. navigator: the map (size, visible part) or null, 'drag' the stage translation for a drag on the map, 'center' the translation that centres the visible part on that map point; minimumSide defaults to 24. keyboard: margin 44, 'maximum' is maximumShift. edge: the default band (44, at most 15 % of the shorter side) and speed (1200). Values computed apart in Python with the same formulas, compared within 1e-9. The zoom and pan themselves (iOS RemoteVideoView, Rust viewport::Viewport) are not here.",
+ "navigator": [
+  {
+   "name": "all visible",
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "expected": null
+  },
+  {
+   "name": "a little rounding outside is still all visible",
+   "video": [
+    -0.3,
+    0,
+    1000.4,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "expected": null
+  },
+  {
+   "name": "zoomed in twice",
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "drag": [
+    12,
+    -6
+   ],
+   "center": [
+    100,
+    10
+   ],
+   "expected": {
+    "size": [
+     120.0,
+     96.0
+    ],
+    "visible": [
+     30.0,
+     24.0,
+     60.0,
+     48.0
+    ],
+    "drag": [
+     200.0,
+     -100.0
+    ],
+    "center": [
+     666.6666666666667,
+     -633.3333333333334
+    ]
+   }
+  },
+  {
+   "name": "behind the keyboard",
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    500
+   ],
+   "maximumSide": 120,
+   "drag": [
+    0,
+    30
+   ],
+   "center": [
+    60,
+    90
+   ],
+   "expected": {
+    "size": [
+     120.0,
+     96.0
+    ],
+    "visible": [
+     0.0,
+     0.0,
+     120.0,
+     60.0
+    ],
+    "drag": [
+     0.0,
+     250.0
+    ],
+    "center": [
+     0.0,
+     500.0
+    ]
+   }
+  },
+  {
+   "name": "a very wide video keeps the minimum side",
+   "video": [
+    -100,
+    0,
+    4000,
+    100
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "minimumSide": 24,
+   "center": [
+    0,
+    0
+   ],
+   "expected": {
+    "size": [
+     120.0,
+     24
+    ],
+    "visible": [
+     3.0,
+     0.0,
+     30.0,
+     24.0
+    ],
+    "center": [
+     -600.0,
+     -50.0
+    ]
+   }
+  },
+  {
+   "name": "a video outside the area shows nothing",
+   "video": [
+    2000,
+    0,
+    1000,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "expected": null
+  },
+  {
+   "name": "nothing to show",
+   "video": [
+    0,
+    0,
+    0,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "maximumSide": 120,
+   "expected": null
+  }
+ ],
+ "keyboard": [
+  {
+   "name": "no focus keeps the shift within its range",
+   "current": 500,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 500,
+   "focus": null,
+   "maximum": 300,
+   "expected": 300
+  },
+  {
+   "name": "a focus well inside keeps the shift",
+   "current": 100,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 500,
+   "focus": [
+    0,
+    300,
+    200,
+    30
+   ],
+   "maximum": 300,
+   "expected": 100
+  },
+  {
+   "name": "a focus under the keyboard moves to the middle",
+   "current": 0,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 500,
+   "focus": [
+    0,
+    700,
+    200,
+    30
+   ],
+   "maximum": 300,
+   "expected": 300
+  },
+  {
+   "name": "never beyond the maximum",
+   "current": 0,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 500,
+   "focus": [
+    0,
+    790,
+    200,
+    10
+   ],
+   "maximum": 300,
+   "expected": 300
+  },
+  {
+   "name": "a focus near the top moves down to the middle",
+   "current": 250,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 500,
+   "focus": [
+    0,
+    260,
+    200,
+    20
+   ],
+   "maximum": 300,
+   "expected": 20.0
+  },
+  {
+   "name": "a short visible area shrinks the margin",
+   "current": 0,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 100,
+   "focus": [
+    0,
+    30,
+    200,
+    40
+   ],
+   "maximum": 700,
+   "expected": 0
+  },
+  {
+   "name": "nothing visible keeps the shift",
+   "current": 50,
+   "video": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "visibleHeight": 0,
+   "focus": [
+    0,
+    30,
+    200,
+    40
+   ],
+   "maximum": 800,
+   "expected": 50
+  },
+  {
+   "name": "a video above the keyboard does not move",
+   "current": 0,
+   "video": [
+    0,
+    0,
+    1000,
+    400
+   ],
+   "visibleHeight": 500,
+   "focus": [
+    0,
+    380,
+    200,
+    20
+   ],
+   "maximum": 0,
+   "expected": 0
+  }
+ ],
+ "edge": [
+  {
+   "cursor": [
+    500,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    45,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    0,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    -1200.0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    1000,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    1200.0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    1000,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    1200.0,
+    1200.0
+   ]
+  },
+  {
+   "cursor": [
+    970,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    121.48760330578511,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    990,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    716.5289256198347,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    1200,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    1200,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    0,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    0,
+    0,
+    2000,
+    800
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    1000,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    0,
+    0,
+    2000,
+    800
+   ],
+   "expected": [
+    1200.0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    0,
+    400
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    -0.3,
+    0,
+    1000.4,
+    800
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    1000,
+    800
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    800
+   ],
+   "video": [
+    100,
+    0,
+    800,
+    800
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    170,
+    50
+   ],
+   "area": [
+    0,
+    0,
+    200,
+    100
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    190,
+    50
+   ],
+   "area": [
+    0,
+    0,
+    200,
+    100
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    133.33333333333331,
+    0
+   ]
+  },
+  {
+   "cursor": [
+    500,
+    700
+   ],
+   "area": [
+    0,
+    0,
+    1000,
+    500
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    0,
+    1200
+   ]
+  },
+  {
+   "cursor": [
+    0,
+    0
+   ],
+   "area": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "video": [
+    -500,
+    -400,
+    2000,
+    1600
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  }
+ ]
+}

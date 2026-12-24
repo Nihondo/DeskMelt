@@ -1,0 +1,10 @@
+{
+  "openStream" : {
+    "_0" : {
+      "clientScale" : 1,
+      "includesOwnApps" : true,
+      "priority" : "sharpness",
+      "windowID" : 0
+    }
+  }
+}

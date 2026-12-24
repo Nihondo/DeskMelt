@@ -1,0 +1,166 @@
+{
+  "about": "P-sps-color: an SPS NAL unit (with its header) as an encoder wrote it, what its VUI says (signal: null when it is not an SPS; fullRange / colour null when absent), and the SPS after declaring limited range with BT.709 primaries, transfer and matrix (1, 1, 1). Read by DMVideo SPSColorTests and dm_core::sps_color. The declared bytes were made by the Rust implementation on 2026-12-13, which its unit tests and the colour probes of scripts/live/color_probe_check.py check (W-20 / G-91); changing them is a change of the rule, not a regeneration.",
+  "cases": [
+    {
+      "codec": "h264",
+      "declared": "6764001facd940fc12fb97016a02020280000003008000001e078c18cb",
+      "nal": "6764001facd940fc12fb97016a04040280000003008000001e078c18cb",
+      "name": "libx264 High, 1004x584, a VUI with BT.709 matrix only",
+      "signal": {
+        "colour": [
+          2,
+          2,
+          1
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": "67640028acd940780227e5c05a808080a0000003002000000781e30632c0",
+      "nal": "67640028acd940780227e5c05a810100a0000003002000000781e30632c0",
+      "name": "libx264 High, 1920x1080",
+      "signal": {
+        "colour": [
+          2,
+          2,
+          1
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": "6742c01fd900fc12fb97016a02020280000003008000001e078c1924",
+      "nal": "6742c01fd900fc12fb970110000003001000000303c0f1832480",
+      "name": "libx264 Baseline: a VUI without the signal type",
+      "signal": {
+        "colour": null,
+        "fullRange": null
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": "2764001fac5680fc12fb966a02020204",
+      "nal": "2764001fac5680fc12fb95",
+      "name": "VideoToolbox H.264 (Apple silicon): no VUI",
+      "signal": {
+        "colour": null,
+        "fullRange": null
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": "27640014ac1316281419b006a020202606000bb80002ee0bdef83e1108c540",
+      "nal": "27640014ac1316281419b000c0c0017700005dc17bdf07c22118a8",
+      "name": "VideoToolbox H.264 low latency (Intel Mac, colour properties set): no VUI",
+      "signal": {
+        "colour": null,
+        "fullRange": null
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "42010101600000030090000003000003005da007e2009277e5959a4932bc05a808080820000003002000000303c1",
+      "nal": "42010101600000030090000003000003005da007e2009277e5959a4932bc05a810100820000003002000000303c1",
+      "name": "libx265, 1004x584",
+      "signal": {
+        "colour": [
+          2,
+          2,
+          1
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "420101016000000300900000030000030078a003c08010e596566924caf016a020202080000003008000000f04",
+      "nal": "420101016000000300900000030000030078a003c08010e596566924caf016a040402080000003008000000f04",
+      "name": "libx265, 1920x1080",
+      "signal": {
+        "colour": [
+          2,
+          2,
+          1
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "420101016000000300b0000003000003005da007e20094772e205ee45914bff2e7f13fac05a808080804",
+      "nal": "420101016000000300b0000003000003005da007e20094772e205ee45914bff2e7f13fac05a810101004",
+      "name": "VideoToolbox HEVC",
+      "signal": {
+        "colour": [
+          2,
+          2,
+          2
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "42010101600000030090000003000003003ca019207965959a4932bc05a808080804",
+      "nal": "42010101600000030090000003000003003ca019207965959a4932bc05a004",
+      "name": "libx265 without timing or HRD: SAR and the range only",
+      "signal": {
+        "colour": null,
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "420101016000000300b0000003000003005aa00a080c162057b91655350101010080",
+      "nal": "420101016000000300b0000003000003005aa00a080c162057b91655350101010080",
+      "name": "VideoToolbox HEVC (Intel Mac) with BT.709 already",
+      "signal": {
+        "colour": [
+          1,
+          1,
+          1
+        ],
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": null,
+      "nal": "68ebe3cb22c0",
+      "name": "an H.264 PPS: not an SPS",
+      "signal": null
+    },
+    {
+      "codec": "hevc",
+      "declared": "42010101600000030090000003000003003ca019207965959a4932b9a808080804",
+      "nal": "42010101600000030090000003000003003ca019207965959a4932b2",
+      "name": "the libx265 SPS with its VUI taken out",
+      "signal": {
+        "colour": null,
+        "fullRange": null
+      }
+    },
+    {
+      "codec": "h264",
+      "declared": "6764001fac2b705018d80a10101014000003000400000301e236870cb8",
+      "nal": "6764001fac2b705018d80a04000003000400000301e236870cb8",
+      "name": "Windows server h264 (hd520-h264-640x384.frames): the range only",
+      "signal": {
+        "colour": null,
+        "fullRange": false
+      }
+    },
+    {
+      "codec": "hevc",
+      "declared": "42010101400000030090000003000003005da00502018168fb91b04ffd80a101010104000003000400000300f184b7bdf8003d090007a132",
+      "nal": "42010101400000030090000003000003005da00502018168fb91b04ffd80a004000003000400000300f184b7bdf8003d090007a132",
+      "name": "Windows server hevc (hd520-hevc-640x384.frames): the range only",
+      "signal": {
+        "colour": null,
+        "fullRange": false
+      }
+    }
+  ]
+}

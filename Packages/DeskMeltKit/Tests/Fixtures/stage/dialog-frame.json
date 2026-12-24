@@ -1,0 +1,65 @@
+{
+  "about": "G-83 K (2026-12-12), P-dialog-frame: where a dialog (a window the server opens over another, as a stream of its own) is drawn over its parent's picture on the stage. The dialog's place on the remote machine relative to its parent window (`offsetX`, `offsetY`) and its size are scaled by `shown.width / parentWidth`, the scale the parent's picture is shown at, and put at `shown`'s corner; a dialog larger than the room is scaled down (never up) to fit, and one beyond the edge is moved back onto it. No frame (`null`) when the parent, the dialog, the picture or the room has no size. Read by the Swift tests DialogFrameFixtureTests (DMClientTests) and the Rust tests of dm-client-core tests/dialog_frame.rs. The values are exact in binary. A hand-written specification.",
+  "cases": [
+    {
+      "name": "scaled and placed with the parent's picture",
+      "parentWidth": 800, "offsetX": 200, "offsetY": 100, "width": 400, "height": 200,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": { "x": 150, "y": 100, "width": 200, "height": 100 }
+    },
+    {
+      "name": "beyond the room: moved back onto it",
+      "parentWidth": 800, "offsetX": 700, "offsetY": 500, "width": 400, "height": 200,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": { "x": 300, "y": 300, "width": 200, "height": 100 }
+    },
+    {
+      "name": "too big for the room: scaled down, not up",
+      "parentWidth": 800, "offsetX": 0, "offsetY": 0, "width": 2000, "height": 400,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": { "x": 0, "y": 50, "width": 500, "height": 100 }
+    },
+    {
+      "name": "left of and above the parent: moved back onto the room",
+      "parentWidth": 800, "offsetX": -400, "offsetY": -300, "width": 200, "height": 100,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": { "x": 0, "y": 0, "width": 100, "height": 50 }
+    },
+    {
+      "name": "small dialog in a picture shown larger than the window: scaled up with it, within the room",
+      "parentWidth": 400, "offsetX": 100, "offsetY": 50, "width": 100, "height": 50,
+      "shown": { "x": 0, "y": 0, "width": 800 }, "spaceWidth": 1000, "spaceHeight": 800,
+      "frame": { "x": 200, "y": 100, "width": 200, "height": 100 }
+    },
+    {
+      "name": "a dialog with no width",
+      "parentWidth": 800, "offsetX": 0, "offsetY": 0, "width": 0, "height": 10,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": null
+    },
+    {
+      "name": "a dialog with no height",
+      "parentWidth": 800, "offsetX": 0, "offsetY": 0, "width": 10, "height": 0,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": null
+    },
+    {
+      "name": "a parent with no width",
+      "parentWidth": 0, "offsetX": 0, "offsetY": 0, "width": 100, "height": 100,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": null
+    },
+    {
+      "name": "a picture with no width",
+      "parentWidth": 800, "offsetX": 0, "offsetY": 0, "width": 100, "height": 100,
+      "shown": { "x": 50, "y": 50, "width": 0 }, "spaceWidth": 500, "spaceHeight": 400,
+      "frame": null
+    },
+    {
+      "name": "no room on the stage",
+      "parentWidth": 800, "offsetX": 0, "offsetY": 0, "width": 100, "height": 100,
+      "shown": { "x": 50, "y": 50, "width": 400 }, "spaceWidth": 500, "spaceHeight": 0,
+      "frame": null
+    }
+  ]
+}

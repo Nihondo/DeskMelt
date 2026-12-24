@@ -1,0 +1,7 @@
+{
+  "setStreamPreferences" : {
+    "clientScale" : 2,
+    "priority" : "lowQuality",
+    "streamID" : 3
+  }
+}

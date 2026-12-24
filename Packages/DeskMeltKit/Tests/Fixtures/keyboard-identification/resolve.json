@@ -1,0 +1,18 @@
+{
+  "comment": "keyboardType null means the server's own layout. identified/inferred outside 40...42 count as none. Shared by DMInputTests and dm-client-core/src/keyboard_identification.rs.",
+  "cases": [
+    {"name": "nothing known", "setting": "automatic", "identified": null, "japaneseKeySeen": false, "inferred": null, "keyboardType": null, "isJIS": false},
+    {"name": "manual JIS beats everything", "setting": "jis", "identified": 40, "japaneseKeySeen": false, "inferred": 40, "keyboardType": 42, "isJIS": true},
+    {"name": "manual ANSI beats a Japanese key", "setting": "ansi", "identified": 42, "japaneseKeySeen": true, "inferred": 42, "keyboardType": 40, "isJIS": false},
+    {"name": "manual ISO", "setting": "iso", "identified": null, "japaneseKeySeen": false, "inferred": null, "keyboardType": 41, "isJIS": false},
+    {"name": "a key only a Japanese keyboard has", "setting": "automatic", "identified": null, "japaneseKeySeen": true, "inferred": 40, "keyboardType": 42, "isJIS": true},
+    {"name": "a Japanese key beats an identified ANSI", "setting": "automatic", "identified": 40, "japaneseKeySeen": true, "inferred": null, "keyboardType": 42, "isJIS": true},
+    {"name": "identified ANSI", "setting": "automatic", "identified": 40, "japaneseKeySeen": false, "inferred": 42, "keyboardType": 40, "isJIS": false},
+    {"name": "identified ISO", "setting": "automatic", "identified": 41, "japaneseKeySeen": false, "inferred": null, "keyboardType": 41, "isJIS": false},
+    {"name": "identified JIS is JIS after a restart (no evidence)", "setting": "automatic", "identified": 42, "japaneseKeySeen": false, "inferred": 40, "keyboardType": 42, "isJIS": true},
+    {"name": "an invalid identified value is not used", "setting": "automatic", "identified": 99, "japaneseKeySeen": false, "inferred": 40, "keyboardType": 40, "isJIS": false},
+    {"name": "inferred JIS types as JIS but is not JIS for the grave key", "setting": "automatic", "identified": null, "japaneseKeySeen": false, "inferred": 42, "keyboardType": 42, "isJIS": false},
+    {"name": "inferred ANSI", "setting": "automatic", "identified": null, "japaneseKeySeen": false, "inferred": 40, "keyboardType": 40, "isJIS": false},
+    {"name": "an invalid inferred value is not used", "setting": "automatic", "identified": null, "japaneseKeySeen": false, "inferred": 7, "keyboardType": null, "isJIS": false}
+  ]
+}

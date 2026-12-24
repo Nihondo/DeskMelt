@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "arrow_left",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-11-25",
+ "source": "key matrix run 2026-11-25: keys.log (key logger, low-level hook), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed 'axb'",
+ "context": {
+  "server": "macOS",
+  "mapping": "ctrlIsCommand",
+  "layoutIsJis": true,
+  "osKeyboardLayouts": [
+   "4110411"
+  ]
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "123": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 123,
+    "mods": []
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 37, "scan": 75, "flags": 1, "message": "keyDown"}},
+  {"t": 0.129, "in": {"vk": 37, "scan": 75, "flags": 129, "message": "keyUp"}}
+ ]
+}

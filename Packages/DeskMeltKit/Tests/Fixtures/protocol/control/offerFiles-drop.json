@@ -1,0 +1,61 @@
+{
+  "offerFiles" : {
+    "_0" : {
+      "items" : [
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "directory" : {
+
+            }
+          },
+          "modifiedAt" : 1700000000,
+          "relativePath" : "資料",
+          "size" : 0
+        },
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "file" : {
+
+            }
+          },
+          "modifiedAt" : 1700000001,
+          "relativePath" : "資料/メモ.txt",
+          "size" : 1234
+        },
+        {
+          "isExecutable" : true,
+          "kind" : {
+            "file" : {
+
+            }
+          },
+          "relativePath" : "資料/run.sh",
+          "size" : 20
+        },
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "symlink" : {
+              "target" : "メモ.txt"
+            }
+          },
+          "relativePath" : "資料/latest",
+          "size" : 0
+        }
+      ],
+      "purpose" : {
+        "drop" : {
+          "position" : {
+            "x" : 0.25,
+            "y" : 0.75
+          },
+          "streamID" : 3
+        }
+      },
+      "totalBytes" : 1254,
+      "transferID" : 7
+    }
+  }
+}

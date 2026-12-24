@@ -1,0 +1,42 @@
+{
+  "mac-vm": {
+    "name": "mac-vm",
+    "ssh": "operator@mac-vm.example",
+    "address": "mac-vm.example"
+  },
+  "mac-server": {
+    "name": "mac-server",
+    "ssh": "operator@mac-server.example",
+    "address": "mac-server.example"
+  },
+  "windows-pc": {
+    "name": "windows-pc",
+    "ssh": "operator@windows-pc.example",
+    "address": "windows-pc.example",
+    "client_path": "C:\\Users\\operator\\Desktop\\deskmelt.exe"
+  },
+  "windows-vm": {
+    "name": "windows-vm",
+    "ssh": "operator@windows-vm.example",
+    "address": "windows-vm.example",
+    "client_path": "C:\\Users\\operator\\Desktop\\deskmelt.exe"
+  },
+  "local-mac": {
+    "name": "local-mac"
+  },
+  "android-tablet": {
+    "name": "android-tablet",
+    "adb_serial": "TABLET_SERIAL"
+  },
+  "android-handheld": {
+    "name": "android-handheld",
+    "adb_serial": "HANDHELD_SERIAL"
+  },
+  "comet": {
+    "ssh": "operator@comet.example"
+  },
+  "ipad": {
+    "name": "ipad",
+    "devicectl": "IPAD_UDID"
+  }
+}

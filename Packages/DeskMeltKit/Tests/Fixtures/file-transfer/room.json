@@ -1,0 +1,16 @@
+{
+  "about": "G-84 (2026-12-07), P-transfer-room: whether a receiver takes an offer of `bytes` when the volume of its staging folder has `free` bytes available (null: the free space could not be read). It keeps `marginBytes` free beyond the offer; an offer whose size plus the margin does not fit in 64 bits has no room; an unknown free space takes the offer. Byte counts are decimal strings because JSON numbers cannot hold every 64-bit value. Read by the Swift tests TransferRoomFixtureTests (DMFileTransferTests) and the Rust tests of dm-core tests/transfer_room.rs. A hand-written specification.",
+  "marginBytes": "67108864",
+  "cases": [
+    { "name": "nothing to receive, one byte above the margin", "bytes": "0", "free": "67108865", "hasRoom": true },
+    { "name": "nothing to receive, exactly the margin", "bytes": "0", "free": "67108864", "hasRoom": false },
+    { "name": "offer plus margin is exactly what is free", "bytes": "100", "free": "67108964", "hasRoom": false },
+    { "name": "one byte more than offer plus margin", "bytes": "100", "free": "67108965", "hasRoom": true },
+    { "name": "1 GiB offer, 512 MiB free", "bytes": "1073741824", "free": "536870912", "hasRoom": false },
+    { "name": "1 GiB offer, 2 GiB free", "bytes": "1073741824", "free": "2147483648", "hasRoom": true },
+    { "name": "the largest size: the addition overflows", "bytes": "18446744073709551615", "free": "18446744073709551615", "hasRoom": false },
+    { "name": "the largest size that does not overflow, one byte short of all", "bytes": "18446744073642442750", "free": "18446744073709551615", "hasRoom": true },
+    { "name": "unknown free space takes an ordinary offer", "bytes": "1099511627776", "free": null, "hasRoom": true },
+    { "name": "unknown free space takes even the largest offer", "bytes": "18446744073709551615", "free": null, "hasRoom": true }
+  ]
+}

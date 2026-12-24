@@ -1,0 +1,10 @@
+{
+  "requestLogs" : {
+    "query" : {
+      "contains" : "error",
+      "maxLines" : 100,
+      "sinceSeconds" : 60.5
+    },
+    "requestID" : 21
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "windowOpenedByInput" : {
+    "window" : {
+      "appName" : "Finder",
+      "bundleID" : "com.apple.finder",
+      "frame" : [
+        [
+          201,
+          221
+        ],
+        [
+          1241,
+          732
+        ]
+      ],
+      "processID" : 1235,
+      "title" : "nihondo",
+      "windowID" : 8924
+    }
+  }
+}

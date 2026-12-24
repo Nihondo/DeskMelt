@@ -1,0 +1,19 @@
+{
+  "helloAck" : {
+    "_0" : {
+      "defaultEncoding" : {
+        "codec" : "hevc",
+        "lowLatency" : false,
+        "maxFrameRate" : 30,
+        "scale" : "native"
+      },
+      "protocolVersion" : 29,
+      "serverID" : "6F9619FF-8B86-D011-B42D-00C04FC964FF",
+      "serverName" : "iMac",
+      "supportedCodecs" : [
+        "hevc",
+        "h264"
+      ]
+    }
+  }
+}

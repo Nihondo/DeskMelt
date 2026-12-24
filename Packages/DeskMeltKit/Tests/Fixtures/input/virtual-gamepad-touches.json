@@ -1,0 +1,1558 @@
+{
+  "about" : "P-virtual-gamepad-touches, written by Swift VirtualGamepadTouchesFixtureTests (DM_UPDATE_FIXTURES=1), read by Rust dm-client-core\/tests\/virtual_gamepad_touches.rs. Each step's state is what the group presses after it, in gamepad-merge.json's units; times are in seconds, and a cancelled touch ends with no time.",
+  "cases" : [
+    {
+      "group" : "left",
+      "name" : "the stick follows its finger and stays in the circle",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            254,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0.4117647111415863,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            450,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              1,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            226,
+            98
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              1
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            192.40000000000001,
+            187.59999999999999
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              -0.58109879493713379,
+              -0.58109879493713379
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.5
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "the stick and a button together",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            114.80000000000001
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0.64705884456634521
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            37.5,
+            20
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0.64705884456634521
+            ],
+            "leftTrigger" : 1,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0.64705884456634521
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "a second finger on an owned stick presses nothing",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            265.19999999999999,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0.64705884456634521,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            186.80000000000001,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0.64705884456634521,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "moved",
+          "point" : [
+            170,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0.64705884456634521,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        },
+        {
+          "id" : 2,
+          "op" : "moved",
+          "point" : [
+            282,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        },
+        {
+          "id" : 2,
+          "op" : "moved",
+          "point" : [
+            80,
+            66
+          ],
+          "state" : {
+            "buttons" : 2048,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.5
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.59999999999999998
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "name" : "a button finger that slides onto the stick lets go",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            202,
+            181.19999999999999
+          ],
+          "state" : {
+            "buttons" : 1,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            56,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            112,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "the D-pad presses around as the finger slides",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            80,
+            66
+          ],
+          "state" : {
+            "buttons" : 2048,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            144,
+            130
+          ],
+          "state" : {
+            "buttons" : 16384,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            128,
+            178
+          ],
+          "state" : {
+            "buttons" : 20480,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            80,
+            130
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "name" : "reset lets go of everything",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            56,
+            204.40000000000001
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              -0.88235294818878174
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            202,
+            181.19999999999999
+          ],
+          "state" : {
+            "buttons" : 1,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              -0.88235294818878174
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "op" : "reset",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          }
+        },
+        {
+          "id" : 1,
+          "op" : "moved",
+          "point" : [
+            56,
+            98
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              1
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "name" : "a finger first seen moving counts as coming down",
+      "steps" : [
+        {
+          "id" : 5,
+          "op" : "moved",
+          "point" : [
+            202,
+            181.19999999999999
+          ],
+          "state" : {
+            "buttons" : 1,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 5,
+          "op" : "moved",
+          "point" : [
+            28,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 5,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 6,
+          "op" : "moved",
+          "point" : [
+            56,
+            182
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              -0.4117647111415863
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "the stick is let go when its finger comes down again elsewhere",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            282,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              1,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            37.5,
+            20
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 1,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "a double tap holds the stick button until the finger lifts",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            254,
+            154
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0.4117647111415863,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.25
+        },
+        {
+          "id" : 2,
+          "op" : "moved",
+          "point" : [
+            282,
+            154
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              1,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.34999999999999998
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.59999999999999998
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "a slow second tap does not press the stick button",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.5
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "a long first touch is not a tap",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.5
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "the touch that holds the stick button is not a tap",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.25
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        },
+        {
+          "id" : 3,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "a cancelled touch is not a tap",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "cancelled",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          }
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "name" : "a double tap on the right stick presses R3",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            56,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            56,
+            98
+          ],
+          "state" : {
+            "buttons" : 1024,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              1
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "the L3 button and a double tap press one L3",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            74
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.050000000000000003
+        },
+        {
+          "id" : 2,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "id" : 3,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 512,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.29999999999999999
+        },
+        {
+          "id" : 3,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.40000000000000002
+        }
+      ],
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "name" : "reset forgets the tap",
+      "steps" : [
+        {
+          "id" : 1,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0
+        },
+        {
+          "id" : 1,
+          "op" : "ended",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.10000000000000001
+        },
+        {
+          "op" : "reset",
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          }
+        },
+        {
+          "id" : 2,
+          "op" : "began",
+          "point" : [
+            226,
+            154
+          ],
+          "state" : {
+            "buttons" : 0,
+            "leftStick" : [
+              0,
+              0
+            ],
+            "leftTrigger" : 0,
+            "rightStick" : [
+              0,
+              0
+            ],
+            "rightTrigger" : 0
+          },
+          "time" : 0.20000000000000001
+        }
+      ],
+      "unit" : 160
+    }
+  ],
+  "stickDoubleTapInterval" : 0.29999999999999999,
+  "stickTapDuration" : 0.25
+}

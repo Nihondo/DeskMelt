@@ -1,0 +1,2 @@
+"NSLocalNetworkUsageDescription" = "DeskMelt Serverがネットワーク上のDeskMeltクライアントから接続を受け付けます。";
+"NSAudioCaptureUsageDescription" = "すべての音声を共有するときに、DeskMelt ServerがこのMacの音声をDeskMeltクライアントに送信します。";

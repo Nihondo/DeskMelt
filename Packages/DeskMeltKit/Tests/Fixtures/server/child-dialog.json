@@ -1,0 +1,147 @@
+{
+  "comment": "P-child-dialog: the part of the child dialog rule both servers share (Mac WindowCatalog.childWindow, Windows server stream.rs is_dialog_outside / is_dialog_candidate_summary): a window of at least 100 x 60 points that reaches outside its owner by more than 2. Rects are [x, y, width, height] with y growing downwards. Layer, subrole and minimize button (Mac), extended styles and window classes (Windows) are the OS's own and not here. Windows compares the frames in pixels, so its 2 is pixels, not points.",
+  "size": [
+    {
+      "size": [
+        100,
+        60
+      ],
+      "large": true
+    },
+    {
+      "size": [
+        99.5,
+        60
+      ],
+      "large": false
+    },
+    {
+      "size": [
+        100,
+        59
+      ],
+      "large": false
+    },
+    {
+      "size": [
+        480,
+        320
+      ],
+      "large": true
+    }
+  ],
+  "outside": [
+    {
+      "child": [
+        100,
+        100,
+        400,
+        300
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": false,
+      "name": "well inside"
+    },
+    {
+      "child": [
+        -2,
+        -2,
+        804,
+        604
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": false,
+      "name": "exactly 2 beyond every edge is still inside"
+    },
+    {
+      "child": [
+        -3,
+        100,
+        400,
+        300
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": true,
+      "name": "3 beyond the left edge"
+    },
+    {
+      "child": [
+        500,
+        100,
+        303,
+        300
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": true,
+      "name": "3 beyond the right edge"
+    },
+    {
+      "child": [
+        100,
+        400,
+        400,
+        203
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": true,
+      "name": "3 beyond the bottom edge"
+    },
+    {
+      "child": [
+        900,
+        100,
+        400,
+        300
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": true,
+      "name": "on another part of the screen"
+    },
+    {
+      "child": [
+        -100,
+        -50,
+        1000,
+        700
+      ],
+      "owner": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "outside": true,
+      "name": "larger than the owner"
+    }
+  ]
+}

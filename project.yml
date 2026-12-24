@@ -1,0 +1,379 @@
+name: DeskMelt
+options:
+  developmentLanguage: en
+  knownRegions: [en, ja]
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+# DEVELOPMENT_TEAM comes from Config/Local.xcconfig (git-ignored; see Config/Local.xcconfig.example).
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: 0.9.0
+    CURRENT_PROJECT_VERSION: 2
+  configs:
+    Release:
+      # Strip the linker's debug map before signing the app, including its absolute object-file paths.
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: debugging
+packages:
+  DeskMeltKit:
+    path: Packages/DeskMeltKit
+  # Updates of the Mac apps. An exact version: Package.resolved is not committed, and this code installs software.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.0
+targetTemplates:
+  # The Mac apps that update themselves. Each sets its own SUFeedURL; one EdDSA key signs both.
+  SparkleUpdates:
+    postBuildScripts:
+      # Xcode signs the embedded framework but leaves the helpers inside it with Sparkle's ad-hoc signature, which
+      # notarization rejects (only an archive export signs them). This runs before the app's own signature.
+      - name: Sign Sparkle Helpers
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          [ "$CODE_SIGNING_ALLOWED" != "NO" ] && [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] || exit 0
+          framework="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"
+          timestamp=--timestamp=none
+          [ "$CONFIGURATION" != "Release" ] || timestamp=--timestamp
+          for item in Versions/B/XPCServices/Installer.xpc Versions/B/XPCServices/Downloader.xpc \
+                      Versions/B/Autoupdate Versions/B/Updater.app .; do
+            codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --options runtime --preserve-metadata=entitlements \
+              "$timestamp" "$framework/$item"
+          done
+targets:
+  DeskMeltServer:
+    templates: [SparkleUpdates]
+    type: application
+    platform: macOS
+    sources:
+      - Apps/DeskMeltServer
+      - Apps/Shared
+      # The same icon as DeskMelt for now.
+      - path: images/deskmelt.icon
+        buildPhase: resources
+    dependencies:
+      - package: Sparkle
+      - package: DeskMeltKit
+        product: DMLocalization
+      - package: DeskMeltKit
+        product: DMTheme
+      - package: DeskMeltKit
+        product: DMProtocol
+      - package: DeskMeltKit
+        product: DMTransport
+      - package: DeskMeltKit
+        product: DMVideo
+      - package: DeskMeltKit
+        product: DMAudio
+      - package: DeskMeltKit
+        product: DMInput
+      - package: DeskMeltKit
+        product: DMFileTransfer
+      - package: DeskMeltKit
+        product: DMSettingsPictures
+    info:
+      path: Apps/DeskMeltServer/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ja]
+        CFBundleAllowMixedLocalizations: true
+        CFBundleDisplayName: DeskMelt Server
+        LSUIElement: true
+        SUFeedURL: https://products.desireforwealth.com/appcast/deskmelt-server/appcast.xml
+        SUPublicEDKey: z37LGob8ms9mueTaUwYxhvxvBfMNs52QBtHeZJBf7eA=
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        # Never installs without asking: an updated server may refuse clients that are not updated yet.
+        SUAllowsAutomaticUpdates: false
+        NSLocalNetworkUsageDescription: DeskMelt Server accepts connections from DeskMelt clients on your network.
+        NSAudioCaptureUsageDescription: DeskMelt Server sends the sound of this Mac to DeskMelt clients when they ask for all sound.
+    entitlements:
+      path: Apps/DeskMeltServer/DeskMeltServer.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltServer
+        ASSETCATALOG_COMPILER_APPICON_NAME: deskmelt
+    scheme:
+      testTargets: [DeskMeltServerTests]
+  DeskMeltClient:
+    templates: [SparkleUpdates]
+    type: application
+    platform: macOS
+    sources:
+      - Apps/DeskMeltClient
+      - Apps/Shared
+      - Apps/ProxyShared
+      # App icon (Icon Composer); edit it in place.
+      - path: images/deskmelt.icon
+        buildPhase: resources
+    postCompileScripts:
+      # The icon's artwork alone, for the Dock proxies' badge (ProxyIconRenderer). A source entry inside the .icon
+      # wrapper got a wrong path from XcodeGen.
+      - name: Copy Proxy Badge Artwork
+        script: cp -X "${SCRIPT_INPUT_FILE_0}" "${SCRIPT_OUTPUT_FILE_0}"
+        inputFiles: [$(SRCROOT)/images/deskmelt.icon/Assets/deskmelt.png]
+        outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ProxyBadge.png]
+      # The MCP server the MCP settings page registers with AI tools (Contents/Helpers/deskmelt-mcp). It is built by
+      # scripts/build-mcp-mac.sh, which release_app.sh and build-universal.sh run; without DESKMELT_MCP_BINARY (CI, builds
+      # from Xcode) nothing is embedded and the settings page hides itself. It must be signed here, before the app's own
+      # signature seals the bundle; notarization rejects an unsigned or non-hardened helper.
+      - name: Embed MCP Helper
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          [ -n "${DESKMELT_MCP_BINARY:-}" ] || exit 0
+          [ -f "$DESKMELT_MCP_BINARY" ] || { echo "error: DESKMELT_MCP_BINARY does not exist: $DESKMELT_MCP_BINARY" >&2; exit 1; }
+          helpers="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers"
+          mkdir -p "$helpers"
+          cp -f "$DESKMELT_MCP_BINARY" "$helpers/deskmelt-mcp"
+          [ "$CODE_SIGNING_ALLOWED" != "NO" ] || exit 0
+          if [ -z "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
+            [ "$CONFIGURATION" != "Release" ] || { echo "error: no signing identity for the MCP helper" >&2; exit 1; }
+            exit 0
+          fi
+          timestamp=--timestamp=none
+          [ "$CONFIGURATION" != "Release" ] || timestamp=--timestamp
+          codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --options runtime "$timestamp" "$helpers/deskmelt-mcp"
+    dependencies:
+      - package: Sparkle
+      - package: DeskMeltKit
+        product: DMLocalization
+      # Copied once per remote app at run time (ProxyBundleBuilder).
+      - target: DeskMeltProxy
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/Helpers
+      - package: DeskMeltKit
+        product: DMClient
+      - package: DeskMeltKit
+        product: DMClientUI
+      - package: DeskMeltKit
+        product: DMTheme
+      - package: DeskMeltKit
+        product: DMProtocol
+      - package: DeskMeltKit
+        product: DMTransport
+      - package: DeskMeltKit
+        product: DMVideo
+      - package: DeskMeltKit
+        product: DMAudio
+      - package: DeskMeltKit
+        product: DMInput
+      - package: DeskMeltKit
+        product: DMGamepad
+      - package: DeskMeltKit
+        product: DMFileTransfer
+    info:
+      path: Apps/DeskMeltClient/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ja]
+        CFBundleAllowMixedLocalizations: true
+        CFBundleDisplayName: DeskMelt
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dmng.deskmelt.launch
+            CFBundleURLSchemes: [deskmelt]
+        SUFeedURL: https://products.desireforwealth.com/appcast/deskmelt/appcast.xml
+        SUPublicEDKey: z37LGob8ms9mueTaUwYxhvxvBfMNs52QBtHeZJBf7eA=
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        # Never installs without asking: an updated server may refuse clients that are not updated yet.
+        SUAllowsAutomaticUpdates: false
+        NSLocalNetworkUsageDescription: DeskMelt connects to DeskMelt servers on your network.
+    entitlements:
+      path: Apps/DeskMeltClient/DeskMeltClient.entitlements
+      properties: {}
+    settings:
+      base:
+        # The app is called DeskMelt (menu bar, Finder, Dock). The bundle ID keeps its old name so that permissions,
+        # keychain items and settings carry over.
+        PRODUCT_NAME: DeskMelt
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltClient
+        ASSETCATALOG_COMPILER_APPICON_NAME: deskmelt
+    scheme:
+      testTargets: [DeskMeltClientTests]
+  DeskMeltServerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/DeskMeltServerTests
+      - path: Apps/DeskMeltServer
+        excludes: [Info.plist, DeskMeltServer.entitlements, en.lproj, ja.lproj]
+      - Apps/Shared
+    dependencies:
+      - package: Sparkle
+      - package: DeskMeltKit
+        product: DMLocalization
+      - package: DeskMeltKit
+        product: DMTheme
+      - package: DeskMeltKit
+        product: DMProtocol
+      - package: DeskMeltKit
+        product: DMTransport
+      - package: DeskMeltKit
+        product: DMVideo
+      - package: DeskMeltKit
+        product: DMAudio
+      - package: DeskMeltKit
+        product: DMInput
+      - package: DeskMeltKit
+        product: DMFileTransfer
+      - package: DeskMeltKit
+        product: DMSettingsPictures
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltServerTests
+  DeskMeltClientTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/DeskMeltClientTests
+      - Apps/DeskMeltProxy/ProxyMenuBar.swift
+      - path: Apps/DeskMeltClient
+        excludes: [Info.plist, DeskMeltClient.entitlements, en.lproj, ja.lproj]
+      - Apps/Shared
+      - Apps/ProxyShared
+    dependencies:
+      - package: Sparkle
+      - package: DeskMeltKit
+        product: DMLocalization
+      - package: DeskMeltKit
+        product: DMClient
+      - package: DeskMeltKit
+        product: DMClientUI
+      - package: DeskMeltKit
+        product: DMTheme
+      - package: DeskMeltKit
+        product: DMProtocol
+      - package: DeskMeltKit
+        product: DMTransport
+      - package: DeskMeltKit
+        product: DMVideo
+      - package: DeskMeltKit
+        product: DMAudio
+      - package: DeskMeltKit
+        product: DMInput
+      - package: DeskMeltKit
+        product: DMGamepad
+      - package: DeskMeltKit
+        product: DMFileTransfer
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltClientTests
+  # iPad and iPhone client (Phase 7): remote windows take turns on one stage.
+  DeskMeltiOS:
+    type: application
+    platform: iOS
+    sources:
+      - Apps/DeskMeltiOS
+      - path: images/deskmelt.icon
+        buildPhase: resources
+    dependencies:
+      - package: DeskMeltKit
+        product: DMLocalization
+      - package: DeskMeltKit
+        product: DMClient
+      - package: DeskMeltKit
+        product: DMClientUI
+      - package: DeskMeltKit
+        product: DMSettingsPictures
+      - package: DeskMeltKit
+        product: DMTheme
+      - package: DeskMeltKit
+        product: DMProtocol
+      - package: DeskMeltKit
+        product: DMTransport
+      - package: DeskMeltKit
+        product: DMVideo
+      - package: DeskMeltKit
+        product: DMAudio
+      - package: DeskMeltKit
+        product: DMInput
+      - package: DeskMeltKit
+        product: DMGamepad
+      - package: DeskMeltKit
+        product: DMFileTransfer
+    info:
+      path: Apps/DeskMeltiOS/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ja]
+        CFBundleAllowMixedLocalizations: true
+        CFBundleDisplayName: DeskMelt
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dmng.deskmelt.pair
+            CFBundleURLSchemes: [deskmelt]
+        NSLocalNetworkUsageDescription: DeskMelt connects to DeskMelt servers on your network.
+        NSCameraUsageDescription: DeskMelt reads the QR code of a DeskMelt server to add it.
+        UILaunchScreen: {}
+        # Trackpad and mouse clicks arrive as pointer touches, not as simulated finger touches.
+        UIApplicationSupportsIndirectInputEvents: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
+           UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    settings:
+      base:
+        PRODUCT_NAME: DeskMelt
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltiOS
+        ASSETCATALOG_COMPILER_APPICON_NAME: deskmelt
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # macOS only.
+        ENABLE_HARDENED_RUNTIME: NO
+    scheme:
+      testTargets: [DeskMeltiOSUITests]
+  DeskMeltiOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/DeskMeltiOSUITests]
+    dependencies:
+      - target: DeskMeltiOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltiOSUITests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_HARDENED_RUNTIME: NO
+        GENERATE_INFOPLIST_FILE: YES
+  # Template of the Dock proxies (Phase 10): one ad-hoc signed copy per remote app, made by the client.
+  DeskMeltProxy:
+    type: application
+    platform: macOS
+    sources: [Apps/DeskMeltProxy, Apps/ProxyShared]
+    dependencies:
+      - package: DeskMeltKit
+        product: DMProtocol
+    info:
+      path: Apps/DeskMeltProxy/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: DeskMelt Proxy
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltProxy
+        # Copies are made by bundle name; no asset catalog (the icon is written per copy).
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # Copies are signed ad hoc: a separate debug dylib signed with the team would fail library validation.
+        ENABLE_DEBUG_DYLIB: NO

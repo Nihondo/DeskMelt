@@ -1,0 +1,13 @@
+{
+  "comment": "P-window-close-action: what a window's close button does. requested is the Close Button setting (stopViewing / closeRemote); reachable is false while the window is reconnecting or locked; forced is a close that always means the remote window (Option on the Mac, Alt on Windows, touch and hold on the iPad and Android). DMClient WindowCloseAction.resolve and dm-client-core window_close_action::resolve.",
+  "cases": [
+    { "name": "setting stop viewing", "requested": "stopViewing", "reachable": true, "forced": false, "expected": "stopViewing" },
+    { "name": "setting close remote", "requested": "closeRemote", "reachable": true, "forced": false, "expected": "closeRemote" },
+    { "name": "forced overrides stop viewing", "requested": "stopViewing", "reachable": true, "forced": true, "expected": "closeRemote" },
+    { "name": "forced with close remote", "requested": "closeRemote", "reachable": true, "forced": true, "expected": "closeRemote" },
+    { "name": "unreachable, stop viewing", "requested": "stopViewing", "reachable": false, "forced": false, "expected": "stopViewing" },
+    { "name": "unreachable, close remote", "requested": "closeRemote", "reachable": false, "forced": false, "expected": "stopViewing" },
+    { "name": "unreachable, forced", "requested": "stopViewing", "reachable": false, "forced": true, "expected": "stopViewing" },
+    { "name": "unreachable, forced with close remote", "requested": "closeRemote", "reachable": false, "forced": true, "expected": "stopViewing" }
+  ]
+}

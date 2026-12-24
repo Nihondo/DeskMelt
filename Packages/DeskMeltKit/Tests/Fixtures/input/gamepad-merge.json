@@ -1,0 +1,74 @@
+{
+  "about": "P-gamepad-merge: several pads as one. Read by Swift GamepadMergeFixtureTests and Rust dm-client-core/tests/gamepad_merge.rs. Values are Swift's units (sticks -1...1, up and right positive; triggers 0...1; buttons the GamepadButtons / dm_protocol::gamepad::buttons bits); Rust turns a stick value v into round(v * 32767) and a trigger into round(v * 65535). A missing field is 0. Each source is already dead-zoned: the merge does not filter.",
+  "cases": [
+    {
+      "name": "no source is the neutral pad",
+      "sources": [],
+      "expected": {}
+    },
+    {
+      "name": "one source is itself",
+      "sources": [
+        { "buttons": 129, "leftTrigger": 0.25, "leftStick": [0.5, -0.75], "rightStick": [-1, 1] }
+      ],
+      "expected": { "buttons": 129, "leftTrigger": 0.25, "leftStick": [0.5, -0.75], "rightStick": [-1, 1] }
+    },
+    {
+      "name": "buttons are a union",
+      "sources": [
+        { "buttons": 3 },
+        { "buttons": 2176 }
+      ],
+      "expected": { "buttons": 2179 }
+    },
+    {
+      "name": "each trigger takes the farthest pull",
+      "sources": [
+        { "leftTrigger": 0.25, "rightTrigger": 0.75 },
+        { "leftTrigger": 0.5 }
+      ],
+      "expected": { "leftTrigger": 0.5, "rightTrigger": 0.75 }
+    },
+    {
+      "name": "each stick axis takes the larger size by itself",
+      "sources": [
+        { "leftStick": [0.5, -0.25], "rightStick": [0, 1] },
+        { "leftStick": [-0.75, 0.125], "rightStick": [0.25, -0.5] }
+      ],
+      "expected": { "leftStick": [-0.75, -0.25], "rightStick": [0.25, 1] }
+    },
+    {
+      "name": "a tie keeps the first source",
+      "sources": [
+        { "leftStick": [0.5, -0.25] },
+        { "leftStick": [-0.5, 0.25] }
+      ],
+      "expected": { "leftStick": [0.5, -0.25] }
+    },
+    {
+      "name": "a tie keeps the first source, the other way round",
+      "sources": [
+        { "leftStick": [-0.5, 0.25] },
+        { "leftStick": [0.5, -0.25] }
+      ],
+      "expected": { "leftStick": [-0.5, 0.25] }
+    },
+    {
+      "name": "small pushes on two pads are not added up",
+      "sources": [
+        { "leftStick": [0.0625, 0] },
+        { "leftStick": [0, 0.0625] }
+      ],
+      "expected": { "leftStick": [0.0625, 0.0625] }
+    },
+    {
+      "name": "the on-screen pad is one more source",
+      "sources": [
+        { "buttons": 1, "leftStick": [0.25, 0] },
+        { "buttons": 128, "rightTrigger": 1 },
+        { "rightStick": [0, -0.5], "rightTrigger": 0.5 }
+      ],
+      "expected": { "buttons": 129, "rightTrigger": 1, "leftStick": [0.25, 0], "rightStick": [0, -0.5] }
+    }
+  ]
+}

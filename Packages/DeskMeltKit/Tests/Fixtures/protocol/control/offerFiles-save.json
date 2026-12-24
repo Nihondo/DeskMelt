@@ -1,0 +1,25 @@
+{
+  "offerFiles" : {
+    "_0" : {
+      "items" : [
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "file" : {
+
+            }
+          },
+          "relativePath" : "big.bin",
+          "size" : 1099511627776
+        }
+      ],
+      "purpose" : {
+        "save" : {
+
+        }
+      },
+      "totalBytes" : 1099511627776,
+      "transferID" : 8
+    }
+  }
+}

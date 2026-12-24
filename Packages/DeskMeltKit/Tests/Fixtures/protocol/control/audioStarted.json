@@ -1,0 +1,10 @@
+{
+  "audioStarted" : {
+    "_0" : {
+      "channelCount" : 2,
+      "codec" : "opus",
+      "framesPerPacket" : 480,
+      "sampleRate" : 48000
+    }
+  }
+}

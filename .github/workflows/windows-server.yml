@@ -1,0 +1,124 @@
+# Builds the Windows server and client (x86_64-pc-windows-gnu, MinGW-w64, like scripts/build-windows.sh), signs them with
+# SignPath when the repository is set up for it, and makes their installers (scripts/build-windows-installer.sh), which are
+# signed too. It only makes artifacts: attach the installers under their names to the release "v<version>" that also has
+# the Mac apps, since the update feeds of all apps read the repository's latest release. Manual runs only.
+#
+# Signing (W-44) needs, in the repository settings:
+#   variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
+#   secret:    SIGNPATH_API_TOKEN
+# and in the SignPath project the artifact configurations "executables" and "installers" (.signpath/).
+# Without SIGNPATH_ORGANIZATION_ID everything stays unsigned (the artifact is named so).
+name: Windows apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+      - name: Add the Windows target
+        run: rustup target add x86_64-pc-windows-gnu
+      - name: Test (platform-independent parts)
+        working-directory: Apps/DeskMeltRust
+        run: cargo test --locked
+      - name: Build
+        working-directory: Apps/DeskMeltRust
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
+        run: |
+          mkdir -p ../../executables
+          for product in "deskmelt-server-win deskmelt-server" "deskmelt-client-win deskmelt" "deskmelt-mcp deskmelt-mcp"; do
+            read -r package binary <<< "$product"
+            python3 ../../scripts/build-paths.py rust -- cargo build --locked --release --target x86_64-pc-windows-gnu -p "$package" --bin "$binary"
+            python3 ../../scripts/build-paths.py check "target/x86_64-pc-windows-gnu/release/$binary.exe"
+            cp "target/x86_64-pc-windows-gnu/release/$binary.exe" ../../executables/
+          done
+      - name: Upload the executables
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: executables-unsigned
+          path: executables/*.exe
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    if: vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign with SignPath
+        # Pinned to a commit: this action receives SIGNPATH_API_TOKEN. Dependabot (.github/dependabot.yml) proposes updates.
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: executables
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: executables-signed
+          path: signed/*.exe
+          if-no-files-found: error
+
+  installers:
+    needs: [build, sign]
+    # The signing job is skipped when SignPath is not set up; the build must still have succeeded.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.sign.result == 'success' && 'executables-signed' || 'executables-unsigned' }}
+          path: executables
+      - name: Make the installers
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Apps/DeskMeltRust/Cargo.toml | head -n 1)
+          mkdir installers
+          scripts/build-windows-installer.sh server executables "$PWD/installers/DeskMelt-Server-$version-windows-x64-setup.exe"
+          scripts/build-windows-installer.sh client executables "$PWD/installers/DeskMelt-$version-windows-x64-setup.exe"
+      - name: Upload the installers
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-unsigned
+          path: installers/*.exe
+          if-no-files-found: error
+
+  sign-installers:
+    needs: [sign, installers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign with SignPath
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ needs.installers.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-signed
+          path: signed/*.exe
+          if-no-files-found: error

@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/dm-protocol", "crates/dm-core", "crates/dm-client-core", "crates/dm-win", "crates/deskmelt-server-win", "crates/deskmelt-client-win", "crates/deskmelt-mcp", "crates/dm-android"]
+
+[workspace.package]
+version = "0.9.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace.dependencies]
+dm-protocol = { path = "crates/dm-protocol" }
+dm-core = { path = "crates/dm-core" }
+dm-client-core = { path = "crates/dm-client-core" }
+dm-win = { path = "crates/dm-win" }
+base64 = "0.22"
+getrandom = "0.4"
+png = "0.18"
+qrcode = { version = "0.14", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_repr = "0.1"
+unsafe-libopus = "0.2"
+uuid = { version = "1", features = ["v4", "serde"] }

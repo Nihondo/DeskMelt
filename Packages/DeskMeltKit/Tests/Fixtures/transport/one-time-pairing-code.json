@@ -1,0 +1,188 @@
+{
+ "about": "The six-digit code a server shows while its 'Pair with Code' display is open (P-one-time-pairing-code, G-94). Each code passes until issuedAt + lifetime + grace; renewIfDue switches to a new code every lifetime seconds and keeps the previous one for the grace; a code passes once; wrong tries count per display (expired ones do not) and the maxFailures-th locks it; after maxOpen seconds the display closes. fromRandom maps a random u32 to six digits, null meaning draw again. Hand-written. Read by Packages/DeskMeltKit/Tests/DMTransportTests/OneTimePairingCodeFixtureTests.swift and dm-core/tests/one_time_pairing_code.rs. A step is a check (candidate → outcome), a renew (code given if due → renewed), remaining (seconds) or openTooLong.",
+ "limits": {
+  "lifetime": 60,
+  "grace": 10,
+  "maxFailures": 5,
+  "maxOpen": 300
+ },
+ "shortCodes": [
+  { "candidate": "123456", "isShort": true },
+  { "candidate": "123 456", "isShort": true },
+  { "candidate": "123-456", "isShort": true },
+  { "candidate": " 000000 ", "isShort": true },
+  { "candidate": "12345", "isShort": false },
+  { "candidate": "1234567", "isShort": false },
+  { "candidate": "12345a", "isShort": false },
+  { "candidate": "１２３４５６", "isShort": false },
+  { "candidate": "7KQ2-M9XD-4R1F-ZB0C", "isShort": false },
+  { "candidate": "", "isShort": false }
+ ],
+ "fromRandom": [
+  { "value": 0, "code": "000000" },
+  { "value": 42, "code": "000042" },
+  { "value": 1234567, "code": "234567" },
+  { "value": 4293999999, "code": "999999" },
+  { "value": 4294000000, "code": null },
+  { "value": 4294967295, "code": null }
+ ],
+ "scenarios": [
+  {
+   "name": "passes once",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 5, "check": "111 111", "outcome": "accepted" },
+    { "at": 6, "check": "111111", "outcome": "notShown" },
+    { "at": 61, "renew": "222222", "renewed": false },
+    { "at": 62, "check": "222222", "outcome": "notShown" }
+   ]
+  },
+  {
+   "name": "dashes are ignored",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 1, "check": "111-111", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "four wrong tries still let the right code pass",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 1, "check": "000000", "outcome": "wrong" },
+    { "at": 2, "check": "111112", "outcome": "wrong" },
+    { "at": 3, "check": "999999", "outcome": "wrong" },
+    { "at": 4, "check": "123456", "outcome": "wrong" },
+    { "at": 5, "check": "111111", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "the fifth wrong try locks the display",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 1, "check": "000001", "outcome": "wrong" },
+    { "at": 2, "check": "000002", "outcome": "wrong" },
+    { "at": 3, "check": "000003", "outcome": "wrong" },
+    { "at": 4, "check": "000004", "outcome": "wrong" },
+    { "at": 5, "check": "000005", "outcome": "tooManyAttempts" },
+    { "at": 6, "check": "111111", "outcome": "tooManyAttempts" },
+    { "at": 60, "renew": "222222", "renewed": false },
+    { "at": 61, "check": "111111", "outcome": "tooManyAttempts" }
+   ]
+  },
+  {
+   "name": "a code not renewed still passes within the grace",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 69, "check": "111111", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "a code not renewed expires after lifetime and grace",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 70, "check": "111111", "outcome": "expired" },
+    { "at": 71, "check": "111111", "outcome": "expired" }
+   ]
+  },
+  {
+   "name": "renewal is due after the lifetime",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 0, "remaining": 60 },
+    { "at": 59, "renew": "222222", "renewed": false },
+    { "at": 59, "remaining": 1 },
+    { "at": 60, "renew": "222222", "renewed": true },
+    { "at": 60, "remaining": 60 },
+    { "at": 75, "remaining": 45 },
+    { "at": 76, "check": "222222", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "the previous code passes for the grace after a renewal",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 60, "renew": "222222", "renewed": true },
+    { "at": 69, "check": "111111", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "the previous code expires after the grace",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 60, "renew": "222222", "renewed": true },
+    { "at": 70, "check": "111111", "outcome": "expired" },
+    { "at": 71, "check": "222222", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "expired tries are not counted as wrong",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 60, "renew": "222222", "renewed": true },
+    { "at": 80, "check": "111111", "outcome": "expired" },
+    { "at": 81, "check": "111111", "outcome": "expired" },
+    { "at": 82, "check": "111111", "outcome": "expired" },
+    { "at": 83, "check": "111111", "outcome": "expired" },
+    { "at": 84, "check": "111111", "outcome": "expired" },
+    { "at": 85, "check": "111111", "outcome": "expired" },
+    { "at": 86, "check": "222222", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "wrong tries are counted across renewals",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 1, "check": "000001", "outcome": "wrong" },
+    { "at": 2, "check": "000002", "outcome": "wrong" },
+    { "at": 3, "check": "000003", "outcome": "wrong" },
+    { "at": 60, "renew": "222222", "renewed": true },
+    { "at": 61, "check": "000004", "outcome": "wrong" },
+    { "at": 62, "check": "000005", "outcome": "tooManyAttempts" },
+    { "at": 63, "check": "222222", "outcome": "tooManyAttempts" }
+   ]
+  },
+  {
+   "name": "a late renewal keeps the minute boundaries",
+   "code": "111111",
+   "openedAt": 0,
+   "steps": [
+    { "at": 130, "renew": "333333", "renewed": true },
+    { "at": 130, "remaining": 50 },
+    { "at": 131, "check": "111111", "outcome": "expired" },
+    { "at": 132, "check": "333333", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "the display closes after five minutes",
+   "code": "111111",
+   "openedAt": 10,
+   "steps": [
+    { "at": 309, "openTooLong": false },
+    { "at": 300, "renew": "666666", "renewed": true },
+    { "at": 309, "check": "666666", "outcome": "accepted" }
+   ]
+  },
+  {
+   "name": "a code checked after five minutes has expired",
+   "code": "111111",
+   "openedAt": 10,
+   "steps": [
+    { "at": 300, "renew": "666666", "renewed": true },
+    { "at": 310, "openTooLong": true },
+    { "at": 310, "check": "666666", "outcome": "expired" },
+    { "at": 311, "check": "000000", "outcome": "expired" }
+   ]
+  }
+ ]
+}

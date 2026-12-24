@@ -1,0 +1,387 @@
+{
+  "cases" : [
+    {
+      "expected" : [
+        {
+          "label" : "Summary",
+          "severity" : "critical",
+          "text" : "58 fps  120 ms"
+        }
+      ],
+      "kind" : "summary",
+      "stats" : {
+        "framesPerSecond" : 58,
+        "latencyMilliseconds" : 120,
+        "megabitsPerSecond" : 3.5,
+        "pixelHeight" : 1000,
+        "pixelWidth" : 1600
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Summary",
+          "severity" : "warning",
+          "text" : "60 fps  50 ms"
+        }
+      ],
+      "kind" : "summary",
+      "stats" : {
+        "framesPerSecond" : 59.600000000000001,
+        "latencyMilliseconds" : 50,
+        "megabitsPerSecond" : 3.5,
+        "pixelHeight" : 1000,
+        "pixelWidth" : 1600
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Summary",
+          "severity" : "normal",
+          "text" : "60 fps  50 ms"
+        }
+      ],
+      "kind" : "summary",
+      "stats" : {
+        "framesPerSecond" : 60.5,
+        "latencyMilliseconds" : 49.5,
+        "megabitsPerSecond" : 2,
+        "pixelHeight" : 1000,
+        "pixelWidth" : 1600
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Summary",
+          "severity" : "normal",
+          "text" : "30 fps  – ms"
+        }
+      ],
+      "kind" : "summary",
+      "stats" : {
+        "framesPerSecond" : 30,
+        "latencyMilliseconds" : null,
+        "megabitsPerSecond" : 1,
+        "pixelHeight" : 1000,
+        "pixelWidth" : 1600
+      }
+    },
+    {
+      "encoding" : {
+        "codec" : "h264",
+        "lowLatency" : true,
+        "maxFrameRate" : 60,
+        "scale" : "native"
+      },
+      "expected" : [
+        {
+          "label" : "Client",
+          "severity" : "critical",
+          "text" : "H264 LL 1600x1000  58 fps  3.5 Mbps  latency 120 ms  rtt 24 ms"
+        }
+      ],
+      "kind" : "client",
+      "roundTrip" : 24,
+      "stats" : {
+        "framesPerSecond" : 58,
+        "latencyMilliseconds" : 120,
+        "megabitsPerSecond" : 3.5,
+        "pixelHeight" : 1000,
+        "pixelWidth" : 1600
+      }
+    },
+    {
+      "encoding" : {
+        "codec" : "hevc",
+        "lowLatency" : false,
+        "maxFrameRate" : 60,
+        "scale" : "native"
+      },
+      "expected" : [
+        {
+          "label" : "Client",
+          "severity" : "normal",
+          "text" : "HEVC 3116x2798  29 fps  12.2 Mbps  latency 12 ms  rtt –"
+        }
+      ],
+      "kind" : "client",
+      "roundTrip" : null,
+      "stats" : {
+        "framesPerSecond" : 29.399999999999999,
+        "latencyMilliseconds" : 12.5,
+        "megabitsPerSecond" : 12.25,
+        "pixelHeight" : 2798,
+        "pixelWidth" : 3116
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Server",
+          "severity" : "warning",
+          "text" : "@1.5x  captured 58  unchanged 40  skipped 4  sent 54 /s  encode 12.2 ms (max 18.5)  changed 12.5%"
+        },
+        {
+          "label" : "Network",
+          "severity" : "normal",
+          "text" : "target 7.0 Mbps  base rtt 24 ms  queue 3 ms"
+        },
+        {
+          "label" : "Diagnostics",
+          "severity" : "normal",
+          "text" : "dirty 0 in –  frame 3116x2798  source –"
+        }
+      ],
+      "kind" : "server",
+      "serverStats" : {
+        "averageEncodeMilliseconds" : 12.25,
+        "baseRoundTripMilliseconds" : 24.5,
+        "bitRate" : 7000000,
+        "capturedFrames" : 58,
+        "changedArea" : 0.125,
+        "interval" : 1.002,
+        "lastDirtyCount" : 0,
+        "maxEncodeMilliseconds" : 18.5,
+        "pixelHeight" : 2798,
+        "pixelWidth" : 3116,
+        "queueDelayMilliseconds" : 3.25,
+        "scale" : 1.5,
+        "sentFrames" : 54,
+        "skippedFrames" : 4,
+        "streamID" : 3,
+        "unchangedFrames" : 40
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Server",
+          "severity" : "normal",
+          "text" : "@2x  captured 58  unchanged 40  skipped 0  sent 54 /s  encode 12.2 ms (max 18.5)  changed 12.5%"
+        },
+        {
+          "label" : "Network",
+          "severity" : "warning",
+          "text" : "target 7.0 Mbps  base rtt 24 ms  queue 45 ms"
+        },
+        {
+          "label" : "Diagnostics",
+          "severity" : "normal",
+          "text" : "dirty 3 in (10,20 300x201)  frame 3116x2798  source (0,0 1558x1399)"
+        }
+      ],
+      "kind" : "server",
+      "serverStats" : {
+        "averageEncodeMilliseconds" : 12.25,
+        "baseRoundTripMilliseconds" : 24.5,
+        "bitRate" : 7000000,
+        "capturedFrames" : 58,
+        "changedArea" : 0.125,
+        "interval" : 1.002,
+        "lastDirtyCount" : 3,
+        "lastDirtyUnion" : [
+          [
+            10,
+            20
+          ],
+          [
+            300.39999999999998,
+            200.59999999999999
+          ]
+        ],
+        "maxEncodeMilliseconds" : 18.5,
+        "pixelHeight" : 2798,
+        "pixelWidth" : 3116,
+        "queueDelayMilliseconds" : 45,
+        "scale" : 2,
+        "sentFrames" : 54,
+        "skippedFrames" : 0,
+        "sourceRect" : [
+          [
+            0,
+            0
+          ],
+          [
+            1558,
+            1399
+          ]
+        ],
+        "streamID" : 3,
+        "unchangedFrames" : 40
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Server",
+          "severity" : "warning",
+          "text" : "@0.75x  captured 116  unchanged 80  skipped 8  sent 108 /s  encode 12.2 ms (max 18.5)  changed 12.5%"
+        },
+        {
+          "label" : "Network",
+          "severity" : "critical",
+          "text" : "target 7.0 Mbps  base rtt 24 ms  queue 150 ms"
+        },
+        {
+          "label" : "Diagnostics",
+          "severity" : "normal",
+          "text" : "dirty 0 in –  frame 3116x2798  source –"
+        }
+      ],
+      "kind" : "server",
+      "serverStats" : {
+        "averageEncodeMilliseconds" : 12.25,
+        "baseRoundTripMilliseconds" : 24.5,
+        "bitRate" : 7000000,
+        "capturedFrames" : 58,
+        "changedArea" : 0.125,
+        "interval" : 0.5,
+        "lastDirtyCount" : 0,
+        "maxEncodeMilliseconds" : 18.5,
+        "pixelHeight" : 2798,
+        "pixelWidth" : 3116,
+        "queueDelayMilliseconds" : 150,
+        "scale" : 0.75,
+        "sentFrames" : 54,
+        "skippedFrames" : 4,
+        "streamID" : 3,
+        "unchangedFrames" : 40
+      }
+    },
+    {
+      "expected" : [
+        {
+          "label" : "Server",
+          "severity" : "warning",
+          "text" : "@1x  captured 58  unchanged 40  skipped 4  sent 54 /s  encode 12.2 ms (max 18.5)  changed 12.5%"
+        },
+        {
+          "label" : "Network",
+          "severity" : "normal",
+          "text" : "target 7.0 Mbps  base rtt –  queue –"
+        },
+        {
+          "label" : "Diagnostics",
+          "severity" : "normal",
+          "text" : "dirty 0 in –  frame 3116x2798  source –"
+        }
+      ],
+      "kind" : "server",
+      "serverStats" : {
+        "averageEncodeMilliseconds" : 12.25,
+        "bitRate" : 7000000,
+        "capturedFrames" : 58,
+        "changedArea" : 0.125,
+        "interval" : 1.002,
+        "lastDirtyCount" : 0,
+        "maxEncodeMilliseconds" : 18.5,
+        "pixelHeight" : 2798,
+        "pixelWidth" : 3116,
+        "scale" : 1,
+        "sentFrames" : 54,
+        "skippedFrames" : 4,
+        "streamID" : 3,
+        "unchangedFrames" : 40
+      }
+    },
+    {
+      "audio" : {
+        "bufferMilliseconds" : 40,
+        "codec" : "opus",
+        "droppedPackets" : 2,
+        "kilobitsPerSecond" : 80,
+        "marginMilliseconds" : 20,
+        "maxArrivalGapMilliseconds" : 95,
+        "maxSendGapMilliseconds" : 41,
+        "networkMilliseconds" : 8,
+        "outputMilliseconds" : 12,
+        "serverMilliseconds" : 70,
+        "underruns" : 1
+      },
+      "expected" : [
+        {
+          "label" : "Audio",
+          "severity" : "normal",
+          "text" : "opus 80 kbps  delay 130 ms (server 70 + network 8 + buffer 40 + output 12)  max gap sent 41 / arrived 95 ms  margin 20 ms  dropped 2  underruns 1"
+        }
+      ],
+      "kind" : "audio",
+      "previous" : null
+    },
+    {
+      "audio" : {
+        "bufferMilliseconds" : 40,
+        "codec" : "pcm16",
+        "droppedPackets" : 2,
+        "kilobitsPerSecond" : 80,
+        "marginMilliseconds" : 20,
+        "maxArrivalGapMilliseconds" : 95,
+        "maxSendGapMilliseconds" : 41,
+        "networkMilliseconds" : null,
+        "outputMilliseconds" : 12,
+        "serverMilliseconds" : 70,
+        "underruns" : 1
+      },
+      "expected" : [
+        {
+          "label" : "Audio",
+          "severity" : "warning",
+          "text" : "pcm16 80 kbps  server 70 ms  buffer 40 ms  output 12 ms  max gap sent 41 / arrived 95 ms  margin 20 ms  dropped 2  underruns 1"
+        }
+      ],
+      "kind" : "audio",
+      "previous" : {
+        "bufferMilliseconds" : 40,
+        "codec" : "opus",
+        "droppedPackets" : 1,
+        "kilobitsPerSecond" : 80,
+        "marginMilliseconds" : 20,
+        "maxArrivalGapMilliseconds" : 95,
+        "maxSendGapMilliseconds" : 41,
+        "networkMilliseconds" : 8,
+        "outputMilliseconds" : 12,
+        "serverMilliseconds" : 70,
+        "underruns" : 1
+      }
+    },
+    {
+      "audio" : {
+        "bufferMilliseconds" : 40,
+        "codec" : "opus",
+        "droppedPackets" : 2,
+        "kilobitsPerSecond" : 80,
+        "marginMilliseconds" : 20,
+        "maxArrivalGapMilliseconds" : 95,
+        "maxSendGapMilliseconds" : 41,
+        "networkMilliseconds" : 8,
+        "outputMilliseconds" : 12,
+        "serverMilliseconds" : 70,
+        "underruns" : 1
+      },
+      "expected" : [
+        {
+          "label" : "Audio",
+          "severity" : "normal",
+          "text" : "opus 80 kbps  delay 130 ms (server 70 + network 8 + buffer 40 + output 12)  max gap sent 41 / arrived 95 ms  margin 20 ms  dropped 2  underruns 1"
+        }
+      ],
+      "kind" : "audio",
+      "previous" : {
+        "bufferMilliseconds" : 40,
+        "codec" : "opus",
+        "droppedPackets" : 2,
+        "kilobitsPerSecond" : 80,
+        "marginMilliseconds" : 20,
+        "maxArrivalGapMilliseconds" : 95,
+        "maxSendGapMilliseconds" : 41,
+        "networkMilliseconds" : 8,
+        "outputMilliseconds" : 12,
+        "serverMilliseconds" : 70,
+        "underruns" : 1
+      }
+    }
+  ],
+  "comment" : "P-overlay: the statistics overlay's lines in English (DMClient OverlayContent, dm-client-core overlay with Language::English). Inputs are written by hand; 'expected' is written by the Swift OverlayFixtureTests with DM_UPDATE_FIXTURES=1 (the Mac client is the reference) and Rust must give the same. serverStats is the wire JSON. The Japanese texts are each side's own catalog (Windows: overlay.rs, Apple: DMLocalization) and are not compared here."
+}

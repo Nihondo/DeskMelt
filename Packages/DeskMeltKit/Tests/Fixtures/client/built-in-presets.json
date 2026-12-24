@@ -1,0 +1,510 @@
+{
+  "gamepadProfiles" : [
+    {
+      "bindings" : {
+        "a" : {
+          "key" : 6,
+          "modifiers" : 0
+        },
+        "b" : {
+          "key" : 7,
+          "modifiers" : 0
+        },
+        "back" : {
+          "key" : 48,
+          "modifiers" : 0
+        },
+        "dpadDown" : {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        "dpadLeft" : {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        "dpadRight" : {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        "dpadUp" : {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        "leftShoulder" : {
+          "modifier" : "shift"
+        },
+        "leftStickDown" : {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        "leftStickLeft" : {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        "leftStickRight" : {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        "leftStickUp" : {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        "leftTrigger" : {
+          "key" : 116,
+          "modifiers" : 0
+        },
+        "rightShoulder" : {
+          "modifier" : "control"
+        },
+        "rightTrigger" : {
+          "key" : 121,
+          "modifiers" : 0
+        },
+        "start" : {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        "x" : {
+          "key" : 8,
+          "modifiers" : 0
+        },
+        "y" : {
+          "key" : 9,
+          "modifiers" : 0
+        }
+      },
+      "id" : "6D9C8A1E-0000-4000-8000-000000000101",
+      "name" : "Arrow Keys and Z\/X"
+    },
+    {
+      "bindings" : {
+        "a" : {
+          "key" : 49,
+          "modifiers" : 0
+        },
+        "b" : {
+          "key" : 8,
+          "modifiers" : 0
+        },
+        "back" : {
+          "key" : 48,
+          "modifiers" : 0
+        },
+        "dpadDown" : {
+          "key" : 20,
+          "modifiers" : 0
+        },
+        "dpadLeft" : {
+          "key" : 21,
+          "modifiers" : 0
+        },
+        "dpadRight" : {
+          "key" : 19,
+          "modifiers" : 0
+        },
+        "dpadUp" : {
+          "key" : 18,
+          "modifiers" : 0
+        },
+        "leftShoulder" : {
+          "key" : 12,
+          "modifiers" : 0
+        },
+        "leftStickButton" : {
+          "modifier" : "shift"
+        },
+        "leftStickDown" : {
+          "key" : 1,
+          "modifiers" : 0
+        },
+        "leftStickLeft" : {
+          "key" : 0,
+          "modifiers" : 0
+        },
+        "leftStickRight" : {
+          "key" : 2,
+          "modifiers" : 0
+        },
+        "leftStickUp" : {
+          "key" : 13,
+          "modifiers" : 0
+        },
+        "leftTrigger" : {
+          "mouse" : "rightClick"
+        },
+        "rightShoulder" : {
+          "key" : 14,
+          "modifiers" : 0
+        },
+        "rightTrigger" : {
+          "mouse" : "leftClick"
+        },
+        "start" : {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        "x" : {
+          "key" : 15,
+          "modifiers" : 0
+        },
+        "y" : {
+          "key" : 3,
+          "modifiers" : 0
+        }
+      },
+      "id" : "6D9C8A1E-0000-4000-8000-000000000102",
+      "name" : "WASD"
+    },
+    {
+      "bindings" : {
+        "a" : {
+          "key" : 36,
+          "modifiers" : 0
+        },
+        "b" : {
+          "mouse" : "rightClick"
+        },
+        "dpadDown" : {
+          "mouse" : "wheelDown"
+        },
+        "dpadLeft" : {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        "dpadRight" : {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        "dpadUp" : {
+          "mouse" : "wheelUp"
+        },
+        "leftShoulder" : {
+          "mouse" : "wheelUp"
+        },
+        "leftStickDown" : {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        "leftStickLeft" : {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        "leftStickRight" : {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        "leftStickUp" : {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        "rightShoulder" : {
+          "modifier" : "control"
+        },
+        "rightTrigger" : {
+          "modifier" : "control"
+        },
+        "start" : {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        "x" : {
+          "key" : 49,
+          "modifiers" : 0
+        },
+        "y" : {
+          "key" : 53,
+          "modifiers" : 0
+        }
+      },
+      "id" : "6D9C8A1E-0000-4000-8000-000000000103",
+      "name" : "Novel Game"
+    }
+  ],
+  "keyPalettePresets" : [
+    {
+      "id" : "6D9C8A1E-0000-4000-8000-000000000001",
+      "keys" : [
+        {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        {
+          "key" : 48,
+          "modifiers" : 0
+        },
+        {
+          "modifier" : "control"
+        },
+        {
+          "modifier" : "option"
+        },
+        {
+          "modifier" : "command"
+        },
+        {
+          "modifier" : "shift"
+        },
+        {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        {
+          "key" : 124,
+          "modifiers" : 0
+        }
+      ],
+      "name" : "Standard"
+    },
+    {
+      "id" : "6D9C8A1E-0000-4000-8000-000000000002",
+      "keys" : [
+        {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        {
+          "key" : 48,
+          "modifiers" : 0
+        },
+        {
+          "modifier" : "control"
+        },
+        {
+          "modifier" : "option"
+        },
+        {
+          "modifier" : "shift"
+        },
+        {
+          "key" : 8,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 2,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 6,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 37,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 15,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 0,
+          "modifiers" : 262144
+        },
+        {
+          "key" : 14,
+          "modifiers" : 262144
+        },
+        {
+          "text" : "|"
+        },
+        {
+          "text" : "~"
+        },
+        {
+          "text" : "\/"
+        },
+        {
+          "text" : "-"
+        },
+        {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        {
+          "key" : 115,
+          "modifiers" : 0
+        },
+        {
+          "key" : 119,
+          "modifiers" : 0
+        },
+        {
+          "key" : 116,
+          "modifiers" : 0
+        },
+        {
+          "key" : 121,
+          "modifiers" : 0
+        }
+      ],
+      "name" : "Terminal"
+    },
+    {
+      "id" : "6D9C8A1E-0000-4000-8000-000000000003",
+      "keys" : [
+        {
+          "key" : 36,
+          "modifiers" : 0
+        },
+        {
+          "key" : 49,
+          "modifiers" : 0
+        },
+        {
+          "modifier" : "control"
+        },
+        {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        {
+          "mouse" : "wheelUp"
+        },
+        {
+          "mouse" : "wheelDown"
+        },
+        {
+          "mouse" : "rightClick"
+        },
+        {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        {
+          "key" : 116,
+          "modifiers" : 0
+        },
+        {
+          "key" : 121,
+          "modifiers" : 0
+        },
+        {
+          "key" : 122,
+          "modifiers" : 0
+        },
+        {
+          "key" : 120,
+          "modifiers" : 0
+        },
+        {
+          "key" : 99,
+          "modifiers" : 0
+        },
+        {
+          "key" : 118,
+          "modifiers" : 0
+        },
+        {
+          "key" : 96,
+          "modifiers" : 0
+        }
+      ],
+      "name" : "Novel Game"
+    },
+    {
+      "id" : "6D9C8A1E-0000-4000-8000-000000000004",
+      "keys" : [
+        {
+          "key" : 53,
+          "modifiers" : 0
+        },
+        {
+          "key" : 48,
+          "modifiers" : 0
+        },
+        {
+          "key" : 48,
+          "modifiers" : 131072
+        },
+        {
+          "key" : 1,
+          "modifiers" : 1048576
+        },
+        {
+          "key" : 3,
+          "modifiers" : 1048576
+        },
+        {
+          "key" : 6,
+          "modifiers" : 1048576
+        },
+        {
+          "key" : 6,
+          "modifiers" : 1179648
+        },
+        {
+          "key" : 44,
+          "modifiers" : 1048576
+        },
+        {
+          "modifier" : "control"
+        },
+        {
+          "modifier" : "option"
+        },
+        {
+          "modifier" : "command"
+        },
+        {
+          "modifier" : "shift"
+        },
+        {
+          "key" : 123,
+          "modifiers" : 0
+        },
+        {
+          "key" : 126,
+          "modifiers" : 0
+        },
+        {
+          "key" : 125,
+          "modifiers" : 0
+        },
+        {
+          "key" : 124,
+          "modifiers" : 0
+        },
+        {
+          "key" : 115,
+          "modifiers" : 0
+        },
+        {
+          "key" : 119,
+          "modifiers" : 0
+        }
+      ],
+      "name" : "Code Editor"
+    }
+  ]
+}

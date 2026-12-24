@@ -1,0 +1,145 @@
+{
+  "description": "P-window-status: the status shown over one remote window. The connection's status (reconnecting, locked, another session) comes first; otherwise a window the server cannot send input to (WindowInfo.isInputBlocked, W-45) shows inputBlocked until the user dismisses it. Run by DMClientTests/WindowStatusRuleTests.swift and dm-client-core/src/window_status.rs.",
+  "cases": [
+    {
+      "name": "no connection status, input reaches, not dismissed",
+      "connection": null,
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "status": null
+    },
+    {
+      "name": "no connection status, input reaches, dismissed",
+      "connection": null,
+      "isInputBlocked": false,
+      "isDismissed": true,
+      "status": null
+    },
+    {
+      "name": "no connection status, input blocked, not dismissed",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "status": "inputBlocked"
+    },
+    {
+      "name": "no connection status, input blocked, dismissed",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "status": null
+    },
+    {
+      "name": "reconnecting, input reaches, not dismissed",
+      "connection": "reconnecting",
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "status": "reconnecting"
+    },
+    {
+      "name": "reconnecting, input reaches, dismissed",
+      "connection": "reconnecting",
+      "isInputBlocked": false,
+      "isDismissed": true,
+      "status": "reconnecting"
+    },
+    {
+      "name": "reconnecting, input blocked, not dismissed",
+      "connection": "reconnecting",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "status": "reconnecting"
+    },
+    {
+      "name": "reconnecting, input blocked, dismissed",
+      "connection": "reconnecting",
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "status": "reconnecting"
+    },
+    {
+      "name": "locked, input reaches, not dismissed",
+      "connection": "locked",
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "status": "locked"
+    },
+    {
+      "name": "locked, input reaches, dismissed",
+      "connection": "locked",
+      "isInputBlocked": false,
+      "isDismissed": true,
+      "status": "locked"
+    },
+    {
+      "name": "locked, input blocked, not dismissed",
+      "connection": "locked",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "status": "locked"
+    },
+    {
+      "name": "locked, input blocked, dismissed",
+      "connection": "locked",
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "status": "locked"
+    },
+    {
+      "name": "lockedAtServer, input reaches, not dismissed",
+      "connection": "lockedAtServer",
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "lockedAtServer, input reaches, dismissed",
+      "connection": "lockedAtServer",
+      "isInputBlocked": false,
+      "isDismissed": true,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "lockedAtServer, input blocked, not dismissed",
+      "connection": "lockedAtServer",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "lockedAtServer, input blocked, dismissed",
+      "connection": "lockedAtServer",
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "sessionInactive, input reaches, not dismissed",
+      "connection": "sessionInactive",
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "sessionInactive, input reaches, dismissed",
+      "connection": "sessionInactive",
+      "isInputBlocked": false,
+      "isDismissed": true,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "sessionInactive, input blocked, not dismissed",
+      "connection": "sessionInactive",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "sessionInactive, input blocked, dismissed",
+      "connection": "sessionInactive",
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "status": "sessionInactive"
+    }
+  ]
+}

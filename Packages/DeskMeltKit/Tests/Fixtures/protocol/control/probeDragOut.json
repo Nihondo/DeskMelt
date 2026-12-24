@@ -1,0 +1,10 @@
+{
+  "probeDragOut" : {
+    "dragID" : 2,
+    "position" : {
+      "x" : 1,
+      "y" : 0.5
+    },
+    "streamID" : 3
+  }
+}

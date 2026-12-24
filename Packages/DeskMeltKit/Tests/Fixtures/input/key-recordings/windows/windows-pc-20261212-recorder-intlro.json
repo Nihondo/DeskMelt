@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "intlro",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 1, modifier mapping Physical): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ？？？",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "detectsJapaneseKeyboard": true,
+  "sentShortcuts": [
+   "appSwitcher",
+   "windowsKey"
+  ],
+  "localInput": false,
+  "acceptsInjected": false
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "94": 2
+  },
+  "sequence": [
+   {
+    "keyCode": 94,
+    "mods": []
+   },
+   {
+    "keyCode": 94,
+    "mods": [
+     "shift"
+    ]
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 226, "scan": 115, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 94, "isDown": true, "isRepeat": false, "modifiers": 0}}]}},
+  {"t": 0.125, "in": {"vk": 226, "scan": 115, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 94, "isDown": false, "isRepeat": false, "modifiers": 0}}]}},
+  {"t": 1.796, "in": {"vk": 160, "scan": 42, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 131074}}]}},
+  {"t": 1.921, "in": {"vk": 226, "scan": 115, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 94, "isDown": true, "isRepeat": false, "modifiers": 131074}}]}},
+  {"t": 2.093, "in": {"vk": 226, "scan": 115, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 94, "isDown": false, "isRepeat": false, "modifiers": 131074}}]}},
+  {"t": 2.187, "in": {"vk": 160, "scan": 42, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 0}}]}}
+ ]
+}

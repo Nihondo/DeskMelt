@@ -1,0 +1,13 @@
+{
+ "comment": "P-mac-close-button: whether a press of a trackpad's cursor or a mouse, at [x, y] points of a Mac server's window or dialog, is on the close button the client draws over macOS's sharing indicator (the window's closeButtonOrigin [x, y], buttons 16 pt wide and 23 pt apart): within 11.5 pt across and 13 pt up and down of the button's centre (origin + 8). A press there follows the Close Button setting instead of clicking the covered button. No origin (a Windows window, the entire screen) has none. iPad RemoteSurface.takeRemoteCloseClick and Android ClientViewModel.isOnCloseButton (I-60 / A-65). DMClient MacCloseButton.contains and dm-client-core mac_close_button::contains.",
+ "cases": [
+  { "name": "the button's centre", "point": [16, 16], "origin": [8, 8], "expected": true },
+  { "name": "the corner of its area", "point": [27.5, 29], "origin": [8, 8], "expected": true },
+  { "name": "the other corner", "point": [4.5, 3], "origin": [8, 8], "expected": true },
+  { "name": "just right of it", "point": [27.6, 16], "origin": [8, 8], "expected": false },
+  { "name": "the minimize button", "point": [39, 16], "origin": [8, 8], "expected": false },
+  { "name": "just below it", "point": [16, 29.1], "origin": [8, 8], "expected": false },
+  { "name": "another origin", "point": [26, 26], "origin": [18, 18], "expected": true },
+  { "name": "no button", "point": [16, 16], "origin": null, "expected": false }
+ ]
+}

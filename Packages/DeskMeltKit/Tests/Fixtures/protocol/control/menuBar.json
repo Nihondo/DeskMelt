@@ -1,0 +1,57 @@
+{
+  "menuBar" : {
+    "menus" : [
+      {
+        "children" : [
+          {
+            "index" : 0,
+            "isChecked" : false,
+            "isEnabled" : true,
+            "isSeparator" : false,
+            "keyEquivalent" : "N",
+            "keyModifiers" : 0,
+            "title" : "新規"
+          },
+          {
+            "index" : 1,
+            "isChecked" : false,
+            "isEnabled" : false,
+            "isSeparator" : true,
+            "keyEquivalent" : "",
+            "keyModifiers" : 0,
+            "title" : ""
+          },
+          {
+            "index" : 2,
+            "isChecked" : false,
+            "isEnabled" : false,
+            "isSeparator" : false,
+            "keyEquivalent" : "S",
+            "keyModifiers" : 3,
+            "title" : "別名で保存…"
+          },
+          {
+            "children" : [
+
+            ],
+            "index" : 3,
+            "isChecked" : false,
+            "isEnabled" : true,
+            "isSeparator" : false,
+            "keyEquivalent" : "",
+            "keyModifiers" : 0,
+            "title" : "最近使った項目"
+          }
+        ],
+        "index" : 2,
+        "isChecked" : false,
+        "isEnabled" : true,
+        "isSeparator" : false,
+        "keyEquivalent" : "",
+        "keyModifiers" : 0,
+        "title" : "ファイル"
+      }
+    ],
+    "streamID" : 3
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "comment": "Presses are wire key codes (kVK). Outcomes: next, identified:<keyboard type>, wrongKey, ignored. Shared by DMInputTests and dm-client-core/src/keyboard_identification.rs.",
+  "cases": [
+    {"name": "the key next to left shift exists: ISO", "presses": [10], "outcomes": ["identified:41"]},
+    {"name": "ANSI: Z, then slash", "presses": [6, 44], "outcomes": ["next", "identified:40"]},
+    {"name": "JIS: Z, then ro", "presses": [6, 94], "outcomes": ["next", "identified:42"]},
+    {"name": "wrong keys are refused at both steps", "presses": [0, 6, 0, 94], "outcomes": ["wrongKey", "next", "wrongKey", "identified:42"]},
+    {"name": "the ISO key at the second step is not the key", "presses": [6, 10, 44], "outcomes": ["next", "wrongKey", "identified:40"]},
+    {"name": "shift keys alone are ignored", "presses": [56, 6, 60, 94], "outcomes": ["ignored", "next", "ignored", "identified:42"]},
+    {"name": "other modifier keys are ignored too", "presses": [55, 58, 59, 57, 63, 6, 44], "outcomes": ["ignored", "ignored", "ignored", "ignored", "ignored", "next", "identified:40"]},
+    {"name": "presses after the result are ignored", "presses": [10, 6, 94], "outcomes": ["identified:41", "ignored", "ignored"]}
+  ]
+}

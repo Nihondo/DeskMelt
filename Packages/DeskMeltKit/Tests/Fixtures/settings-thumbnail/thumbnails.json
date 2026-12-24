@@ -1,0 +1,4060 @@
+{
+  "colors" : {
+    "closeDot" : {
+      "dark" : [
+        0.93000000000000005,
+        0.41999999999999998,
+        0.38
+      ],
+      "light" : [
+        0.93000000000000005,
+        0.41999999999999998,
+        0.38
+      ]
+    },
+    "letterbox" : {
+      "dark" : [
+        0.070000000000000007,
+        0.070000000000000007,
+        0.070000000000000007
+      ],
+      "light" : [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "macBar" : {
+      "dark" : [
+        0.40000000000000002,
+        0.40000000000000002,
+        0.40000000000000002
+      ],
+      "light" : [
+        0.88,
+        0.88,
+        0.88
+      ]
+    },
+    "minimizeDot" : {
+      "dark" : [
+        0.95999999999999996,
+        0.75,
+        0.27000000000000002
+      ],
+      "light" : [
+        0.95999999999999996,
+        0.75,
+        0.27000000000000002
+      ]
+    },
+    "muted" : {
+      "dark" : [
+        0.55000000000000004,
+        0.55000000000000004,
+        0.55000000000000004
+      ],
+      "light" : [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "outline" : {
+      "dark" : [
+        0.59999999999999998,
+        0.59999999999999998,
+        0.59999999999999998
+      ],
+      "light" : [
+        0.55000000000000004,
+        0.55000000000000004,
+        0.55000000000000004
+      ]
+    },
+    "screen" : {
+      "dark" : [
+        0.17000000000000001,
+        0.17000000000000001,
+        0.17000000000000001
+      ],
+      "light" : [
+        0.85999999999999999,
+        0.85999999999999999,
+        0.85999999999999999
+      ]
+    },
+    "serverColor" : {
+      "dark" : [
+        0.20000000000000001,
+        0.71999999999999997,
+        0.40000000000000002
+      ],
+      "light" : [
+        0.20000000000000001,
+        0.71999999999999997,
+        0.40000000000000002
+      ]
+    },
+    "window" : {
+      "dark" : [
+        0.29999999999999999,
+        0.29999999999999999,
+        0.29999999999999999
+      ],
+      "light" : [
+        0.98999999999999999,
+        0.98999999999999999,
+        0.98999999999999999
+      ]
+    },
+    "windowsBar" : {
+      "dark" : [
+        0.23999999999999999,
+        0.23999999999999999,
+        0.23999999999999999
+      ],
+      "light" : [
+        0.94999999999999996,
+        0.94999999999999996,
+        0.94999999999999996
+      ]
+    },
+    "zoomDot" : {
+      "dark" : [
+        0.34999999999999998,
+        0.77000000000000002,
+        0.34000000000000002
+      ],
+      "light" : [
+        0.34999999999999998,
+        0.77000000000000002,
+        0.34000000000000002
+      ]
+    }
+  },
+  "height" : 100,
+  "thumbnails" : {
+    "borderAccent" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 68,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "accent",
+        "strokeWidth" : 3,
+        "width" : 112,
+        "x" : 24,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 111,
+        "x" : 24.5,
+        "y" : 16.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 28,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 34,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 40,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 61.600000000000009,
+        "x" : 30,
+        "y" : 34
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 44.800000000000004,
+        "x" : 30,
+        "y" : 42
+      }
+    ],
+    "borderOff" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 68,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 112,
+        "x" : 24,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 111,
+        "x" : 24.5,
+        "y" : 16.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 28,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 34,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 40,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 61.600000000000009,
+        "x" : 30,
+        "y" : 34
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 44.800000000000004,
+        "x" : 30,
+        "y" : 42
+      }
+    ],
+    "borderServer" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 68,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "serverColor",
+        "strokeWidth" : 3,
+        "width" : 112,
+        "x" : 24,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 111,
+        "x" : 24.5,
+        "y" : 16.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 28,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 34,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 40,
+        "y" : 19.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 61.600000000000009,
+        "x" : 30,
+        "y" : 34
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 44.800000000000004,
+        "x" : 30,
+        "y" : 42
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "serverColor",
+        "height" : 6,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 6,
+        "x" : 119,
+        "y" : 18.5
+      }
+    ],
+    "closeOnRemote" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 60,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 4,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 60,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 88,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "accent",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 10,
+        "x" : 75,
+        "y" : 49
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 44,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 56,
+        "x" : 10,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 44,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 56,
+        "x" : 94,
+        "y" : 28
+      }
+    ],
+    "closeStopViewing" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 60,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 4,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 60,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 88,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "accent",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 10,
+        "x" : 75,
+        "y" : 49
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 44,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 56,
+        "x" : 10,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 44,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 56,
+        "x" : 94,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 55,
+        "x" : 94.5,
+        "y" : 28.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 98,
+        "y" : 31.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 104,
+        "y" : 31.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 110,
+        "y" : 31.5
+      }
+    ],
+    "cornerBottomLeading" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 38,
+        "x" : 16,
+        "y" : 66
+      }
+    ],
+    "cornerBottomTrailing" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 38,
+        "x" : 106,
+        "y" : 66
+      }
+    ],
+    "cornerTopLeading" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 38,
+        "x" : 16,
+        "y" : 16
+      }
+    ],
+    "cornerTopTrailing" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 38,
+        "x" : 106,
+        "y" : 16
+      }
+    ],
+    "edgeScroll" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 84,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 132,
+        "x" : 14,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 131,
+        "x" : 14.5,
+        "y" : 8.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 18,
+        "y" : 11.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 11.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 11.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 72.600000000000009,
+        "x" : 20,
+        "y" : 26
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 52.800000000000004,
+        "x" : 20,
+        "y" : 34
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 12,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 132,
+        "x" : 14,
+        "y" : 78
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 76,
+        "y" : 80
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "accent",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 24,
+        "x" : 68,
+        "y" : 38
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "accent",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 16,
+        "x" : 72,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "accent",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 76,
+        "y" : 54
+      }
+    ],
+    "fadeActiveWindow" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 62,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 100,
+        "x" : 52,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 99,
+        "x" : 52.5,
+        "y" : 30.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 56,
+        "y" : 33.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 62,
+        "y" : 33.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 68,
+        "y" : 33.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 55.000000000000007,
+        "x" : 58,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 40,
+        "x" : 58,
+        "y" : 56
+      }
+    ],
+    "fadeInactiveWindow" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 70,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 100,
+        "x" : 12,
+        "y" : 12
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 99,
+        "x" : 12.5,
+        "y" : 12.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 16,
+        "y" : 15.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 22,
+        "y" : 15.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 28,
+        "y" : 15.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 55.000000000000007,
+        "x" : 18,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 40,
+        "x" : 18,
+        "y" : 38
+      }
+    ],
+    "fadeScreen" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      }
+    ],
+    "qualityHigh" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 96,
+        "x" : 30,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 70,
+        "x" : 30,
+        "y" : 38
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 96,
+        "x" : 30,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 70,
+        "x" : 30,
+        "y" : 58
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 96,
+        "x" : 30,
+        "y" : 68
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 70,
+        "x" : 30,
+        "y" : 78
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 112,
+        "y" : 74
+      }
+    ],
+    "qualityLow" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 30,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 50,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 70,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 90,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 110,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 30,
+        "y" : 47
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 50,
+        "y" : 47
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 70,
+        "y" : 47
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 90,
+        "y" : 47
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 110,
+        "y" : 47
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 30,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 50,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 70,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 90,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 17,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 18,
+        "x" : 110,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 106,
+        "y" : 66
+      }
+    ],
+    "qualityStandard" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 90,
+        "x" : 30,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 62,
+        "x" : 30,
+        "y" : 44
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 90,
+        "x" : 30,
+        "y" : 58
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 62,
+        "x" : 30,
+        "y" : 72
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 10,
+        "x" : 111,
+        "y" : 73
+      }
+    ],
+    "resolutionAutomatic" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 30,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 30,
+        "x" : 30,
+        "y" : 41
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 30,
+        "y" : 52
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 30,
+        "x" : 30,
+        "y" : 63
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 30,
+        "y" : 74
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 84,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 98,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 112,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 126,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 84,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 98,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 112,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 126,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 84,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 98,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 112,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 126,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 56,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 1,
+        "x" : 79.5,
+        "y" : 26
+      }
+    ],
+    "resolutionOneX" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 30,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 44,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 58,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 72,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 86,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 100,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 114,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 30,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 44,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 58,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 72,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 86,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 100,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 114,
+        "y" : 48
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 30,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 44,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 58,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 72,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 86,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "outline",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 100,
+        "y" : 66
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 16,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 114,
+        "y" : 66
+      }
+    ],
+    "resolutionRetina" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 100,
+        "x" : 30,
+        "y" : 30
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 82,
+        "x" : 30,
+        "y" : 41
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 100,
+        "x" : 30,
+        "y" : 52
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 82,
+        "x" : 30,
+        "y" : 63
+      },
+      {
+        "cornerRadius" : 1,
+        "fill" : "muted",
+        "height" : 2,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 100,
+        "x" : 30,
+        "y" : 74
+      }
+    ],
+    "scopeAlways" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 4,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 5,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 36,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 14,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 47,
+        "x" : 14.5,
+        "y" : 24.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 18,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 34,
+        "y" : 42
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 88,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 89,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "window",
+        "height" : 59,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 64,
+        "x" : 90,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 118,
+        "y" : 44
+      }
+    ],
+    "scopeEntireScreen" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 4,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 5,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 36,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 14,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 47,
+        "x" : 14.5,
+        "y" : 24.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 18,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 34,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 88,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 89,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "window",
+        "height" : 59,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 64,
+        "x" : 90,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 118,
+        "y" : 44
+      }
+    ],
+    "scopeLocal" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 4,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 5,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 36,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 48,
+        "x" : 14,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 47,
+        "x" : 14.5,
+        "y" : 24.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 18,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 27.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 34,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 72,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 88,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 66,
+        "x" : 89,
+        "y" : 77
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "window",
+        "height" : 59,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 64,
+        "x" : 90,
+        "y" : 16
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 118,
+        "y" : 77
+      }
+    ],
+    "sendAsController" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 24,
+        "fill" : "window",
+        "height" : 56,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 116,
+        "x" : 22,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 9,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 42,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 26,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 9,
+        "x" : 50.5,
+        "y" : 37.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 11,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 11,
+        "x" : 106.5,
+        "y" : 34.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 11,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 11,
+        "x" : 119.5,
+        "y" : 46.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 11,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 11,
+        "x" : 106.5,
+        "y" : 58.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 11,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 11,
+        "x" : 93.5,
+        "y" : 46.5
+      }
+    ],
+    "sendAsKeys" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 52,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 30,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 52,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 74,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 108,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 20,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 130,
+        "y" : 46
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 12,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 98,
+        "x" : 52,
+        "y" : 72
+      }
+    ],
+    "soundEntireMachine" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 62,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 59,
+        "y" : 11
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 138,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 135,
+        "y" : 11
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 54
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 62,
+        "y" : 60
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 59,
+        "y" : 57
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 54
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 138,
+        "y" : 60
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 135,
+        "y" : 57
+      }
+    ],
+    "soundOff" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 54
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 54
+      }
+    ],
+    "soundViewedApps" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 62,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 59,
+        "y" : 11
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 38,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 8
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 138,
+        "y" : 14
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 14,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 1,
+        "width" : 14,
+        "x" : 135,
+        "y" : 11
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 8,
+        "y" : 54
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 38,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 68,
+        "x" : 84,
+        "y" : 54
+      }
+    ],
+    "statisticsCompact" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 36,
+        "x" : 16,
+        "y" : 74
+      }
+    ],
+    "statisticsDetailed" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 140,
+        "x" : 10,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 34,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 56,
+        "x" : 16,
+        "y" : 50
+      }
+    ],
+    "tailscaleOtherUsers" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 5,
+        "fill" : "window",
+        "height" : 56,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 36,
+        "x" : 62,
+        "y" : 22
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 70,
+        "y" : 78
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 28.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 41
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 49.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 62
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 70.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "serverColor",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 120,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "serverColor",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 98,
+        "y" : 32.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "serverColor",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 120,
+        "y" : 56
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "serverColor",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 98,
+        "y" : 64.5
+      }
+    ],
+    "tailscaleOwnDevices" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 5,
+        "fill" : "window",
+        "height" : 56,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 36,
+        "x" : 62,
+        "y" : 22
+      },
+      {
+        "cornerRadius" : 2,
+        "fill" : "muted",
+        "height" : 5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 20,
+        "x" : 70,
+        "y" : 78
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 20
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 28.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 41
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 49.5
+      },
+      {
+        "cornerRadius" : 3,
+        "fill" : "accent",
+        "height" : 18,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 14,
+        "y" : 62
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 1.5,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 22,
+        "x" : 40,
+        "y" : 70.5
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 18,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 120,
+        "y" : 24
+      },
+      {
+        "cornerRadius" : 3,
+        "height" : 18,
+        "isDashed" : true,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 1,
+        "width" : 26,
+        "x" : 120,
+        "y" : 56
+      }
+    ],
+    "titleBarMacAbove" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 70,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 15
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 15.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 18.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 18.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 18.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "windowsBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 26
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 1,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 5,
+        "x" : 110,
+        "y" : 31
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 0.80000000000000004,
+        "width" : 4,
+        "x" : 120,
+        "y" : 29
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 130,
+        "y" : 29
+      }
+    ],
+    "titleBarWindowsOnly" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 70,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 15
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "windowsBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 119,
+        "x" : 20.5,
+        "y" : 15.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 1,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 5,
+        "x" : 110,
+        "y" : 20.5
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "muted",
+        "strokeWidth" : 0.80000000000000004,
+        "width" : 4,
+        "x" : 120,
+        "y" : 18.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 130,
+        "y" : 18.5
+      }
+    ],
+    "touchDirect" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 80,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 132,
+        "x" : 14,
+        "y" : 10
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 131,
+        "x" : 14.5,
+        "y" : 10.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 18,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 24,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 30,
+        "y" : 13.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 72.600000000000009,
+        "x" : 20,
+        "y" : 28
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 52.800000000000004,
+        "x" : 20,
+        "y" : 36
+      },
+      {
+        "cornerRadius" : 0,
+        "height" : 24,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "stroke" : "accent",
+        "strokeWidth" : 2,
+        "width" : 24,
+        "x" : 88,
+        "y" : 44
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 12,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 94,
+        "y" : 50
+      }
+    ],
+    "touchTrackpad" : [
+      {
+        "cornerRadius" : 4,
+        "fill" : "screen",
+        "height" : 56,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 120,
+        "x" : 20,
+        "y" : 4
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "muted",
+        "height" : 8,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 8,
+        "x" : 106,
+        "y" : 26
+      },
+      {
+        "cornerRadius" : 5,
+        "fill" : "window",
+        "height" : 28,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 60,
+        "x" : 50,
+        "y" : 68
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "accent",
+        "height" : 12,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 12,
+        "x" : 74,
+        "y" : 76
+      }
+    ],
+    "windowSizeFit" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "screen",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 90,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 150,
+        "x" : 5,
+        "y" : 5
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 149,
+        "x" : 5.5,
+        "y" : 5.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 9,
+        "y" : 8.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 15,
+        "y" : 8.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 21,
+        "y" : 8.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 82.5,
+        "x" : 11,
+        "y" : 23
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 60,
+        "x" : 11,
+        "y" : 31
+      }
+    ],
+    "windowSizeKeep" : [
+      {
+        "cornerRadius" : 6,
+        "fill" : "letterbox",
+        "height" : 100,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 160,
+        "x" : 0,
+        "y" : 0
+      },
+      {
+        "cornerRadius" : 4,
+        "fill" : "window",
+        "height" : 64,
+        "isDashed" : false,
+        "kind" : "rect",
+        "stroke" : "outline",
+        "strokeWidth" : 1,
+        "width" : 96,
+        "x" : 32,
+        "y" : 18
+      },
+      {
+        "cornerRadius" : 3.5,
+        "fill" : "macBar",
+        "height" : 10,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 95,
+        "x" : 32.5,
+        "y" : 18.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "closeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 36,
+        "y" : 21.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "minimizeDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 42,
+        "y" : 21.5
+      },
+      {
+        "cornerRadius" : 0,
+        "fill" : "zoomDot",
+        "height" : 4,
+        "isDashed" : false,
+        "kind" : "ellipse",
+        "strokeWidth" : 1,
+        "width" : 4,
+        "x" : 48,
+        "y" : 21.5
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 52.800000000000004,
+        "x" : 38,
+        "y" : 36
+      },
+      {
+        "cornerRadius" : 1.5,
+        "fill" : "muted",
+        "height" : 3,
+        "isDashed" : false,
+        "kind" : "rect",
+        "strokeWidth" : 1,
+        "width" : 38.400000000000006,
+        "x" : 38,
+        "y" : 44
+      }
+    ]
+  },
+  "width" : 160
+}

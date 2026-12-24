@@ -1,0 +1,15 @@
+{
+  "pressMenuItem" : {
+    "path" : [
+      {
+        "index" : 2,
+        "title" : "ファイル"
+      },
+      {
+        "index" : 0,
+        "title" : "新規"
+      }
+    ],
+    "streamID" : 3
+  }
+}

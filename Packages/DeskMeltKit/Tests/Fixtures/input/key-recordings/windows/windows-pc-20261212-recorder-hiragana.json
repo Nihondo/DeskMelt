@@ -1,0 +1,45 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "hiragana",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 1, modifier mapping Physical): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed 'ABC -> Japanese'",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "detectsJapaneseKeyboard": true,
+  "sentShortcuts": [
+   "appSwitcher",
+   "windowsKey"
+  ],
+  "localInput": false,
+  "acceptsInjected": false
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "104": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 104,
+    "mods": []
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104,
+   "258": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 240, "scan": 112, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": []}},
+  {"t": 0.0, "in": {"vk": 242, "scan": 112, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 259, "isDown": true, "isRepeat": false, "modifiers": 0}}, {"key": {"keyCode": 259, "isDown": false, "isRepeat": false, "modifiers": 0}}]}}
+ ]
+}

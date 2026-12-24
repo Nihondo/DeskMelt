@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The artifact configuration "executables": what .github/workflows/windows-server.yml submits first. WinSparkle.dll is
+     not DeskMelt's and is not submitted. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="deskmelt-server.exe">
+      <authenticode-sign/>
+    </pe-file>
+    <pe-file path="deskmelt.exe">
+      <authenticode-sign/>
+    </pe-file>
+    <pe-file path="deskmelt-mcp.exe">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

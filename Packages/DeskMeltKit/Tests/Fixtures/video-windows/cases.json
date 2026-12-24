@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "file": "hd520-h264-640x384.frames",
+      "codec": "h264",
+      "width": 640,
+      "height": 384,
+      "frames": 5,
+      "requestedSize": [
+        640,
+        384
+      ],
+      "encoder": "Intel HD Graphics 520 (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "hd520-h264-701x403.frames",
+      "codec": "h264",
+      "width": 700,
+      "height": 404,
+      "frames": 5,
+      "requestedSize": [
+        701,
+        403
+      ],
+      "encoder": "Intel HD Graphics 520 (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "hd520-h264-702x406.frames",
+      "codec": "h264",
+      "width": 702,
+      "height": 406,
+      "frames": 5,
+      "requestedSize": [
+        702,
+        406
+      ],
+      "encoder": "Intel HD Graphics 520 (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "hd520-hevc-640x384.frames",
+      "codec": "hevc",
+      "width": 640,
+      "height": 384,
+      "frames": 5,
+      "requestedSize": [
+        640,
+        384
+      ],
+      "encoder": "Intel HD Graphics 520 (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "hd520-hevc-701x403.frames",
+      "codec": "hevc",
+      "width": 700,
+      "height": 404,
+      "frames": 5,
+      "requestedSize": [
+        701,
+        403
+      ],
+      "encoder": "Intel HD Graphics 520 (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "iris-xe-h264-640x384.frames",
+      "codec": "h264",
+      "width": 640,
+      "height": 384,
+      "frames": 5,
+      "requestedSize": [
+        640,
+        384
+      ],
+      "encoder": "Intel Iris Xe (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "iris-xe-h264-701x403.frames",
+      "codec": "h264",
+      "width": 700,
+      "height": 402,
+      "frames": 5,
+      "requestedSize": [
+        701,
+        403
+      ],
+      "encoder": "Intel Iris Xe (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "iris-xe-hevc-640x384.frames",
+      "codec": "hevc",
+      "width": 640,
+      "height": 384,
+      "frames": 5,
+      "requestedSize": [
+        640,
+        384
+      ],
+      "encoder": "Intel Iris Xe (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    },
+    {
+      "file": "iris-xe-hevc-701x403.frames",
+      "codec": "hevc",
+      "width": 700,
+      "height": 402,
+      "frames": 5,
+      "requestedSize": [
+        701,
+        403
+      ],
+      "encoder": "Intel Iris Xe (Windows server, Media Foundation)",
+      "recorded": "2026-12-13"
+    }
+  ]
+}

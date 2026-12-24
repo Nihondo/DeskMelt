@@ -1,0 +1,23 @@
+{
+  "windowList" : {
+    "_0" : [
+      {
+        "appName" : "TextEdit",
+        "bundleID" : "com.apple.TextEdit",
+        "frame" : [
+          [
+            10,
+            20
+          ],
+          [
+            800,
+            600
+          ]
+        ],
+        "processID" : 123,
+        "title" : "書類",
+        "windowID" : 42
+      }
+    ]
+  }
+}

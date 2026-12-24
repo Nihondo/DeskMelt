@@ -1,0 +1,106 @@
+{
+ "about": "Client settings shared by name (UserDefaults keys on the Mac, iPad and iPhone; settings.json keys of the Rust clients) with the default of each platform (P-settings-schema). 'all' means every platform; otherwise apple (Mac, iPad), iphone, windows (dm-client-core's ClientSettings::default), android (dm-android SettingsStore on a tablet), androidPhone (a phone or handheld). A difference without a reason is a bug. Settings only one platform has (Dock vs taskbar, per-device keyboard identification, the key palette and remap stores) are not listed. Read by Packages/DeskMeltKit/Tests/DMClientTests/SettingsSchemaTests.swift, dm-client-core/src/settings.rs and dm-android/src/settings.rs.",
+ "settings": {
+  "audioMode": {
+   "all": "viewedApps"
+  },
+  "streamPriority": {
+   "all": "smoothness"
+  },
+  "shareClipboard": {
+   "all": true
+  },
+  "transferFiles": {
+   "all": true
+  },
+  "showRemoteNotifications": {
+   "all": true
+  },
+  "showStatistics": {
+   "all": true
+  },
+  "showDiagnostics": {
+   "all": false
+  },
+  "statisticsStyle": {
+   "all": "compact"
+  },
+  "statisticsCorner": {
+   "all": "bottomLeading"
+  },
+  "windowBorder": {
+   "all": "off"
+  },
+  "windowListSortOrder": {
+   "all": "appName"
+  },
+  "appListSortOrder": {
+   "all": "registered"
+  },
+  "windowCardScale": {
+   "all": 1.0
+  },
+  "closeButtonAction": {
+   "all": "stopViewing"
+  },
+  "ghostedWindowOpacity": {
+   "all": 0.4
+  },
+  "keyboardLayout": {
+   "all": "automatic"
+  },
+  "windowShortcutsSentToRemote": {
+   "all": [
+    "inputSource"
+   ]
+  },
+  "displayShortcutsSentToRemote": {
+   "all": [
+    "inputSource"
+   ]
+  },
+  "touchMode": {
+   "all": "oneFingerScroll"
+  },
+  "trackpadEdgeScroll": {
+   "all": true
+  },
+  "longPressDuration": {
+   "all": 0.5
+  },
+  "windowSizeMode": {
+   "apple": "fit",
+   "iphone": "keep",
+   "windows": "fit",
+   "android": "fit",
+   "androidPhone": "keep",
+   "reason": "A phone or handheld (iPhone, Android under 600 dp) keeps the remote size; a computer or tablet fits."
+  },
+  "usesLocalInputMethod": {
+   "apple": false,
+   "iphone": true,
+   "windows": false,
+   "android": false,
+   "androidPhone": true,
+   "reason": "A phone types with the device's own input method from the start (Android phones follow the iPhone, decided 2026-11-30)."
+  },
+  "windowsTitleBar": {
+   "apple": "mac",
+   "windows": "remoteOnly",
+   "android": "remoteOnly",
+   "reason": "Intended (decided 2026-11-30): on Windows a Windows server's own title bar looks like a local window, so the client adds none; the Mac adds its standard title bar. The stored names differ (mac/windowsOnly, standard/remoteOnly) and are kept apart (separate storage). Android does not use it."
+  },
+  "rightCommandIsWindowsKey": {
+   "apple": false,
+   "windows": true,
+   "android": false,
+   "reason": "Intended (decided 2026-11-30): a PC keyboard's right Windows key stays the Windows key on a Windows server; a Mac or tablet keyboard's right command key is left alone. The Windows client has no setting for it."
+  },
+  "showWelcomeOnLaunch": {
+   "all": true
+  },
+  "seenHints": {
+   "all": []
+  }
+ }
+}

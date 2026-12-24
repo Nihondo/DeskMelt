@@ -1,0 +1,175 @@
+{
+ "about": "The capabilities a server lists in its helloAck (P-capabilities): an explicit list in both languages, in the declaration order of ServerCapability, so that a new case is never offered by default. screenUnlock only on the Mac (the Windows secure desktop refuses SendInput), virtualGamepad only on Windows with ViGEmBus (the Mac needs an entitlement only Apple grants), fileDrop and fileDragOut only when file transfer is allowed, the rest always. widgets only on the Mac (Windows 11 has no desktop widgets). hasVirtualGamepad is ignored on the Mac. Read by Packages/DeskMeltKit/Tests/DMProtocolTests/ServerCapabilitiesTests.swift and Apps/DeskMeltRust/crates/dm-core/src/capabilities.rs.",
+ "cases": [
+  {
+   "platform": "macOS",
+   "allowsFileTransfer": true,
+   "hasVirtualGamepad": false,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "screenUnlock",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "fileDrop",
+    "fileDragOut",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity",
+    "widgets"
+   ]
+  },
+  {
+   "platform": "macOS",
+   "allowsFileTransfer": true,
+   "hasVirtualGamepad": true,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "screenUnlock",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "fileDrop",
+    "fileDragOut",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity",
+    "widgets"
+   ]
+  },
+  {
+   "platform": "macOS",
+   "allowsFileTransfer": false,
+   "hasVirtualGamepad": false,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "screenUnlock",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity",
+    "widgets"
+   ]
+  },
+  {
+   "platform": "macOS",
+   "allowsFileTransfer": false,
+   "hasVirtualGamepad": true,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "screenUnlock",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity",
+    "widgets"
+   ]
+  },
+  {
+   "platform": "windows",
+   "allowsFileTransfer": true,
+   "hasVirtualGamepad": false,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "fileDrop",
+    "fileDragOut",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity"
+   ]
+  },
+  {
+   "platform": "windows",
+   "allowsFileTransfer": true,
+   "hasVirtualGamepad": true,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "fileDrop",
+    "fileDragOut",
+    "screenshot",
+    "notifications",
+    "virtualGamepad",
+    "uiElements",
+    "serverLogs",
+    "streamActivity"
+   ]
+  },
+  {
+   "platform": "windows",
+   "allowsFileTransfer": false,
+   "hasVirtualGamepad": false,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "screenshot",
+    "notifications",
+    "uiElements",
+    "serverLogs",
+    "streamActivity"
+   ]
+  },
+  {
+   "platform": "windows",
+   "allowsFileTransfer": false,
+   "hasVirtualGamepad": true,
+   "expected": [
+    "remoteMenus",
+    "appLaunch",
+    "textCaret",
+    "audio",
+    "clipboard",
+    "cursor",
+    "displays",
+    "screenshot",
+    "notifications",
+    "virtualGamepad",
+    "uiElements",
+    "serverLogs",
+    "streamActivity"
+   ]
+  }
+ ]
+}

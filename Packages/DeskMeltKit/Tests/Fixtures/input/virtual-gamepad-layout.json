@@ -1,0 +1,3295 @@
+{
+  "about" : "P-virtual-gamepad, written by Swift VirtualGamepadLayoutFixtureTests (DM_UPDATE_FIXTURES=1), read by Rust dm-client-core\/tests\/virtual_gamepad.rs. Frames are [x, y, width, height] in the group's coordinates; states are in gamepad-merge.json's units.",
+  "gap" : 10,
+  "layouts" : [
+    {
+      "groups" : {
+        "left" : [
+          {
+            "control" : "leftTrigger",
+            "frame" : [
+              0,
+              0,
+              75,
+              40
+            ],
+            "isRound" : false,
+            "label" : "LT"
+          },
+          {
+            "buttons" : 16,
+            "control" : "button",
+            "frame" : [
+              85,
+              0,
+              75,
+              40
+            ],
+            "isRound" : false,
+            "label" : "LB"
+          },
+          {
+            "control" : "dpad",
+            "frame" : [
+              0,
+              50,
+              160,
+              160
+            ],
+            "isRound" : true,
+            "label" : "D-pad"
+          },
+          {
+            "buttons" : 64,
+            "control" : "button",
+            "frame" : [
+              128,
+              50,
+              32,
+              32
+            ],
+            "isRound" : true,
+            "label" : "View"
+          },
+          {
+            "buttons" : 512,
+            "control" : "button",
+            "frame" : [
+              210,
+              58,
+              32,
+              32
+            ],
+            "isRound" : true,
+            "label" : "L3"
+          },
+          {
+            "control" : "leftStick",
+            "frame" : [
+              170,
+              98,
+              112,
+              112
+            ],
+            "isRound" : true,
+            "label" : "Left Stick"
+          }
+        ],
+        "right" : [
+          {
+            "buttons" : 32,
+            "control" : "button",
+            "frame" : [
+              122,
+              0,
+              75,
+              40
+            ],
+            "isRound" : false,
+            "label" : "RB"
+          },
+          {
+            "control" : "rightTrigger",
+            "frame" : [
+              207,
+              0,
+              75,
+              40
+            ],
+            "isRound" : false,
+            "label" : "RT"
+          },
+          {
+            "buttons" : 128,
+            "control" : "button",
+            "frame" : [
+              122,
+              50,
+              32,
+              32
+            ],
+            "isRound" : true,
+            "label" : "Menu"
+          },
+          {
+            "buttons" : 8,
+            "control" : "button",
+            "frame" : [
+              176.40000000000001,
+              53.199999999999996,
+              51.200000000000003,
+              51.200000000000003
+            ],
+            "isRound" : true,
+            "label" : "Y"
+          },
+          {
+            "buttons" : 4,
+            "control" : "button",
+            "frame" : [
+              125.20000000000002,
+              104.40000000000001,
+              51.200000000000003,
+              51.200000000000003
+            ],
+            "isRound" : true,
+            "label" : "X"
+          },
+          {
+            "buttons" : 2,
+            "control" : "button",
+            "frame" : [
+              227.59999999999999,
+              104.40000000000001,
+              51.200000000000003,
+              51.200000000000003
+            ],
+            "isRound" : true,
+            "label" : "B"
+          },
+          {
+            "buttons" : 1,
+            "control" : "button",
+            "frame" : [
+              176.40000000000001,
+              155.59999999999999,
+              51.200000000000003,
+              51.200000000000003
+            ],
+            "isRound" : true,
+            "label" : "A"
+          },
+          {
+            "buttons" : 1024,
+            "control" : "button",
+            "frame" : [
+              40,
+              58,
+              32,
+              32
+            ],
+            "isRound" : true,
+            "label" : "R3"
+          },
+          {
+            "control" : "rightStick",
+            "frame" : [
+              0,
+              98,
+              112,
+              112
+            ],
+            "isRound" : true,
+            "label" : "Right Stick"
+          }
+        ]
+      },
+      "height" : 210,
+      "unit" : 160,
+      "width" : 282
+    },
+    {
+      "groups" : {
+        "left" : [
+          {
+            "control" : "leftTrigger",
+            "frame" : [
+              0,
+              0,
+              55,
+              40
+            ],
+            "isRound" : false,
+            "label" : "LT"
+          },
+          {
+            "buttons" : 16,
+            "control" : "button",
+            "frame" : [
+              65,
+              0,
+              55,
+              40
+            ],
+            "isRound" : false,
+            "label" : "LB"
+          },
+          {
+            "control" : "dpad",
+            "frame" : [
+              0,
+              50,
+              120,
+              120
+            ],
+            "isRound" : true,
+            "label" : "D-pad"
+          },
+          {
+            "buttons" : 64,
+            "control" : "button",
+            "frame" : [
+              96,
+              50,
+              24,
+              24
+            ],
+            "isRound" : true,
+            "label" : "View"
+          },
+          {
+            "buttons" : 512,
+            "control" : "button",
+            "frame" : [
+              160,
+              56,
+              24,
+              24
+            ],
+            "isRound" : true,
+            "label" : "L3"
+          },
+          {
+            "control" : "leftStick",
+            "frame" : [
+              130,
+              86,
+              84,
+              84
+            ],
+            "isRound" : true,
+            "label" : "Left Stick"
+          }
+        ],
+        "right" : [
+          {
+            "buttons" : 32,
+            "control" : "button",
+            "frame" : [
+              94,
+              0,
+              55,
+              40
+            ],
+            "isRound" : false,
+            "label" : "RB"
+          },
+          {
+            "control" : "rightTrigger",
+            "frame" : [
+              159,
+              0,
+              55,
+              40
+            ],
+            "isRound" : false,
+            "label" : "RT"
+          },
+          {
+            "buttons" : 128,
+            "control" : "button",
+            "frame" : [
+              94,
+              50,
+              24,
+              24
+            ],
+            "isRound" : true,
+            "label" : "Menu"
+          },
+          {
+            "buttons" : 8,
+            "control" : "button",
+            "frame" : [
+              134.80000000000001,
+              52.399999999999991,
+              38.399999999999999,
+              38.399999999999999
+            ],
+            "isRound" : true,
+            "label" : "Y"
+          },
+          {
+            "buttons" : 4,
+            "control" : "button",
+            "frame" : [
+              96.399999999999991,
+              90.799999999999997,
+              38.399999999999999,
+              38.399999999999999
+            ],
+            "isRound" : true,
+            "label" : "X"
+          },
+          {
+            "buttons" : 2,
+            "control" : "button",
+            "frame" : [
+              173.19999999999999,
+              90.799999999999997,
+              38.399999999999999,
+              38.399999999999999
+            ],
+            "isRound" : true,
+            "label" : "B"
+          },
+          {
+            "buttons" : 1,
+            "control" : "button",
+            "frame" : [
+              134.80000000000001,
+              129.19999999999999,
+              38.399999999999999,
+              38.399999999999999
+            ],
+            "isRound" : true,
+            "label" : "A"
+          },
+          {
+            "buttons" : 1024,
+            "control" : "button",
+            "frame" : [
+              30,
+              56,
+              24,
+              24
+            ],
+            "isRound" : true,
+            "label" : "R3"
+          },
+          {
+            "control" : "rightStick",
+            "frame" : [
+              0,
+              86,
+              84,
+              84
+            ],
+            "isRound" : true,
+            "label" : "Right Stick"
+          }
+        ]
+      },
+      "height" : 170,
+      "unit" : 120,
+      "width" : 214
+    }
+  ],
+  "presses" : [
+    {
+      "group" : "left",
+      "point" : [
+        37.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 1,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        122.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 16,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        80,
+        130
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        144,
+        66
+      ],
+      "state" : {
+        "buttons" : 64,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        226,
+        74
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        226,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        210,
+        58
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        242,
+        90
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        209,
+        74
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        171,
+        99
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        281,
+        209
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        168,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        284,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        226,
+        97
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        -1,
+        10
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        10,
+        211
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        283,
+        50
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        80,
+        66
+      ],
+      "state" : {
+        "buttons" : 2048,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        144,
+        130
+      ],
+      "state" : {
+        "buttons" : 16384,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        80,
+        194
+      ],
+      "state" : {
+        "buttons" : 4096,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        16,
+        130
+      ],
+      "state" : {
+        "buttons" : 8192,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        128,
+        82
+      ],
+      "state" : {
+        "buttons" : 64,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        32,
+        178
+      ],
+      "state" : {
+        "buttons" : 12288,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        88,
+        138
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        112,
+        122
+      ],
+      "state" : {
+        "buttons" : 16384,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        159.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 32,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        244.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 1
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        138,
+        66
+      ],
+      "state" : {
+        "buttons" : 128,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        202,
+        78.799999999999997
+      ],
+      "state" : {
+        "buttons" : 8,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        150.80000000000001,
+        130
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        253.19999999999999,
+        130
+      ],
+      "state" : {
+        "buttons" : 2,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        202,
+        181.19999999999999
+      ],
+      "state" : {
+        "buttons" : 1,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        56,
+        74
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        56,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        40,
+        58
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        72,
+        90
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        39,
+        74
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        1,
+        99
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        111,
+        209
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        -2,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        114,
+        154
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        56,
+        97
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        -1,
+        10
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        10,
+        211
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        283,
+        50
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        202,
+        130
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        226,
+        138
+      ],
+      "state" : {
+        "buttons" : 2,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        170,
+        98
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        278.80000000000001,
+        206.80000000000001
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        125.2,
+        146
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "right",
+      "point" : [
+        117.2,
+        130
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 160
+    },
+    {
+      "group" : "left",
+      "point" : [
+        27.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 1,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        92.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 16,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        60,
+        110
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        108,
+        62
+      ],
+      "state" : {
+        "buttons" : 64,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        172,
+        68
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        172,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        160,
+        56
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        184,
+        80
+      ],
+      "state" : {
+        "buttons" : 512,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        159,
+        68
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        131,
+        87
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        213,
+        169
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        128,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        216,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        172,
+        85
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        -1,
+        10
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        10,
+        171
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        215,
+        50
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        60,
+        62
+      ],
+      "state" : {
+        "buttons" : 2048,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        108,
+        110
+      ],
+      "state" : {
+        "buttons" : 16384,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        60,
+        158
+      ],
+      "state" : {
+        "buttons" : 4096,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        12,
+        110
+      ],
+      "state" : {
+        "buttons" : 8192,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        96,
+        74
+      ],
+      "state" : {
+        "buttons" : 64,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        24,
+        146
+      ],
+      "state" : {
+        "buttons" : 12288,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        66,
+        116
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "left",
+      "point" : [
+        84,
+        104
+      ],
+      "state" : {
+        "buttons" : 16384,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        121.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 32,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        186.5,
+        20
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 1
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        106,
+        62
+      ],
+      "state" : {
+        "buttons" : 128,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        154,
+        71.599999999999994
+      ],
+      "state" : {
+        "buttons" : 8,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        115.59999999999999,
+        110
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        192.39999999999998,
+        110
+      ],
+      "state" : {
+        "buttons" : 2,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        154,
+        148.39999999999998
+      ],
+      "state" : {
+        "buttons" : 1,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        42,
+        68
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        42,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        30,
+        56
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        54,
+        80
+      ],
+      "state" : {
+        "buttons" : 1024,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        29,
+        68
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        1,
+        87
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        83,
+        169
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        -2,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        86,
+        128
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        42,
+        85
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        -1,
+        10
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        10,
+        171
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        215,
+        50
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        154,
+        110
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        172,
+        116
+      ],
+      "state" : {
+        "buttons" : 2,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        130,
+        86
+      ],
+      "state" : {
+        "buttons" : 8,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        211.59999999999999,
+        167.59999999999999
+      ],
+      "state" : {
+        "buttons" : 0,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        96.400000000000006,
+        122
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    },
+    {
+      "group" : "right",
+      "point" : [
+        90.400000000000006,
+        110
+      ],
+      "state" : {
+        "buttons" : 4,
+        "leftStick" : [
+          0,
+          0
+        ],
+        "leftTrigger" : 0,
+        "rightStick" : [
+          0,
+          0
+        ],
+        "rightTrigger" : 0
+      },
+      "unit" : 120
+    }
+  ],
+  "shoulderHeight" : 40,
+  "stickDeadZone" : 0.14999999999999999,
+  "stickScale" : 0.69999999999999996,
+  "stickValues" : [
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        226,
+        154
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        231.59999999999999,
+        154
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        234.40000000000001,
+        154
+      ],
+      "value" : [
+        1.3061447893497304e-16,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        234.96000000000001,
+        154
+      ],
+      "value" : [
+        0.011764706112444401,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        254,
+        154
+      ],
+      "value" : [
+        0.4117647111415863,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        282,
+        154
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        226,
+        98
+      ],
+      "value" : [
+        0,
+        1
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        226,
+        210
+      ],
+      "value" : [
+        0,
+        -1
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        192.40000000000001,
+        120.40000000000001
+      ],
+      "value" : [
+        -0.58109879493713379,
+        0.58109879493713379
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        338,
+        154
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        58,
+        378
+      ],
+      "value" : [
+        -0.60000002384185791,
+        -0.80000001192092896
+      ]
+    },
+    {
+      "frame" : [
+        170,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        242.80000000000001,
+        131.59999999999999
+      ],
+      "value" : [
+        0.24705882370471954,
+        0.32941177487373352
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        56,
+        154
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        61.600000000000001,
+        154
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        64.400000000000006,
+        154
+      ],
+      "value" : [
+        1.3061447893497304e-16,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        64.960000000000008,
+        154
+      ],
+      "value" : [
+        0.011764706112444401,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        84,
+        154
+      ],
+      "value" : [
+        0.4117647111415863,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        112,
+        154
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        56,
+        98
+      ],
+      "value" : [
+        0,
+        1
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        56,
+        210
+      ],
+      "value" : [
+        0,
+        -1
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        22.399999999999999,
+        120.40000000000001
+      ],
+      "value" : [
+        -0.58109879493713379,
+        0.58109879493713379
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        168,
+        154
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        -112,
+        378
+      ],
+      "value" : [
+        -0.60000002384185791,
+        -0.80000001192092896
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        98,
+        112,
+        112
+      ],
+      "point" : [
+        72.799999999999997,
+        131.59999999999999
+      ],
+      "value" : [
+        0.24705882370471954,
+        0.32941177487373352
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        172,
+        128
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        176.19999999999999,
+        128
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        178.30000000000001,
+        128
+      ],
+      "value" : [
+        3.265361774850979e-16,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        178.72,
+        128
+      ],
+      "value" : [
+        0.011764706112444401,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        193,
+        128
+      ],
+      "value" : [
+        0.4117647111415863,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        214,
+        128
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        172,
+        86
+      ],
+      "value" : [
+        0,
+        1
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        172,
+        170
+      ],
+      "value" : [
+        0,
+        -1
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        146.80000000000001,
+        102.8
+      ],
+      "value" : [
+        -0.58109879493713379,
+        0.58109879493713379
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        256,
+        128
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        46,
+        296
+      ],
+      "value" : [
+        -0.60000002384185791,
+        -0.80000001192092896
+      ]
+    },
+    {
+      "frame" : [
+        130,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        184.59999999999999,
+        111.2
+      ],
+      "value" : [
+        0.24705882370471954,
+        0.32941177487373352
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        42,
+        128
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        46.200000000000003,
+        128
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        48.299999999999997,
+        128
+      ],
+      "value" : [
+        0,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        48.719999999999999,
+        128
+      ],
+      "value" : [
+        0.011764706112444401,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        63,
+        128
+      ],
+      "value" : [
+        0.4117647111415863,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        84,
+        128
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        42,
+        86
+      ],
+      "value" : [
+        0,
+        1
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        42,
+        170
+      ],
+      "value" : [
+        0,
+        -1
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        16.800000000000001,
+        102.8
+      ],
+      "value" : [
+        -0.58109879493713379,
+        0.58109879493713379
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        126,
+        128
+      ],
+      "value" : [
+        1,
+        0
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        -84,
+        296
+      ],
+      "value" : [
+        -0.60000002384185791,
+        -0.80000001192092896
+      ]
+    },
+    {
+      "frame" : [
+        0,
+        86,
+        84,
+        84
+      ],
+      "point" : [
+        54.600000000000001,
+        111.2
+      ],
+      "value" : [
+        0.24705882370471954,
+        0.32941177487373352
+      ]
+    }
+  ]
+}

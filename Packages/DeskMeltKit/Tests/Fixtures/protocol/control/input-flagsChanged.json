@@ -1,0 +1,11 @@
+{
+  "input" : {
+    "event" : {
+      "flagsChanged" : {
+        "keyCode" : 56,
+        "modifiers" : 131330
+      }
+    },
+    "streamID" : 1
+  }
+}

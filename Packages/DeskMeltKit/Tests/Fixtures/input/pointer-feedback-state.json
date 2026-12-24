@@ -1,0 +1,4246 @@
+{
+  "cases" : [
+    {
+      "endings" : [
+        null
+      ],
+      "phases" : [
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null
+      ],
+      "phases" : [
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null
+      ],
+      "phases" : [
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null
+      ],
+      "phases" : [
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled"
+      ],
+      "phases" : [
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null
+      ],
+      "phases" : [
+        "idle"
+      ],
+      "steps" : [
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        "cancelled"
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "progressing",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchStarted",
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchMovedOn",
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        "cancelled"
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "rightClick",
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "armed",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "longPressRecognized",
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        "cancelled"
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "dragEnded",
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "dragging",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "dragStarted",
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        "cancelled",
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "touchEnded",
+        "reset",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "progressing",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchMovedOn",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "rightClick"
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "armed",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "longPressRecognized",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "dragEnded"
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "dragging",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "dragStarted",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        "cancelled",
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "touchEnded",
+        "reset"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "progressing"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "touchStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "touchMovedOn"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "armed"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "longPressRecognized"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "dragging"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "dragStarted"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        "cancelled"
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "touchEnded"
+      ]
+    },
+    {
+      "endings" : [
+        null,
+        null,
+        null
+      ],
+      "phases" : [
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "steps" : [
+        "reset",
+        "reset",
+        "reset"
+      ]
+    }
+  ]
+}

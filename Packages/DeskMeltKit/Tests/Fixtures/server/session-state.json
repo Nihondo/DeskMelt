@@ -1,0 +1,10 @@
+{
+  "comment": "P-accepts-input: RemoteSessionState.acceptsInput (Swift) / accepts_input (Rust). Injected keys and clicks reach apps only in an unlocked session on the display; Secure Event Input does not change it (the server reports it separately).",
+  "cases": [
+    { "isScreenLocked": false, "isOnConsole": true, "acceptsInput": true },
+    { "isScreenLocked": false, "isOnConsole": true, "isSecureInputActive": true, "acceptsInput": true },
+    { "isScreenLocked": true, "isOnConsole": true, "acceptsInput": false },
+    { "isScreenLocked": false, "isOnConsole": false, "acceptsInput": false },
+    { "isScreenLocked": true, "isOnConsole": false, "acceptsInput": false }
+  ]
+}

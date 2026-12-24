@@ -1,0 +1,21 @@
+{
+  "input" : {
+    "event" : {
+      "scroll" : {
+        "_0" : {
+          "deltaX" : -3,
+          "deltaY" : 42,
+          "isContinuous" : true,
+          "modifiers" : 0,
+          "momentumPhase" : 0,
+          "position" : {
+            "x" : 0.5,
+            "y" : 0.5
+          },
+          "scrollPhase" : 2
+        }
+      }
+    },
+    "streamID" : 1
+  }
+}

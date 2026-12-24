@@ -1,0 +1,24 @@
+{
+  "about": "Whether a flagsChanged event for a modifier key means the key went down (P-modifier-down). keyCode is kVK (0x38 left shift = 56, 0x3C right shift = 60, 0x3B/0x3E control = 59/62, 0x3A/0x3D option = 58/61, 0x37/0x36 command = 55/54, 0x39 caps lock = 57, 0x3F fn = 63). modifiers are CGEventFlags: shift 131072, control 262144, option 524288, command 1048576, caps lock 65536, fn 8388608, plus the device bits of a Mac keyboard: left control 1, left shift 2, right shift 4, left command 8, right command 16, left option 32, right option 64, right control 8192. When the event has device bits for the key's pair, they decide; without them (iPad, remapped keys) the modifier's flag does. expected null: not a modifier key. Read by Packages/DeskMeltKit/Tests/DMInputTests/ModifierKeyTests.swift and Apps/DeskMeltRust/crates/dm-core/src/modifier_flags.rs.",
+  "cases": [
+    {"name": "left shift down", "keyCode": 56, "modifiers": 131074, "expected": true},
+    {"name": "left shift up while the right one is held", "keyCode": 56, "modifiers": 131076, "expected": false},
+    {"name": "right shift up while the left one is held", "keyCode": 60, "modifiers": 131074, "expected": false},
+    {"name": "right shift down with both held", "keyCode": 60, "modifiers": 131078, "expected": true},
+    {"name": "shift without device bits (iPad)", "keyCode": 56, "modifiers": 131072, "expected": true},
+    {"name": "shift up without device bits", "keyCode": 56, "modifiers": 0, "expected": false},
+    {"name": "right shift without device bits", "keyCode": 60, "modifiers": 131072, "expected": true},
+    {"name": "command with only another pair's device bit", "keyCode": 55, "modifiers": 1048578, "expected": true},
+    {"name": "right command up while the left one is held", "keyCode": 54, "modifiers": 1048584, "expected": false},
+    {"name": "right control down", "keyCode": 62, "modifiers": 270336, "expected": true},
+    {"name": "left control up while the right one is held", "keyCode": 59, "modifiers": 270336, "expected": false},
+    {"name": "right option down", "keyCode": 61, "modifiers": 524352, "expected": true},
+    {"name": "left option up while the right one is held", "keyCode": 58, "modifiers": 524352, "expected": false},
+    {"name": "caps lock on", "keyCode": 57, "modifiers": 65536, "expected": true},
+    {"name": "caps lock off", "keyCode": 57, "modifiers": 0, "expected": false},
+    {"name": "fn down", "keyCode": 63, "modifiers": 8388608, "expected": true},
+    {"name": "a device bit without the flag is up (the flag decides first)", "keyCode": 56, "modifiers": 2, "expected": false},
+    {"name": "right command device bit without the command flag", "keyCode": 54, "modifiers": 16, "expected": false},
+    {"name": "not a modifier key", "keyCode": 0, "modifiers": 131072, "expected": null}
+  ]
+}

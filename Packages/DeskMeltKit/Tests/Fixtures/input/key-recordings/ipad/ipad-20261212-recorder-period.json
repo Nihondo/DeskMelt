@@ -1,0 +1,52 @@
+{
+ "format": 1,
+ "client": "ipad",
+ "row": "period",
+ "machine": "ipad",
+ "os": "iPadOS 27.2",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 4): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ？？✔ (OS / client / server): observed ['.', '>']",
+ "context": {
+  "evidence": {
+   "inferredType": 40,
+   "japaneseKeySeen": true
+  },
+  "identified": 42,
+  "keyboardLayout": "automatic",
+  "keyboardType": 42,
+  "server": "macOS"
+ },
+ "observed": {
+  "by": "the Key Probe on a Mac server",
+  "presses": {
+   "47": 2
+  },
+  "sequence": [
+   {
+    "keyCode": 47,
+    "mods": []
+   },
+   {
+    "keyCode": 47,
+    "mods": [
+     "shift"
+    ]
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"characters": ".", "modifierFlags": 0, "phase": "began", "usage": 55}, "did": {"handled": true, "out": [{"key": {"isDown": true, "isRepeat": false, "keyCode": 47, "modifiers": 0}}]}},
+  {"t": 0.13, "in": {"modifierFlags": 0, "phase": "ended", "usage": 55}, "did": {"handled": true, "out": [{"key": {"isDown": false, "isRepeat": false, "keyCode": 47, "modifiers": 0}}]}},
+  {"t": 1.846, "in": {"characters": "", "modifierFlags": 131072, "phase": "began", "usage": 225}, "did": {"handled": true, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 131072}}]}},
+  {"t": 1.94, "in": {"characters": ".", "modifierFlags": 131072, "phase": "began", "usage": 55}, "did": {"handled": true, "out": [{"key": {"isDown": true, "isRepeat": false, "keyCode": 47, "modifiers": 131072}}]}},
+  {"t": 2.106, "in": {"modifierFlags": 131072, "phase": "ended", "usage": 55}, "did": {"handled": true, "out": [{"key": {"isDown": false, "isRepeat": false, "keyCode": 47, "modifiers": 131072}}]}},
+  {"t": 2.211, "in": {"modifierFlags": 131072, "phase": "ended", "usage": 225}, "did": {"handled": true, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 0}}]}}
+ ]
+}

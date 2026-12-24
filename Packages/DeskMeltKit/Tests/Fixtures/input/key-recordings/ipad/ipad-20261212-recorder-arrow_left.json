@@ -1,0 +1,42 @@
+{
+ "format": 1,
+ "client": "ipad",
+ "row": "arrow_left",
+ "machine": "ipad",
+ "os": "iPadOS 27.2",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 4): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ？？✔ (OS / client / server): observed 'axb'",
+ "context": {
+  "evidence": {
+   "inferredType": 40,
+   "japaneseKeySeen": true
+  },
+  "identified": 42,
+  "keyboardLayout": "automatic",
+  "keyboardType": 42,
+  "server": "macOS"
+ },
+ "observed": {
+  "by": "the Key Probe on a Mac server",
+  "presses": {
+   "123": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 123,
+    "mods": []
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"characters": "UIKeyInputLeftArrow", "modifierFlags": 0, "phase": "began", "usage": 80}, "did": {"handled": true, "out": [{"key": {"isDown": true, "isRepeat": false, "keyCode": 123, "modifiers": 0}}]}},
+  {"t": 0.133, "in": {"modifierFlags": 0, "phase": "ended", "usage": 80}, "did": {"handled": true, "out": [{"key": {"isDown": false, "isRepeat": false, "keyCode": 123, "modifiers": 0}}]}}
+ ]
+}

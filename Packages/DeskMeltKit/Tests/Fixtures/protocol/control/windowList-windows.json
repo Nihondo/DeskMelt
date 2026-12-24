@@ -1,0 +1,23 @@
+{
+  "windowList" : {
+    "_0" : [
+      {
+        "appName" : "Notepad",
+        "bundleID" : "c:\\windows\\system32\\notepad.exe",
+        "frame" : [
+          [
+            -1280.5,
+            33.25
+          ],
+          [
+            960,
+            540.75
+          ]
+        ],
+        "processID" : 4242,
+        "title" : "メモ - Notepad",
+        "windowID" : 7
+      }
+    ]
+  }
+}

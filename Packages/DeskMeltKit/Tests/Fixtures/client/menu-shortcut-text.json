@@ -1,0 +1,29 @@
+{
+  "about": "A remote Mac menu item's key equivalent as the client shows it in Mac symbols (P-menu-shortcut-text): RemoteMenuItem.shortcutDescription (Swift: Mac and iPad) and dm_client_core::menu::mac_shortcut_text (Android with a Mac server). keyModifiers: 1 = shift, 2 = option, 4 = control, 8 = without command. keyEquivalent uses AppKit's function-key characters (U+F700 ...). expected null means no shortcut is shown. Windows notation (Ctrl+S) is a Rust-only rule and not part of this file.",
+  "cases": [
+    {"name": "command S", "keyEquivalent": "s", "keyModifiers": 0, "expected": "⌘S"},
+    {"name": "shift command S", "keyEquivalent": "s", "keyModifiers": 1, "expected": "⇧⌘S"},
+    {"name": "control option shift command", "keyEquivalent": "k", "keyModifiers": 7, "expected": "⌃⌥⇧⌘K"},
+    {"name": "control only", "keyEquivalent": "t", "keyModifiers": 12, "expected": "⌃T"},
+    {"name": "return", "keyEquivalent": "\r", "keyModifiers": 0, "expected": "⌘↩"},
+    {"name": "enter", "keyEquivalent": "\u0003", "keyModifiers": 0, "expected": "⌘↩"},
+    {"name": "delete backward", "keyEquivalent": "\u007f", "keyModifiers": 0, "expected": "⌘⌫"},
+    {"name": "backspace", "keyEquivalent": "\b", "keyModifiers": 0, "expected": "⌘⌫"},
+    {"name": "tab", "keyEquivalent": "\t", "keyModifiers": 2, "expected": "⌥⌘⇥"},
+    {"name": "escape", "keyEquivalent": "\u001b", "keyModifiers": 0, "expected": "⌘⎋"},
+    {"name": "space", "keyEquivalent": " ", "keyModifiers": 4, "expected": "⌃⌘Space"},
+    {"name": "arrows", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘←"},
+    {"name": "function key", "keyEquivalent": "", "keyModifiers": 8, "expected": "F5"},
+    {"name": "insert", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘Ins"},
+    {"name": "forward delete", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘⌦"},
+    {"name": "home", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘↖"},
+    {"name": "end", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘↘"},
+    {"name": "page up", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘⇞"},
+    {"name": "page down", "keyEquivalent": "", "keyModifiers": 0, "expected": "⌘⇟"},
+    {"name": "no key equivalent", "keyEquivalent": "", "keyModifiers": 0, "expected": null},
+    {"name": "more than one character", "keyEquivalent": "ab", "keyModifiers": 0, "expected": null},
+    {"name": "other private-use character", "keyEquivalent": "", "keyModifiers": 0, "expected": null},
+    {"name": "other control character", "keyEquivalent": "\u0001", "keyModifiers": 0, "expected": null},
+    {"name": "symbol", "keyEquivalent": ",", "keyModifiers": 0, "expected": "⌘,"}
+  ]
+}

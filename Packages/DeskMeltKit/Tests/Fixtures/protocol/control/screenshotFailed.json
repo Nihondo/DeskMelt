@@ -1,0 +1,6 @@
+{
+  "screenshotFailed" : {
+    "reason" : "The screen is locked",
+    "requestID" : 5
+  }
+}

@@ -1,0 +1,581 @@
+{
+ "about": "When a client's video decoder starts over and when it asks the server for a key frame (P-decode-recovery): StreamRecovery in DMVideo (Mac, iPad) and dm_client_core::decode_recovery (Windows, Android), decided 2026-11-30 to follow the Rust policy: a gap in the sequence resets the decoder and asks at once, delta frames are skipped until a key frame has been decoded, a decoding failure starts over, an unreadable frame only asks, at most one request per 500 ms whatever the reason. ops: packet [frameSequence, isKeyFrame, milliseconds], decodedKeyFrame, unreadable ms, decodingFailed ms, rebind. expected: the decision of a packet, {requestsKeyFrame} for unreadable / decodingFailed, null otherwise. Read by Packages/DeskMeltKit/Tests/DMVideoTests/StreamRecoveryFixtureTests.swift and dm-client-core/src/decode_recovery.rs.",
+ "scenarios": [
+  {
+   "name": "a stream that starts with a key frame decodes everything after it",
+   "ops": [
+    {
+     "packet": [
+      10,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      11,
+      false,
+      1
+     ]
+    },
+    {
+     "packet": [
+      12,
+      false,
+      2
+     ]
+    },
+    {
+     "packet": [
+      13,
+      false,
+      3
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "a stream that starts with a delta frame waits and asks once per interval",
+   "ops": [
+    {
+     "packet": [
+      0,
+      false,
+      0
+     ]
+    },
+    {
+     "packet": [
+      1,
+      false,
+      100
+     ]
+    },
+    {
+     "packet": [
+      2,
+      false,
+      499
+     ]
+    },
+    {
+     "packet": [
+      3,
+      false,
+      500
+     ]
+    },
+    {
+     "packet": [
+      4,
+      true,
+      520
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      5,
+      false,
+      530
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": "the stream starts with a delta frame"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": "the stream starts with a delta frame"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "a gap resets the decoder and waits for a key frame",
+   "ops": [
+    {
+     "packet": [
+      1,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      2,
+      false,
+      10
+     ]
+    },
+    {
+     "packet": [
+      4,
+      false,
+      20
+     ]
+    },
+    {
+     "packet": [
+      5,
+      false,
+      30
+     ]
+    },
+    {
+     "packet": [
+      6,
+      false,
+      600
+     ]
+    },
+    {
+     "packet": [
+      7,
+      true,
+      610
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      8,
+      false,
+      620
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": true,
+     "decodes": false,
+     "requestsKeyFrame": "a gap in the frames"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": "the stream starts with a delta frame"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "a key frame after a gap is taken without a reset",
+   "ops": [
+    {
+     "packet": [
+      1,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      2,
+      false,
+      10
+     ]
+    },
+    {
+     "packet": [
+      9,
+      true,
+      20
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      10,
+      false,
+      30
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "the sequence number wraps",
+   "ops": [
+    {
+     "packet": [
+      4294967295,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      0,
+      false,
+      10
+     ]
+    },
+    {
+     "packet": [
+      1,
+      false,
+      20
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "a decoding failure starts over; the request is rate limited",
+   "ops": [
+    {
+     "packet": [
+      1,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      2,
+      false,
+      10
+     ]
+    },
+    {
+     "decodingFailed": 20
+    },
+    {
+     "packet": [
+      3,
+      false,
+      30
+     ]
+    },
+    {
+     "decodingFailed": 100
+    },
+    {
+     "decodingFailed": 520
+    },
+    {
+     "packet": [
+      4,
+      true,
+      530
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      5,
+      false,
+      540
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "requestsKeyFrame": "a decoding error"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": null
+    },
+    {
+     "requestsKeyFrame": null
+    },
+    {
+     "requestsKeyFrame": "a decoding error"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  },
+  {
+   "name": "an unreadable frame only asks for a key frame",
+   "ops": [
+    {
+     "packet": [
+      1,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "unreadable": 10
+    },
+    {
+     "packet": [
+      2,
+      false,
+      20
+     ]
+    },
+    {
+     "unreadable": 300
+    },
+    {
+     "unreadable": 600
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "requestsKeyFrame": "a frame that cannot be read"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    {
+     "requestsKeyFrame": null
+    },
+    {
+     "requestsKeyFrame": "a frame that cannot be read"
+    }
+   ]
+  },
+  {
+   "name": "rebind forgets the sequence and the key frame",
+   "ops": [
+    {
+     "packet": [
+      1,
+      true,
+      0
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      2,
+      false,
+      10
+     ]
+    },
+    {
+     "rebind": true
+    },
+    {
+     "packet": [
+      100,
+      false,
+      20
+     ]
+    },
+    {
+     "packet": [
+      101,
+      true,
+      700
+     ]
+    },
+    {
+     "decodedKeyFrame": true
+    },
+    {
+     "packet": [
+      102,
+      false,
+      710
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": false,
+     "requestsKeyFrame": "the stream starts with a delta frame"
+    },
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    },
+    null,
+    {
+     "resetsDecoder": false,
+     "decodes": true,
+     "requestsKeyFrame": null
+    }
+   ]
+  }
+ ]
+}

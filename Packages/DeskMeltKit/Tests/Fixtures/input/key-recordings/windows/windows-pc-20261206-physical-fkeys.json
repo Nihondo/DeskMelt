@@ -1,0 +1,117 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "fkeys",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-06",
+ "source": "key matrix run 2026-12-06 (K4, modifier mapping Physical): keys.log (key logger, low-level hook), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed 'all arrived'",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "osKeyboardLayouts": [
+   "4110411"
+  ]
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "122": 1,
+   "120": 1,
+   "99": 1,
+   "118": 1,
+   "96": 1,
+   "97": 1,
+   "98": 1,
+   "100": 1,
+   "101": 1,
+   "109": 1,
+   "103": 1,
+   "111": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 122,
+    "mods": []
+   },
+   {
+    "keyCode": 120,
+    "mods": []
+   },
+   {
+    "keyCode": 99,
+    "mods": []
+   },
+   {
+    "keyCode": 118,
+    "mods": []
+   },
+   {
+    "keyCode": 96,
+    "mods": []
+   },
+   {
+    "keyCode": 97,
+    "mods": []
+   },
+   {
+    "keyCode": 98,
+    "mods": []
+   },
+   {
+    "keyCode": 100,
+    "mods": []
+   },
+   {
+    "keyCode": 101,
+    "mods": []
+   },
+   {
+    "keyCode": 109,
+    "mods": []
+   },
+   {
+    "keyCode": 103,
+    "mods": []
+   },
+   {
+    "keyCode": 111,
+    "mods": []
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 112, "scan": 59, "flags": 0, "message": "keyDown"}},
+  {"t": 0.127, "in": {"vk": 112, "scan": 59, "flags": 128, "message": "keyUp"}},
+  {"t": 1.495, "in": {"vk": 113, "scan": 60, "flags": 0, "message": "keyDown"}},
+  {"t": 1.626, "in": {"vk": 113, "scan": 60, "flags": 128, "message": "keyUp"}},
+  {"t": 2.97, "in": {"vk": 114, "scan": 61, "flags": 0, "message": "keyDown"}},
+  {"t": 3.11, "in": {"vk": 114, "scan": 61, "flags": 128, "message": "keyUp"}},
+  {"t": 4.49, "in": {"vk": 115, "scan": 62, "flags": 0, "message": "keyDown"}},
+  {"t": 4.633, "in": {"vk": 115, "scan": 62, "flags": 128, "message": "keyUp"}},
+  {"t": 5.969, "in": {"vk": 116, "scan": 63, "flags": 0, "message": "keyDown"}},
+  {"t": 6.094, "in": {"vk": 116, "scan": 63, "flags": 128, "message": "keyUp"}},
+  {"t": 7.442, "in": {"vk": 117, "scan": 64, "flags": 0, "message": "keyDown"}},
+  {"t": 7.575, "in": {"vk": 117, "scan": 64, "flags": 128, "message": "keyUp"}},
+  {"t": 8.967, "in": {"vk": 118, "scan": 65, "flags": 0, "message": "keyDown"}},
+  {"t": 9.095, "in": {"vk": 118, "scan": 65, "flags": 128, "message": "keyUp"}},
+  {"t": 10.464, "in": {"vk": 119, "scan": 66, "flags": 0, "message": "keyDown"}},
+  {"t": 10.598, "in": {"vk": 119, "scan": 66, "flags": 128, "message": "keyUp"}},
+  {"t": 12.007, "in": {"vk": 120, "scan": 67, "flags": 0, "message": "keyDown"}},
+  {"t": 12.146, "in": {"vk": 120, "scan": 67, "flags": 128, "message": "keyUp"}},
+  {"t": 13.517, "in": {"vk": 121, "scan": 68, "flags": 0, "message": "keyDown"}},
+  {"t": 13.659, "in": {"vk": 121, "scan": 68, "flags": 128, "message": "keyUp"}},
+  {"t": 15.023, "in": {"vk": 122, "scan": 87, "flags": 0, "message": "keyDown"}},
+  {"t": 15.169, "in": {"vk": 122, "scan": 87, "flags": 128, "message": "keyUp"}},
+  {"t": 16.516, "in": {"vk": 123, "scan": 88, "flags": 0, "message": "keyDown"}},
+  {"t": 16.639, "in": {"vk": 123, "scan": 88, "flags": 128, "message": "keyUp"}}
+ ]
+}

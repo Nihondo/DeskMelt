@@ -1,0 +1,44 @@
+[
+  {
+    "rule": "generic-password",
+    "path": "Apps/DeskMeltRust/crates/deskmelt-mcp/tests/integration.rs",
+    "sha256": "42732160d7da9fcb33a092ad24be93795e5bc56971ba0a85b52221eec399c8c2",
+    "reason": "Dummy unlock password in a mock-server test."
+  },
+  {
+    "rule": "generic-password",
+    "path": "Apps/DeskMeltRust/crates/dm-client-core/resources/locales/ja.json",
+    "sha256": "7e2f1adca9363a4568d8fc1ae6572ee2e0212b3b076694669253d0e0a9e9ff65",
+    "reason": "Japanese password field label in the Rust client catalog."
+  },
+  {
+    "rule": "generic-password",
+    "path": "Packages/DeskMeltKit/Sources/DMLocalization/Resources/en.lproj/Localizable.strings",
+    "sha256": "803fce308529fd46b926622bbedc21b81441de81e260433a43361a550fbf852e",
+    "reason": "English password field label."
+  },
+  {
+    "rule": "generic-password",
+    "path": "Packages/DeskMeltKit/Sources/DMLocalization/Resources/ja.lproj/Localizable.strings",
+    "sha256": "64807863ff76c7456a6be31afea5a25c7ec63fd9dd38f5fc205b67ef6675c1cb",
+    "reason": "Japanese password field label."
+  },
+  {
+    "rule": "generic-password",
+    "path": "Packages/DeskMeltKit/Tests/DMProtocolTests/ProtocolSamples.swift",
+    "sha256": "c87560f9e558c38a18d6bc83c5592218bb58a765282e8c899341c830bac1ea1b",
+    "reason": "Test-only unlock request used to generate the protocol fixture."
+  },
+  {
+    "rule": "generic-password",
+    "path": "Packages/DeskMeltKit/Tests/Fixtures/protocol/control/unlockScreen.json",
+    "sha256": "0bf86f39639de8619ff010ca129a6900c222609d900f0ea73bf88395c927705b",
+    "reason": "Protocol fixture for an unlock request."
+  },
+  {
+    "rule": "generic-api-key",
+    "path": "project.yml",
+    "sha256": "9edcf6126096bb33a7f7b6b5c346c6282278e0f37312bbb71c1bcdeafb485f4f",
+    "reason": "Public EdDSA key that verifies Sparkle updates (SUPublicEDKey)."
+  }
+]

@@ -1,0 +1,162 @@
+{
+ "comment": "P-close-button: the remote close button a client takes over (it follows the Close Button setting instead of reaching the remote window): Mac client RemoteContentView, Windows client viewer (valid_close_bounds), iPad and Android (window buttons over the video). Only a top-level window of a Windows server, not the entire screen; bounds and size in the window's points, [x, y, width, height]; bounds reaching at most 0.5 beyond the window are clipped to it, anything else is not trusted (null). DMClient RemoteCloseButton.target and dm-client-core window_controls::remote_close_target.",
+ "cases": [
+  {
+   "name": "a Windows window's close button",
+   "bounds": [
+    754,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": [
+    754,
+    0,
+    46,
+    30
+   ]
+  },
+  {
+   "name": "a Mac server's window has none",
+   "bounds": [
+    754,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": false,
+   "expected": null
+  },
+  {
+   "name": "not for the entire screen",
+   "bounds": [
+    754,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "display": true,
+   "expected": null
+  },
+  {
+   "name": "not for a dialog",
+   "bounds": [
+    754,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "child": true,
+   "expected": null
+  },
+  {
+   "name": "no bounds",
+   "bounds": null,
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": null
+  },
+  {
+   "name": "half a point beyond the edge is clipped",
+   "bounds": [
+    754.3,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": [
+    754.3,
+    0,
+    45.700000000000045,
+    30
+   ]
+  },
+  {
+   "name": "further beyond the edge is not trusted",
+   "bounds": [
+    755,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": null
+  },
+  {
+   "name": "a negative origin is not trusted",
+   "bounds": [
+    -1,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": null
+  },
+  {
+   "name": "an empty button",
+   "bounds": [
+    754,
+    0,
+    0,
+    30
+   ],
+   "size": [
+    800,
+    600
+   ],
+   "windows": true,
+   "expected": null
+  },
+  {
+   "name": "an unknown window size",
+   "bounds": [
+    754,
+    0,
+    46,
+    30
+   ],
+   "size": [
+    0,
+    600
+   ],
+   "windows": true,
+   "expected": null
+  }
+ ]
+}

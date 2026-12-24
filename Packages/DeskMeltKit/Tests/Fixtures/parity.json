@@ -1,0 +1,1462 @@
+{
+  "version": 1,
+  "about": "Logic implemented in more than one language (Swift, Rust, Kotlin). Every listed file carries a 'parity: <id>' comment next to the symbol; scripts/check-logic-parity.py checks this file. Change Swift, Rust and the fixture in the same commit. status: fixture (a shared fixture enforces it), untested (ported twice, no shared test yet), intended (a deliberate difference; reason says why). generatedBy: swift for an entry whose fixture is a table the Swift tests write (DM_UPDATE_FIXTURES=1) and Rust reads; such an entry may change Swift and the fixture alone.",
+  "entries": [
+    {
+      "id": "P-protocol",
+      "title": "Wire protocol (messages, fields, version)",
+      "status": "fixture",
+      "fixtures": [
+        "protocol"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/ProtocolVersion.swift",
+          "symbol": "ProtocolVersion"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-protocol/src/lib.rs",
+          "symbol": "PROTOCOL_VERSION"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-key-remap",
+      "title": "Key remapping rules and key names",
+      "status": "fixture",
+      "fixtures": [
+        "key-remap/scenarios.json",
+        "key-remap/key-names.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyRemap.swift",
+          "symbol": "KeyRemap"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/key_remap.rs",
+          "symbol": "KeyRemapRule"
+        }
+      ]
+    },
+    {
+      "id": "P-keyboard-identification",
+      "title": "Identify Keyboard and the layout decision",
+      "status": "fixture",
+      "fixtures": [
+        "keyboard-identification/scenarios.json",
+        "keyboard-identification/resolve.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyboardIdentification.swift",
+          "symbol": "KeyboardIdentification"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/keyboard_identification.rs",
+          "symbol": "KeyboardIdentification"
+        }
+      ]
+    },
+    {
+      "id": "P-keyboard-diagram",
+      "title": "Keyboard diagrams (Swift writes the table)",
+      "status": "fixture",
+      "fixtures": [
+        "keyboard-diagram/layouts.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyboardDiagram.swift",
+          "symbol": "KeyboardDiagram"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/keyboard_diagram.rs",
+          "symbol": "Layout"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-settings-thumbnail",
+      "title": "Settings thumbnails (Rust reads the Swift table at run time)",
+      "status": "fixture",
+      "fixtures": [
+        "settings-thumbnail/thumbnails.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/SettingsThumbnail.swift",
+          "symbol": "SettingsThumbnail"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/settings_thumbnail.rs",
+          "symbol": "Shape"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-gamepad-locator",
+      "title": "Game controller locator pictures (Rust reads the Swift table at run time)",
+      "status": "fixture",
+      "fixtures": [
+        "gamepad-locator/locators.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/GamepadLocator.swift",
+          "symbol": "GamepadLocator"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/gamepad_locator.rs",
+          "symbol": "shapes"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-menu-path",
+      "title": "Server: finding a menu path step (exact index and title, else a unique title)",
+      "status": "fixture",
+      "fixtures": [
+        "server/menu-path.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/MenuPathMatcher.swift",
+          "symbol": "MenuPathMatcher"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/menu_path.rs",
+          "symbol": "position"
+        }
+      ]
+    },
+    {
+      "id": "P-encoding-policy",
+      "title": "Server: frame rate a stream may ask for, thumbnail size range",
+      "status": "fixture",
+      "fixtures": [
+        "server/encoding-policy.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/EncodingPolicy.swift",
+          "symbol": "EncodingPolicy"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/encoding_policy.rs",
+          "symbol": "frame_rate"
+        }
+      ]
+    },
+    {
+      "id": "P-menu-shortcut-text",
+      "title": "Client: a remote Mac menu shortcut in Mac symbols (iPad, Mac; Android with a Mac server)",
+      "status": "fixture",
+      "fixtures": [
+        "client/menu-shortcut-text.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/RemoteMenuModel.swift",
+          "symbol": "shortcutDescription"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/menu.rs",
+          "symbol": "mac_shortcut_text"
+        }
+      ]
+    },
+    {
+      "id": "P-menu-shape",
+      "title": "Client: whether an open remote menu takes a menu read again in place (same items) or waits until it is closed (Mac, Windows)",
+      "status": "fixture",
+      "fixtures": [
+        "client/menu-shape.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/RemoteMenuShape.swift",
+          "symbol": "RemoteMenuShape"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/menu_shape.rs",
+          "symbol": "same_shape"
+        }
+      ]
+    },
+    {
+      "id": "P-window-status",
+      "title": "Client: the status shown over one remote window (connection status first, then the dismissible message that the server cannot send the window input, W-45)",
+      "status": "fixture",
+      "fixtures": [
+        "client/window-status.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WindowStatusRule.swift",
+          "symbol": "WindowStatusRule"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/window_status.rs",
+          "symbol": "status"
+        }
+      ]
+    },
+    {
+      "id": "P-onboarding",
+      "title": "Client: whether the welcome tutorial opens at launch, what opens first (the tutorial before Identify Keyboard), which hint an event shows and how a shown hint is remembered (G-76)",
+      "status": "fixture",
+      "fixtures": [
+        "onboarding/cases.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/OnboardingRule.swift",
+          "symbol": "OnboardingRule"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/onboarding.rs",
+          "symbol": "shows_welcome"
+        }
+      ]
+    },
+    {
+      "id": "P-session-status",
+      "title": "Client: the status every window of a connection shows for the server's session state (locked, another session, a Windows secure desktop, W-104; no lock over an entire screen with the lock screen, M-20) and the entire screen a status button opens (M-21, M-20)",
+      "status": "fixture",
+      "fixtures": [
+        "client/session-status.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/SessionStatusRule.swift",
+          "symbol": "SessionStatusRule"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/session_status.rs",
+          "symbol": "status"
+        }
+      ]
+    },
+    {
+      "id": "P-modifier-down",
+      "title": "Input: whether a flagsChanged event means a left or right modifier key went down",
+      "status": "fixture",
+      "fixtures": [
+        "input/modifier-down.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/ModifierKey.swift",
+          "symbol": "isDown"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/modifier_flags.rs",
+          "symbol": "is_down"
+        }
+      ]
+    },
+    {
+      "id": "P-own-app",
+      "title": "Whether an app ID (bundle ID, AUMID or executable path) is DeskMelt itself: never offered, never forwarded",
+      "status": "fixture",
+      "fixtures": [
+        "server/own-app.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/OwnApp.swift",
+          "symbol": "OwnApp"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/notification.rs",
+          "symbol": "is_own_app"
+        }
+      ]
+    },
+    {
+      "id": "P-bitrate",
+      "title": "Server: bit rate from frame acknowledgements (BitrateController, AckTracker, recommended rate)",
+      "status": "fixture",
+      "fixtures": [
+        "server/stream-policy.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMVideo/BitrateController.swift",
+          "symbol": "BitrateController"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/flow.rs",
+          "symbol": "BitrateController"
+        }
+      ]
+    },
+    {
+      "id": "P-capture-scale",
+      "title": "Server: capture scale steps from encoding time",
+      "status": "fixture",
+      "fixtures": [
+        "server/stream-policy.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMVideo/CaptureScaleController.swift",
+          "symbol": "CaptureScaleController"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/scale.rs",
+          "symbol": "CaptureScaleController"
+        }
+      ]
+    },
+    {
+      "id": "P-video-limit",
+      "title": "Server: fitting the picture into the client decoder's limit",
+      "status": "fixture",
+      "fixtures": [
+        "server/stream-policy.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMVideo/VideoSizeLimit.swift",
+          "symbol": "VideoSizeLimit"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/video_limit.rs",
+          "symbol": "VideoSizeLimit"
+        }
+      ]
+    },
+    {
+      "id": "P-stream-activity",
+      "title": "Server: frames held, sent and captured at each stream activity level",
+      "status": "fixture",
+      "fixtures": [
+        "server/stream-policy.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/StreamActivityPolicy.swift",
+          "symbol": "holdsFrame"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/stream_activity.rs",
+          "symbol": "holds_frame"
+        }
+      ]
+    },
+    {
+      "id": "P-capabilities",
+      "title": "Server: the capabilities listed in helloAck (explicit list per platform)",
+      "status": "fixture",
+      "fixtures": [
+        "server/capabilities.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/ServerCapabilities.swift",
+          "symbol": "offered"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/capabilities.rs",
+          "symbol": "offered"
+        }
+      ]
+    },
+    {
+      "id": "P-accepts-input",
+      "title": "Server: injected input is refused while the session is locked or not on the display",
+      "status": "fixture",
+      "fixtures": [
+        "server/session-state.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/ControlMessage.swift",
+          "symbol": "acceptsInput"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-protocol/src/control.rs",
+          "symbol": "accepts_input"
+        }
+      ]
+    },
+    {
+      "id": "P-log-query",
+      "title": "Server: the lines answered to requestLogs (limits, time window, contains, truncation)",
+      "status": "fixture",
+      "fixtures": [
+        "server/log-query.json"
+      ],
+      "swift": [
+        {
+          "path": "Apps/DeskMeltServer/ServerLogReader.swift",
+          "symbol": "select"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/log_query.rs",
+          "symbol": "select"
+        }
+      ],
+      "reason": "Partly intended: the Windows log is text with whole-second timestamps and continuation lines, the Mac reads dated OSLog entries; the fixture holds the rules both share (see its comment)."
+    },
+    {
+      "id": "P-fit-placement",
+      "title": "Server: the size and place of a window for resizeWindow (reduced as a whole, minimum 320x240, moved into the screen, home)",
+      "status": "fixture",
+      "fixtures": [
+        "server/fit-placement.json"
+      ],
+      "swift": [
+        {
+          "path": "Apps/DeskMeltServer/FitPlacement.swift",
+          "symbol": "place"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/window.rs",
+          "symbol": "resize_target"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/window.rs",
+          "symbol": "fit_origin"
+        }
+      ]
+    },
+    {
+      "id": "P-child-dialog",
+      "title": "Server: a child dialog is at least 100x60 points and reaches outside its owner by more than 2",
+      "status": "fixture",
+      "fixtures": [
+        "server/child-dialog.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/ChildDialogRule.swift",
+          "symbol": "ChildDialogRule"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/child_dialog.rs",
+          "symbol": "is_large_enough"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/child_dialog.rs",
+          "symbol": "reaches_outside"
+        }
+      ],
+      "reason": "Partly intended: the rest of the rule is the OS's own (layer, subrole and minimize button on the Mac; extended styles and classes on Windows), and the Windows server's tolerance is 2 pixels because it compares frames in pixels."
+    },
+    {
+      "id": "P-user-opened-window",
+      "title": "Server: a new or newly focused window of a streamed app opens as a child (a dialog reaching outside, or one the client's operation brought up) or as a window of its own (G-99 / G-100)",
+      "status": "fixture",
+      "fixtures": [
+        "server/user-opened-window.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/UserOpenedWindowRule.swift",
+          "symbol": "UserOpenedWindowRule"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/user_opened_window.rs",
+          "symbol": "decide"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/user_opened_window.rs",
+          "symbol": "is_user_opened"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/user_opened_window.rs",
+          "symbol": "operation_kind"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/user_opened_window.rs",
+          "symbol": "is_in_operation_time"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/user_opened_window.rs",
+          "symbol": "WindowChain"
+        }
+      ]
+    },
+    {
+      "id": "P-element-limits",
+      "title": "Server: the node limit of requestElements and the cap of an element's value (512 Unicode scalars)",
+      "status": "fixture",
+      "fixtures": [
+        "server/element-limits.json"
+      ],
+      "swift": [
+        {
+          "path": "Apps/DeskMeltServer/ElementTreeReader.swift",
+          "symbol": "effectiveMaxNodes"
+        },
+        {
+          "path": "Apps/DeskMeltServer/ElementTreeReader.swift",
+          "symbol": "truncateValue"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/elements.rs",
+          "symbol": "effective_max_nodes"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/elements.rs",
+          "symbol": "truncate_value"
+        }
+      ]
+    },
+    {
+      "id": "P-settings-schema",
+      "title": "Client settings: stored names and each platform's defaults (intended differences carry a reason)",
+      "status": "fixture",
+      "fixtures": [
+        "settings/schema.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ClientSettings.swift",
+          "symbol": "ClientSettings"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/settings.rs",
+          "symbol": "ClientSettings"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-android/src/settings.rs",
+          "symbol": "for_device"
+        }
+      ]
+    },
+    {
+      "id": "P-pairing-link",
+      "title": "The QR code's deskmelt://pair link (write and read)",
+      "status": "fixture",
+      "fixtures": [
+        "transport/pairing.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/PairingLink.swift",
+          "symbol": "PairingLink"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/pairing_link.rs",
+          "symbol": "PairingLink"
+        }
+      ]
+    },
+    {
+      "id": "P-pairing-code",
+      "title": "Pairing code comparison (case, spaces and dashes ignored, constant time)",
+      "status": "fixture",
+      "fixtures": [
+        "transport/pairing.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/PairingCode.swift",
+          "symbol": "matches"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/pairing.rs",
+          "symbol": "matches"
+        }
+      ]
+    },
+    {
+      "id": "P-remote-address",
+      "title": "Server: addresses accepted (loopback and Tailscale) and loopback",
+      "status": "fixture",
+      "fixtures": [
+        "transport/pairing.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/RemoteAddressPolicy.swift",
+          "symbol": "isAllowed"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/address.rs",
+          "symbol": "is_allowed"
+        }
+      ]
+    },
+    {
+      "id": "P-tailscale-status",
+      "title": "Server: own Tailscale user and address, a peer's user",
+      "status": "fixture",
+      "fixtures": [
+        "transport/tailscale-status.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/TailscaleStatus.swift",
+          "symbol": "selfAddress"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/tailnet.rs",
+          "symbol": "self_address"
+        }
+      ]
+    },
+    {
+      "id": "P-local-ime",
+      "title": "Client: who gets a hardware key with the local input method (rules mobile / mac / windows)",
+      "status": "fixture",
+      "fixtures": [
+        "input/local-ime-ownership.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/LocalIMEKeyOwnership.swift",
+          "symbol": "ownerOfPress"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/local_ime_keys.rs",
+          "symbol": "owner_of_press_with"
+        }
+      ]
+    },
+    {
+      "id": "P-audio-jitter",
+      "title": "Client: the audio jitter queue (margin, drain, trim, underruns)",
+      "status": "fixture",
+      "fixtures": [
+        "client/audio-jitter.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMAudio/AudioJitterPolicy.swift",
+          "symbol": "AudioJitterPolicy"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/jitter.rs",
+          "symbol": "AudioJitterPolicy"
+        }
+      ]
+    },
+    {
+      "id": "P-decode-recovery",
+      "title": "Client: decoder restart and key frame requests (gap, start, failure, unreadable)",
+      "status": "fixture",
+      "fixtures": [
+        "client/decode-recovery.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMVideo/StreamRecovery.swift",
+          "symbol": "StreamRecovery"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/decode_recovery.rs",
+          "symbol": "StreamRecovery"
+        }
+      ]
+    },
+    {
+      "id": "P-list-history",
+      "title": "Client: the window and app list histories (record, connection epochs, 100 per server and 1000 in all, sort orders, reload)",
+      "status": "fixture",
+      "fixtures": [
+        "client/list-history.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WindowListHistory.swift",
+          "symbol": "WindowListHistoryStore"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/AppListHistory.swift",
+          "symbol": "AppListHistoryStore"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/window_list.rs",
+          "symbol": "WindowListHistory"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/app_list.rs",
+          "symbol": "AppListHistory"
+        }
+      ],
+      "reason": "Partly intended: the stored JSON is each client's own (Swift keys instanceID / windowID / bundleID, Rust instanceId / windowId / bundleId), and app names are compared for the user's language on the Mac but by lowercased code points in Rust (no ICU), so only non-ASCII names may sort differently."
+    },
+    {
+      "id": "P-saved-servers",
+      "title": "Client: the stored list of servers",
+      "status": "intended",
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/SavedServerStore.swift",
+          "symbol": "SavedServer"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/saved_servers.rs",
+          "symbol": "SavedServer"
+        }
+      ],
+      "reason": "The Apple clients keep the list in the user defaults (serverID, lastConnected as seconds since 2001 from JSONEncoder), Windows and Android in a JSON file of their own (serverId, lastConnected as seconds since 1970). No file is shared between them, so the shapes need not match; the rules (newest first, one entry per host:port, the pairing code in the keychain / secret store) are the same."
+    },
+    {
+      "id": "P-built-in-presets",
+      "title": "Client: the built-in key palette presets and game controller profiles (identities, names, keys and bindings)",
+      "status": "fixture",
+      "fixtures": [
+        "client/built-in-presets.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyPalette.swift",
+          "symbol": "builtIns"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/Gamepad.swift",
+          "symbol": "builtIns"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/key_palette.rs",
+          "symbol": "built_ins"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/gamepad_keys.rs",
+          "symbol": "built_ins"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-size-ledger",
+      "title": "Client: what Fit mode asks of a remote window's size and gives back (minimum stage 200x200, 150 ms settle, answers within 3 s)",
+      "status": "fixture",
+      "fixtures": [
+        "client/size-ledger.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/RemoteSizeLedger.swift",
+          "symbol": "RemoteSizeLedger"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/size_ledger.rs",
+          "symbol": "RemoteSizeLedger"
+        }
+      ]
+    },
+    {
+      "id": "P-server-color",
+      "title": "Client: a server's colour (FNV-1a index over host:port, the six colours in light and dark)",
+      "status": "fixture",
+      "fixtures": [
+        "client/server-color.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ServerColor.swift",
+          "symbol": "ServerColor"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTheme/Theme.swift",
+          "symbol": "serverColorComponents"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/server_color.rs",
+          "symbol": "index"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/server_color.rs",
+          "symbol": "rgb"
+        }
+      ]
+    },
+    {
+      "id": "P-overlay",
+      "title": "Client: the statistics overlay's lines (texts in English, severities, rounding)",
+      "status": "fixture",
+      "fixtures": [
+        "client/overlay.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/OverlayContent.swift",
+          "symbol": "summaryLine"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/overlay.rs",
+          "symbol": "summary_line"
+        }
+      ],
+      "reason": "Partly intended: the Japanese texts come from each side's own catalog (DMLocalization on Apple, overlay.rs on Windows and Android) and are not compared by the fixture.",
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-touch-pointer",
+      "title": "Touch: click counting, the trackpad cursor and the scroll glide (iPad and Android)",
+      "status": "fixture",
+      "fixtures": [
+        "input/touch-pointer.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/PointerModel.swift",
+          "symbol": "ClickSequence"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/PointerModel.swift",
+          "symbol": "VirtualCursor"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/ScrollMomentum.swift",
+          "symbol": "ScrollMomentum"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/touch.rs",
+          "symbol": "ClickSequence"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/touch.rs",
+          "symbol": "VirtualCursor"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/touch.rs",
+          "symbol": "ScrollMomentum"
+        }
+      ]
+    },
+    {
+      "id": "P-viewport",
+      "title": "Stage: the map of the visible part, the keyboard shift and the edge scroll (iPad and Android)",
+      "status": "fixture",
+      "fixtures": [
+        "client/viewport.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ViewportNavigator.swift",
+          "symbol": "ViewportNavigator"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/KeyboardViewport.swift",
+          "symbol": "KeyboardViewport"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/EdgeAutoScroll.swift",
+          "symbol": "EdgeAutoScroll"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/viewport.rs",
+          "symbol": "ViewportNavigator"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/viewport.rs",
+          "symbol": "maximum_shift"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/viewport.rs",
+          "symbol": "velocity"
+        }
+      ],
+      "reason": "Partly intended: the zoom and pan themselves live in the iOS view (RemoteVideoView), while Android uses the Rust viewport::Viewport; only the pure parts are compared."
+    },
+    {
+      "id": "P-close-button",
+      "title": "Client: the remote close button a client takes over (top-level Windows windows; bounds the window holds)",
+      "status": "fixture",
+      "fixtures": [
+        "client/close-button.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/RemoteCloseButton.swift",
+          "symbol": "RemoteCloseButton"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/window_controls.rs",
+          "symbol": "remote_close_target"
+        }
+      ],
+      "reason": "The Mac client (RemoteContentView, since G-83 F 2026-12-07), the iPad and Android use the shared function; the Windows client uses the Rust one."
+    },
+    {
+      "id": "P-mac-close-button",
+      "title": "Client: a trackpad cursor's or mouse press on the close button drawn over a Mac window's sharing indicator",
+      "status": "fixture",
+      "fixtures": [
+        "client/mac-close-button.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/MacCloseButton.swift",
+          "symbol": "MacCloseButton"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/mac_close_button.rs",
+          "symbol": "contains"
+        }
+      ],
+      "reason": "The iPad (RemoteSurface.takeRemoteCloseClick, I-60) uses the Swift one; Android (ClientViewModel.isOnCloseButton through dm-android is_on_mac_close_button, A-65) the Rust one. The Mac and Windows clients click the drawn button itself."
+    },
+    {
+      "id": "P-child-stage",
+      "title": "Client: whether a server's child window gets a stage of its own on the iPad and Android",
+      "status": "fixture",
+      "fixtures": [
+        "client/child-stage.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ChildStage.swift",
+          "symbol": "ChildStage"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/child_stage.rs",
+          "symbol": "is_staged"
+        }
+      ],
+      "reason": "The iPad (RemoteSurface.isStaged, I-60) uses the Swift one; Android (dm-client-core WindowRecord.is_staged, A-65) the Rust one. The Mac and Windows clients show every child as a child window."
+    },
+    {
+      "id": "P-window-close-action",
+      "title": "Client: what a window's close button does (the setting; forced closes on the remote; an unreachable window only stops being viewed)",
+      "status": "fixture",
+      "fixtures": [
+        "client/window-close-action.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WindowCloseAction.swift",
+          "symbol": "WindowCloseAction"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/window_close_action.rs",
+          "symbol": "resolve"
+        }
+      ],
+      "reason": "The Mac client (RemoteWindowController) and the iPad (StageView, RemoteSurface) use the Swift one; the Windows client (viewer) and Android (dm-android close_button, called by ClientViewModel.closeFromButton) the Rust one (A-62 stage 2, 2026-12-15; window_controls::close_action moved here)."
+    },
+    {
+      "id": "P-reconnect",
+      "title": "Client: when to connect again (delays 1-2-4-8-15 s, 30 attempts, 10 s per attempt, reattach within 5 s)",
+      "status": "fixture",
+      "fixtures": [
+        "client/reconnect.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ReconnectPolicy.swift",
+          "symbol": "ReconnectPolicy"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/reconnect.rs",
+          "symbol": "Step"
+        }
+      ]
+    },
+    {
+      "id": "P-stats-idle",
+      "title": "Client: the overlay of a stream the server sent no frame of during its last second shows 0 fps, no latency (G-78)",
+      "status": "fixture",
+      "fixtures": [
+        "client/stats-idle.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/IdleStreamStats.swift",
+          "symbol": "IdleStreamStats"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/stats_idle.rs",
+          "symbol": "idle_stats"
+        }
+      ]
+    },
+    {
+      "id": "P-server-silence",
+      "title": "Server: a connection silent for more than 30 s is closed (G-81)",
+      "status": "fixture",
+      "fixtures": [
+        "server/silence.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMProtocol/ServerSilence.swift",
+          "symbol": "ServerSilence"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/server_silence.rs",
+          "symbol": "SILENCE_LIMIT"
+        }
+      ]
+    },
+    {
+      "id": "P-tcp-keepalive",
+      "title": "Connection: TCP keep-alive idle 10 s, interval 75 s, 8 probes on every client and server (W-109)",
+      "status": "fixture",
+      "fixtures": [
+        "transport/keepalive.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/TCPKeepalive.swift",
+          "symbol": "TCPKeepalive"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/tcp_keepalive.rs",
+          "symbol": "IDLE"
+        }
+      ]
+    },
+    {
+      "id": "P-transfer-list",
+      "title": "File transfer rows of a window (replace by transfer, order, 3 visible, ended rows hide after 4 s)",
+      "status": "untested",
+      "reason": "The Swift TransferList hides an ended row with Task.sleep, so a shared fixture cannot drive its time; the Rust port takes Instants and is unit-tested. The constants (3 rows, 4 s) and the order (under way, queued, ended; creation order within each) are copied by hand (G-83 G, 2026-12-07).",
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/TransferList.swift",
+          "symbol": "TransferList"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/transfer_list.rs",
+          "symbol": "TransferList"
+        }
+      ]
+    },
+    {
+      "id": "P-key-palette-picker-selection",
+      "title": "What the key palette's key picker opens on for a control's key (kind, modifiers, key, text, label)",
+      "status": "fixture",
+      "fixtures": [
+        "input/key-palette-picker-selection.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyPalettePickerSelection.swift",
+          "symbol": "KeyPalettePickerSelection"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/key_palette_picker_selection.rs",
+          "symbol": "KeyPalettePickerSelection"
+        }
+      ],
+      "reason": "One rule since A-62 (2026-12-15): dm-client-core's KeyPalettePickerSelection (written for W-125's Windows picker) is tested against Swift with the shared fixture, and Android's dm-android palette_edit::spec_from_key and palette_picker_kind are now made from it (Kotlin's pickerKind asks Rust)."
+    },
+    {
+      "id": "P-long-press-ring-preview",
+      "title": "Client: the long press ring of the settings (fills over the long press time, stays full 0.7 s, starts again)",
+      "status": "fixture",
+      "fixtures": [
+        "input/long-press-ring-preview.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/LongPressRingPreview.swift",
+          "symbol": "LongPressRingPreview"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/long_press_ring_preview.rs",
+          "symbol": "progress"
+        }
+      ],
+      "generatedBy": "swift",
+      "reason": "The iPad's settings use the Swift one; Android's LongPressRingView calls dm-android long_press_ring_progress (A-62 stage 3, 2026-12-15; the Kotlin copy is gone)."
+    },
+    {
+      "id": "P-pointer-feedback-state",
+      "title": "Client: the phases of the ring around a finger (resting, long press, drag) and how a touch ends",
+      "status": "fixture",
+      "fixtures": [
+        "input/pointer-feedback-state.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/PointerFeedbackState.swift",
+          "symbol": "PointerFeedbackState"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/pointer_feedback_state.rs",
+          "symbol": "PointerFeedbackState"
+        }
+      ],
+      "generatedBy": "swift",
+      "reason": "The iPad's PointerFeedbackView holds the Swift state; Android's StageFeedback changes its phase through dm-android pointer_feedback (A-62 stage 3, 2026-12-15). Android pulses only when the ring closes (a second long press of a touch does not pulse again; the iPad's view replays its pulse though its state does not change)."
+    },
+    {
+      "id": "P-transfer-room",
+      "title": "File transfer: a receiver takes an offer only when the free space exceeds its size plus 64 MiB (unknown free space: taken; overflow: refused) (G-84)",
+      "status": "fixture",
+      "fixtures": [
+        "file-transfer/room.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMFileTransfer/TransferRoom.swift",
+          "symbol": "TransferRoom"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/transfer_room.rs",
+          "symbol": "MARGIN"
+        }
+      ]
+    },
+    {
+      "id": "P-gamepad-merge",
+      "title": "Game controllers: several pads as one (buttons a union, triggers the farthest pull, each stick axis the larger size, the first winning a tie); each pad is dead-zoned before the merge (A-57)",
+      "status": "fixture",
+      "fixtures": [
+        "input/gamepad-merge.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/GamepadMerge.swift",
+          "symbol": "GamepadMerge"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/gamepad_merge.rs",
+          "symbol": "merged"
+        }
+      ]
+    },
+    {
+      "id": "P-virtual-gamepad",
+      "title": "On-screen game pad layout: where each control and the two sticks sit (from the D-pad's side, unit), what a touch presses, and how far a stick is pushed (dead zone 0.15, kept in the circle) (G-85)",
+      "status": "fixture",
+      "fixtures": [
+        "input/virtual-gamepad-layout.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/VirtualGamepadLayout.swift",
+          "symbol": "VirtualGamepadLayout"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/virtual_gamepad.rs",
+          "symbol": "STICK_SCALE"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-virtual-gamepad-touches",
+      "title": "On-screen game pad fingers: a finger that begins on a stick owns it until it lifts, other fingers press what is under them as they slide, all merged (G-85)",
+      "status": "fixture",
+      "fixtures": [
+        "input/virtual-gamepad-touches.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/VirtualGamepadTouches.swift",
+          "symbol": "VirtualGamepadTouches"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/virtual_gamepad_touches.rs",
+          "symbol": "VirtualGamepadTouches"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-pairing-code-keychain",
+      "title": "Keychain: the service and account (host:port) under which the Mac client keeps a pairing code, which the MCP helper reads (G-83 M)",
+      "status": "fixture",
+      "fixtures": [
+        "client/pairing-code-keychain.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/SavedServerStore.swift",
+          "symbol": "pairingCodeService"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/deskmelt-mcp/src/config.rs",
+          "symbol": "KEYCHAIN_SERVICE"
+        }
+      ]
+    },
+    {
+      "id": "P-dialog-frame",
+      "title": "Stage: where a dialog is drawn over its parent's picture (scaled with the parent, scaled down to fit, kept on the stage) (G-83 K)",
+      "status": "fixture",
+      "fixtures": [
+        "stage/dialog-frame.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/DialogFrame.swift",
+          "symbol": "DialogFrame"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/dialog_frame.rs",
+          "symbol": "place"
+        }
+      ]
+    },
+    {
+      "id": "P-key-recording-trigger",
+      "title": "Key recording (G-89): a client records its keys only while a test's trigger file asks for it, at most 4 h, and another trigger is another recording",
+      "status": "fixture",
+      "fixtures": [
+        "input/key-recording-trigger.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/KeyRecordingTrigger.swift",
+          "symbol": "KeyRecordingTrigger"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/key_recording_trigger.rs",
+          "symbol": "LONGEST_RECORDING"
+        }
+      ]
+    },
+    {
+      "id": "P-sps-color",
+      "title": "Video: the server writes limited range with BT.709 primaries, transfer and matrix into the SPS's VUI, adding a VUI where there is none (W-20 / G-91)",
+      "status": "fixture",
+      "fixtures": [
+        "server/sps-color.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMVideo/SPSColor.swift",
+          "symbol": "SPSColor"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/sps_color.rs",
+          "symbol": "declared_bt709"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/sps_crop.rs",
+          "symbol": "Layout"
+        }
+      ]
+    },
+    {
+      "id": "P-stage-menu",
+      "title": "Stage: the rows of the \"…\" menu of the iPad / iPhone and Android, their order, submenus, enabled and checked states (G-95, the first part of A-62)",
+      "status": "fixture",
+      "fixtures": [
+        "stage/stage-menu.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/StageMenuLayout.swift",
+          "symbol": "StageMenuLayout"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/stage_menu_layout.rs",
+          "symbol": "items"
+        }
+      ]
+    },
+    {
+      "id": "P-one-time-pairing-code",
+      "title": "Server: the six-digit pairing code shown while 'Pair with Code' is open passes once, is renewed every 60 s with a 10 s grace, locks after 5 wrong tries and closes after 5 min (G-94)",
+      "status": "fixture",
+      "fixtures": [
+        "transport/one-time-pairing-code.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMTransport/OneTimePairingCode.swift",
+          "symbol": "OneTimePairingCode"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/one_time_pairing_code.rs",
+          "symbol": "OneTimePairingCode"
+        }
+      ]
+    },
+    {
+      "id": "P-widget-selection",
+      "title": "Widgets: the chosen widget keys of a server resolved against its widget list, in the chosen order; when to ask to choose; toggling and moving a key (G-102)",
+      "status": "fixture",
+      "fixtures": [
+        "widgets/selection.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WidgetSelection.swift",
+          "symbol": "WidgetSelection"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/widget_selection.rs",
+          "symbol": "resolve"
+        }
+      ]
+    },
+    {
+      "id": "P-widget-overlay-layout",
+      "title": "Widgets: where the tiles go over the stage or in the panel, their common scale and rounded corner (G-102)",
+      "status": "fixture",
+      "fixtures": [
+        "widgets/layout.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WidgetOverlayLayout.swift",
+          "symbol": "WidgetOverlayLayout"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/widget_overlay_layout.rs",
+          "symbol": "make"
+        }
+      ]
+    },
+    {
+      "id": "P-widget-refresh",
+      "title": "Widgets: when a connection asks for the widget list and the pictures while they are shown (G-102)",
+      "status": "fixture",
+      "fixtures": [
+        "widgets/refresh.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/WidgetRefresh.swift",
+          "symbol": "WidgetRefresh"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/widget_refresh.rs",
+          "symbol": "WidgetRefresh"
+        }
+      ]
+    }
+  ]
+}

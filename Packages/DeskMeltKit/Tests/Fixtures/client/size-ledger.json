@@ -1,0 +1,839 @@
+{
+ "comment": "P-size-ledger: what a client asked of a remote window's size in Fit mode and the size it gives back (DMClient RemoteSizeLedger, dm-client-core size_ledger::RemoteSizeLedger; used by the iPad and Android). Each scenario starts with 'initial' (the window's size); 'at' is milliseconds since the start; 'expected' is the size to send, null for nothing. A stage smaller than 200 x 200 points asks for nothing (a stage that is only briefly small).",
+ "scenarios": [
+  {
+   "name": "asks once for the stage size",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "name": "a stage size is rounded to whole points",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      1180.4,
+      716.5
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "request": [
+      1180.2,
+      717.3
+     ],
+     "at": 0,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "name": "does not ask when the window already fits",
+   "initial": [
+    1180,
+    717
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": null
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "name": "a small stage asks for nothing",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      199,
+      717
+     ],
+     "at": 0,
+     "expected": null
+    },
+    {
+     "request": [
+      1180,
+      199.4
+     ],
+     "at": 0,
+     "expected": null
+    },
+    {
+     "request": [
+      200,
+      200
+     ],
+     "at": 0,
+     "expected": [
+      200,
+      200
+     ]
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      720
+     ]
+    }
+   ]
+  },
+  {
+   "name": "restores the size from before the first request",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      720
+     ]
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    }
+   ]
+  },
+  {
+   "name": "switching back and forth before the server answers",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      720
+     ]
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a splash window that grows by itself becomes the original",
+   "initial": [
+    319,
+    270
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "remote": [
+      1280,
+      720
+     ],
+     "at": 0
+    },
+    {
+     "original": [
+      1280,
+      720
+     ]
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": null
+    }
+   ]
+  },
+  {
+   "name": "a window that cannot reach the requested size is still restored",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      300,
+      200
+     ],
+     "at": 0,
+     "expected": [
+      300,
+      200
+     ]
+    },
+    {
+     "remote": [
+      500,
+      400
+     ],
+     "at": 0
+    },
+    {
+     "remote": [
+      500,
+      400
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1000,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a new stream asks again",
+   "initial": [
+    1280,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "reconnected": true
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": null
+    },
+    {
+     "reconnected": true
+    },
+    {
+     "remote": [
+      820,
+      720
+     ],
+     "at": 0
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a delayed restore reply does not disable the next restore",
+   "initial": [
+    1280,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      800
+     ]
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1280,
+      800
+     ],
+     "at": 0
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a repeated report of the same size is not a change",
+   "initial": [
+    1280,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a size change while keeping is the next original",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "remote": [
+      1400,
+      900
+     ],
+     "at": 0
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1400,
+      900
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a size change after the restore is the next original",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1000,
+      800
+     ]
+    },
+    {
+     "remote": [
+      1000,
+      800
+     ],
+     "at": 0
+    },
+    {
+     "remote": [
+      1400,
+      900
+     ],
+     "at": 0
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1400,
+      900
+     ]
+    }
+   ]
+  },
+  {
+   "name": "replies to overtaken requests are skipped",
+   "initial": [
+    1280,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      820,
+      600
+     ],
+     "at": 0,
+     "expected": [
+      820,
+      600
+     ]
+    },
+    {
+     "request": [
+      1180,
+      717
+     ],
+     "at": 0,
+     "expected": [
+      1180,
+      717
+     ]
+    },
+    {
+     "remote": [
+      1180,
+      717
+     ],
+     "at": 0
+    },
+    {
+     "restore": true,
+     "at": 0,
+     "expected": [
+      1280,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a request the server limited does not block later changes",
+   "initial": [
+    1000,
+    720
+   ],
+   "ops": [
+    {
+     "request": [
+      820,
+      1077
+     ],
+     "at": 0,
+     "expected": [
+      820,
+      1077
+     ]
+    },
+    {
+     "remote": [
+      820,
+      680
+     ],
+     "at": 200
+    },
+    {
+     "restore": true,
+     "at": 1000,
+     "expected": [
+      1000,
+      720
+     ]
+    },
+    {
+     "remote": [
+      1000,
+      680
+     ],
+     "at": 1200
+    },
+    {
+     "remote": [
+      1000,
+      600
+     ],
+     "at": 6000
+    },
+    {
+     "request": [
+      820,
+      600
+     ],
+     "at": 7000,
+     "expected": [
+      820,
+      600
+     ]
+    },
+    {
+     "restore": true,
+     "at": 8000,
+     "expected": [
+      1000,
+      600
+     ]
+    }
+   ]
+  },
+  {
+   "name": "merged requests do not block later changes",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      800,
+      600
+     ],
+     "at": 0,
+     "expected": [
+      800,
+      600
+     ]
+    },
+    {
+     "request": [
+      700,
+      500
+     ],
+     "at": 50,
+     "expected": [
+      700,
+      500
+     ]
+    },
+    {
+     "request": [
+      800,
+      600
+     ],
+     "at": 100,
+     "expected": [
+      800,
+      600
+     ]
+    },
+    {
+     "remote": [
+      800,
+      600
+     ],
+     "at": 300
+    },
+    {
+     "remote": [
+      1100,
+      750
+     ],
+     "at": 5000
+    },
+    {
+     "original": [
+      1100,
+      750
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a change while requests are still open is not taken for the app's",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      820,
+      1077
+     ],
+     "at": 0,
+     "expected": [
+      820,
+      1077
+     ]
+    },
+    {
+     "remote": [
+      820,
+      680
+     ],
+     "at": 300
+    },
+    {
+     "original": [
+      1000,
+      800
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a request is forgotten after 3 s without an answer",
+   "initial": [
+    1000,
+    800
+   ],
+   "ops": [
+    {
+     "request": [
+      820,
+      600
+     ],
+     "at": 0,
+     "expected": [
+      820,
+      600
+     ]
+    },
+    {
+     "remote": [
+      700,
+      500
+     ],
+     "at": 3001
+    },
+    {
+     "original": [
+      700,
+      500
+     ]
+    },
+    {
+     "restore": true,
+     "at": 3100,
+     "expected": null
+    }
+   ]
+  }
+ ]
+}

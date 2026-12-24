@@ -1,0 +1,16 @@
+{
+  "input" : {
+    "event" : {
+      "mouseUp" : {
+        "button" : 0,
+        "clickCount" : 1,
+        "modifiers" : 0,
+        "position" : {
+          "x" : 0,
+          "y" : 1
+        }
+      }
+    },
+    "streamID" : 1
+  }
+}

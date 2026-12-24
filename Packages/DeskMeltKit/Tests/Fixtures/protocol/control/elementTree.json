@@ -1,0 +1,72 @@
+{
+  "elementTree" : {
+    "requestID" : 11,
+    "snapshot" : {
+      "generation" : 42,
+      "nodes" : [
+        {
+          "actions" : [
+            {
+              "focus" : {
+
+              }
+            }
+          ],
+          "frame" : [
+            [
+              0,
+              0
+            ],
+            [
+              800,
+              600
+            ]
+          ],
+          "id" : 0,
+          "isEnabled" : true,
+          "isFocused" : true,
+          "name" : "Notes",
+          "platformRole" : "AXWindow",
+          "role" : "window"
+        },
+        {
+          "actions" : [
+            {
+              "press" : {
+
+              }
+            },
+            {
+              "showMenu" : {
+
+              }
+            }
+          ],
+          "description" : "Save document",
+          "frame" : [
+            [
+              700,
+              12
+            ],
+            [
+              80,
+              28
+            ]
+          ],
+          "id" : 1,
+          "identifier" : "save-btn",
+          "isChecked" : false,
+          "isEnabled" : true,
+          "isExpanded" : false,
+          "isFocused" : false,
+          "isSelected" : false,
+          "name" : "Save",
+          "parent" : 0,
+          "platformRole" : "AXButton",
+          "role" : "button"
+        }
+      ],
+      "truncated" : false
+    }
+  }
+}

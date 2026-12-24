@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "client": "android",
+ "row": "hiragana",
+ "machine": "android-handheld",
+ "os": "Android 13",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 against a Windows server (G-89 Phase 3): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔✗✔ (OS / client / server): observed 'ABC -> Japanese'",
+ "context": {
+  "server": "windows",
+  "keyboardLayout": "automatic",
+  "identified": {
+   "kbd-1": 42
+  },
+  "evidence": {
+   "kbd-1": {
+    "japaneseKeySeen": true,
+    "inferredType": 40
+   }
+  }
+ },
+ "observed": {
+  "by": "the Key Probe on a Windows server",
+  "presses": {
+   "229": 1
+  },
+  "sequence": [
+   {
+    "keyCode": 229,
+    "mods": []
+   }
+  ]
+ },
+ "events": [
+  {"t": 0.0, "in": {"path": "preIme", "keyCode": 215, "scanCode": 93, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 259, "isDown": true, "isRepeat": false, "modifiers": 0}}]}], "handled": true}},
+  {"t": 0.127, "in": {"path": "preIme", "keyCode": 215, "scanCode": 93, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"key": {"keyCode": 259, "isDown": false, "isRepeat": false, "modifiers": 0}}]}], "handled": true}}
+ ]
+}

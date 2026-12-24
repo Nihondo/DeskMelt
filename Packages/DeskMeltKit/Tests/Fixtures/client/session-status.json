@@ -1,0 +1,442 @@
+{
+  "description": "P-session-status: the status a window of a connection shows for the server's session state (RemoteSessionState), whether the server can unlock its screen (capability screenUnlock) and which entire screen the window shows (displayWindowID, absent for a window; a system dialog, M-21, is not announced over the entire screen it is on, but is over the entire screen of another display, P3-3; a Mac server's lock is not shown over an entire screen while the locked session is on the console, M-20, since the lock screen is on it). displayCases: the entire screen a status's button opens (M-21: the screen with the system dialog; M-20: the main display while the locked session is on the console and the list offers it), none for no button. Run by DMClientTests/SessionStatusRuleTests.swift and dm-client-core/src/session_status.rs.",
+  "cases": [
+    {
+      "name": "no state yet",
+      "state": null,
+      "supportsUnlock": true,
+      "status": null
+    },
+    {
+      "name": "unlocked on the console (can unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true
+      },
+      "supportsUnlock": true,
+      "status": null
+    },
+    {
+      "name": "locked (can unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "supportsUnlock": true,
+      "status": "locked"
+    },
+    {
+      "name": "another session (can unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false
+      },
+      "supportsUnlock": true,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "locked in another session (can unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": false
+      },
+      "supportsUnlock": true,
+      "status": "locked"
+    },
+    {
+      "name": "secure desktop (can unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": true,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "secure desktop reported false (can unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": false
+      },
+      "supportsUnlock": true,
+      "status": null
+    },
+    {
+      "name": "locked with a secure desktop flag (can unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": true,
+      "status": "locked"
+    },
+    {
+      "name": "secure input only (can unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureInputActive": true
+      },
+      "supportsUnlock": true,
+      "status": null
+    },
+    {
+      "name": "unlocked on the console (cannot unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true
+      },
+      "supportsUnlock": false,
+      "status": null
+    },
+    {
+      "name": "locked (cannot unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "supportsUnlock": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "another session (cannot unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false
+      },
+      "supportsUnlock": false,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "locked in another session (cannot unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": false
+      },
+      "supportsUnlock": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "secure desktop (cannot unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": false,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "secure desktop reported false (cannot unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": false
+      },
+      "supportsUnlock": false,
+      "status": null
+    },
+    {
+      "name": "locked with a secure desktop flag (cannot unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "secure input only (cannot unlock)",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureInputActive": true
+      },
+      "supportsUnlock": false,
+      "status": null
+    },
+    {
+      "name": "entire screen while unlocked",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": null
+    },
+    {
+      "name": "entire screen while locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": null
+    },
+    {
+      "name": "entire screen with a secure desktop",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967295,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "system dialog over a window",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "status": "systemDialog"
+    },
+    {
+      "name": "system dialog with secure input over a window",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureInputActive": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "status": "systemDialog"
+    },
+    {
+      "name": "system dialog on the entire screen itself",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": null
+    },
+    {
+      "name": "system dialog while locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "status": "locked"
+    },
+    {
+      "name": "system dialog while locked (cannot unlock)",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": false,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "system dialog in another session",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "system dialog with a secure desktop",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967295
+        }
+      },
+      "supportsUnlock": true,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "entire screen while locked in another session",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": false
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": "locked"
+    },
+    {
+      "name": "entire screen while a server that cannot unlock is locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967295,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "entire screen in another session",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": "sessionInactive"
+    },
+    {
+      "name": "system dialog on another display, seen from the main entire screen",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967294
+        }
+      },
+      "supportsUnlock": true,
+      "displayWindowID": 4294967295,
+      "status": "systemDialog"
+    }
+  ],
+  "displayCases": [
+    {
+      "name": "no status",
+      "status": null,
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true
+      },
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    },
+    {
+      "name": "system dialog opens the screen it is on",
+      "status": "systemDialog",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "systemDialog": {
+          "bundleID": "com.apple.SecurityAgent",
+          "appName": "SecurityAgent",
+          "displayWindowID": 4294967294
+        }
+      },
+      "offered": [
+        4294967295,
+        4294967294
+      ],
+      "opens": 4294967294
+    },
+    {
+      "name": "locked on the console opens the main display",
+      "status": "locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "offered": [
+        4294967295,
+        4294967294
+      ],
+      "opens": 4294967295
+    },
+    {
+      "name": "locked but the main display is not offered",
+      "status": "locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "offered": [
+        4294967294
+      ],
+      "opens": null
+    },
+    {
+      "name": "locked in another session",
+      "status": "locked",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": false
+      },
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    },
+    {
+      "name": "locked at a server that cannot unlock",
+      "status": "lockedAtServer",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true
+      },
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    },
+    {
+      "name": "another session",
+      "status": "sessionInactive",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false
+      },
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    },
+    {
+      "name": "locked with no state",
+      "status": "locked",
+      "state": null,
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld clients connected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@clients@</string>
+		<key>clients</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld client connected</string>
+			<key>other</key>
+			<string>%lld clients connected</string>
+		</dict>
+	</dict>
+	<key>%lld more transfers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@transfers@</string>
+		<key>transfers</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld more transfer</string>
+			<key>other</key>
+			<string>%lld more transfers</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

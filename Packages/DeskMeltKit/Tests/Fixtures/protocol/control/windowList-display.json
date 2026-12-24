@@ -1,0 +1,23 @@
+{
+  "windowList" : {
+    "_0" : [
+      {
+        "appName" : "Entire Screen",
+        "displayID" : 1,
+        "frame" : [
+          [
+            0,
+            0
+          ],
+          [
+            1512,
+            982
+          ]
+        ],
+        "processID" : 0,
+        "title" : "Built-in Retina Display",
+        "windowID" : 4294967295
+      }
+    ]
+  }
+}

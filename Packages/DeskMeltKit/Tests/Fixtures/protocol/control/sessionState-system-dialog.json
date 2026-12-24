@@ -1,0 +1,14 @@
+{
+  "sessionState" : {
+    "_0" : {
+      "isOnConsole" : true,
+      "isScreenLocked" : false,
+      "isSecureInputActive" : true,
+      "systemDialog" : {
+        "appName" : "SecurityAgent",
+        "bundleID" : "com.apple.SecurityAgent",
+        "displayWindowID" : 4294967295
+      }
+    }
+  }
+}

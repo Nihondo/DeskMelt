@@ -1,0 +1,26 @@
+{
+ "about": "P-widget-selection (G-102): the chosen widget keys resolved against a server's widget list, in the chosen order, a missing key skipped but kept; needsChoosing when nothing chosen is on the server; toggling a key adds it at the end or removes it; moving swaps with a neighbour. Read by Packages/DeskMeltKit/Tests/DMClientTests/WidgetFixtureTests.swift and Apps/DeskMeltRust/crates/dm-client-core/src/widget_selection.rs.",
+ "cases": [
+  {"name": "the chosen order, not the list's", "keys": ["b", "a"], "widgets": [[1, "a"], [2, "b"]], "expected": [2, 1], "needsChoosing": false},
+  {"name": "a missing key is skipped", "keys": ["a", "x", "b"], "widgets": [[1, "a"], [2, "b"]], "expected": [1, 2], "needsChoosing": false},
+  {"name": "nothing chosen", "keys": [], "widgets": [[1, "a"]], "expected": [], "needsChoosing": true},
+  {"name": "every chosen widget is gone", "keys": ["x"], "widgets": [[1, "a"]], "expected": [], "needsChoosing": true},
+  {"name": "it comes back", "keys": ["x", "a"], "widgets": [[1, "a"], [3, "x"]], "expected": [3, 1], "needsChoosing": false},
+  {"name": "a reconnection gives new window IDs", "keys": ["c#180x180#1"], "widgets": [[90, "c#180x180#1"]], "expected": [90], "needsChoosing": false},
+  {"name": "two of the same size are told apart by position", "keys": ["k#180x180#2"], "widgets": [[1, "k#180x180#1"], [2, "k#180x180#2"]], "expected": [2], "needsChoosing": false},
+  {"name": "a key chosen twice shows once", "keys": ["a", "a"], "widgets": [[1, "a"]], "expected": [1], "needsChoosing": false},
+  {"name": "a key listed twice shows the first", "keys": ["a"], "widgets": [[1, "a"], [2, "a"]], "expected": [1], "needsChoosing": false}
+ ],
+ "toggled": [
+  {"keys": ["a"], "key": "b", "expected": ["a", "b"]},
+  {"keys": ["a", "b"], "key": "a", "expected": ["b"]},
+  {"keys": [], "key": "a", "expected": ["a"]}
+ ],
+ "moved": [
+  {"keys": ["a", "b", "c"], "index": 2, "by": -1, "expected": ["a", "c", "b"]},
+  {"keys": ["a", "b", "c"], "index": 0, "by": 1, "expected": ["b", "a", "c"]},
+  {"keys": ["a", "b"], "index": 0, "by": -1, "expected": ["a", "b"]},
+  {"keys": ["a", "b"], "index": 1, "by": 1, "expected": ["a", "b"]},
+  {"keys": ["a"], "index": 5, "by": -1, "expected": ["a"]}
+ ]
+}

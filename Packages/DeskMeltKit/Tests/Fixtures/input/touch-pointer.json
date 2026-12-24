@@ -1,0 +1,525 @@
+{
+ "comment": "P-touch-pointer: what a finger does without the screen, on the iPad (DMInput ClickSequence / VirtualCursor / ScrollMomentum) and Android (dm-client-core touch, through dm-android). Clicks: [x, y, seconds]; a click within 0.4 s and 10 points of the last continues the count. Cursor: starts at the middle (0.5, 0.5); 'move' [dx, dy, width, height] with the speed-up 1 + min(distance / 20, 1.5), 'translate' [dx, dy] in shares of the video; 'areas' [x, y, width, height, …] (four numbers each, shares of the video) the dialogs it may also go over: a point on the video or one of them stays, otherwise it is held at the edge of the place it came from (the nearest such point, the video first when as near), or the nearest point of all when it was on none; expected is the position after each op. Glide: lift-off velocity (points/s), a step of 'elapsed' seconds gives the distance travelled and whether it has finished; null when it does not glide. Floating-point values are compared within 1e-9 (computed apart in Python with the same formulas).",
+ "clicks": [
+  {
+   "name": "double and triple click",
+   "taps": [
+    [
+     100,
+     100,
+     0
+    ],
+    [
+     103,
+     104,
+     0.3
+    ],
+    [
+     100,
+     100,
+     0.6
+    ]
+   ],
+   "expected": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "name": "too late starts again",
+   "taps": [
+    [
+     100,
+     100,
+     0
+    ],
+    [
+     100,
+     100,
+     0.41
+    ],
+    [
+     100,
+     100,
+     0.8
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "too far starts again",
+   "taps": [
+    [
+     100,
+     100,
+     0
+    ],
+    [
+     106,
+     108.1,
+     0.1
+    ],
+    [
+     106,
+     108.1,
+     0.2
+    ]
+   ],
+   "expected": [
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "exactly at the limits continues",
+   "taps": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     6,
+     8,
+     0.4
+    ]
+   ],
+   "expected": [
+    1,
+    2
+   ]
+  }
+ ],
+ "cursor": [
+  {
+   "name": "slow moves are 1:1, fast ones go further",
+   "ops": [
+    {
+     "move": [
+      10,
+      0,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      0,
+      -40,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      100,
+      0,
+      1000,
+      500
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.515,
+     0.5
+    ],
+    [
+     0.515,
+     0.3
+    ],
+    [
+     0.765,
+     0.3
+    ]
+   ]
+  },
+  {
+   "name": "stays on the video",
+   "ops": [
+    {
+     "move": [
+      3000,
+      3000,
+      1000,
+      500
+     ]
+    },
+    {
+     "translate": [
+      -2,
+      0.25
+     ]
+    }
+   ],
+   "expected": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "an unknown size does not move",
+   "ops": [
+    {
+     "move": [
+      10,
+      10,
+      0,
+      500
+     ]
+    },
+    {
+     "move": [
+      10,
+      10,
+      1000,
+      0
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "name": "a dialog reaching outside takes the cursor on, and holds it at its edge",
+   "ops": [
+    {
+     "areas": [
+      0.6,
+      0.2,
+      0.8,
+      0.5
+     ]
+    },
+    {
+     "move": [
+      300,
+      0,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      0,
+      100,
+      1000,
+      500
+     ]
+    },
+    {
+     "translate": [
+      0.5,
+      0
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     1.25,
+     0.5
+    ],
+    [
+     1.25,
+     0.7
+    ],
+    [
+     1.4,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "the cursor comes back once the dialog went",
+   "ops": [
+    {
+     "areas": [
+      0.6,
+      0.2,
+      0.8,
+      0.5
+     ]
+    },
+    {
+     "move": [
+      300,
+      0,
+      1000,
+      500
+     ]
+    },
+    {
+     "areas": []
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     1.25,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "name": "a dialog apart from the video is reached by landing on it",
+   "ops": [
+    {
+     "areas": [
+      0.2,
+      -0.3,
+      0.4,
+      0.2
+     ]
+    },
+    {
+     "move": [
+      0,
+      -300,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      0,
+      -40,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      0,
+      30,
+      1000,
+      500
+     ]
+    },
+    {
+     "move": [
+      0,
+      100,
+      1000,
+      500
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.5,
+     -0.2
+    ],
+    [
+     0.5,
+     -0.1
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ]
+  },
+  {
+   "name": "on none of them and as near to the video as to a dialog: the video",
+   "ops": [
+    {
+     "areas": [
+      1.2,
+      0,
+      0.1,
+      1
+     ]
+    },
+    {
+     "translate": [
+      0.75,
+      0
+     ]
+    },
+    {
+     "areas": [
+      1.5,
+      0,
+      0.5,
+      1
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     1.25,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ]
+  },
+  {
+   "name": "an empty area is left out",
+   "ops": [
+    {
+     "areas": [
+      1.5,
+      0,
+      0,
+      1,
+      1.5,
+      0.5,
+      0.5,
+      0
+     ]
+    },
+    {
+     "translate": [
+      1,
+      0
+     ]
+    }
+   ],
+   "expected": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ]
+  }
+ ],
+ "glide": [
+  {
+   "name": "too slow to glide",
+   "velocity": [
+    100,
+    100
+   ],
+   "steps": [],
+   "expected": null
+  },
+  {
+   "name": "just fast enough",
+   "velocity": [
+    150,
+    0
+   ],
+   "steps": [
+    0.016,
+    0.016,
+    0
+   ],
+   "expected": [
+    {
+     "distance": [
+      2.361968703718036,
+      0.0
+     ],
+     "finished": false
+    },
+    {
+     "distance": [
+      2.2875089370086403,
+      0.0
+     ],
+     "finished": false
+    },
+    {
+     "distance": [
+      0,
+      0
+     ],
+     "finished": false
+    }
+   ]
+  },
+  {
+   "name": "dies away",
+   "velocity": [
+    -1200,
+    800
+   ],
+   "steps": [
+    0.016,
+    0.1,
+    0.5,
+    1.0
+   ],
+   "expected": [
+    {
+     "distance": [
+      -18.895749629744287,
+      12.597166419829525
+     ],
+     "finished": false
+    },
+    {
+     "distance": [
+      -105.32270471365266,
+      70.21513647576843
+     ],
+     "finished": false
+    },
+    {
+     "distance": [
+      -300.5468529029731,
+      200.36456860198206
+     ],
+     "finished": false
+    },
+    {
+     "distance": [
+      -151.04756821393514,
+      100.69837880929008
+     ],
+     "finished": false
+    }
+   ]
+  }
+ ]
+}

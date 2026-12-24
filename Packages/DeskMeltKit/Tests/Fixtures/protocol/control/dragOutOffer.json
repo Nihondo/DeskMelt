@@ -1,0 +1,17 @@
+{
+  "dragOutOffer" : {
+    "dragID" : 2,
+    "items" : [
+      {
+        "isExecutable" : false,
+        "kind" : {
+          "file" : {
+
+          }
+        },
+        "relativePath" : "a.png",
+        "size" : 5
+      }
+    ]
+  }
+}

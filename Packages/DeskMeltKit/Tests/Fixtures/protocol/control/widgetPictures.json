@@ -1,0 +1,16 @@
+{
+  "widgetPictures" : {
+    "_0" : {
+      "generation" : 3,
+      "pictures" : [
+        {
+          "jpeg" : "/9j/",
+          "windowID" : 57
+        },
+        {
+          "windowID" : 853
+        }
+      ]
+    }
+  }
+}

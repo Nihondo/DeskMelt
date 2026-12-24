@@ -1,0 +1,6 @@
+{
+  "setStreamActivity" : {
+    "activity" : "background",
+    "streamID" : 3
+  }
+}

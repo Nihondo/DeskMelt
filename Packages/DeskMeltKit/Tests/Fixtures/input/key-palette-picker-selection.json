@@ -1,0 +1,1436 @@
+{
+  "about" : "P-key-palette-picker-selection, written by Swift KeyPalettePickerSelectionFixtureTests (DM_UPDATE_FIXTURES=1), read by Rust dm-client-core key_palette_picker_selection. A key is in dm-client-core key_palette_json's form; a missing key opens as \"empty\".",
+  "cases" : [
+    {
+      "key" : {
+        "kind" : {
+          "action" : "leftClick",
+          "type" : "mouse"
+        }
+      },
+      "selection" : {
+        "kind" : "mouse",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "action" : "rightClick",
+          "type" : "mouse"
+        }
+      },
+      "selection" : {
+        "kind" : "mouse",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "action" : "wheelDown",
+          "type" : "mouse"
+        }
+      },
+      "selection" : {
+        "kind" : "mouse",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "action" : "wheelLeft",
+          "type" : "mouse"
+        }
+      },
+      "selection" : {
+        "kind" : "mouse",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "action" : "wheelUp",
+          "type" : "mouse"
+        }
+      },
+      "selection" : {
+        "kind" : "mouse",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 0,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "a"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 0,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "a"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 1,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "s"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 1,
+          "modifiers" : 1048576,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "s"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 10,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : false,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 115,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 115
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 116,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 116
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 118,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 118
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 119,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 119
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 12,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "q"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 120,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 120
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 121,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 121
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 122,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 122
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 123,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 123
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 124,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 124
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 124,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 124
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 125,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 125
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 126,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 126
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 13,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "w"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 14,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "e"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 14,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "e"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 15,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "r"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 15,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "r"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 18,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "1"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 19,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "2"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 2,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "d"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 2,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "d"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 20,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "3"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 21,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "4"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 23,
+          "modifiers" : 1572864,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "option",
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "5"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 3,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "f"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 3,
+          "modifiers" : 1048576,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "f"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 36,
+          "modifiers" : 0,
+          "type" : "key"
+        },
+        "title" : "Go"
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 36
+        },
+        "text" : "",
+        "title" : "Go"
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 36,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 36
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 37,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "l"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 44,
+          "modifiers" : 1048576,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "\/"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 48,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 48
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 48,
+          "modifiers" : 131072,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "shift"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 48
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 49,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 49
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 50,
+          "modifiers" : 131072,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "shift"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "`"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 53,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 53
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 6,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "z"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 6,
+          "modifiers" : 1048576,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "z"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 6,
+          "modifiers" : 1179648,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "shift",
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "z"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 6,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "z"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 6,
+          "modifiers" : 393216,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control",
+          "shift"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "z"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 7,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "x"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 8,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 8,
+          "modifiers" : 262144,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 9,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "v"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 96,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 96
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 96,
+          "modifiers" : 1179648,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "combination",
+        "modifiers" : [
+          "shift",
+          "command"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 96
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "keyCode" : 99,
+          "modifiers" : 0,
+          "type" : "key"
+        }
+      },
+      "selection" : {
+        "kind" : "special",
+        "modifiers" : [
+
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "special" : 99
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "name" : "command",
+          "type" : "modifier"
+        }
+      },
+      "selection" : {
+        "kind" : "modifier",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "name" : "control",
+          "type" : "modifier"
+        }
+      },
+      "selection" : {
+        "kind" : "modifier",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "name" : "option",
+          "type" : "modifier"
+        }
+      },
+      "selection" : {
+        "kind" : "modifier",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "name" : "shift",
+          "type" : "modifier"
+        }
+      },
+      "selection" : {
+        "kind" : "modifier",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "-",
+          "type" : "text"
+        }
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "-",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "\/",
+          "type" : "text"
+        }
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "\/",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "|",
+          "type" : "text"
+        },
+        "title" : "Pipe"
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "|",
+        "title" : "Pipe"
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "|",
+          "type" : "text"
+        }
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "|",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "~",
+          "type" : "text"
+        }
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "~",
+        "title" : ""
+      }
+    },
+    {
+      "key" : {
+        "kind" : {
+          "text" : "~\/",
+          "type" : "text"
+        }
+      },
+      "selection" : {
+        "kind" : "text",
+        "modifiers" : [
+          "control"
+        ],
+        "opensOnKey" : true,
+        "target" : {
+          "character" : "c"
+        },
+        "text" : "~\/",
+        "title" : ""
+      }
+    }
+  ],
+  "empty" : {
+    "kind" : "combination",
+    "modifiers" : [
+      "control"
+    ],
+    "opensOnKey" : false,
+    "target" : {
+      "character" : "c"
+    },
+    "text" : "",
+    "title" : ""
+  }
+}

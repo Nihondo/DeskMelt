@@ -1,0 +1,19 @@
+{
+  "appList" : {
+    "_0" : [
+      {
+        "bundleID" : "com.apple.finder",
+        "isInDock" : true,
+        "isRunning" : true,
+        "modifiedAt" : 1767225600,
+        "name" : "Finder"
+      },
+      {
+        "bundleID" : "com.apple.calculator",
+        "isInDock" : true,
+        "isRunning" : false,
+        "name" : "Calculator"
+      }
+    ]
+  }
+}

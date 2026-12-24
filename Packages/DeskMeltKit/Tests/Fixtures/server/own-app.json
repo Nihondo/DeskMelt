@@ -1,0 +1,101 @@
+{
+  "about": "Whether an app ID belongs to DeskMelt itself (P-own-app): such windows are never offered, such notifications never forwarded or shown, so a client on the same computer as a server is not captured or passed back and forth. An app ID is a Mac bundle ID, a Windows AUMID, or (unpackaged Windows apps) the executable's path. DeskMelt: an ID starting with deskmelt. or com.dmng.deskmelt. (any case), or an executable whose file name is deskmelt.exe or deskmelt-*.exe. Read by Packages/DeskMeltKit/Tests/DMProtocolTests/OwnAppTests.swift and Apps/DeskMeltRust/crates/dm-core/src/notification.rs. Surrounding whitespace and line breaks are ignored; a path that ends in a separator names no file (review P3, 2026-11-30).",
+  "cases": [
+    {
+      "appID": "com.dmng.deskmelt.DeskMeltClient",
+      "expected": true
+    },
+    {
+      "appID": "com.dmng.deskmelt.DeskMeltServer",
+      "expected": true
+    },
+    {
+      "appID": "COM.DMNG.DESKMELT.DeskMeltProxy.abc",
+      "expected": true
+    },
+    {
+      "appID": "DeskMelt.Client",
+      "expected": true
+    },
+    {
+      "appID": "deskmelt.client",
+      "expected": true
+    },
+    {
+      "appID": "  DeskMelt.Server  ",
+      "expected": true
+    },
+    {
+      "appID": "c:\\users\\operator\\desktop\\deskmelt-client.exe",
+      "expected": true
+    },
+    {
+      "appID": "C:\\Users\\operator\\Desktop\\DeskMelt-Server.exe",
+      "expected": true
+    },
+    {
+      "appID": "c:/tools/deskmelt-mcp.exe",
+      "expected": true
+    },
+    {
+      "appID": "deskmelt-server-instance2.exe",
+      "expected": true
+    },
+    {
+      "appID": "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App",
+      "expected": false
+    },
+    {
+      "appID": "DeskMeltFan.App",
+      "expected": false
+    },
+    {
+      "appID": "com.dmng.deskmeltfan",
+      "expected": false
+    },
+    {
+      "appID": "c:\\program files\\deskmelt\\notepad.exe",
+      "expected": false
+    },
+    {
+      "appID": "c:\\tools\\deskmelt.exe",
+      "expected": true
+    },
+    {
+      "appID": "C:\\Users\\operator\\Desktop\\DeskMelt.exe",
+      "expected": true
+    },
+    {
+      "appID": "c:\\tools\\deskmelt2.exe",
+      "expected": false
+    },
+    {
+      "appID": "c:\\tools\\deskmelt.exe.bak",
+      "expected": false
+    },
+    {
+      "appID": "c:\\tools\\deskmelt-client.exe.bak",
+      "expected": false
+    },
+    {
+      "appID": "com.apple.TextEdit",
+      "expected": false
+    },
+    {
+      "appID": "",
+      "expected": false
+    },
+    {
+      "appID": "com.dmng.deskmelt.DeskMeltClient\n",
+      "expected": true
+    },
+    {
+      "appID": "C:\\Tools\\deskmelt-client.exe\\",
+      "expected": false
+    },
+    {
+      "appID": "/opt/deskmelt-client.exe/",
+      "expected": false
+    }
+  ]
+}

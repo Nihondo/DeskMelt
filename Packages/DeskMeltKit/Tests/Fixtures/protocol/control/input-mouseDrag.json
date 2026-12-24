@@ -1,0 +1,15 @@
+{
+  "input" : {
+    "event" : {
+      "mouseDrag" : {
+        "button" : 2,
+        "modifiers" : 0,
+        "position" : {
+          "x" : 0.5,
+          "y" : 0.5
+        }
+      }
+    },
+    "streamID" : 1
+  }
+}

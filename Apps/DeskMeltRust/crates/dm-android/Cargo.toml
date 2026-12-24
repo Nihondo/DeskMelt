@@ -1,0 +1,36 @@
+[package]
+name = "dm-android"
+description = "DeskMelt Android client bridge: dm-client-core for Kotlin through UniFFI (A-01)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+# `cdylib` is what the app loads; `lib` keeps `cargo test` and the host-side binding generator working.
+crate-type = ["cdylib", "lib"]
+
+[features]
+# Builds the `uniffi-bindgen` binary that writes the Kotlin bindings (scripts/build-android.sh).
+bindgen = ["uniffi/cli"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[dependencies]
+dm-client-core.workspace = true
+dm-core.workspace = true
+dm-protocol.workspace = true
+log = "0.4"
+uuid.workspace = true
+uniffi = "0.32"
+
+[dev-dependencies]
+serde_json.workspace = true
+
+# Android-only parts (video, audio, logging) go here, so that the workspace still builds and tests on the Mac.
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.15"
+ndk = { version = "0.9", features = ["media", "audio", "api-level-28"] }

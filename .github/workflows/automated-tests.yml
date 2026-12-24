@@ -1,0 +1,37 @@
+name: Automated tests
+
+on:
+  # Run only when explicitly requested; local development does not depend on GitHub Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-shared:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Logic parity registry
+        run: |
+          python3 -I scripts/check-logic-parity.py
+          python3 -B -m unittest discover -s scripts/parity-tests
+      - name: Client wording (Android and Windows against the Apple catalog)
+        run: python3 scripts/check-android-strings.py
+      - name: Swift package tests
+        run: swift test --package-path Packages/DeskMeltKit
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: macOS server tests
+        run: xcodebuild -project DeskMelt.xcodeproj -scheme DeskMeltServer -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
+      - name: macOS client tests
+        run: xcodebuild -project DeskMelt.xcodeproj -scheme DeskMeltClient -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
+  windows-native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on Windows
+        working-directory: Apps/DeskMeltRust
+        run: cargo test --locked

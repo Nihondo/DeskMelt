@@ -1,0 +1,33 @@
+{
+  "windowChanged" : {
+    "_0" : {
+      "isMinimized" : false,
+      "streamID" : 2,
+      "window" : {
+        "appName" : "Finder",
+        "buttonBackground" : {
+          "blue" : 0.3,
+          "green" : 0.2,
+          "red" : 0.1
+        },
+        "closeButtonOrigin" : [
+          19,
+          19
+        ],
+        "frame" : [
+          [
+            10,
+            20
+          ],
+          [
+            800,
+            500
+          ]
+        ],
+        "processID" : 9,
+        "title" : "dist",
+        "windowID" : 5
+      }
+    }
+  }
+}

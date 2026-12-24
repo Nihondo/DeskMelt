@@ -1,0 +1,21 @@
+{
+  "about": "G-83 M (2026-12-12), P-pairing-code-keychain: where the Mac client keeps a server's pairing code in the login keychain: the service and the account (`host:port`). The Mac client (SavedServerStore) writes the item, and the MCP helper (deskmelt-mcp config.rs) reads it for `code: {\"keychain\": true}`, so the two spell it the same way. Read by the Swift test PairingCodeKeychainFixtureTests (DMClientTests) and the Rust test of deskmelt-mcp tests/pairing_code_keychain.rs. A hand-written specification.",
+  "service": "com.dmng.deskmelt.DeskMeltClient.pairingCode",
+  "accounts": [
+    {
+      "host": "mac-server",
+      "port": 47800,
+      "account": "mac-server:47800"
+    },
+    {
+      "host": "100.64.0.7",
+      "port": 9,
+      "account": "100.64.0.7:9"
+    },
+    {
+      "host": "example.tail1234.ts.net",
+      "port": 65535,
+      "account": "example.tail1234.ts.net:65535"
+    }
+  ]
+}

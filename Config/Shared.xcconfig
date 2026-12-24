@@ -1,0 +1,3 @@
+// Per-developer settings that must not be committed (see Local.xcconfig.example). The include is optional: without
+// Local.xcconfig the project still generates, builds and tests (unsigned, `CODE_SIGNING_ALLOWED=NO`).
+#include? "Local.xcconfig"

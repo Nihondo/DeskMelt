@@ -1,0 +1,25 @@
+{
+  "windowChanged" : {
+    "_0" : {
+      "isMinimized" : true,
+      "streamID" : 3,
+      "window" : {
+        "appName" : "Safari",
+        "bundleID" : "com.apple.Safari",
+        "frame" : [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "processID" : 2,
+        "title" : "タブ",
+        "windowID" : 9
+      }
+    }
+  }
+}

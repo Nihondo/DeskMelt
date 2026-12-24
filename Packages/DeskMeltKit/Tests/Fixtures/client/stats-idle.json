@@ -1,0 +1,119 @@
+{
+ "about": "G-78 (2026-12-03), P-stats-idle: what a client's overlay shows of a stream once the server's statistics (every second) say it sent no frame during its last second. Read by the Swift tests IdleStreamStatsTests (DMClientTests) and the Rust tests of dm-client-core stats_idle.rs. `idle` null means nothing changes.",
+ "cases": [
+  {
+   "name": "frames were sent: the measurement stays",
+   "previous": {
+    "framesPerSecond": 60,
+    "megabitsPerSecond": 5,
+    "latencyMilliseconds": 10,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 60,
+   "idle": null
+  },
+  {
+   "name": "one frame was sent: the measurement stays",
+   "previous": {
+    "framesPerSecond": 1,
+    "megabitsPerSecond": 0.2,
+    "latencyMilliseconds": 12,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 1,
+   "idle": null
+  },
+  {
+   "name": "nothing measured yet",
+   "previous": null,
+   "serverSentFrames": 0,
+   "idle": null
+  },
+  {
+   "name": "nothing sent: no frames, no bits, no latency, the last size",
+   "previous": {
+    "framesPerSecond": 60,
+    "megabitsPerSecond": 5,
+    "latencyMilliseconds": 10,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 0,
+   "idle": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": null,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   }
+  },
+  {
+   "name": "the size of the last measurement is kept",
+   "previous": {
+    "framesPerSecond": 30,
+    "megabitsPerSecond": 2,
+    "latencyMilliseconds": 8,
+    "pixelWidth": 3024,
+    "pixelHeight": 1964
+   },
+   "serverSentFrames": 0,
+   "idle": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": null,
+    "pixelWidth": 3024,
+    "pixelHeight": 1964
+   }
+  },
+  {
+   "name": "already idle: nothing to change",
+   "previous": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": null,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 0,
+   "idle": null
+  },
+  {
+   "name": "no frames but a latency left: idle",
+   "previous": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": 15,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 0,
+   "idle": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": null,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   }
+  },
+  {
+   "name": "a slow trickle measured before: idle",
+   "previous": {
+    "framesPerSecond": 0.4,
+    "megabitsPerSecond": 0.01,
+    "latencyMilliseconds": 30,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   },
+   "serverSentFrames": 0,
+   "idle": {
+    "framesPerSecond": 0,
+    "megabitsPerSecond": 0,
+    "latencyMilliseconds": null,
+    "pixelWidth": 1280,
+    "pixelHeight": 720
+   }
+  }
+ ]
+}

@@ -1,0 +1,3080 @@
+{
+  "cases" : [
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a window"
+    },
+    {
+      "context" : {
+        "appTouchMode" : "trackpad",
+        "canSendAsController" : true,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : true,
+        "isZoomedIn" : true,
+        "keepsRemoteSize" : true,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : true,
+        "showsOnScreenGamepad" : true,
+        "usesLocalInputMethod" : true
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "everything chosen"
+    },
+    {
+      "context" : {
+        "appTouchMode" : "touch",
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : true,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "touch, no virtual controller"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : false,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : true,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "an entire screen"
+    },
+    {
+      "context" : {
+        "appTouchMode" : "trackpad",
+        "canSendAsController" : true,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : true,
+        "isPaletteFloating" : true,
+        "isZoomedIn" : true,
+        "keepsRemoteSize" : true,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : true,
+        "showsOnScreenGamepad" : true,
+        "usesLocalInputMethod" : true
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        }
+      ],
+      "name" : "a sheet is open"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : false,
+        "canTakePicture" : false,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : false,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "no window"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : false,
+        "canTakePicture" : false,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "no picture or files"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : true,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a settings window on its own stage"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : true,
+        "hasWidgets" : true,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "widgets",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a server with chosen widgets"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : true,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "chooseWidgets",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a server with widgets, none chosen"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canTakePicture" : true,
+        "hasChosenWidgets" : true,
+        "hasWidgets" : true,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isDisplay" : false,
+        "isModalOpen" : true,
+        "isPaletteFloating" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "id" : "stopViewing",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:size",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "toolbar",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "floatKeyPalette",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:presets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "widgets",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        }
+      ],
+      "name" : "widgets under a sheet"
+    }
+  ]
+}

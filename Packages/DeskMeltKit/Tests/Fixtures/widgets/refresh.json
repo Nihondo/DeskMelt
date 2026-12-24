@@ -1,0 +1,248 @@
+{
+ "about": "P-widget-refresh (G-102): when a connection asks for the widget list and pictures. Each walk starts from a new state (not connected, not shown); every step gives the request it makes (null for none). interval 2 s between picture requests, answerTimeout 10 s for an answer. \"show\" may give the \"token\" it takes; \"hide\" names a \"token\" (the latest when left out) and may give whether it \"hides\". Read by Packages/DeskMeltKit/Tests/DMClientTests/WidgetFixtureTests.swift and Apps/DeskMeltRust/crates/dm-client-core/src/widget_refresh.rs. \"show\" may name a \"mode\" (overlay when left out: pictures kept fresh; picker: every widget pictured once; titles: the list alone). \"pictured\" may name the answer's \"windowIDs\" (those asked for when left out). mostWindowIDs: the most windows one pictures request names.",
+ "interval": 2.0,
+ "answerTimeout": 10.0,
+ "mostWindowIDs": 64,
+ "walks": [
+  {
+   "name": "shown, refreshed every two seconds, a missing picture lists again, hidden, disconnected and connected again",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "tick", "now": 0.5, "expect": null},
+    {"do": "listed", "generation": 1, "wanted": [5, 6], "now": 0.6, "expect": {"generation": 1, "windowIDs": [5, 6]}},
+    {"do": "tick", "now": 1.0, "expect": null},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 1.2, "expect": null},
+    {"do": "tick", "now": 2.0, "expect": null},
+    {"do": "tick", "now": 2.7, "expect": {"generation": 1, "windowIDs": [5, 6]}},
+    {"do": "tick", "now": 3.0, "expect": null},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 3.1, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [5], "now": 3.2, "expect": {"generation": 2, "windowIDs": [5]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 3.3, "expect": null, "accepts": false},
+    {"do": "tick", "now": 5.0, "expect": null},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 5.1, "expect": null, "accepts": true},
+    {"do": "tick", "now": 5.3, "expect": {"generation": 2, "windowIDs": [5]}},
+    {"do": "hide"},
+    {"do": "tick", "now": 8.0, "expect": null},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 8.1, "expect": null},
+    {"do": "show", "now": 9.0, "expect": "list"},
+    {"do": "disconnected"},
+    {"do": "tick", "now": 10.0, "expect": null},
+    {"do": "show", "now": 11.0, "expect": null},
+    {"do": "connected", "now": 12.0, "expect": "list"}
+   ]
+  },
+  {
+   "name": "answers that do not come, nothing wanted, a newer list named",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "show", "now": 1, "expect": null},
+    {"do": "tick", "now": 9.9, "expect": null},
+    {"do": "tick", "now": 10.0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [], "now": 10.5, "expect": null},
+    {"do": "tick", "now": 13.0, "expect": null},
+    {"do": "listed", "generation": 2, "wanted": [7], "now": 14.0, "expect": {"generation": 2, "windowIDs": [7]}},
+    {"do": "tick", "now": 20.0, "expect": null},
+    {"do": "tick", "now": 24.0, "expect": {"generation": 2, "windowIDs": [7]}},
+    {"do": "pictured", "generation": 3, "allSucceeded": true, "now": 24.5, "expect": "list", "accepts": false}
+   ]
+  },
+  {
+   "name": "hidden before the list came",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "hide"},
+    {"do": "listed", "generation": 1, "wanted": [4], "now": 0.4, "expect": null},
+    {"do": "show", "now": 1.0, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [4], "now": 1.2, "expect": {"generation": 2, "windowIDs": [4]}}
+   ]
+  },
+  {
+   "name": "a picture that keeps failing is asked for no more often than the interval",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.2, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [1, 2], "now": 0.3, "expect": null},
+    {"do": "tick", "now": 1.0, "expect": null},
+    {"do": "tick", "now": 2.1, "expect": {"generation": 2, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": false, "now": 2.2, "expect": "list"},
+    {"do": "listed", "generation": 3, "wanted": [1, 2], "now": 2.3, "expect": null},
+    {"do": "tick", "now": 4.0, "expect": null},
+    {"do": "tick", "now": 4.2, "expect": {"generation": 3, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 3, "allSucceeded": true, "now": 4.3, "expect": null},
+    {"do": "tick", "now": 6.1, "expect": null},
+    {"do": "tick", "now": 6.3, "expect": {"generation": 3, "windowIDs": [1, 2]}}
+   ]
+  },
+  {
+   "name": "a view that leaves after another came does not stop the newer one",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "token": 1, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [3], "now": 0.1, "expect": {"generation": 1, "windowIDs": [3]}},
+    {"do": "show", "now": 0.2, "token": 2, "expect": "list"},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 0.25, "expect": null, "accepts": true},
+    {"do": "hide", "token": 1, "hides": false},
+    {"do": "listed", "generation": 2, "wanted": [3], "now": 0.3, "expect": {"generation": 2, "windowIDs": [3]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 0.4, "expect": null},
+    {"do": "tick", "now": 2.4, "expect": {"generation": 2, "windowIDs": [3]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 2.5, "expect": null},
+    {"do": "hide", "token": 2, "hides": true},
+    {"do": "tick", "now": 5.0, "expect": null}
+   ]
+  },
+  {
+   "name": "nothing is asked before the connection is up, and a lost connection lists again when it is back",
+   "steps": [
+    {"do": "show", "now": 0, "token": 1, "expect": null},
+    {"do": "tick", "now": 0.5, "expect": null},
+    {"do": "connected", "now": 1.0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [8], "now": 1.1, "expect": {"generation": 1, "windowIDs": [8]}},
+    {"do": "disconnected"},
+    {"do": "tick", "now": 2.0, "expect": null},
+    {"do": "tick", "now": 4.0, "expect": null},
+    {"do": "connected", "now": 5.0, "expect": "list"},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 5.05, "expect": null, "accepts": false},
+    {"do": "listed", "generation": 1, "wanted": [8], "now": 5.1, "expect": {"generation": 1, "windowIDs": [8]}},
+    {"do": "hide", "hides": true},
+    {"do": "tick", "now": 8.0, "expect": null}
+   ]
+  },
+  {
+   "name": "a newer list ends the wait for the older list's pictures (Codex R6)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [4, 7], "now": 0.1, "expect": {"generation": 1, "windowIDs": [4, 7]}},
+    {"do": "hide"},
+    {"do": "show", "now": 0.2, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [4], "now": 0.3, "expect": {"generation": 2, "windowIDs": [4]}},
+    {"do": "pictured", "generation": 1, "windowIDs": [4, 7], "allSucceeded": true, "now": 0.4, "expect": null, "accepts": false},
+    {"do": "tick", "now": 1.0, "expect": null},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 1.1, "expect": null, "accepts": true},
+    {"do": "tick", "now": 2.4, "expect": {"generation": 2, "windowIDs": [4]}}
+   ]
+  },
+  {
+   "name": "the picker pictures its candidates once, also after a failure (Codex R7)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "mode": "picker", "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.2, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [1, 2], "now": 0.3, "expect": null},
+    {"do": "tick", "now": 2.2, "expect": {"generation": 2, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 2.3, "expect": null},
+    {"do": "tick", "now": 4.5, "expect": null},
+    {"do": "tick", "now": 20.0, "expect": null},
+    {"do": "hide"},
+    {"do": "show", "now": 21.0, "mode": "picker", "expect": "list"},
+    {"do": "listed", "generation": 3, "wanted": [1, 2], "now": 21.1, "expect": {"generation": 3, "windowIDs": [1, 2]}}
+   ]
+  },
+  {
+   "name": "a picker of titles asks for the list alone (Codex R7, Windows)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "mode": "titles", "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2], "now": 0.1, "expect": null},
+    {"do": "tick", "now": 3.0, "expect": null},
+    {"do": "tick", "now": 15.0, "expect": null}
+   ]
+  },
+  {
+   "name": "more widgets than one request names are pictured in turn, and an answer naming other windows lists again (Codex R10)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 0.3, "expect": {"generation": 1, "windowIDs": [65]}},
+    {"do": "tick", "now": 1.0, "expect": null},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 1.1, "expect": null},
+    {"do": "tick", "now": 1.5, "expect": null},
+    {"do": "tick", "now": 2.2, "expect": {"generation": 1, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]}},
+    {"do": "pictured", "generation": 1, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63], "allSucceeded": true, "now": 2.3, "expect": "list"}
+   ]
+  },
+  {
+   "name": "a choice changed while pictures were on their way asks for the new ones at once",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2]}},
+    {"do": "listed", "generation": 1, "wanted": [3], "now": 0.2, "expect": null},
+    {"do": "pictured", "generation": 1, "windowIDs": [1, 2], "allSucceeded": true, "now": 0.3, "expect": {"generation": 1, "windowIDs": [3]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 0.4, "expect": null},
+    {"do": "tick", "now": 1.0, "expect": null}
+   ]
+  },
+  {
+   "name": "a missing picture in the first of several requests still lets the rest be asked for, and lists again at the round's end (F10)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.3, "expect": {"generation": 1, "windowIDs": [65]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": true, "now": 0.4, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65], "now": 0.5, "expect": null},
+    {"do": "tick", "now": 1.5, "expect": null},
+    {"do": "tick", "now": 2.2, "expect": {"generation": 2, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 2.3, "expect": {"generation": 2, "windowIDs": [65]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": true, "now": 2.4, "expect": null},
+    {"do": "tick", "now": 4.3, "expect": {"generation": 2, "windowIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]}}
+   ]
+  },
+  {
+   "name": "the picker takes a failed round again once per show, then keeps what it has (F10)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "mode": "picker", "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1, 2], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.2, "expect": "list"},
+    {"do": "listed", "generation": 2, "wanted": [1, 2], "now": 0.3, "expect": null},
+    {"do": "tick", "now": 2.2, "expect": {"generation": 2, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": false, "now": 2.3, "expect": null},
+    {"do": "tick", "now": 4.5, "expect": null},
+    {"do": "tick", "now": 20.0, "expect": null},
+    {"do": "hide"},
+    {"do": "show", "now": 21.0, "mode": "picker", "expect": "list"},
+    {"do": "listed", "generation": 3, "wanted": [1, 2], "now": 21.1, "expect": {"generation": 3, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 3, "allSucceeded": false, "now": 21.2, "expect": "list"}
+   ]
+  },
+  {
+   "name": "a failed picture asked for by an earlier show does not use up the picker's retake (review aab214b..ccfcede, Codex R2)",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1]}},
+    {"do": "hide"},
+    {"do": "show", "now": 0.2, "mode": "picker", "expect": "list"},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.3, "expect": null},
+    {"do": "listed", "generation": 2, "wanted": [1, 2], "now": 0.4, "expect": {"generation": 2, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 2, "allSucceeded": false, "now": 0.5, "expect": "list"},
+    {"do": "listed", "generation": 3, "wanted": [1, 2], "now": 0.6, "expect": null},
+    {"do": "tick", "now": 2.5, "expect": {"generation": 3, "windowIDs": [1, 2]}},
+    {"do": "pictured", "generation": 3, "allSucceeded": false, "now": 2.6, "expect": null},
+    {"do": "tick", "now": 5.0, "expect": null}
+   ]
+  },
+  {
+   "name": "an earlier show's answer that comes after this show's list starts this show's round",
+   "steps": [
+    {"do": "connected", "now": 0, "expect": null},
+    {"do": "show", "now": 0, "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1], "now": 0.1, "expect": {"generation": 1, "windowIDs": [1]}},
+    {"do": "hide"},
+    {"do": "show", "now": 0.2, "mode": "picker", "expect": "list"},
+    {"do": "listed", "generation": 1, "wanted": [1], "now": 0.3, "expect": null},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.4, "expect": {"generation": 1, "windowIDs": [1]}},
+    {"do": "pictured", "generation": 1, "allSucceeded": false, "now": 0.5, "expect": "list"}
+   ]
+  }
+ ]
+}

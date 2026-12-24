@@ -1,0 +1,63 @@
+# macOS
+.DS_Store
+
+# Xcode (project is generated from project.yml by XcodeGen)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+
+__pycache__/
+
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+.*/
+# CI and code signing configuration
+!.github/
+!.signpath/
+
+# Universal builds for the Intel iMac (scripts/build-universal.sh)
+dist/
+
+# Local release archives
+/releases/
+
+# Cargo (build output goes to CARGO_TARGET_DIR outside Dropbox; this catches builds without it)
+Apps/DeskMeltRust/target/
+~/
+
+# Document
+handoff.md
+docs/
+CLAUDE.md
+
+# Local maintenance scripts
+/scripts/rotate-docs.py
+/scripts/cleanup-temporary-files.py
+
+# Deployment scripts
+scripts/deploy*
+
+# Release signing (scripts/release_credentials.sh.example)
+scripts/release_credentials.sh
+
+# Per-developer team ID (Config/Local.xcconfig.example)
+Config/Local.xcconfig
+/Config/LiveTest.local.json
+/Config/Publication.local.txt
+
+# Local experiments: measurement and verification harnesses for the Windows server (not part of the repository)
+Apps/DeskMeltRust/crates/deskmelt-server-win/examples/
+scripts/refine-probe/
+
+# Android client (G-47): local SDK path, Gradle state, and what scripts/build-android.sh generates
+Apps/DeskMeltAndroid/local.properties
+Apps/DeskMeltAndroid/.gradle/
+Apps/DeskMeltAndroid/.kotlin/
+Apps/DeskMeltAndroid/build/
+Apps/DeskMeltAndroid/app/build/
+Apps/DeskMeltAndroid/app/src/main/jniLibs/
+Apps/DeskMeltAndroid/app/src/main/generated/

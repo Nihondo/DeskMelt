@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "client": "android",
+ "row": "eisu_pc",
+ "machine": "android-handheld",
+ "os": "Android 13",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 2): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ？？？",
+ "context": {
+  "server": "macOS",
+  "keyboardLayout": "automatic",
+  "identified": {
+   "kbd-1": 42
+  },
+  "evidence": {
+   "kbd-1": {
+    "japaneseKeySeen": true,
+    "inferredType": null
+   }
+  }
+ },
+ "observed": {
+  "by": "the Key Probe on a Mac server",
+  "presses": {},
+  "sequence": [],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"path": "preIme", "keyCode": 115, "scanCode": 58, "metaState": 0, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"flagsChanged": {"keyCode": 57, "modifiers": 0}}]}], "handled": true}},
+  {"t": 0.141, "in": {"path": "preIme", "keyCode": 115, "scanCode": 58, "metaState": 1048576, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"flagsChanged": {"keyCode": 57, "modifiers": 65536}}]}], "handled": true}},
+  {"t": 1.565, "in": {"path": "preIme", "keyCode": 115, "scanCode": 58, "metaState": 1048576, "action": "down", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"flagsChanged": {"keyCode": 57, "modifiers": 65536}}]}], "handled": true}},
+  {"t": 1.713, "in": {"path": "preIme", "keyCode": 115, "scanCode": 58, "metaState": 0, "action": "up", "repeatCount": 0, "flags": 8, "source": 257, "device": "kbd-1", "unicodeChar": 0}, "did": {"calls": [{"call": "stageShortcut"}, {"call": "hardwareKey", "localInput": false, "isJis": true, "keyboardType": 42, "sent": true, "out": [{"flagsChanged": {"keyCode": 57, "modifiers": 0}}]}], "handled": true}}
+ ]
+}

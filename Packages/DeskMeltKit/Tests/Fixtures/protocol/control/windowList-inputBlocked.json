@@ -1,0 +1,24 @@
+{
+  "windowList" : {
+    "_0" : [
+      {
+        "appName" : "Terminal",
+        "bundleID" : "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App",
+        "frame" : [
+          [
+            0,
+            0
+          ],
+          [
+            960,
+            540
+          ]
+        ],
+        "isInputBlocked" : true,
+        "processID" : 5150,
+        "title" : "Administrator: PowerShell",
+        "windowID" : 8
+      }
+    ]
+  }
+}

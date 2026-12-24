@@ -1,0 +1,371 @@
+{
+  "comment": "P-fit-placement: where a window goes for resizeWindow, in points at scale 1 (Accessibility coordinates on the Mac, a monitor's work area on Windows). Mac FitPlacement.place; Windows dm-core window::resize_target (with scale 1, a resizable window) and fit_origin. frame and visible are [x, y, width, height]; home is the remembered place or null. Windows pixels at other scales and the windows it leaves alone (not resizable, full screen) are tested in window.rs only.",
+  "cases": [
+    {
+      "name": "fits where it is",
+      "requested": [
+        800,
+        600
+      ],
+      "frame": [
+        100,
+        100,
+        500,
+        400
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          100,
+          100,
+          800,
+          600
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "moved in from the right edge, the old place is remembered",
+      "requested": [
+        800,
+        600
+      ],
+      "frame": [
+        1000,
+        100,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          640,
+          100,
+          800,
+          600
+        ],
+        "home": [
+          1000,
+          100
+        ]
+      }
+    },
+    {
+      "name": "back at the remembered place, nothing to remember",
+      "requested": [
+        400,
+        300
+      ],
+      "frame": [
+        640,
+        100,
+        800,
+        600
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": [
+        1000,
+        100
+      ],
+      "expected": {
+        "frame": [
+          1000,
+          100,
+          400,
+          300
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "still cannot go back, the remembered place stays",
+      "requested": [
+        500,
+        400
+      ],
+      "frame": [
+        640,
+        100,
+        800,
+        600
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": [
+        1000,
+        100
+      ],
+      "expected": {
+        "frame": [
+          940,
+          100,
+          500,
+          400
+        ],
+        "home": [
+          1000,
+          100
+        ]
+      }
+    },
+    {
+      "name": "reduced as a whole to keep the aspect ratio",
+      "requested": [
+        820,
+        1077
+      ],
+      "frame": [
+        0,
+        0,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        0,
+        1280,
+        680
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          0,
+          0,
+          517,
+          680
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "a wide request is reduced too",
+      "requested": [
+        2000,
+        600
+      ],
+      "frame": [
+        0,
+        0,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        0,
+        1280,
+        680
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          0,
+          0,
+          1280,
+          384
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "a tiny stage does not go below the minimum",
+      "requested": [
+        40,
+        10
+      ],
+      "frame": [
+        100,
+        100,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          100,
+          100,
+          320,
+          240
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "the minimum never exceeds the screen",
+      "requested": [
+        40,
+        10
+      ],
+      "frame": [
+        0,
+        0,
+        100,
+        100
+      ],
+      "visible": [
+        0,
+        0,
+        300,
+        200
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          0,
+          0,
+          300,
+          200
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "an empty request gets the minimum",
+      "requested": [
+        0,
+        0
+      ],
+      "frame": [
+        100,
+        100,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          100,
+          100,
+          320,
+          240
+        ],
+        "home": null
+      }
+    },
+    {
+      "name": "below the menu bar",
+      "requested": [
+        800,
+        600
+      ],
+      "frame": [
+        100,
+        0,
+        400,
+        300
+      ],
+      "visible": [
+        0,
+        25,
+        1440,
+        875
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          100,
+          25,
+          800,
+          600
+        ],
+        "home": [
+          100,
+          0
+        ]
+      }
+    },
+    {
+      "name": "a screen left of the primary one",
+      "requested": [
+        800,
+        600
+      ],
+      "frame": [
+        -100,
+        50,
+        400,
+        300
+      ],
+      "visible": [
+        -1920,
+        0,
+        1920,
+        1080
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          -800,
+          50,
+          800,
+          600
+        ],
+        "home": [
+          -100,
+          50
+        ]
+      }
+    },
+    {
+      "name": "the reduction rounds down without losing a pixel to floating point",
+      "requested": [
+        1044,
+        2088
+      ],
+      "frame": [
+        0,
+        0,
+        100,
+        100
+      ],
+      "visible": [
+        0,
+        0,
+        680,
+        680
+      ],
+      "home": null,
+      "expected": {
+        "frame": [
+          0,
+          0,
+          340,
+          680
+        ],
+        "home": null
+      }
+    }
+  ]
+}

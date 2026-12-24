@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. **Do not paste a pairing code, a Tailscale auth key, or a screenshot that shows private windows.** For a security problem, use the private report on the Security tab instead (see SECURITY.md).
+  - type: dropdown
+    id: server
+    attributes:
+      label: Server
+      options: [Mac, Windows]
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options: [Mac, Windows, iPad, iPhone, Android]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: DeskMelt version or commit, and the operating system of each machine (for example macOS 26.1, Windows 11 24H2, iPadOS 18.5, Android 15).
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or statistics
+      description: |
+        The Windows server writes `%LOCALAPPDATA%\DeskMelt\default\server.log` and the Windows client `%LOCALAPPDATA%\DeskMelt\Client\client.log`. On a Mac, `log show --info --predicate 'subsystem BEGINSWITH "com.dmng.deskmelt"'` shows the apps' log. On Android, `adb logcat -s DeskMelt` shows the app's log. The statistics overlay (⌃⌥⌘I on a Mac, Ctrl+Alt+Shift+I on Windows, Settings › Statistics on iPad, iPhone and Android) is useful for video problems. Remove anything private first.
+      render: text

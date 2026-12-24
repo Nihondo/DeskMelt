@@ -1,0 +1,23 @@
+{
+  "helloAck" : {
+    "_0" : {
+      "capabilities" : [
+
+      ],
+      "defaultEncoding" : {
+        "codec" : "h264",
+        "lowLatency" : true,
+        "maxFrameRate" : 60,
+        "scale" : "native"
+      },
+      "protocolVersion" : 29,
+      "serverID" : "6F9619FF-8B86-D011-B42D-00C04FC964FF",
+      "serverInstanceID" : "0E984725-C51C-4BF4-9960-E1C80E27ABA0",
+      "serverName" : "Windows PC",
+      "serverPlatform" : "windows",
+      "supportedCodecs" : [
+        "h264"
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "offerFiles" : {
+    "_0" : {
+      "items" : [
+        {
+          "isExecutable" : false,
+          "kind" : {
+            "file" : {
+
+            }
+          },
+          "relativePath" : "Screenshot.png",
+          "size" : 2000000
+        }
+      ],
+      "purpose" : {
+        "screenshot" : {
+          "requestID" : 5
+        }
+      },
+      "totalBytes" : 2000000,
+      "transferID" : 2147483651
+    }
+  }
+}

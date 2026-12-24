@@ -1,0 +1,2 @@
+"NSLocalNetworkUsageDescription" = "DeskMeltがネットワーク上のDeskMeltサーバに接続します。";
+"NSCameraUsageDescription" = "DeskMeltサーバのQRコードを読み取って、サーバを追加します。";

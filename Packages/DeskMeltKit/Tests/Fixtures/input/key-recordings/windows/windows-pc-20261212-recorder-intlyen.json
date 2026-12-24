@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "client": "windows",
+ "row": "intlyen",
+ "machine": "windows-pc",
+ "os": "Windows 11",
+ "keyboard": "Comet Q (USB HID)",
+ "recordedAt": "2026-12-12",
+ "source": "key matrix run 2026-12-12 (G-89 Phase 1, modifier mapping Physical): the client's key recorder (G-89), lined up with hid-events.jsonl and probe-events.jsonl",
+ "note": "key matrix cell ✔？✔ (OS / client / server): observed ['¥', '|']",
+ "context": {
+  "server": "macOS",
+  "mapping": "physical",
+  "layoutIsJis": true,
+  "detectsJapaneseKeyboard": true,
+  "sentShortcuts": [
+   "appSwitcher",
+   "windowsKey"
+  ],
+  "localInput": false,
+  "acceptsInjected": false
+ },
+ "observed": {
+  "by": "Key Probe on a Mac server",
+  "presses": {
+   "93": 2
+  },
+  "sequence": [
+   {
+    "keyCode": 93,
+    "mods": []
+   },
+   {
+    "keyCode": 93,
+    "mods": [
+     "shift"
+    ]
+   }
+  ],
+  "serverTranslates": {
+   "256": 104,
+   "257": 102,
+   "259": 104
+  }
+ },
+ "events": [
+  {"t": 0.0, "in": {"vk": 220, "scan": 125, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 93, "isDown": true, "isRepeat": false, "modifiers": 0}}]}},
+  {"t": 0.141, "in": {"vk": 220, "scan": 125, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 93, "isDown": false, "isRepeat": false, "modifiers": 0}}]}},
+  {"t": 1.813, "in": {"vk": 160, "scan": 42, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 131074}}]}},
+  {"t": 1.922, "in": {"vk": 220, "scan": 125, "flags": 0, "message": "keyDown"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 93, "isDown": true, "isRepeat": false, "modifiers": 131074}}]}},
+  {"t": 2.078, "in": {"vk": 220, "scan": 125, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": true, "out": [{"key": {"keyCode": 93, "isDown": false, "isRepeat": false, "modifiers": 131074}}]}},
+  {"t": 2.188, "in": {"vk": 160, "scan": 42, "flags": 128, "message": "keyUp"}, "did": {"reserved": false, "swallow": false, "out": [{"flagsChanged": {"keyCode": 56, "modifiers": 0}}]}}
+ ]
+}

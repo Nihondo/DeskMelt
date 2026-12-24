@@ -1,0 +1,13 @@
+{
+  "performElementAction" : {
+    "action" : {
+      "setValue" : {
+        "_0" : "hello"
+      }
+    },
+    "elementID" : 2,
+    "generation" : 42,
+    "requestID" : 14,
+    "streamID" : 3
+  }
+}

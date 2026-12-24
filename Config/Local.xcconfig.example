@@ -1,0 +1,3 @@
+// Copy this file to Config/Local.xcconfig (ignored by Git) and set your own Apple Developer team ID. It is needed only
+// to sign the apps for your devices; builds with `CODE_SIGNING_ALLOWED=NO` work without it.
+DEVELOPMENT_TEAM = YOURTEAMID

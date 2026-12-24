@@ -1,0 +1,298 @@
+{
+ "about": "Who may connect and how a client is told where (P-pairing-link, P-pairing-code, P-remote-address): the QR code's deskmelt://pair URL, the pairing code comparison (case, spaces and dashes ignored), and the addresses a server accepts (loopback and Tailscale only; loopback skips the Tailscale user check). Read by Packages/DeskMeltKit/Tests/DMTransportTests/PairingFixtureTests.swift and dm-core (pairing_link.rs, pairing.rs, address.rs). link null means not a pairing link.",
+ "links": [
+  {
+   "name": "plain",
+   "text": "deskmelt://pair?host=local-mac.example.ts.net&port=47800&code=ABCD-EFGH",
+   "link": {
+    "host": "local-mac.example.ts.net",
+    "port": 47800,
+    "code": "ABCD-EFGH",
+    "name": null
+   }
+  },
+  {
+   "name": "with a name",
+   "text": "deskmelt://pair?host=100.64.1.2&port=47800&code=ABCD-EFGH&name=My%20Mac",
+   "link": {
+    "host": "100.64.1.2",
+    "port": 47800,
+    "code": "ABCD-EFGH",
+    "name": "My Mac"
+   }
+  },
+  {
+   "name": "percent-encoded Japanese name",
+   "text": "deskmelt://pair?host=h&port=1&code=C&name=%E6%97%A5%E6%9C%AC",
+   "link": {
+    "host": "h",
+    "port": 1,
+    "code": "C",
+    "name": "日本"
+   }
+  },
+  {
+   "name": "keys in another order",
+   "text": "deskmelt://pair?code=C&port=2&host=h",
+   "link": {
+    "host": "h",
+    "port": 2,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "upper-case scheme",
+   "text": "DESKMELT://pair?host=h&port=3&code=C",
+   "link": {
+    "host": "h",
+    "port": 3,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "spaces around",
+   "text": "  deskmelt://pair?host=h&port=4&code=C \n",
+   "link": {
+    "host": "h",
+    "port": 4,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "an unknown key is ignored",
+   "text": "deskmelt://pair?host=h&port=5&code=C&v=2",
+   "link": {
+    "host": "h",
+    "port": 5,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "an empty name is no name",
+   "text": "deskmelt://pair?host=h&port=6&code=C&name=",
+   "link": {
+    "host": "h",
+    "port": 6,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "the first of a repeated key",
+   "text": "deskmelt://pair?host=a&host=b&port=7&code=C",
+   "link": {
+    "host": "a",
+    "port": 7,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "IPv6 host",
+   "text": "deskmelt://pair?host=fd7a%3A115c%3Aa1e0%3A%3A1&port=8&code=C",
+   "link": {
+    "host": "fd7a:115c:a1e0::1",
+    "port": 8,
+    "code": "C",
+    "name": null
+   }
+  },
+  {
+   "name": "port 0",
+   "text": "deskmelt://pair?host=h&port=0&code=C",
+   "link": null
+  },
+  {
+   "name": "port too large",
+   "text": "deskmelt://pair?host=h&port=65536&code=C",
+   "link": null
+  },
+  {
+   "name": "port not a number",
+   "text": "deskmelt://pair?host=h&port=x&code=C",
+   "link": null
+  },
+  {
+   "name": "no code",
+   "text": "deskmelt://pair?host=h&port=1",
+   "link": null
+  },
+  {
+   "name": "empty host",
+   "text": "deskmelt://pair?host=&port=1&code=C",
+   "link": null
+  },
+  {
+   "name": "another action",
+   "text": "deskmelt://launch?host=h&port=1&code=C",
+   "link": null
+  },
+  {
+   "name": "upper-case action",
+   "text": "deskmelt://PAIR?host=h&port=1&code=C",
+   "link": null
+  },
+  {
+   "name": "another scheme",
+   "text": "https://pair?host=h&port=1&code=C",
+   "link": null
+  },
+  {
+   "name": "no query",
+   "text": "deskmelt://pair",
+   "link": null
+  },
+  {
+   "name": "not a URL",
+   "text": "ABCD-EFGH",
+   "link": null
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "link": null
+  }
+ ],
+ "codes": [
+  {
+   "name": "same",
+   "candidate": "ABCD-EFGH",
+   "expected": "ABCD-EFGH",
+   "matches": true
+  },
+  {
+   "name": "case",
+   "candidate": "abcd-efgh",
+   "expected": "ABCD-EFGH",
+   "matches": true
+  },
+  {
+   "name": "no dash",
+   "candidate": "ABCDEFGH",
+   "expected": "ABCD-EFGH",
+   "matches": true
+  },
+  {
+   "name": "spaces",
+   "candidate": " ab cd efgh ",
+   "expected": "ABCD-EFGH",
+   "matches": true
+  },
+  {
+   "name": "other",
+   "candidate": "ABCD-EFGX",
+   "expected": "ABCD-EFGH",
+   "matches": false
+  },
+  {
+   "name": "shorter",
+   "candidate": "ABCD-EFG",
+   "expected": "ABCD-EFGH",
+   "matches": false
+  },
+  {
+   "name": "empty expected",
+   "candidate": "",
+   "expected": "",
+   "matches": false
+  },
+  {
+   "name": "empty candidate",
+   "candidate": "",
+   "expected": "ABCD-EFGH",
+   "matches": false
+  },
+  {
+   "name": "only dashes",
+   "candidate": "--",
+   "expected": "-",
+   "matches": false
+  }
+ ],
+ "addresses": [
+  {
+   "address": "127.0.0.1",
+   "allowed": true,
+   "loopback": true
+  },
+  {
+   "address": "127.255.0.9",
+   "allowed": true,
+   "loopback": true
+  },
+  {
+   "address": "100.64.0.1",
+   "allowed": true,
+   "loopback": false
+  },
+  {
+   "address": "100.127.255.254",
+   "allowed": true,
+   "loopback": false
+  },
+  {
+   "address": "100.128.0.1",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "100.63.255.255",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "192.168.1.10",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "10.0.0.1",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "::1",
+   "allowed": true,
+   "loopback": true
+  },
+  {
+   "address": "fd7a:115c:a1e0::1",
+   "allowed": true,
+   "loopback": false
+  },
+  {
+   "address": "fd7a:115c:a1e1::1",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "::ffff:127.0.0.1",
+   "allowed": true,
+   "loopback": true
+  },
+  {
+   "address": "::ffff:100.100.1.1",
+   "allowed": true,
+   "loopback": false
+  },
+  {
+   "address": "::ffff:192.168.1.1",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "fe80::1",
+   "allowed": false,
+   "loopback": false
+  },
+  {
+   "address": "2001:db8::1",
+   "allowed": false,
+   "loopback": false
+  }
+ ]
+}

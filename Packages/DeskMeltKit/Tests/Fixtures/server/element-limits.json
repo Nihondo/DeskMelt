@@ -1,0 +1,70 @@
+{
+  "comment": "P-element-limits: the UI element tree of requestElements. Mac ElementTreeReader.effectiveMaxNodes / truncateValue, Windows dm-core elements::effective_max_nodes / truncate_value. maxNodes: null means the query gave none. A value is cut to 512 Unicode scalars (not characters), so that both servers send the same text; 'unit' repeated 'times' makes the value, and the answer is its first 'expectedScalars' scalars.",
+  "maxNodes": [
+    {
+      "requested": null,
+      "expected": 500
+    },
+    {
+      "requested": 0,
+      "expected": 1
+    },
+    {
+      "requested": 1,
+      "expected": 1
+    },
+    {
+      "requested": 750,
+      "expected": 750
+    },
+    {
+      "requested": 2000,
+      "expected": 2000
+    },
+    {
+      "requested": 2001,
+      "expected": 2000
+    },
+    {
+      "requested": 4294967295,
+      "expected": 2000
+    }
+  ],
+  "truncate": [
+    {
+      "unit": "abc",
+      "times": 1,
+      "expectedScalars": 3
+    },
+    {
+      "unit": "x",
+      "times": 512,
+      "expectedScalars": 512
+    },
+    {
+      "unit": "x",
+      "times": 513,
+      "expectedScalars": 512
+    },
+    {
+      "unit": "あ",
+      "times": 600,
+      "expectedScalars": 512
+    },
+    {
+      "unit": "é",
+      "times": 300,
+      "expectedScalars": 512
+    },
+    {
+      "unit": "👍🏽",
+      "times": 300,
+      "expectedScalars": 512
+    },
+    {
+      "unit": "",
+      "times": 1,
+      "expectedScalars": 0
+    }
+  ]
+}
