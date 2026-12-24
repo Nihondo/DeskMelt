@@ -72,7 +72,7 @@ Download the apps from the [latest release](https://github.com/Nihondo/DeskMelt/
 | **Android Client** | `DeskMelt-<version>-android-arm64.apk` | Open the file on the device and allow the app you opened it with to install apps. To update, install the newer file over it. |
 | **iPad and iPhone Client** | `DeskMelt-<version>-ios-ipados-unsigned.ipa` | Sideload it (see the note below). |
 
-- **Windows**: The installers are not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info › Run anyway** if you downloaded the file from the release above. If Smart App Control is on, Windows can block the installer altogether.
+- **Windows**: The installers are not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info › Run anyway** if you downloaded the file from the release above. Your browser may also warn you when you download the file; choose to keep it. If Smart App Control is on, Windows can block the installer altogether.
 - **iPad and iPhone**: DeskMelt is not on the App Store. The file is unsigned, so it has to be signed with your own Apple Account by a sideloading tool such as [AltStore Classic](https://altstore.io/). Do not use an account that is in the Apple Developer Program: AltStore may revoke its development certificate. With a free Apple Account the app stops opening after 7 days until you sign it again. You can also build it with Xcode ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Checking a download**: `SHA256SUMS` in the release lists the SHA-256 of every file.
 
