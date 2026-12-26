@@ -57,11 +57,11 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.core:core-ktx:1.19.1")
-    // QR scanning (A-36): CameraX for the picture and ML Kit's bundled model (no Google Play services needed) for the code.
+    // QR scanning (A-36): CameraX for the picture and ZXing for the code (A-72; ML Kit is not open source).
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    implementation("com.google.zxing:core:3.6.0")
     // UniFFI's Kotlin bindings call the native library through JNA.
     implementation("net.java.dev.jna:jna:5.19.1@aar")
     testImplementation("junit:junit:4.13.2")

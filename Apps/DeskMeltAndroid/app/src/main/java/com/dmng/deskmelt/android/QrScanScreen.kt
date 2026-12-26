@@ -4,12 +4,15 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
+import android.util.Size
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
@@ -38,10 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
 import uniffi.dm_android.PairingLinkInfo
 import uniffi.dm_android.parsePairingLink
 import java.util.concurrent.Executors
@@ -111,12 +110,12 @@ private fun CameraPreview(onText: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
-    val scanner = remember { BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()) }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     DisposableEffect(lifecycleOwner) {
         val providerFuture = ProcessCameraProvider.getInstance(context)
         var provider: ProcessCameraProvider? = null
-        // The provider can come after the screen is gone: the executor and the scanner are closed by then.
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        // The provider can come after the screen is gone: the executor is closed by then.
         val isDisposed = java.util.concurrent.atomic.AtomicBoolean(false)
         providerFuture.addListener({
             if (isDisposed.get()) return@addListener
@@ -129,16 +128,21 @@ private fun CameraPreview(onText: (String) -> Unit) {
                 return@addListener
             }
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
-            val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+            // The default of 640x480 leaves too few pixels for a code that does not fill the picture.
+            val resolution = ResolutionSelector.Builder()
+                .setResolutionStrategy(ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                .build()
+            val analysis = ImageAnalysis.Builder()
+                .setResolutionSelector(resolution)
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
             analysis.setAnalyzer(analysisExecutor) { proxy ->
-                val media = proxy.image
-                if (media == null || isDisposed.get()) {
-                    proxy.close()
-                    return@setAnalyzer
-                }
-                scanner.process(InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees))
-                    .addOnSuccessListener { codes -> if (!isDisposed.get()) codes.firstNotNullOfOrNull { it.rawValue }?.let(onText) }
-                    .addOnCompleteListener { proxy.close() }
+                val text = proxy.use { frame ->
+                    if (isDisposed.get()) return@use null
+                    val brightness = frame.planes[0]
+                    QrDecoder.textInLuminance(brightness.buffer, brightness.rowStride, frame.width, frame.height)
+                } ?: return@setAnalyzer
+                mainExecutor.execute { if (!isDisposed.get()) onText(text) }
             }
             try {
                 bound.unbindAll()
@@ -152,12 +156,11 @@ private fun CameraPreview(onText: (String) -> Unit) {
             } catch (error: Exception) {
                 android.util.Log.w("DeskMelt", "qr: the camera could not be started: $error")
             }
-        }, ContextCompat.getMainExecutor(context))
+        }, mainExecutor)
         onDispose {
             isDisposed.set(true)
             provider?.unbindAll()
             analysisExecutor.shutdown()
-            scanner.close()
         }
     }
     AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
@@ -174,13 +177,9 @@ fun decodeQrPicture(file: java.io.File) {
         android.util.Log.i("DeskMelt", "qr decode: ${file.name} is not a picture")
         return
     }
-    val scanner = BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build())
-    scanner.process(InputImage.fromBitmap(bitmap, 0))
-        .addOnSuccessListener { codes ->
-            val text = codes.firstNotNullOfOrNull { it.rawValue }
-            val link = text?.let { parsePairingLink(it) }
-            android.util.Log.i("DeskMelt", "qr decode: ${file.name} codes=${codes.size} link=${link?.let { "${it.host}:${it.port} name=${it.name}" }}")
-        }
-        .addOnFailureListener { android.util.Log.i("DeskMelt", "qr decode: ${file.name} failed: $it") }
-        .addOnCompleteListener { scanner.close() }
+    val pixels = IntArray(bitmap.width * bitmap.height)
+    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    val text = QrDecoder.textInPixels(pixels, bitmap.width, bitmap.height)
+    val link = text?.let { parsePairingLink(it) }
+    android.util.Log.i("DeskMelt", "qr decode: ${file.name} found=${text != null} link=${link?.let { "${it.host}:${it.port} name=${it.name}" }}")
 }
