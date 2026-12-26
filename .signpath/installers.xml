@@ -2,8 +2,12 @@
 <!-- The artifact configuration "installers": what .github/workflows/windows-server.yml submits second, the installers of
      the signed executables. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true"/>
+  </parameters>
   <zip-file>
-    <pe-file path="DeskMelt-*-windows-x64-setup.exe" min-matches="2" max-matches="2">
+    <pe-file path="DeskMelt-*-windows-x64-setup.exe" min-matches="2" max-matches="2"
+             product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>
   </zip-file>

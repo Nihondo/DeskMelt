@@ -30,7 +30,8 @@ InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 BrandingText "${NAME} ${VERSION}"
 
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "${NAME}"
+; The same in every signed file (.signpath/).
+VIAddVersionKey "ProductName" "DeskMelt"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "${NAME} Setup"

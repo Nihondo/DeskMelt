@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The artifact configuration "executables": what .github/workflows/windows-server.yml submits first. WinSparkle.dll is
-     not DeskMelt's and is not submitted. -->
+     not DeskMelt's and is not submitted. The product name and version come from build-support/windows_resources.rs. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true"/>
+  </parameters>
   <zip-file>
-    <pe-file path="deskmelt-server.exe">
+    <pe-file path="deskmelt-server.exe" product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>
-    <pe-file path="deskmelt.exe">
+    <pe-file path="deskmelt.exe" product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>
-    <pe-file path="deskmelt-mcp.exe">
+    <pe-file path="deskmelt-mcp.exe" product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>
   </zip-file>

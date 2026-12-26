@@ -3,7 +3,7 @@
 # signed too. It only makes artifacts: attach the installers under their names to the release "v<version>" that also has
 # the Mac apps, since the update feeds of all apps read the repository's latest release. Manual runs only.
 #
-# Signing (W-44) needs, in the repository settings:
+# Signing (W-134) needs, in the repository settings:
 #   variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
 #   secret:    SIGNPATH_API_TOKEN
 # and in the SignPath project the artifact configurations "executables" and "installers" (.signpath/).
@@ -21,8 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+      - name: Read the version
+        id: version
+        run: echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' Apps/DeskMeltRust/Cargo.toml | head -n 1)" >> "$GITHUB_OUTPUT"
       - name: Install MinGW-w64
         run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
       - name: Add the Windows target
@@ -67,6 +71,8 @@ jobs:
           github-artifact-id: ${{ needs.build.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(needs.build.outputs.version) }}
       - uses: actions/upload-artifact@v7
         with:
           name: executables-signed
@@ -89,8 +95,9 @@ jobs:
           name: ${{ needs.sign.result == 'success' && 'executables-signed' || 'executables-unsigned' }}
           path: executables
       - name: Make the installers
+        env:
+          version: ${{ needs.build.outputs.version }}
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Apps/DeskMeltRust/Cargo.toml | head -n 1)
           mkdir installers
           scripts/build-windows-installer.sh server executables "$PWD/installers/DeskMelt-Server-$version-windows-x64-setup.exe"
           scripts/build-windows-installer.sh client executables "$PWD/installers/DeskMelt-$version-windows-x64-setup.exe"
@@ -103,7 +110,7 @@ jobs:
           if-no-files-found: error
 
   sign-installers:
-    needs: [sign, installers]
+    needs: [build, sign, installers]
     runs-on: ubuntu-latest
     steps:
       - name: Sign with SignPath
@@ -117,6 +124,8 @@ jobs:
           github-artifact-id: ${{ needs.installers.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(needs.build.outputs.version) }}
       - uses: actions/upload-artifact@v7
         with:
           name: installers-signed

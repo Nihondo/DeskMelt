@@ -1,7 +1,9 @@
 //! Activate modern native controls in the GUI executable, for both supported Windows toolchains, and (MinGW only, since
-//! the MSVC path has no resource compiler) give the executable its icon.
+//! the MSVC path has no resource compiler) give the executable its icon and version information.
 use std::path::PathBuf;
-use std::process::Command;
+
+#[path = "../../build-support/windows_resources.rs"]
+mod windows_resources;
 
 fn main() {
     println!("cargo:rerun-if-changed=app.manifest");
@@ -15,23 +17,10 @@ fn main() {
         println!("cargo:rustc-link-arg-bin=deskmelt-server=/MANIFEST:EMBED");
         println!("cargo:rustc-link-arg-bin=deskmelt-server=/MANIFESTINPUT:{}", manifest.display());
     } else {
-        let output = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-        let resource = output.join("manifest.rc");
-        let object = output.join("manifest.o");
         let path = |path: &PathBuf| path.display().to_string().replace('\\', "/");
         let icon = manifest.with_file_name("resources").join("deskmelt.ico");
         // The first icon group (the lowest ID) is the one Explorer shows for the exe.
-        std::fs::write(&resource, format!("1 24 \"{}\"\n1 ICON \"{}\"\n", path(&manifest), path(&icon))).unwrap();
-        let tool = std::env::var("WINDRES").unwrap_or_else(|_| "x86_64-w64-mingw32-windres".into());
-        let status = Command::new(tool)
-            .arg(&resource)
-            .arg("-O")
-            .arg("coff")
-            .arg("-o")
-            .arg(&object)
-            .status()
-            .expect("MinGW windres is required");
-        assert!(status.success(), "could not compile the manifest and icon resources");
-        println!("cargo:rustc-link-arg-bin=deskmelt-server={}", object.display());
+        let resources = format!("1 24 \"{}\"\n1 ICON \"{}\"\n", path(&manifest), path(&icon));
+        windows_resources::link("deskmelt-server", "DeskMelt Server", &resources);
     }
 }
