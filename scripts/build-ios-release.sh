@@ -90,6 +90,7 @@ if [[ "$build_appstore" -eq 1 ]]; then
   export_tmp="$(mktemp -d "${TMPDIR:-/tmp}/deskmelt-ios-export.XXXXXX")"
   trap 'rm -rf "$export_tmp"' EXIT
   export_plist="$export_tmp/ExportOptions.plist"
+  # No symbols in the IPA: they hold this Mac's source paths. The archive keeps the dSYMs for crash reports.
   cat > "$export_plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -106,7 +107,7 @@ if [[ "$build_appstore" -eq 1 ]]; then
   <key>stripSwiftSymbols</key>
   <true/>
   <key>uploadSymbols</key>
-  <true/>
+  <false/>
 </dict>
 </plist>
 PLIST
