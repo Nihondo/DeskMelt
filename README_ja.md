@@ -72,7 +72,7 @@ HEVC をデコードできないクライアントには、H.264 で送ります
 | **Android クライアント** | `DeskMelt-<version>-android-arm64.apk` | 端末でファイルを開き、開いたアプリにアプリのインストールを許可します。更新するときは、新しいファイルを上から入れます。 |
 | **iPad・iPhone クライアント** | `DeskMelt-<version>-ios-ipados-unsigned.ipa` | サイドロードします（下の注意を参照）。 |
 
-- **Windows**: インストーラーにはまだコード署名がないため、「Windows によって PC が保護されました」と表示されることがあります。上のリリースからダウンロードしたファイルであれば、**詳細情報 › 実行** を選びます。ブラウザによっては、ダウンロードしたときにも警告が出ます。その場合は、ファイルを保存する（残す）ほうを選びます。スマート アプリ コントロールがオンの PC では、インストーラーを実行できないことがあります。
+- **Windows**: インストーラーにはまだコード署名がないため（[コード署名ポリシー](#コード署名ポリシーcode-signing-policy)を参照）、「Windows によって PC が保護されました」と表示されることがあります。上のリリースからダウンロードしたファイルであれば、**詳細情報 › 実行** を選びます。ブラウザによっては、ダウンロードしたときにも警告が出ます。その場合は、ファイルを保存する（残す）ほうを選びます。スマート アプリ コントロールがオンの PC では、インストーラーを実行できないことがあります。
 - **iPad・iPhone**: DeskMelt は App Store にはありません。ファイルは署名されていないので、[AltStore Classic](https://altstore.io/) などのサイドロード用のツールを使い、自分の Apple Account で署名して入れます。Apple Developer Program に入っているアカウントは使わないでください。AltStore が開発用証明書を失効させることがあります。無料の Apple Account では、7 日たつと署名し直すまでアプリを開けなくなります。Xcode でビルドすることもできます（[CONTRIBUTING.md](CONTRIBUTING.md)）。
 - **ダウンロードの確認**: リリースの `SHA256SUMS` に、各ファイルの SHA-256 があります。
 
@@ -460,6 +460,24 @@ macOS 27.3 以降では、以下の「**アクセシビリティ**」を[「**�
 ### 解決しないとき
 
 [GitHub の Issues](https://github.com/Nihondo/DeskMelt/issues/new/choose) から報告してください。ログの場所は報告フォームに書いてあります。DeskMelt のバージョン、それぞれの機器の OS、起きるまでの手順を添えてください。ペアリングコードや、見られたくないウィンドウの画像は載せないでください。
+
+---
+
+## コード署名ポリシー（Code signing policy）
+
+Windows のアプリにはまだ署名がありません。SignPath Foundation に申請する準備を進めており、承認された後は、Windows のアプリとインストーラーに次の条件で署名します: 無償のコード署名を [SignPath.io](https://about.signpath.io) が、証明書を [SignPath Foundation](https://signpath.org) が提供します。
+
+- **署名の対象**: このリポジトリのソースコードから GitHub Actions がビルドしたプログラムとインストーラーだけです。リリースごとに人が承認します。
+- **コミッターとレビュー担当**: [Nihondo](https://github.com/Nihondo)
+- **承認者**: [Nihondo](https://github.com/Nihondo)
+
+### プライバシー
+
+DeskMelt にはアカウントも広告もなく、独自の利用統計も集めません。接続中の映像、音声、入力、クリップボード、ファイルは、Tailscale ネットワークを通って自分の機器の間だけでやり取りされます。それ以外の通信は次のとおりです。
+
+- **アップデート**（Mac・Windows）: 1 日 1 回、`products.desireforwealth.com` に新しいバージョンがあるかを問い合わせます。通常の Web アクセスと同じく、IP アドレスとアプリの名前・バージョンがこのサイトに伝わります。更新に同意すると、ファイルは GitHub からダウンロードされます。毎日の確認を止めるには、**設定… › アップデート** の **アップデートを自動的に確認** をオフにします。
+- **QR コード**（Android）: ペアリング用の QR コードの読み取りに Google ML Kit を使います。カメラの画像は端末の外に出ませんが、端末とアプリの情報や動作状況が ML Kit から Google に送られます（[ML Kit の規約とプライバシー](https://developers.google.com/ml-kit/terms)）。
+- **Tailscale と GitHub** には、それぞれのポリシーがあります: [Tailscale](https://tailscale.com/privacy-policy)、[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 
 ---
 

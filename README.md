@@ -72,7 +72,7 @@ Download the apps from the [latest release](https://github.com/Nihondo/DeskMelt/
 | **Android Client** | `DeskMelt-<version>-android-arm64.apk` | Open the file on the device and allow the app you opened it with to install apps. To update, install the newer file over it. |
 | **iPad and iPhone Client** | `DeskMelt-<version>-ios-ipados-unsigned.ipa` | Sideload it (see the note below). |
 
-- **Windows**: The installers are not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info › Run anyway** if you downloaded the file from the release above. Your browser may also warn you when you download the file; choose to keep it. If Smart App Control is on, Windows can block the installer altogether.
+- **Windows**: The installers are not code-signed yet (see [Code signing policy](#code-signing-policy)), so Windows may show "Windows protected your PC". Choose **More info › Run anyway** if you downloaded the file from the release above. Your browser may also warn you when you download the file; choose to keep it. If Smart App Control is on, Windows can block the installer altogether.
 - **iPad and iPhone**: DeskMelt is not on the App Store. The file is unsigned, so it has to be signed with your own Apple Account by a sideloading tool such as [AltStore Classic](https://altstore.io/). Do not use an account that is in the Apple Developer Program: AltStore may revoke its development certificate. With a free Apple Account the app stops opening after 7 days until you sign it again. You can also build it with Xcode ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Checking a download**: `SHA256SUMS` in the release lists the SHA-256 of every file.
 
@@ -460,6 +460,24 @@ On macOS 27.3 or later, **Accessibility** below means [**System & App Protection
 ### If the Problem Remains
 
 Report it in [GitHub Issues](https://github.com/Nihondo/DeskMelt/issues/new/choose). The report form says where to find the logs. Include the DeskMelt version, the operating system of each device and the steps that lead to the problem. Do not include a pairing code or pictures of private windows.
+
+---
+
+## Code signing policy
+
+The Windows apps are not signed yet. An application to the SignPath Foundation is being prepared. Once DeskMelt is accepted, the Windows apps and their installers will be signed under these terms: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **What is signed**: only the programs and installers that GitHub Actions builds from the source code in this repository. Every release is approved by hand.
+- **Committers and reviewers**: [Nihondo](https://github.com/Nihondo)
+- **Approvers**: [Nihondo](https://github.com/Nihondo)
+
+### Privacy
+
+DeskMelt has no accounts, no advertising and no usage statistics of its own. The pictures, sound, input, clipboard and files of a session go only between your own devices, over your Tailscale network. Other connections are:
+
+- **Updates** (Mac and Windows): the apps ask `products.desireforwealth.com` for a new version once a day. As with any web request, that site receives your IP address and the name and version of the app. An update you agree to install is downloaded from GitHub. To stop the daily check, turn off **Check for Updates Automatically** in **Settings… › Updates**.
+- **QR codes** (Android): the app reads pairing QR codes with Google ML Kit. The camera picture stays on the device, but ML Kit sends Google information about the device and app and how well it runs ([ML Kit terms and privacy](https://developers.google.com/ml-kit/terms)).
+- **Tailscale and GitHub** have their own policies: [Tailscale](https://tailscale.com/privacy-policy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ---
 
