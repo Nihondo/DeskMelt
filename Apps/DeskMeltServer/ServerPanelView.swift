@@ -111,7 +111,9 @@ struct ServerPanelView: View {
                 permissionRow(L10n.text("Screen Recording is needed to show windows.")) { controller.requestScreenRecordingAccess() }
             }
             if !controller.hasAccessibilityAccess {
-                permissionRow(L10n.text("Accessibility is needed for keyboard and mouse.")) { controller.requestAccessibilityAccess() }
+                permissionRow(controller.withAccessibilityGuidance(L10n.text("\(AccessibilityAccess.name) is needed for keyboard and mouse."))) {
+                    controller.requestAccessibilityAccess()
+                }
             }
         }
     }
@@ -119,7 +121,7 @@ struct ServerPanelView: View {
     private func permissionRow(_ text: String, allow: @escaping () -> Void) -> some View {
         HStack {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(DeskMeltTheme.warning)
-            Text(text).font(.caption)
+            Text(text).font(.caption).fixedSize(horizontal: false, vertical: true)
             Spacer()
             Button(L10n.text("Allow…"), action: allow)
                 .buttonStyle(.brand)

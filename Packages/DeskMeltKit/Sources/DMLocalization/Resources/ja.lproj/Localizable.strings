@@ -11,12 +11,12 @@
 "About %@" = "%@について";
 "Accent Color" = "アクセントカラー";
 "Accessibility" = "アクセシビリティ";
-"Accessibility is needed for keyboard and mouse." = "キーボードとマウスの操作にはアクセシビリティの許可が必要です。";
+"%@ is needed for keyboard and mouse." = "キーボードとマウスの操作には“%@”の許可が必要です。";
 "Add Server" = "サーバを追加";
 "Add Server…" = "サーバを追加…";
 "Add a Mac or Windows PC running DeskMelt Server, or pick one in the sidebar." = "DeskMelt Serverを実行中のMacまたはWindows PCを追加するか、サイドバーから選択してください。";
 "All Sound from the Remote Machine" = "リモートマシン全体の音声";
-"Allow Accessibility so that Kana, Eisu and shortcuts reach remote windows." = "かな・英数キーやショートカットをリモートウィンドウに送るには、アクセシビリティを許可してください。";
+"Allow %@ so that Kana, Eisu and shortcuts reach remote windows." = "かな・英数キーやショートカットをリモートウィンドウに送るには、“%@”を許可してください。";
 "Allow Other Tailscale Users" = "ほかのTailscaleユーザーを許可";
 "Allow camera access for DeskMelt in Settings to scan QR codes." = "QRコードを読み取るには、設定でDeskMeltにカメラへのアクセスを許可してください。";
 "Allowed" = "許可済み";
@@ -261,7 +261,7 @@
 "No picture came for this window: the remote Mac's screen capture did not start. Restarting the remote Mac fixes this." = "このウィンドウの映像が届きませんでした。リモートの Mac で画面の取り込みが始まりませんでした。リモートの Mac を再起動すると直ります。";
 "Window %@ is no longer available." = "ウィンドウ%@は利用できなくなりました。";
 "Could not encode the thumbnail." = "サムネイルを作成できませんでした。";
-"The remote window cannot be closed. Check the server's Accessibility permission." = "リモートウィンドウを閉じられません。サーバのアクセシビリティの許可を確認してください。";
+"The remote window cannot be closed. Check the server's %@ permission." = "リモートウィンドウを閉じられません。サーバの“%@”の許可を確認してください。";
 "The remote app cannot be quit." = "リモートアプリを終了できません。";
 "Remote sound stopped: %@" = "リモートの音声が停止しました: %@";
 "Loading…" = "読み込み中…";
@@ -678,3 +678,6 @@
 "Check for Updates…" = "アップデートを確認…";
 "Check for Updates Automatically" = "アップデートを自動的に確認";
 "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together." = "クライアントとサーバのバージョンが違うと、接続できないことがあります。使っているすべての機器の DeskMelt をまとめてアップデートしてください。";
+"System & App Protection Override" = "システムとアプリの保護の上書き";
+"In System Settings, click +, choose %@, then choose Override System Protections." = "「システム設定」で＋をクリックして“%@”を選び、“システム保護を上書き”を選んでください。";
+"%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "“%@”は一部のアプリだけを制御できます。「システム設定」で横のⓘをクリックし、“このMac全体とすべてのアプリを制御”をオンにしてください。";

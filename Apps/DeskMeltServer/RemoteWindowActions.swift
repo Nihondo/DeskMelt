@@ -8,7 +8,7 @@ enum RemoteWindowActionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .windowUnavailable: L10n.text("The remote window cannot be closed. Check the server's Accessibility permission.")
+        case .windowUnavailable: L10n.text("The remote window cannot be closed. Check the server's \(AccessibilityAccess.name) permission.")
         case .appUnavailable: L10n.text("The remote app cannot be quit.")
         }
     }

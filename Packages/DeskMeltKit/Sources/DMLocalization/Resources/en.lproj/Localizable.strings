@@ -11,12 +11,12 @@
 "About %@" = "About %@";
 "Accent Color" = "Accent Color";
 "Accessibility" = "Accessibility";
-"Accessibility is needed for keyboard and mouse." = "Accessibility is needed for keyboard and mouse.";
+"%@ is needed for keyboard and mouse." = "%@ is needed for keyboard and mouse.";
 "Add Server" = "Add Server";
 "Add Server…" = "Add Server…";
 "Add a Mac or Windows PC running DeskMelt Server, or pick one in the sidebar." = "Add a Mac or Windows PC running DeskMelt Server, or pick one in the sidebar.";
 "All Sound from the Remote Machine" = "All Sound from the Remote Machine";
-"Allow Accessibility so that Kana, Eisu and shortcuts reach remote windows." = "Allow Accessibility so that Kana, Eisu and shortcuts reach remote windows.";
+"Allow %@ so that Kana, Eisu and shortcuts reach remote windows." = "Allow %@ so that Kana, Eisu and shortcuts reach remote windows.";
 "Allow Other Tailscale Users" = "Allow Other Tailscale Users";
 "Allow camera access for DeskMelt in Settings to scan QR codes." = "Allow camera access for DeskMelt in Settings to scan QR codes.";
 "Allowed" = "Allowed";
@@ -261,7 +261,7 @@
 "No picture came for this window: the remote Mac's screen capture did not start. Restarting the remote Mac fixes this." = "No picture came for this window: the remote Mac's screen capture did not start. Restarting the remote Mac fixes this.";
 "Window %@ is no longer available." = "Window %@ is no longer available.";
 "Could not encode the thumbnail." = "Could not encode the thumbnail.";
-"The remote window cannot be closed. Check the server's Accessibility permission." = "The remote window cannot be closed. Check the server's Accessibility permission.";
+"The remote window cannot be closed. Check the server's %@ permission." = "The remote window cannot be closed. Check the server's %@ permission.";
 "The remote app cannot be quit." = "The remote app cannot be quit.";
 "Remote sound stopped: %@" = "Remote sound stopped: %@";
 "Loading…" = "Loading…";
@@ -678,3 +678,6 @@
 "Check for Updates…" = "Check for Updates…";
 "Check for Updates Automatically" = "Check for Updates Automatically";
 "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together." = "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together.";
+"System & App Protection Override" = "System & App Protection Override";
+"In System Settings, click +, choose %@, then choose Override System Protections." = "In System Settings, click +, choose %@, then choose Override System Protections.";
+"%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps.";

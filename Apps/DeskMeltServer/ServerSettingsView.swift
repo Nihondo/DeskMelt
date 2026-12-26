@@ -247,8 +247,8 @@ private struct PermissionsTab: View {
             Section {
                 permission(L10n.text("Screen Recording"), isGranted: controller.hasScreenRecordingAccess,
                            note: L10n.text("Shows windows and plays their sound."), allow: controller.requestScreenRecordingAccess)
-                permission(L10n.text("Accessibility"), isGranted: controller.hasAccessibilityAccess,
-                           note: L10n.text("Types and clicks into windows, follows them, reads menus and notifications."), allow: controller.requestAccessibilityAccess)
+                permission(AccessibilityAccess.name, isGranted: controller.hasAccessibilityAccess,
+                           note: controller.withAccessibilityGuidance(L10n.text("Types and clicks into windows, follows them, reads menus and notifications.")), allow: controller.requestAccessibilityAccess)
             } footer: {
                 Text(L10n.text("Quit and reopen DeskMelt Server after allowing."))
             }

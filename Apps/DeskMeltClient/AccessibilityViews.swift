@@ -1,34 +1,31 @@
-import ApplicationServices
+import AppKit
 import DMLocalization
 import DMTheme
 import SwiftUI
 
-/// The Mac needs Accessibility so that Kana, Eisu and shortcuts reach remote windows (`KeyboardForwarder`).
-@MainActor
-enum AccessibilityAccess {
-    static var isGranted: Bool { AXIsProcessTrusted() }
-
-    /// Shows the system prompt (or opens System Settings) and returns the current state.
-    @discardableResult
-    static func request() -> Bool {
-        AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-    }
-}
-
-/// A banner above the main window's content while Accessibility is not allowed.
+/// A banner above the main window's content while Accessibility is not allowed: Kana, Eisu and shortcuts need it to reach
+/// remote windows (`KeyboardForwarder`).
 struct AccessibilityBanner: View {
-    @State private var isGranted = AccessibilityAccess.isGranted
+    @State private var scope = AccessibilityAccess.scope
 
     var body: some View {
-        if !isGranted {
+        if scope != .allApps {
             HStack(spacing: 12) {
                 Image(systemName: "keyboard")
                     .font(.title3)
                     .foregroundStyle(DeskMeltTheme.brand)
-                Text(L10n.text("Allow Accessibility so that Kana, Eisu and shortcuts reach remote windows."))
-                    .font(.callout)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.text("Allow \(AccessibilityAccess.name) so that Kana, Eisu and shortcuts reach remote windows."))
+                        .font(.callout)
+                    if let guidance = AccessibilityAccess.guidance(for: scope) {
+                        Text(guidance)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button(L10n.text("Allow…")) { isGranted = AccessibilityAccess.request() }
+                Button(L10n.text("Allow…")) { AccessibilityAccess.request() }
                     .buttonStyle(.brand)
                     .controlSize(.small)
             }
@@ -36,7 +33,7 @@ struct AccessibilityBanner: View {
             .padding(.vertical, 10)
             .background(DeskMeltTheme.brandLight)
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                isGranted = AccessibilityAccess.isGranted
+                scope = AccessibilityAccess.scope
             }
         }
     }
@@ -44,25 +41,30 @@ struct AccessibilityBanner: View {
 
 /// The Permissions tab of the client's settings.
 struct AccessibilitySettingsSection: View {
-    @State private var isGranted = AccessibilityAccess.isGranted
+    @State private var scope = AccessibilityAccess.scope
+
+    private var isGranted: Bool { scope == .allApps }
 
     var body: some View {
         Section {
-            LabeledContent(L10n.text("Accessibility")) {
+            LabeledContent(AccessibilityAccess.name) {
                 HStack {
                     Label(isGranted ? L10n.text("Allowed") : L10n.text("Not Allowed"),
                           systemImage: isGranted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                         .foregroundStyle(isGranted ? DeskMeltTheme.success : DeskMeltTheme.warning)
                     if !isGranted {
-                        Button(L10n.text("Allow…")) { isGranted = AccessibilityAccess.request() }
+                        Button(L10n.text("Allow…")) { AccessibilityAccess.request() }
                     }
                 }
             }
         } footer: {
-            Text(L10n.text("Needed to send Kana, Eisu and shortcuts such as ⌘W to remote windows. Without it, other keys still work."))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.text("Needed to send Kana, Eisu and shortcuts such as ⌘W to remote windows. Without it, other keys still work."))
+                if let guidance = AccessibilityAccess.guidance(for: scope) { Text(guidance) }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            isGranted = AccessibilityAccess.isGranted
+            scope = AccessibilityAccess.scope
         }
     }
 }

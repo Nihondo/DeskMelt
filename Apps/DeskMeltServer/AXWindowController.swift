@@ -13,13 +13,9 @@ enum AXWindowController {
         return unsafeBitCast(symbol, to: GetWindowFunction.self)
     }()
 
+    /// Also true when only some apps are allowed (macOS 27.3): their windows can be read then. The server's screens show
+    /// `AccessibilityAccess.scope` instead.
     static var isTrusted: Bool { AXIsProcessTrusted() }
-
-    /// Shows the system prompt that leads to Privacy & Security › Accessibility.
-    @discardableResult
-    static func requestTrust() -> Bool {
-        AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-    }
 
     /// Finds the AX element of a window: by window ID when possible, otherwise by matching its frame.
     static func element(windowID: CGWindowID, processID: pid_t, frameHint: CGRect) -> AXUIElement? {

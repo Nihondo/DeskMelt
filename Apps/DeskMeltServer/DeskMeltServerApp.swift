@@ -60,7 +60,7 @@ final class ServerController {
     private(set) var listenerState: ServerListener.State = .starting
     private(set) var clientCount = 0
     private(set) var hasScreenRecordingAccess = CGPreflightScreenCaptureAccess()
-    private(set) var hasAccessibilityAccess = AXWindowController.isTrusted
+    private(set) var accessibilityScope = AccessibilityAccess.scope
     private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
     private(set) var sessionState = SessionMonitor.current()
     @ObservationIgnored private var listener: ServerListener?
@@ -113,7 +113,7 @@ final class ServerController {
 
     func refreshPermissions() {
         hasScreenRecordingAccess = CGPreflightScreenCaptureAccess()
-        hasAccessibilityAccess = AXWindowController.isTrusted
+        accessibilityScope = AccessibilityAccess.scope
         launchesAtLogin = SMAppService.mainApp.status == .enabled
     }
 
@@ -121,8 +121,15 @@ final class ServerController {
         hasScreenRecordingAccess = CGRequestScreenCaptureAccess()
     }
 
+    var hasAccessibilityAccess: Bool { accessibilityScope == .allApps }
+
+    /// `text` followed by what to do in System Settings, while something is left to do there.
+    func withAccessibilityGuidance(_ text: String) -> String {
+        [text, AccessibilityAccess.guidance(for: accessibilityScope)].compactMap(\.self).joined(separator: "\n")
+    }
+
     func requestAccessibilityAccess() {
-        hasAccessibilityAccess = AXWindowController.requestTrust()
+        AccessibilityAccess.request()
     }
 
     func setLaunchesAtLogin(_ isOn: Bool) {

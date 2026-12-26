@@ -86,7 +86,7 @@ Get up and running in three simple steps.
 
 - **On a Mac:**
   1. Open `DeskMeltServer.app`. A TV icon appears in the menu bar (filled while a client is connected), and on the first launch the **Set Up DeskMelt Server** guide opens.
-  2. In the guide (or the menu bar panel), click **Allow…** for **Screen Recording** and **Accessibility**, and grant them in System Settings › Privacy & Security. The guide shows a check mark for each permission once it is granted.
+  2. In the guide (or the menu bar panel), click **Allow…** for **Screen Recording** and **Accessibility**, and grant them in System Settings › Privacy & Security. The guide shows a check mark for each permission once it is granted. On macOS 27.3 or later, Accessibility is called **System & App Protection Override** and you add the app yourself: see [Allow Accessibility on macOS 27.3 or Later](#allow-accessibility-on-macos-273-or-later).
   3. Quit and reopen `DeskMeltServer.app`.
   4. To add a client, click **Pair with Code…** in the guide or the server panel: it shows a six-digit code that changes every minute and works once. You can also note the **Pairing Code** or click the **QR Code** button. You can open the guide again at any time with **Setup Guide…** in the menu bar panel.
 - **On a Windows PC:**
@@ -215,7 +215,7 @@ DeskMelt supports Japanese JIS keyboards, and both the remote and the local inpu
 - **Key Mapping**: Send a key of this device's keyboard as another key, or as a key with modifiers (for example 無変換 as 英数, or a key as ⌘A), separately for Mac servers and Windows servers, in **Settings › Keyboard › Key Mapping** (Mac, iPad, Android and Windows). Press the key to map, then press the key to send or choose one from the list. Caps Lock and the modifier keys cannot be mapped, and while a window types with the local input method the keys that type are left to it.
 - **Platform Specifics**:
   - **On Mac Client**:
-    - Grant Accessibility permission when prompted to allow forwarding special shortcuts (like Kana/Eisu and ⌘W).
+    - Grant Accessibility permission ([**System & App Protection Override** on macOS 27.3 or later](#allow-accessibility-on-macos-273-or-later)) when prompted to allow forwarding special shortcuts (like Kana/Eisu and ⌘W).
     - Control+Option+Command combinations (⌃⌥⌘) are reserved for local DeskMelt actions (e.g., ⌃⌥⌘J for Local Input Method, ⌃⌥⌘I for statistics).
   - **On Windows Client**:
     - Keys go directly to the remote machine while a viewer is active.
@@ -429,7 +429,20 @@ DeskMelt includes an MCP server, `deskmelt-mcp`, that lets AI tools such as Clau
 - **The picture is coarse or delayed**: Set **Settings › General › Video Quality** to **Low** on the client, or lower the maximum frame rate to 30 fps in **Settings › Video** on the server. If `tailscale ping <host name>` keeps answering `via DERP`, the devices cannot reach each other directly and go through a Tailscale relay server, which can be slower.
 - **The statistics show a low frame rate**: This is normal while the picture does not change, because less video is sent.
 
+### Allow Accessibility on macOS 27.3 or Later
+
+macOS 27.3 moved the permission DeskMelt and DeskMelt Server need to **System & App Protection Override**. The **Accessibility** page now lists only assistive apps, so DeskMelt does not appear there. Permissions you granted before updating macOS stay in effect.
+
+  1. Click **Allow…** in DeskMelt or DeskMelt Server. System Settings › Privacy & Security › **System & App Protection Override** opens.
+  2. Click **+** and choose `DeskMelt` or `DeskMeltServer`.
+  3. Choose **Override System Protections**, not **Choose Apps**: DeskMelt has to reach every app. Then review and allow the access.
+  4. Quit and reopen the app.
+
+If the app is in the list but allowed for some apps only, click **ⓘ** next to it and turn on **Control Your Entire Mac and All Apps**.
+
 ### Keyboard or Mouse Does Not Work
+
+On macOS 27.3 or later, **Accessibility** below means [**System & App Protection Override**](#allow-accessibility-on-macos-273-or-later).
 
 - **No window of a Mac server can be controlled**: On the server Mac, allow **Accessibility** for DeskMelt Server.
 - **Kana, Eisu or shortcuts do not arrive from the Mac client**: On your local Mac, allow **Accessibility** for DeskMelt.

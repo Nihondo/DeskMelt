@@ -38,8 +38,8 @@ struct SetupView: View {
                     .buttonStyle(.brand)
                     .accessibilityIdentifier("SetupAllowScreenRecording")
             }
-            step(number: 2, title: L10n.text("Accessibility"),
-                 text: L10n.text("Lets the keyboard and the mouse of your other devices reach this Mac's apps."),
+            step(number: 2, title: AccessibilityAccess.name,
+                 text: controller.withAccessibilityGuidance(L10n.text("Lets the keyboard and the mouse of your other devices reach this Mac's apps.")),
                  isDone: controller.hasAccessibilityAccess) {
                 Button(L10n.text("Allow…"), action: controller.requestAccessibilityAccess)
                     .buttonStyle(.brand)
