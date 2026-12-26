@@ -13,7 +13,7 @@ Do not put a real pairing code, a Tailscale auth key or a screenshot of someone 
 
 ## Supported versions
 
-DeskMelt is an early release (0.9.0). Only the latest commit on `main` and the latest release get fixes.
+DeskMelt is an early release (0.9.1). Only the latest commit on `main` and the latest release get fixes.
 
 ## What is in scope
 

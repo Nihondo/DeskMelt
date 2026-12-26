@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "deskmelt-client-win"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dm-client-core",
  "dm-core",
@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "deskmelt-mcp"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "base64",
  "dm-client-core",
@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "deskmelt-server-win"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dm-core",
  "dm-protocol",
@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "dm-android"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "android_logger",
  "dm-client-core",
@@ -299,7 +299,7 @@ dependencies = [
 
 [[package]]
 name = "dm-client-core"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dm-core",
  "dm-protocol",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "dm-core"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dm-protocol",
  "getrandom",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "dm-protocol"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "base64",
  "serde",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "dm-win"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "dm-core",
  "dm-protocol",

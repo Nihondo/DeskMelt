@@ -125,7 +125,7 @@ On the first launch, every client shows a short tutorial: what DeskMelt does, ho
 
 ## Status
 
-DeskMelt is an early release (version 0.9.0). The client and the server speak a protocol that is not kept compatible between builds, so use a client and a server from the same build, and update every machine together. The apps are in [Download](#download); to build them yourself, see [CONTRIBUTING.md](CONTRIBUTING.md). DeskMelt is an independent project, not affiliated with or endorsed by Tailscale, Apple or Microsoft; their names only say what DeskMelt works with.
+DeskMelt is an early release (version 0.9.1). The client and the server speak a protocol that is not kept compatible between builds, so use a client and a server from the same build, and update every machine together. The apps are in [Download](#download); to build them yourself, see [CONTRIBUTING.md](CONTRIBUTING.md). DeskMelt is an independent project, not affiliated with or endorsed by Tailscale, Apple or Microsoft; their names only say what DeskMelt works with.
 
 ---
 
