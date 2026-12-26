@@ -45,7 +45,7 @@ enum AccessibilityAccess {
         // The name System Settings and its app picker show.
         let app = Bundle.main.bundleURL.deletingPathExtension().lastPathComponent
         return switch scope {
-        case .none: L10n.text("In System Settings, click +, choose \(app), then choose Override System Protections.")
+        case .none: L10n.text("In System Settings, click +, choose \(app), then choose Override System Protections, not Choose Apps. Click OK for each item and allow it.")
         case .someApps: L10n.text("\(app) can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps.")
         case .allApps: nil
         }

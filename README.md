@@ -431,12 +431,13 @@ DeskMelt includes an MCP server, `deskmelt-mcp`, that lets AI tools such as Clau
 
 ### Allow Accessibility on macOS 27.3 or Later
 
-macOS 27.3 moved the permission DeskMelt and DeskMelt Server need to **System & App Protection Override**. The **Accessibility** page now lists only assistive apps, so DeskMelt does not appear there. Permissions you granted before updating macOS stay in effect.
+macOS 27.3 moved the permission DeskMelt and DeskMelt Server need to **System & App Protection Override**. The **Accessibility** page now lists only assistive apps, so DeskMelt does not appear there. Permissions you granted before updating macOS stay in effect. macOS does not let an app add itself, so this has to be done by hand once for each app.
 
   1. Click **Allow…** in DeskMelt or DeskMelt Server. System Settings › Privacy & Security › **System & App Protection Override** opens.
   2. Click **+** and choose `DeskMelt` or `DeskMeltServer`.
-  3. Choose **Override System Protections**, not **Choose Apps**: DeskMelt has to reach every app. Then review and allow the access.
-  4. Quit and reopen the app.
+  3. Choose **Override System Protections**, not the highlighted **Choose Apps**: DeskMelt has to reach every app.
+  4. macOS lists what an app with this access is able to do. Click **OK** for every item, then **Allow System & App Protection Override**.
+  5. Quit and reopen the app.
 
 If the app is in the list but allowed for some apps only, click **ⓘ** next to it and turn on **Control Your Entire Mac and All Apps**.
 

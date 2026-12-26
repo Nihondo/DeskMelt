@@ -679,5 +679,5 @@
 "Check for Updates Automatically" = "Check for Updates Automatically";
 "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together." = "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together.";
 "System & App Protection Override" = "System & App Protection Override";
-"In System Settings, click +, choose %@, then choose Override System Protections." = "In System Settings, click +, choose %@, then choose Override System Protections.";
+"In System Settings, click +, choose %@, then choose Override System Protections, not Choose Apps. Click OK for each item and allow it." = "In System Settings, click +, choose %@, then choose Override System Protections, not Choose Apps. Click OK for each item and allow it.";
 "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps.";
