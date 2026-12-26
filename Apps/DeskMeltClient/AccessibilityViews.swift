@@ -6,7 +6,11 @@ import SwiftUI
 /// A banner above the main window's content while Accessibility is not allowed: Kana, Eisu and shortcuts need it to reach
 /// remote windows (`KeyboardForwarder`).
 struct AccessibilityBanner: View {
-    @State private var scope = AccessibilityAccess.scope
+    @State private var scope: AccessibilityAccess.Scope
+
+    init(scope: AccessibilityAccess.Scope = AccessibilityAccess.scope) {
+        _scope = State(initialValue: scope)
+    }
 
     var body: some View {
         if scope != .allApps {
@@ -23,7 +27,6 @@ struct AccessibilityBanner: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(L10n.text("Allow…")) { AccessibilityAccess.request() }
                     .buttonStyle(.brand)
