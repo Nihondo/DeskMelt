@@ -477,6 +477,7 @@ DeskMelt has no accounts, no advertising and no usage statistics of its own. The
 
 - **Updates** (Mac and Windows): the apps ask `products.desireforwealth.com` for a new version once a day. As with any web request, that site receives your IP address and the name and version of the app. An update you agree to install is downloaded from GitHub. To stop the daily check, turn off **Check for Updates Automatically** in **Settings… › Updates**.
 - **QR codes** (Android, up to version 0.9.1): the app reads pairing QR codes with Google ML Kit. The camera picture stays on the device, but ML Kit sends Google information about the device and app and how well it runs ([ML Kit terms and privacy](https://developers.google.com/ml-kit/terms)).
+- **What stays on your device**: the names and addresses of the servers you added, their pairing codes (in the system's credential store) and your settings. **Forget** in **Settings… › Servers** deletes a server and its pairing code. The camera (iPad, iPhone and Android) is used only to read a pairing QR code.
 - **Tailscale and GitHub** have their own policies: [Tailscale](https://tailscale.com/privacy-policy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ---

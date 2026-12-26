@@ -576,7 +576,8 @@ private struct AboutSettings: View {
             copyHelp: L10n.text("Copy System Information"),
             copiedHelp: L10n.text("Copied"),
             copyHeader: "DeskMelt \(version) (Protocol \(Int(ProtocolVersion.current)))",
-            rows: systemInfoRows
+            rows: systemInfoRows,
+            links: links
         ) {
             AppIconView(size: 64)
         }
@@ -584,6 +585,17 @@ private struct AboutSettings: View {
             guard let tailscaleStatus else { return }
             tailscale = await tailscaleStatus()
         }
+    }
+
+    /// The App Store requires a link to the privacy policy inside the app; the other clients are not distributed there.
+    private var links: [AboutLink] {
+        #if os(iOS)
+        // The address is part of the translation: each language has its own page.
+        guard let url = URL(string: L10n.text("https://github.com/Nihondo/DeskMelt/blob/main/README.md#privacy")) else { return [] }
+        return [AboutLink(title: L10n.text("Privacy Policy"), url: url)]
+        #else
+        return []
+        #endif
     }
 
     private var systemInfoRows: [SystemInfoRow] {

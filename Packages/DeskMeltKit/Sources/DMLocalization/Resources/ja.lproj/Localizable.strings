@@ -681,3 +681,5 @@
 "System & App Protection Override" = "システムとアプリの保護の上書き";
 "In System Settings, click +, choose %@, then choose Override System Protections, not Choose Apps. Click OK for each item and allow it." = "「システム設定」で＋をクリックして“%@”を選び、“アプリを選択”ではなく“システム保護を上書き”を選びます。各項目を“OK”にして許可してください。";
 "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "“%@”は一部のアプリだけを制御できます。「システム設定」で横のⓘをクリックし、“このMac全体とすべてのアプリを制御”をオンにしてください。";
+"Privacy Policy" = "プライバシーポリシー";
+"https://github.com/Nihondo/DeskMelt/blob/main/README.md#privacy" = "https://github.com/Nihondo/DeskMelt/blob/main/README_ja.md#%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC";

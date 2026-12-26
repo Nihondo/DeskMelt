@@ -79,6 +79,18 @@ public enum SystemInfoFormatter {
     }
 }
 
+/// A web page the About page links to.
+public struct AboutLink: Identifiable {
+    public let title: String
+    public let url: URL
+    public var id: URL { url }
+
+    public init(title: String, url: URL) {
+        self.title = title
+        self.url = url
+    }
+}
+
 /// Shared About page with app identity header and a grouped System Information section with a compact copy icon button.
 public struct AboutSystemInfoView<Icon: View>: View {
     private let icon: Icon
@@ -90,6 +102,7 @@ public struct AboutSystemInfoView<Icon: View>: View {
     private let copiedHelp: String
     private let copyHeader: String
     private let rows: [SystemInfoRow]
+    private let links: [AboutLink]
     @State private var didCopy = false
     @State private var resetTask: Task<Void, Never>?
 
@@ -102,6 +115,7 @@ public struct AboutSystemInfoView<Icon: View>: View {
         copiedHelp: String,
         copyHeader: String,
         rows: [SystemInfoRow],
+        links: [AboutLink] = [],
         @ViewBuilder icon: () -> Icon
     ) {
         self.icon = icon()
@@ -113,6 +127,7 @@ public struct AboutSystemInfoView<Icon: View>: View {
         self.copiedHelp = copiedHelp
         self.copyHeader = copyHeader
         self.rows = rows
+        self.links = links
     }
 
     public var body: some View {
@@ -158,6 +173,11 @@ public struct AboutSystemInfoView<Icon: View>: View {
                         .accessibilityLabel(didCopy ? copiedHelp : copyHelp)
                         .accessibilityIdentifier("CopySystemInfo")
                     }
+                }
+            }
+            if !links.isEmpty {
+                Section {
+                    ForEach(links) { Link($0.title, destination: $0.url) }
                 }
             }
         }

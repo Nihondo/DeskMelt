@@ -323,6 +323,9 @@ targets:
             CFBundleURLSchemes: [deskmelt]
         NSLocalNetworkUsageDescription: DeskMelt connects to DeskMelt servers on your network.
         NSCameraUsageDescription: DeskMelt reads the QR code of a DeskMelt server to add it.
+        # The app has no encryption of its own (Tailscale, another app, encrypts the network), so App Store Connect
+        # need not ask at every upload. Change this if the app starts to use TLS or CryptoKit.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         # Trackpad and mouse clicks arrive as pointer touches, not as simulated finger touches.
         UIApplicationSupportsIndirectInputEvents: true

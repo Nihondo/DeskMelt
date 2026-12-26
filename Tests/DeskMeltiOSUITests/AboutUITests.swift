@@ -19,6 +19,8 @@ final class AboutUITests: XCTestCase {
         about.tap()
         let version = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version '")).firstMatch
         XCTAssertTrue(version.waitForExistence(timeout: 5))
+        // The App Store requires the policy to be within easy reach in the app.
+        XCTAssertTrue(app.descendants(matching: .any)["Privacy Policy"].firstMatch.waitForExistence(timeout: 5))
         if let directory = ProcessInfo.processInfo.environment["DM_SCREENSHOT_DIR"] {
             try XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: directory).appendingPathComponent("about.png"))
         }

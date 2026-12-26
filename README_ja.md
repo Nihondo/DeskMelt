@@ -477,6 +477,7 @@ DeskMelt にはアカウントも広告もなく、独自の利用統計も集�
 
 - **アップデート**（Mac・Windows）: 1 日 1 回、`products.desireforwealth.com` に新しいバージョンがあるかを問い合わせます。通常の Web アクセスと同じく、IP アドレスとアプリの名前・バージョンがこのサイトに伝わります。更新に同意すると、ファイルは GitHub からダウンロードされます。毎日の確認を止めるには、**設定… › アップデート** の **アップデートを自動的に確認** をオフにします。
 - **QR コード**（Android のバージョン 0.9.1 まで）: ペアリング用の QR コードの読み取りに Google ML Kit を使います。カメラの画像は端末の外に出ませんが、端末とアプリの情報や動作状況が ML Kit から Google に送られます（[ML Kit の規約とプライバシー](https://developers.google.com/ml-kit/terms)）。
+- **端末に残るもの**: 追加したサーバの名前とアドレス、ペアリングコード（OS の資格情報の保管場所に保存）、アプリの設定です。**設定… › サーバ** の **登録を削除** で、サーバとそのペアリングコードを消せます。カメラ（iPad・iPhone・Android）は、ペアリング用の QR コードの読み取りだけに使います。
 - **Tailscale と GitHub** には、それぞれのポリシーがあります: [Tailscale](https://tailscale.com/privacy-policy)、[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 
 ---
