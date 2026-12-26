@@ -34,4 +34,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Test on Windows
         working-directory: Apps/DeskMeltRust
-        run: cargo test --locked
+        # The hosted runner has neither a video processor nor an HEVC decoder: these two run on real PCs only.
+        run: >-
+          cargo test --locked --no-fail-fast --
+          --skip native_decoder_shows_each_windows_encoder_fixture_at_its_size
+          --skip native_video_processor_uses_content_crop_and_top_left_destination_at_each_dpi

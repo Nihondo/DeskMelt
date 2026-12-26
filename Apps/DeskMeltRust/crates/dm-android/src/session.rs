@@ -2435,7 +2435,8 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(10));
             }
         };
-        wait_for("the window", &|snapshot| snapshot.windows.iter().any(|window| window.window_id == 7));
+        // Being listed is not enough: a picture can be asked for only once the stream has started, which comes later.
+        wait_for("the window being viewed", &|_| session.key_of(7).is_some());
 
         // The picture: asked for, offered, accepted, delivered in one packet.
         let asked = session.request_window_picture(7, "Notes".into(), 1);
