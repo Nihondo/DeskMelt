@@ -390,6 +390,9 @@
     <string name="system_information">System Information</string>
     <string name="copy_system_information">Copy System Information</string>
     <string name="copied">Copied</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <!-- Each language has its own page. -->
+    <string name="privacy_policy_url">https://github.com/Nihondo/DeskMelt/blob/main/PRIVACY.md</string>
     <string name="sysinfo_os">OS</string>
     <string name="sysinfo_hevc_decode">HEVC Decode</string>
     <string name="sysinfo_h264_decode">H.264 Decode</string>

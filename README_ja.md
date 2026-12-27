@@ -473,11 +473,11 @@ Windows のアプリにはまだ署名がありません。SignPath Foundation �
 
 ### プライバシー
 
-DeskMelt にはアカウントも広告もなく、独自の利用統計も集めません。接続中の映像、音声、入力、クリップボード、ファイルは、Tailscale ネットワークを通って自分の機器の間だけでやり取りされます。それ以外の通信は次のとおりです。
+DeskMelt にはアカウントも広告もなく、独自の利用統計も集めません。接続中の映像、音声、入力、クリップボード、ファイルは、Tailscale ネットワークを通って自分の機器の間だけでやり取りされます。全文は [プライバシーポリシー](PRIVACY_ja.md) にあります。それ以外の通信は次のとおりです。
 
 - **アップデート**（Mac・Windows）: 1 日 1 回、`products.desireforwealth.com` に新しいバージョンがあるかを問い合わせます。通常の Web アクセスと同じく、IP アドレスとアプリの名前・バージョンがこのサイトに伝わります。更新に同意すると、ファイルは GitHub からダウンロードされます。毎日の確認を止めるには、**設定… › アップデート** の **アップデートを自動的に確認** をオフにします。
 - **TestFlight**（iPad・iPhone のベータ版）: インストールした日、使用回数、クラッシュの記録、送信したフィードバックが、Apple から開発者に提供されます。メールで招待された場合は、名前とメールアドレスも表示されます（[TestFlight とプライバシー](https://www.apple.com/legal/privacy/data/ja/test-flight/)）。
-- **QR コード**（Android のバージョン 0.9.1 まで）: ペアリング用の QR コードの読み取りに Google ML Kit を使います。カメラの画像は端末の外に出ませんが、端末とアプリの情報や動作状況が ML Kit から Google に送られます（[ML Kit の規約とプライバシー](https://developers.google.com/ml-kit/terms)）。
+- **QR コード**（GitHub で配布した Android の APK、バージョン 0.9.1 まで）: ペアリング用の QR コードの読み取りに Google ML Kit を使います。カメラの画像は端末の外に出ませんが、端末とアプリの情報や動作状況が ML Kit から Google に送られます（[ML Kit の規約とプライバシー](https://developers.google.com/ml-kit/terms)）。
 - **端末に残るもの**: 追加したサーバの名前とアドレス、ペアリングコード（OS の資格情報の保管場所に保存）、アプリの設定です。**設定… › サーバ** の **登録を削除** で、サーバとそのペアリングコードを消せます。カメラ（iPad・iPhone・Android）は、ペアリング用の QR コードの読み取りだけに使います。
 - **Tailscale と GitHub** には、それぞれのポリシーがあります: [Tailscale](https://tailscale.com/privacy-policy)、[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 

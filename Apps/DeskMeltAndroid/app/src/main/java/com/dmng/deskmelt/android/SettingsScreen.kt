@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -742,6 +743,26 @@ private fun AboutPage() {
                 }
             }
         }
+        PrivacyPolicyLink()
+    }
+}
+
+/** Google Play requires a link to the privacy policy inside the app (A-74), as the App Store does for the iPad's page. */
+@Composable
+private fun PrivacyPolicyLink() {
+    val uriHandler = LocalUriHandler.current
+    val url = stringResource(R.string.privacy_policy_url)
+    DeskMeltCard(modifier = Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        Text(
+            stringResource(R.string.privacy_policy),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.brand.brand,
+            modifier = Modifier
+                .fillMaxWidth()
+                // A device without a browser refuses the address.
+                .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        )
     }
 }
 

@@ -389,6 +389,8 @@
     <string name="system_information">システム情報</string>
     <string name="copy_system_information">システム情報をコピー</string>
     <string name="copied">コピー済み</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="privacy_policy_url">https://github.com/Nihondo/DeskMelt/blob/main/PRIVACY_ja.md</string>
     <string name="sysinfo_os">OS</string>
     <string name="sysinfo_hevc_decode">HEVC デコード</string>
     <string name="sysinfo_h264_decode">H.264 デコード</string>
