@@ -16,6 +16,7 @@ struct OneTimeCodeField: View {
     @Binding var digits: String
     /// Puts the focus in the first box when the boxes appear (a host is already filled in, or the user switched to them).
     var focusesOnAppear = false
+    var onFocusChange: (Bool) -> Void = { _ in }
     @FocusState private var isFocused: Bool
     /// What the covered field holds, put back to `digits` after each change: a letter typed would otherwise stay in the
     /// field, unseen, and take the next Backspace (review R19, 2026-12-17).
@@ -59,8 +60,14 @@ struct OneTimeCodeField: View {
         .onChange(of: digits, initial: true) { _, digits in
             if text != digits { text = digits }
         }
-        .onChange(of: isFocused) { _, isFocused in romanInputOnly?(isFocused) }
-        .onDisappear { romanInputOnly?(false) }
+        .onChange(of: isFocused) { _, isFocused in
+            romanInputOnly?(isFocused)
+            onFocusChange(isFocused)
+        }
+        .onDisappear {
+            romanInputOnly?(false)
+            onFocusChange(false)
+        }
     }
 
     private static let boxWidth: CGFloat = 40

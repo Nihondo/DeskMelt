@@ -35,6 +35,10 @@ struct AddServerView: View {
     @State private var usesPairingCode = false
     /// The six boxes take the focus when they appear: the host was filled in already, or the user switched to them.
     @State private var focusesCode: Bool
+    /// One of the text fields, or the six boxes, has the focus.
+    @FocusState private var isFieldFocused: Bool
+    @State private var isCodeFocused = false
+    @State private var height: CGFloat = .infinity
 
     init(manager: ConnectionManager, peerProvider: (any PeerProvider)?, initialHost: String,
          onConnect: @escaping (String, UInt16) -> Void) {
@@ -47,19 +51,24 @@ struct AddServerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            Divider()
-            if qrScanner != nil { scanButton }
+            if !givesRoomToFields {
+                header
+                Divider()
+                if qrScanner != nil { scanButton }
+            }
             Form {
                 TextField(L10n.text("Host"), text: $host, prompt: Text(L10n.text("Tailscale host name or IP")))
+                    .focused($isFieldFocused)
                 TextField(L10n.text("Port"), value: $port, format: .number.grouping(.never))
+                    .focused($isFieldFocused)
                 if usesPairingCode {
                     TextField(L10n.text("Pairing Code"), text: $pairingCode, prompt: Text(pairingCodePrompt))
                         .font(.body.monospaced())
+                        .focused($isFieldFocused)
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(L10n.text("Code"))
-                        OneTimeCodeField(digits: $shortCode, focusesOnAppear: focusesCode)
+                        OneTimeCodeField(digits: $shortCode, focusesOnAppear: focusesCode) { isCodeFocused = $0 }
                             .frame(maxWidth: .infinity)
                         if hasSavedCode {
                             Text(L10n.text("Leave it empty to use the saved pairing code."))
@@ -77,7 +86,7 @@ struct AddServerView: View {
                 .accessibilityIdentifier("AddServerCodeKind")
             }
             .formStyle(.grouped)
-            .scrollDisabled(true)
+            .scrollsUnderTheKeyboard()
             // A pairing link pasted into the host field fills in the three fields, as on Windows (G-58).
             .onChange(of: host) { _, text in
                 guard let link = PairingLink(text) else { return }
@@ -100,9 +109,21 @@ struct AddServerView: View {
             .padding(16)
         }
         .sheetWidth()
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .animation(.default, value: givesRoomToFields)
         .fullScreenCoverIfAvailable(isPresented: $isScanning) {
             if let qrScanner { QRScanSheet(scanner: qrScanner, onLink: connect(to:)) }
         }
+    }
+
+    /// An iPhone's on-screen keyboard leaves room for the fields or for the header and the QR button, not for both: the
+    /// header goes while something is typed (I-70). The Mac has no such keyboard.
+    private var givesRoomToFields: Bool {
+        #if os(iOS)
+        (isFieldFocused || isCodeFocused) && height < 600
+        #else
+        false
+        #endif
     }
 
     private var scanButton: some View {
@@ -244,6 +265,17 @@ private extension View {
         frame(maxWidth: 460)
         #else
         frame(width: 460)
+        #endif
+    }
+
+    /// The Mac sheet shows the whole form; on iOS the on-screen keyboard can cover its end, so it scrolls, and a drag
+    /// down puts the keyboard away (the number pad of the six boxes has no Return).
+    @ViewBuilder
+    func scrollsUnderTheKeyboard() -> some View {
+        #if os(iOS)
+        scrollBounceBehavior(.basedOnSize).scrollDismissesKeyboard(.interactively)
+        #else
+        scrollDisabled(true)
         #endif
     }
 

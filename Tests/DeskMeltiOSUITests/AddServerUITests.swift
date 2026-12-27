@@ -29,6 +29,59 @@ final class AddServerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Scan QR Code"].exists)
     }
 
+    /// The on-screen keyboard leaves little room on an iPhone: the switch to the sixteen-character code, below the fields,
+    /// must stay within reach while the host is typed (I-70).
+    @MainActor
+    func testTheCodeSwitchStaysReachableWithTheKeyboardUp() throws {
+        try checkTheCodeSwitch(.portrait, name: "portrait")
+    }
+
+    @MainActor
+    func testTheCodeSwitchStaysReachableWithTheKeyboardUpInLandscape() throws {
+        try checkTheCodeSwitch(.landscapeLeft, name: "landscape")
+    }
+
+    @MainActor
+    private func checkTheCodeSwitch(_ orientation: UIDeviceOrientation, name: String) throws {
+        XCUIDevice.shared.orientation = orientation
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-DMNoWelcome", "-DMQRPayload", "deskmelt://pair?host=127.0.0.1&port=9&code=AAAA-BBBB&name=Test"]
+        app.launchInEnglish()
+        let add = app.buttons["Add Server"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        let host = app.textFields.firstMatch
+        XCTAssertTrue(host.waitForExistence(timeout: 5))
+        host.tap()
+        guard app.keyboards.firstMatch.waitForExistence(timeout: 3) else {
+            throw XCTSkip("no on-screen keyboard: a hardware keyboard is connected")
+        }
+        host.typeText("100.64.0.1")
+        attach("typing-\(name)")
+        let codeKind = app.buttons["AddServerCodeKind"]
+        let connect = app.buttons["Connect"]
+        // A drag of the form, as a finger does: `tap()` alone would scroll by itself.
+        for _ in 0..<3 where !codeKind.exists || codeKind.frame.maxY > connect.frame.minY {
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: connect.frame.minX - 40, dy: connect.frame.minY - 24))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -120)))
+        }
+        attach("switch-\(name)")
+        XCTAssertTrue(codeKind.exists)
+        XCTAssertLessThanOrEqual(codeKind.frame.maxY, connect.frame.minY, "the switch is under the buttons")
+        codeKind.tap()
+        XCTAssertTrue(app.buttons["Enter the Six-Digit Code"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    private func attach(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     @MainActor
     func testOpeningAPairingURLPromptsBeforeConnecting() {
         let app = XCUIApplication()
