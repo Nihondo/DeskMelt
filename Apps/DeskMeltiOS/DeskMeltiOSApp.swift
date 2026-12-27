@@ -225,6 +225,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func setAppInBackground(_ inBackground: Bool) {
         isAppInBackground = inBackground
         stage.setAppInBackground(inBackground)
+        manager.setAppInBackground(inBackground)
         updateIdleTimer()
         if inBackground { beginBackgroundTime() } else { endBackgroundTime() }
     }
@@ -306,8 +307,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// After a longer absence than the background time the connection dropped; reconnect without waiting for the next attempt.
     func sceneWillEnterForeground(_ scene: UIScene) {
         let delegate = UIApplication.shared.delegate as? AppDelegate
-        delegate?.manager.reconnectNow()
+        // First, so that the sound a server starts right after reconnecting finds the audio ready.
         delegate?.setAppInBackground(false)
+        delegate?.manager.reconnectNow()
     }
 
     /// Nothing of the remote windows is watched now: the servers stop sending frames until the app is back.

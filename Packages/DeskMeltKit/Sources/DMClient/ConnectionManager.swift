@@ -65,6 +65,11 @@ public final class ConnectionManager {
         connections.forEach { $0.reconnectNow() }
     }
 
+    /// iOS stops the app's audio in the background; nothing may be played there (`AudioOutput`).
+    public func setAppInBackground(_ isInBackground: Bool) {
+        AudioOutput.shared.setInBackground(isInBackground)
+    }
+
     public func remove(_ connection: HostConnection) {
         connection.disconnect()
         connections.removeAll { $0.id == connection.id }

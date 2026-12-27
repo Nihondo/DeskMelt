@@ -29,8 +29,10 @@ let package = Package(
         // Game controllers through the GameController framework (iPadOS and macOS clients); no AppKit or UIKit.
         .target(name: "DMGamepad", dependencies: ["DMInput"]),
         .target(name: "DMFileTransfer", dependencies: ["DMProtocol"]),
+        // The one call that needs Objective-C exception handling; used by DMClient only.
+        .target(name: "DMAudioObjC"),
         // Shared client (macOS now, iPadOS later): no AppKit or UIKit. The platform comes in through `ClientPlatform`.
-        .target(name: "DMClient", dependencies: ["DMProtocol", "DMTransport", "DMVideo", "DMAudio", "DMInput", "DMGamepad", "DMFileTransfer", "DMLocalization"]),
+        .target(name: "DMClient", dependencies: ["DMProtocol", "DMTransport", "DMVideo", "DMAudio", "DMAudioObjC", "DMInput", "DMGamepad", "DMFileTransfer", "DMLocalization"]),
         .target(name: "DMTheme", resources: [.process("Resources")]),
         // The small pictures of the settings (SwiftUI only, no client code), so that the server can use them too.
         .target(name: "DMSettingsPictures", dependencies: ["DMInput"]),
@@ -43,7 +45,7 @@ let package = Package(
         .testTarget(name: "DMInputTests", dependencies: ["DMInput", "DMProtocol"]),
         .testTarget(name: "DMGamepadTests", dependencies: ["DMGamepad", "DMInput"]),
         .testTarget(name: "DMFileTransferTests", dependencies: ["DMFileTransfer", "DMProtocol", "DMInput"]),
-        .testTarget(name: "DMClientTests", dependencies: ["DMClient", "DMFileTransfer", "DMProtocol"]),
+        .testTarget(name: "DMClientTests", dependencies: ["DMClient", "DMAudio", "DMAudioObjC", "DMFileTransfer", "DMProtocol"]),
         .testTarget(name: "DMThemeTests", dependencies: ["DMTheme"]),
     ]
 )

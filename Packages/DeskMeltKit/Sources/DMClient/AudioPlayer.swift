@@ -3,6 +3,7 @@
 import AudioToolbox
 #endif
 import DMAudio
+import DMAudioObjC
 import DMProtocol
 import DMTransport
 import Foundation
@@ -10,7 +11,11 @@ import os
 import Synchronization
 
 /// The client's one audio engine; the player of every connected server is mixed into its main mixer.
-/// The engine runs only while some server plays, so DeskMelt does not hold the output device otherwise.
+/// The engine runs only while some server plays, so DeskMelt does not hold the output device otherwise, and never while
+/// the app is in the background (iOS) or another app's sound interrupts it: iOS stops the IO then, and playing a node
+/// without it raises an exception ("player did not see an IO cycle") that crashed the iPad app (I-69).
+///
+/// Lock order: a player's queue may wait for this one (`queue.sync`); this one reaches the players only with `async`.
 final class AudioOutput: @unchecked Sendable {
     static let shared = AudioOutput()
     private static let logger = Logger(subsystem: "com.dmng.deskmelt.DeskMeltClient", category: "audio")
@@ -18,47 +23,136 @@ final class AudioOutput: @unchecked Sendable {
     /// The system may choose another; the overlay's output figure shows what it is.
     private static let ioBufferDuration: TimeInterval = 0.005
 
-    private let queue = DispatchQueue(label: "DeskMelt.audioOutput")
-    private let engine = AVAudioEngine()
-    /// Called after the engine restarted (output device changed); players start filling again.
-    private var restartHandlers: [ObjectIdentifier: @Sendable () -> Void] = [:]
+    private struct Suspension {
+        var isInBackground = false
+        var isInterrupted = false
+    }
 
-    private init() {
+    private struct Player {
+        /// The engine stopped or restarted: what was scheduled is gone, fill again.
+        var onRestart: @Sendable () -> Void
+        /// The engine was replaced: attach a new node. The old engine comes along so that it outlives the old node's use.
+        var onReset: @Sendable (AVAudioEngine) -> Void
+    }
+
+    private let queue = DispatchQueue(label: "DeskMelt.audioOutput")
+    private let makeEngine: () -> AVAudioEngine
+    private var engine: AVAudioEngine
+    private var configurationObserver: (any NSObjectProtocol)?
+    private var sessionObservers: [any NSObjectProtocol] = []
+    /// This app made the audio session active (iOS); it is let go of in the background.
+    private var isSessionActive = false
+    private var players: [ObjectIdentifier: Player] = [:]
+    /// Changed at once, before the work on `queue`, so that no packet is played in between.
+    private let suspension = Mutex(Suspension())
+
+    /// The tests pass an engine that renders without an output device.
+    init(makeEngine: @escaping () -> AVAudioEngine = { AVAudioEngine() }) {
+        self.makeEngine = makeEngine
+        engine = makeEngine()
+        configureSession()
+        observeConfiguration()
+        #if os(iOS)
+        // A call or Siri interrupts the session and stops the engine; it does not start again by itself.
+        sessionObservers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) {
+            [weak self] notification in
+            let type = (notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+            switch type {
+            case .began: self?.setInterrupted(true)
+            case .ended: self?.setInterrupted(false)
+            default: break
+            }
+        })
+        sessionObservers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil) {
+            [weak self] _ in self?.replaceEngine()
+        })
+        #endif
+    }
+
+    deinit {
+        (sessionObservers + [configurationObserver].compactMap(\.self)).forEach(NotificationCenter.default.removeObserver)
+    }
+
+    /// Nothing may be played now: the app is in the background or its sound is interrupted. Safe from any thread.
+    var isSuspended: Bool { suspension.withLock { $0.isInBackground || $0.isInterrupted } }
+
+    /// The end of an interruption is not always told while the app is in the background, so coming back ends it too.
+    func setInBackground(_ isInBackground: Bool) {
+        suspension.withLock {
+            $0.isInBackground = isInBackground
+            if !isInBackground { $0.isInterrupted = false }
+        }
+        applySuspension()
+    }
+
+    func setInterrupted(_ isInterrupted: Bool) {
+        suspension.withLock { $0.isInterrupted = isInterrupted }
+        applySuspension()
+    }
+
+    private func applySuspension() {
+        queue.async { [self] in
+            guard isSuspended else { return restartEngine() }
+            engine.stop()
+            #if os(iOS)
+            // Also when the last player is gone: the session stays active after it, so that a server's next sound starts
+            // at once. An interrupted session is inactive already.
+            if isSessionActive, suspension.withLock({ $0.isInBackground }) {
+                try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+                isSessionActive = false
+            }
+            #endif
+            players.values.forEach { $0.onRestart() }
+        }
+    }
+
+    /// Plays `node`, starting the engine if the system stopped it. False when that is not possible now; the caller drops
+    /// its sound and tries again with later packets.
+    func play(_ node: AVAudioPlayerNode) -> Bool {
+        queue.sync {
+            guard !isSuspended, node.engine === engine, engine.isRunning || startEngine() else { return false }
+            var reason: NSString?
+            if DMAudioPlayerNodeTryPlay(node, &reason) { return true }
+            // The system stopped the IO before it told the app (a lock or an app switch in progress).
+            Self.logger.notice("cannot play now: \(reason ?? "unknown", privacy: .public)")
+            engine.stop()
+            players.values.forEach { $0.onRestart() }
+            return false
+        }
+    }
+
+    /// Whether the engine runs now. An engine started without an active session claims to run but has no IO.
+    private func startEngine() -> Bool {
+        guard !isSuspended else { return false }
+        do {
+            #if os(iOS)
+            try AVAudioSession.sharedInstance().setActive(true)
+            isSessionActive = true
+            #endif
+            setIOBufferSize()
+            try engine.start()
+        } catch {
+            Self.logger.notice("cannot start the audio engine: \(String(describing: error), privacy: .public)")
+            return false
+        }
+        return engine.isRunning
+    }
+
+    private func configureSession() {
         #if os(iOS)
         // iOS mixes app audio through the session; play even with the silent switch on, like a media app.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setPreferredIOBufferDuration(Self.ioBufferDuration)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        #endif
-        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) {
-            [weak self] _ in self?.restart()
-        }
-        #if os(iOS)
-        // A call or Siri interrupts the session and stops the engine; it does not start again by itself.
-        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) {
-            [weak self] notification in
-            let type = (notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
-            if type == .ended { self?.restart() }
-        }
         #endif
     }
 
-    /// Starts the engine again if the system stopped it (iOS stops it in the background and on interruptions).
-    /// A player node must not be played while the engine is stopped: `play()` raises an exception
-    /// ("player did not see an IO cycle"), which crashed the iPad app when it came back from the background.
-    func ensureRunning() -> Bool {
-        queue.sync {
-            if !engine.isRunning { startEngine() }
-            return engine.isRunning
+    private func observeConfiguration() {
+        if let configurationObserver { NotificationCenter.default.removeObserver(configurationObserver) }
+        configurationObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) {
+            [weak self] _ in
+            guard let self else { return }
+            queue.async { self.restartEngine() }
         }
-    }
-
-    private func startEngine() {
-        #if os(iOS)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        #endif
-        setIOBufferSize()
-        try? engine.start()
     }
 
     /// The Mac's output device keeps an IO buffer size per process; DeskMelt's does not change other apps'.
@@ -73,18 +167,14 @@ final class AudioOutput: @unchecked Sendable {
         #endif
     }
 
-    func attach(_ node: AVAudioPlayerNode, format: AVAudioFormat, onRestart: @escaping @Sendable () -> Void) throws {
-        try queue.sync {
+    /// The node is attached even when the engine cannot start now (in the background); `play` starts it later.
+    func attach(_ node: AVAudioPlayerNode, format: AVAudioFormat, onRestart: @escaping @Sendable () -> Void,
+                onReset: @escaping @Sendable (AVAudioEngine) -> Void) {
+        queue.sync {
             engine.attach(node)
             engine.connect(node, to: engine.mainMixerNode, format: format)
-            restartHandlers[ObjectIdentifier(node)] = onRestart
-            if !engine.isRunning {
-                #if os(iOS)
-                try? AVAudioSession.sharedInstance().setActive(true)
-                #endif
-                setIOBufferSize()
-                try engine.start()
-            }
+            players[ObjectIdentifier(node)] = Player(onRestart: onRestart, onReset: onReset)
+            if !engine.isRunning { _ = startEngine() }
         }
     }
 
@@ -93,19 +183,37 @@ final class AudioOutput: @unchecked Sendable {
         queue.sync { engine.outputNode.presentationLatency }
     }
 
+    /// For the tests.
+    var isEngineRunning: Bool { queue.sync { engine.isRunning } }
+    func isAttached(_ node: AVAudioPlayerNode) -> Bool { queue.sync { node.engine === engine } }
+
     func detach(_ node: AVAudioPlayerNode) {
         queue.sync {
-            engine.detach(node)
-            restartHandlers.removeValue(forKey: ObjectIdentifier(node))
-            if restartHandlers.isEmpty { engine.stop() }
+            // A node of an engine that was replaced meanwhile is not this engine's to detach.
+            if node.engine === engine { engine.detach(node) }
+            players.removeValue(forKey: ObjectIdentifier(node))
+            if players.isEmpty { engine.stop() }
         }
     }
 
-    private func restart() {
+    /// The output device changed, or the sound may go on.
+    private func restartEngine() {
+        guard !players.isEmpty else { return }
+        if !isSuspended { _ = startEngine() }
+        players.values.forEach { $0.onRestart() }
+    }
+
+    /// The system's audio server restarted: the engine, its nodes and the session's settings are void.
+    func replaceEngine() {
         queue.async { [self] in
-            guard !restartHandlers.isEmpty else { return }
-            startEngine()
-            restartHandlers.values.forEach { $0() }
+            let old = engine
+            let resets = players.values.map(\.onReset)
+            players.removeAll()
+            engine = makeEngine()
+            isSessionActive = false
+            configureSession()
+            observeConfiguration()
+            resets.forEach { $0(old) }
         }
     }
 }
@@ -138,6 +246,7 @@ final class HostAudioPlayer: @unchecked Sendable {
     private static let statsInterval: TimeInterval = 1
 
     private let queue = DispatchQueue(label: "DeskMelt.audioPlayer", qos: .userInteractive)
+    private let output: AudioOutput
     private var decoder: AudioDecoder?
     private var node: AVAudioPlayerNode?
     private var policy = AudioJitterPolicy()
@@ -164,6 +273,10 @@ final class HostAudioPlayer: @unchecked Sendable {
     private let clockOffset = Mutex<Int64?>(nil)
     private let latestStats = Mutex<Stats?>(nil)
 
+    init(output: AudioOutput = .shared) {
+        self.output = output
+    }
+
     /// Nil while nothing is being played. Safe from any thread.
     var stats: Stats? { latestStats.withLock { $0 } }
 
@@ -179,13 +292,8 @@ final class HostAudioPlayer: @unchecked Sendable {
             policy = AudioJitterPolicy()
             do {
                 let decoder = try AudioDecoder(format: format)
-                let node = AVAudioPlayerNode()
-                try AudioOutput.shared.attach(node, format: decoder.outputFormat) { [weak self] in
-                    guard let self else { return }
-                    queue.async { self.flush() }
-                }
                 self.decoder = decoder
-                self.node = node
+                node = attachNode(format: decoder.outputFormat)
                 statsStart = Date()
             } catch {
                 Self.logger.error("cannot play remote sound: \(String(describing: error), privacy: .public)")
@@ -193,9 +301,34 @@ final class HostAudioPlayer: @unchecked Sendable {
         }
     }
 
+    private func attachNode(format: AVAudioFormat) -> AVAudioPlayerNode {
+        let node = AVAudioPlayerNode()
+        output.attach(node, format: format, onRestart: { [weak self] in
+            guard let self else { return }
+            queue.async { self.flush() }
+        }, onReset: { [weak self] oldEngine in
+            guard let self else { return }
+            queue.async { withExtendedLifetime(oldEngine) { self.replaceNode() } }
+        })
+        return node
+    }
+
+    /// The engine was replaced: the node is of no use any more, the decoder goes on.
+    private func replaceNode() {
+        guard let decoder, let old = node else { return }
+        flush()
+        output.detach(old)
+        node = attachNode(format: decoder.outputFormat)
+    }
+
     func handle(_ packet: AudioPacket) {
         queue.async { [self] in
             guard let decoder, let node else { return }
+            // In the background or interrupted: nothing is decoded, and what was scheduled is not kept for later.
+            if output.isSuspended {
+                if queuedFrames > 0 { flush() }
+                return
+            }
             statsBytes += packet.data.count
             let now = HostClock.now()
             let sincePrevious = lastArrival.map { Double(now - $0) / 1_000_000_000 } ?? .infinity
@@ -209,13 +342,9 @@ final class HostAudioPlayer: @unchecked Sendable {
             case .schedule:
                 schedule(buffer, on: node)
             case .scheduleAndStart:
-                guard AudioOutput.shared.ensureRunning() else {
-                    // Still stopped (e.g. in the background): drop the sound and fill again from the next packet.
-                    flush()
-                    return
-                }
                 schedule(buffer, on: node)
-                node.play()
+                // Not possible now: drop the sound and fill again from the next packet.
+                if !output.play(node) { flush() }
             }
         }
     }
@@ -240,7 +369,9 @@ final class HostAudioPlayer: @unchecked Sendable {
     /// Sound scheduled and not yet rendered, in seconds.
     private func queuedSeconds() -> Double {
         guard let node, let decoder else { return 0 }
-        if let renderTime = node.lastRenderTime, let time = node.playerTime(forNodeTime: renderTime) {
+        // Before the engine's first IO cycle the render time holds neither time, and asking with it raises an exception (I-69).
+        if let renderTime = node.lastRenderTime, renderTime.isSampleTimeValid || renderTime.isHostTimeValid,
+           let time = node.playerTime(forNodeTime: renderTime), time.isSampleTimeValid {
             playbackPosition = time.sampleTime
         }
         return Double(max(0, scheduledEnd - playbackPosition)) / decoder.outputFormat.sampleRate
@@ -271,7 +402,12 @@ final class HostAudioPlayer: @unchecked Sendable {
         policy.underrun()
     }
 
-    /// Drops what is scheduled and starts filling again (after the engine restarted).
+    /// Sound scheduled and not yet rendered, for the tests; waits for the packets handed over before.
+    var scheduledFrames: Int { queue.sync { queuedFrames } }
+    var currentNode: AVAudioPlayerNode? { queue.sync { node } }
+
+    /// Drops what is scheduled and starts filling again (after the engine stopped or restarted). The figures start again
+    /// too: the time without sound is not a pause between two packets.
     private func flush() {
         generation += 1
         node?.stop()
@@ -280,17 +416,23 @@ final class HostAudioPlayer: @unchecked Sendable {
         scheduledEnd = 0
         playbackPosition = 0
         policy.reset()
+        resetStats()
     }
 
     private func tearDown() {
         if let node {
             flush()
-            AudioOutput.shared.detach(node)
+            output.detach(node)
         }
         node = nil
         decoder = nil
+        resetStats()
+    }
+
+    private func resetStats() {
         lastSendTime = nil
         lastArrival = nil
+        statsStart = Date()
         resetStatsWindow()
         latestStats.withLock { $0 = nil }
     }
@@ -301,7 +443,7 @@ final class HostAudioPlayer: @unchecked Sendable {
         guard seconds >= Self.statsInterval, let decoder else { return }
         let stats = Stats(codec: decoder.format.codec, kilobitsPerSecond: Double(statsBytes * 8) / seconds / 1000,
                           bufferMilliseconds: queuedSeconds() * 1000,
-                          outputMilliseconds: AudioOutput.shared.outputLatency * 1000,
+                          outputMilliseconds: output.outputLatency * 1000,
                           serverMilliseconds: serverSum / Double(max(timedPackets, 1)),
                           networkMilliseconds: networkCount > 0 ? networkSum / Double(networkCount) : nil,
                           maxSendGapMilliseconds: Double(maxSendGap) / 1_000_000,
