@@ -473,11 +473,13 @@ impl HardwareKeyboard {
         let mut codes: Vec<u16> = self.pressed.drain().collect();
         codes.sort_unstable();
         events.extend(codes.into_iter().map(|key_code| InputEvent::Key { key_code, is_down: false, is_repeat: false, modifiers: 0 }));
-        // The modifier keys last, each with the modifiers still down after it.
+        // The modifier keys last, each with the modifiers still down after it, but never with its own flag, as in `handle`:
+        // with the other key of its pair (both Shifts) held too, the server would take the flag for this key being down.
         let held: Vec<u16> = std::mem::take(&mut self.held_modifiers).into_iter().collect();
         for (index, &key_code) in held.iter().enumerate() {
             let modifiers = held[index + 1..].iter().filter_map(|&code| modifier_mask(code)).fold(0, |all, mask| all | mask);
-            events.push(InputEvent::FlagsChanged { key_code, modifiers });
+            let own = modifier_mask(key_code).unwrap_or(0);
+            events.push(InputEvent::FlagsChanged { key_code, modifiers: modifiers & !own });
             self.released_modifiers.insert(key_code);
         }
         events
@@ -742,6 +744,24 @@ mod tests {
         // Caps Lock is a toggle, not a held key.
         keyboard.handle(key(58, 0x10_0000, true), 0);
         assert!(keyboard.release_all().is_empty());
+    }
+
+    #[test]
+    fn release_all_lets_go_of_both_keys_of_a_pair() {
+        let mut keyboard = HardwareKeyboard::new();
+        // Left Shift (scan 42), right Shift (scan 54) and left Ctrl (scan 29).
+        keyboard.handle(key(42, 0x41, true), 0);
+        keyboard.handle(key(54, 0xC1, true), 0);
+        keyboard.handle(key(29, 0xC1 | 0x3000, true), 0);
+        let released = keyboard.release_all();
+        let codes: Vec<u16> = released.iter().map(|event| match event {
+            InputEvent::FlagsChanged { key_code, modifiers } => {
+                assert_eq!(dm_core::modifier_flags::is_down(*key_code, *modifiers), Some(false), "{key_code:#x}");
+                *key_code
+            }
+            other => panic!("{other:?}"),
+        }).collect();
+        assert_eq!(codes, [mac::SHIFT, mac::CONTROL, mac::RIGHT_SHIFT]);
     }
 
     #[test]

@@ -46,6 +46,14 @@ class QrDecoderTest {
     }
 
     @Test
+    fun findsNothingInAFrameWithoutASensibleSize() {
+        val plane = ByteBuffer.wrap(ByteArray(640 * 480))
+        assertNull(QrDecoder.textInLuminance(plane, 0, 0, 0))
+        assertNull(QrDecoder.textInLuminance(plane, 320, 640, 480))
+        assertNull(QrDecoder.textInLuminance(plane, 640, 640, 0))
+    }
+
+    @Test
     fun findsNothingInAnEmptyFrame() {
         assertNull(QrDecoder.textInLuminance(ByteBuffer.wrap(ByteArray(640 * 480) { 120 }), 640, 640, 480))
     }
