@@ -129,13 +129,21 @@ FunctionEnd
 
 !ifdef MCP
 ; An AI tool may be running the helper, and it is not ours to end. A running program can be moved away, though: it goes
-; on from the temporary folder until the tool ends it.
+; on from the temporary folder until the tool ends it. That folder may be on another drive, where a running program cannot
+; go: then it stays beside the app under another name, and the next install or uninstall deletes it.
 !macro MoveMcpAway
+  Delete "$INSTDIR\${MCP}.*.old"
   Delete "$INSTDIR\${MCP}"
   ${If} ${FileExists} "$INSTDIR\${MCP}"
     GetTempFileName $R4
     Delete "$R4"
     Rename "$INSTDIR\${MCP}" "$R4"
+    ${If} ${FileExists} "$INSTDIR\${MCP}"
+      ; What a move to another drive may have copied there.
+      Delete "$R4"
+      System::Call "kernel32::GetTickCount() i.R4"
+      Rename "$INSTDIR\${MCP}" "$INSTDIR\${MCP}.$R4.old"
+    ${EndIf}
   ${EndIf}
 !macroend
 !endif

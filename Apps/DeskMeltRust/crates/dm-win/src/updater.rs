@@ -95,8 +95,10 @@ pub fn start(app: &App, quit: fn()) {
             (api.set_automatic_check_for_updates)(1);
         }
     }
-    let updater = UPDATER.get_or_init(|| Updater { api, quit, checks_daily: AtomicBool::new(false) });
-    updater.start_daily_check();
+    // Also with the checks off: only `init` deletes the installer of the last update from the temporary folder. A choice
+    // is stored by now, so it asks nothing, and with the checks off it starts none.
+    let updater = UPDATER.get_or_init(|| Updater { checks_daily: AtomicBool::new(checks_are_on(&api)), api, quit });
+    unsafe { (updater.api.init)() };
     crate::log!("updates: {} (automatic: {})", app.feed_url, checks_automatically());
 }
 
@@ -136,8 +138,8 @@ pub fn stop() {
 }
 
 impl Updater {
-    /// Runs WinSparkle's daily check from the first moment the checks are on; it stops looking by itself when they are
-    /// turned off again.
+    /// Runs WinSparkle's daily check once the checks are turned on after a start with them off; it stops looking by itself
+    /// when they are turned off again. Never a second time: every `init` with the checks on starts another thread.
     fn start_daily_check(&self) {
         if checks_are_on(&self.api) && !self.checks_daily.swap(true, Ordering::Relaxed) {
             unsafe { (self.api.init)() };
