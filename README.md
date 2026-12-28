@@ -4,7 +4,9 @@
 
 **[Download the latest release](https://github.com/Nihondo/DeskMelt/releases/latest)** for Mac, Windows, iPad, iPhone and Android.
 
-> **iPad, iPhone and Android**: The apps are not on the App Store or Google Play, so for now you have to sideload the `.ipa` or `.apk` file from the release. The `.ipa` is unsigned: sign it with your own Apple Account. See [Download](#download) for the steps.
+> **iPad and iPhone**: Install the public beta with [TestFlight](https://testflight.apple.com/join/x8j59gMD).
+>
+> **Android**: The app is not on Google Play, so for now you have to sideload the `.apk` file from the release. See [Download](#download) for the steps.
 
 <p align="center">
   <a href="images/deskmelt/hero-demo-en.mp4"><img src="images/deskmelt/readme-demo-en.gif" alt="DeskMelt demo: remote windows side by side with local apps" width="720"></a><br>
@@ -70,10 +72,11 @@ Download the apps from the [latest release](https://github.com/Nihondo/DeskMelt/
 | **Windows Server** | `DeskMelt-Server-<version>-windows-x64-setup.exe` | Run the installer (see the note below). |
 | **Windows Client** | `DeskMelt-<version>-windows-x64-setup.exe` | Run the installer (see the note below). |
 | **Android Client** | `DeskMelt-<version>-android-arm64.apk` | Open the file on the device and allow the app you opened it with to install apps. To update, install the newer file over it. |
-| **iPad and iPhone Client** | `DeskMelt-<version>-ios-ipados-unsigned.ipa` | Sideload it (see the note below). |
+| **iPad and iPhone Client** | [TestFlight](https://testflight.apple.com/join/x8j59gMD) or `DeskMelt-<version>-ios-ipados-unsigned.ipa` | Install it with TestFlight (recommended), or sideload the file (see the note below). |
 
 - **Windows**: The installers are not code-signed yet (see [Code signing policy](#code-signing-policy)), so Windows may show "Windows protected your PC". Choose **More info › Run anyway** if you downloaded the file from the release above. Your browser may also warn you when you download the file; choose to keep it. If Smart App Control is on, Windows can block the installer altogether.
-- **iPad and iPhone**: DeskMelt is not on the App Store. The file is unsigned, so it has to be signed with your own Apple Account by a sideloading tool such as [AltStore Classic](https://altstore.io/). Do not use an account that is in the Apple Developer Program: AltStore may revoke its development certificate. With a free Apple Account the app stops opening after 7 days until you sign it again. You can also build it with Xcode ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- **iPad and iPhone (TestFlight)**: DeskMelt is not on the App Store; the public beta is on TestFlight. Install Apple's TestFlight app from the App Store, then open [the invitation link](https://testflight.apple.com/join/x8j59gMD) on the iPad or iPhone and follow the steps to install DeskMelt. Each beta version works for up to 90 days; install the next one from TestFlight.
+- **iPad and iPhone (`.ipa` file)**: If you do not use TestFlight, you can sideload the file from the release. It is unsigned, so it has to be signed with your own Apple Account by a sideloading tool such as [AltStore Classic](https://altstore.io/). Do not use an account that is in the Apple Developer Program: AltStore may revoke its development certificate. With a free Apple Account the app stops opening after 7 days until you sign it again. You can also build it with Xcode ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Checking a download**: `SHA256SUMS` in the release lists the SHA-256 of every file.
 
 ---
@@ -454,7 +457,7 @@ On macOS 27.3 or later, **Accessibility** below means [**System & App Protection
 ### Installing and Starting
 
 - **Windows blocks the installer, or the app cannot be installed on an iPad or iPhone**: See the notes in [Download](#download).
-- **The app no longer opens on an iPad or iPhone**: An app signed with a free Apple Account expires after 7 days. Sign it again with your sideloading tool.
+- **The app no longer opens on an iPad or iPhone**: A TestFlight version expires after up to 90 days. Install the newest version from TestFlight. An app signed with a free Apple Account expires after 7 days. Sign it again with your sideloading tool.
 - **An app pinned to the Dock or the taskbar does not open**: Connect to its server, open the remote app, and pin it again.
 
 ### If the Problem Remains

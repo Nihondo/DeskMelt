@@ -4,7 +4,9 @@
 
 **[最新のリリースをダウンロード](https://github.com/Nihondo/DeskMelt/releases/latest)**（Mac・Windows・iPad・iPhone・Android）
 
-> **iPad・iPhone・Android**: App Store と Google Play では配布していないため、現状ではリリースの `.ipa`・`.apk` ファイルをサイドロードする必要があります。`.ipa` は未署名なので、自分の Apple Account で署名して入れます。手順は [ダウンロード](#ダウンロード) を参照してください。
+> **iPad・iPhone**: 公開ベータ版を [TestFlight](https://testflight.apple.com/join/x8j59gMD) で入れられます。
+>
+> **Android**: Google Play では配布していないため、現状ではリリースの `.apk` ファイルをサイドロードする必要があります。手順は [ダウンロード](#ダウンロード) を参照してください。
 
 <p align="center">
   <a href="images/deskmelt/hero-demo-ja.mp4"><img src="images/deskmelt/readme-demo-ja.gif" alt="DeskMelt のデモ: リモートのウィンドウをローカルのアプリと並べて使う様子" width="720"></a><br>
@@ -70,10 +72,11 @@ HEVC をデコードできないクライアントには、H.264 で送ります
 | **Windows サーバ** | `DeskMelt-Server-<version>-windows-x64-setup.exe` | インストーラーを実行します（下の注意を参照）。 |
 | **Windows クライアント** | `DeskMelt-<version>-windows-x64-setup.exe` | インストーラーを実行します（下の注意を参照）。 |
 | **Android クライアント** | `DeskMelt-<version>-android-arm64.apk` | 端末でファイルを開き、開いたアプリにアプリのインストールを許可します。更新するときは、新しいファイルを上から入れます。 |
-| **iPad・iPhone クライアント** | `DeskMelt-<version>-ios-ipados-unsigned.ipa` | サイドロードします（下の注意を参照）。 |
+| **iPad・iPhone クライアント** | [TestFlight](https://testflight.apple.com/join/x8j59gMD) または `DeskMelt-<version>-ios-ipados-unsigned.ipa` | TestFlight で入れます（推奨）。ファイルをサイドロードすることもできます（下の注意を参照）。 |
 
 - **Windows**: インストーラーにはまだコード署名がないため（[コード署名ポリシー](#コード署名ポリシーcode-signing-policy)を参照）、「Windows によって PC が保護されました」と表示されることがあります。上のリリースからダウンロードしたファイルであれば、**詳細情報 › 実行** を選びます。ブラウザによっては、ダウンロードしたときにも警告が出ます。その場合は、ファイルを保存する（残す）ほうを選びます。スマート アプリ コントロールがオンの PC では、インストーラーを実行できないことがあります。
-- **iPad・iPhone**: DeskMelt は App Store にはありません。ファイルは署名されていないので、[AltStore Classic](https://altstore.io/) などのサイドロード用のツールを使い、自分の Apple Account で署名して入れます。Apple Developer Program に入っているアカウントは使わないでください。AltStore が開発用証明書を失効させることがあります。無料の Apple Account では、7 日たつと署名し直すまでアプリを開けなくなります。Xcode でビルドすることもできます（[CONTRIBUTING.md](CONTRIBUTING.md)）。
+- **iPad・iPhone（TestFlight）**: DeskMelt は App Store にはなく、公開ベータ版を TestFlight で配布しています。App Store から Apple の TestFlight アプリを入れ、iPad・iPhone で [招待リンク](https://testflight.apple.com/join/x8j59gMD) を開き、画面の案内に沿って DeskMelt をインストールします。ベータ版を使えるのは 1 つにつき最長 90 日です。次の版は TestFlight から入れます。
+- **iPad・iPhone（`.ipa` ファイル）**: TestFlight を使わない場合は、リリースのファイルをサイドロードできます。ファイルは署名されていないので、[AltStore Classic](https://altstore.io/) などのサイドロード用のツールを使い、自分の Apple Account で署名して入れます。Apple Developer Program に入っているアカウントは使わないでください。AltStore が開発用証明書を失効させることがあります。無料の Apple Account では、7 日たつと署名し直すまでアプリを開けなくなります。Xcode でビルドすることもできます（[CONTRIBUTING.md](CONTRIBUTING.md)）。
 - **ダウンロードの確認**: リリースの `SHA256SUMS` に、各ファイルの SHA-256 があります。
 
 ---
@@ -454,7 +457,7 @@ macOS 27.3 以降では、以下の「**アクセシビリティ**」を[「**�
 ### インストールと起動
 
 - **Windows でインストーラーが止められる、iPad・iPhone に入れられない**: [ダウンロード](#ダウンロード) の注意を参照してください。
-- **iPad・iPhone でアプリが開かなくなった**: 無料の Apple Account で署名したアプリは 7 日で期限が切れます。サイドロード用のツールで署名し直します。
+- **iPad・iPhone でアプリが開かなくなった**: TestFlight 版は最長 90 日で期限が切れます。TestFlight から最新の版を入れます。無料の Apple Account で署名したアプリは 7 日で期限が切れます。サイドロード用のツールで署名し直します。
 - **Dock やタスクバーに固定したアプリが開かない**: そのサーバに接続してリモートアプリを開き、固定し直します。
 
 ### 解決しないとき
