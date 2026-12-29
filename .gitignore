@@ -33,6 +33,7 @@ Apps/DeskMeltRust/target/
 handoff.md
 docs/
 CLAUDE.md
+AGENTS.md
 
 # Local maintenance scripts
 /scripts/rotate-docs.py
