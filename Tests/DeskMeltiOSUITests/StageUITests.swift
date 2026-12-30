@@ -179,6 +179,43 @@ final class StageUITests: XCTestCase {
         // "zoom, keyboard shift"
         try XCTUnwrap(Double((canvas.value as? String ?? "").split(separator: ",").first ?? ""))
     }
+
+    /// On an iPhone the software keyboard and the text bar covered the buttons of the message over a window (W-136,
+    /// 2026-12-30): the keyboard goes while the message is up and comes back after it.
+    @MainActor
+    func testTheKeyboardMakesRoomForTheMessageOverAWindow() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-DMDemoWindow", "-DMTextMode", "-DMDemoConsent"]
+        app.launchInEnglish()
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        func hasFocus() -> Bool { field.value(forKey: "hasKeyboardFocus") as? Bool == true }
+        func waitForFocus(_ expected: Bool) -> Bool {
+            let end = Date().addingTimeInterval(5)
+            while hasFocus() != expected, Date() < end { Thread.sleep(forTimeInterval: 0.2) }
+            return hasFocus() == expected
+        }
+        let allow = app.buttons["Allow"], notNow = app.buttons["Not Now"]
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(allow.waitForExistence(timeout: 10))
+            XCTAssertTrue(waitForFocus(false))
+            Thread.sleep(forTimeInterval: 1)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "message \(orientation.rawValue)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            for button in [allow, notNow] {
+                XCTAssertTrue(app.frame.contains(button.frame), "\(button.frame)")
+                XCTAssertLessThanOrEqual(button.frame.maxY, field.frame.minY, "above the text bar")
+            }
+        }
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 1)
+        notNow.tap()
+        XCTAssertTrue(allow.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(waitForFocus(true), "the keyboard is back")
+    }
 }
 
 /// A dialog of the demo window (at 300, 200 in a 1400 × 1000 window, 400 × 300) floats where it is on the remote Mac.

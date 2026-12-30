@@ -168,6 +168,13 @@ enum DemoWindow {
             child.attach(to: surface)
             child.present()
         }
+        // The message of an administrator's window comes up over a window in use; Not Now removes it (W-136).
+        if ProcessInfo.processInfo.arguments.contains("-DMDemoConsent") {
+            surface.onStatusAction = { [weak surface] in surface?.showStatus(nil) }
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
+                MainActor.assumeIsolated { surface.showStatus(.elevatedWindowConsent) }
+            }
+        }
         // Statistics change every second, as with a server.
         var tick = 0
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in

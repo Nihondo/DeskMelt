@@ -69,7 +69,7 @@ struct StageView: View {
             }
             if stage.keyInputMode == .text {
                 // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
-                TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
+                TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
                              remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
                              wireCode: { stage.wireKeyCode(forHIDUsage: $0) },
                              setFloating: { stage.setKeyPaletteFloating($0) }, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
@@ -121,6 +121,15 @@ struct StageView: View {
         .sheet(item: $unlockingSurface) { surface in
             UnlockView(serverName: surface.hostName, unlock: { surface.unlock(password: $0) },
                        close: { unlockingSurface = nil })
+        }
+    }
+
+    /// A message over the window says that it takes no input: the software keyboard goes, since on an iPhone it covered the
+    /// message's buttons (W-136). Not while reconnecting, which is short and has no button.
+    private var isInputStopped: Bool {
+        switch stage.current?.status {
+        case nil, .reconnecting: false
+        default: true
         }
     }
 
