@@ -2789,12 +2789,16 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wp: WPARAM, lp: 
                 });
                 invalidate(window);
             } else if wp.0 == STATUS_TIMER {
+                // Before the state is borrowed: Windows delivers messages to this window while it waits for the answer (a
+                // change of the focus, as when a User Account Control prompt comes up), and they need the state too.
+                let is_on_permissions = WINDOW.with(|slot| slot.borrow().as_ref().is_some_and(|s| s.page == 4));
+                let access = is_on_permissions.then(|| notifications::access_status().ok());
                 let changed = WINDOW.with(|slot| {
                     let mut slot = slot.borrow_mut();
                     let s = slot.as_mut()?;
                     let code = s.server.pairing_code.read().unwrap().clone();
                     let (status, note) = compute_network_texts(&s.server);
-                    let notif = if s.page == 4 { notifications::access_status().ok() } else { s.notification_access };
+                    let notif = access.unwrap_or(s.notification_access);
                     let elevated_control = if s.page == 4 { Control::read(&s.server) } else { s.elevated_control };
                     // WinSparkle checks on its own threads.
                     let last_check = updater::last_check();
