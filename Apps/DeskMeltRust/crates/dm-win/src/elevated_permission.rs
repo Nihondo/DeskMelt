@@ -6,12 +6,18 @@
 use std::io;
 use std::path::PathBuf;
 
+use dm_core::elevated_ipc::is_registered_path;
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::{
     HKEY_LOCAL_MACHINE, REG_DWORD, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegGetValueW, RegSetKeyValueW,
 };
+use windows::Win32::System::Threading::{
+    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+};
 use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
-use windows::core::{PCWSTR, w};
+use windows::core::{PCWSTR, PWSTR, w};
+
+use crate::pipe::Owned;
 
 /// Writable by administrators only, like the service's exe in Program Files.
 pub const KEY: PCWSTR = w!(r"SOFTWARE\DeskMelt\InputService");
@@ -41,6 +47,38 @@ pub fn program_files() -> io::Result<PathBuf> {
 
 pub fn is_installed() -> bool {
     unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, KEY, SERVER_PATH_VALUE, RRF_RT_REG_SZ, None, None, None) }.is_ok()
+}
+
+/// Fails unless the process runs the registered server.
+pub fn check_server(process_id: u32, registered: Option<&str>) -> io::Result<()> {
+    let path = process_path(process_id)?;
+    if registered.is_some_and(|server| is_registered_path(server, &path)) {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("{path} is not the registered server")))
+    }
+}
+
+fn process_path(process_id: u32) -> io::Result<String> {
+    let process = Owned(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id) }?);
+    let mut buffer = vec![0u16; 32 * 1024];
+    let mut length = buffer.len() as u32;
+    unsafe { QueryFullProcessImageNameW(process.0, PROCESS_NAME_WIN32, PWSTR(buffer.as_mut_ptr()), &mut length) }?;
+    Ok(String::from_utf16_lossy(&buffer[..length as usize]))
+}
+
+/// The path of the registered server; there while the service is installed. Read each time, so that a new registration is
+/// used at once.
+pub fn registered_server() -> Option<String> {
+    let mut buffer = vec![0u16; 32 * 1024];
+    let mut size = (buffer.len() * 2) as u32;
+    unsafe {
+        RegGetValueW(HKEY_LOCAL_MACHINE, KEY, SERVER_PATH_VALUE, RRF_RT_REG_SZ, None, Some(buffer.as_mut_ptr().cast()), Some(&mut size))
+    }
+    .ok()
+    .ok()?;
+    let length = buffer.iter().position(|&unit| unit == 0)?;
+    String::from_utf16(&buffer[..length]).ok()
 }
 
 /// False unless the value is there and exactly 1.

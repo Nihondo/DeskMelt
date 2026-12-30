@@ -19,7 +19,6 @@ use dm_win::pipe::{Listener, Pipe};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 
-use crate::identity;
 use crate::inject::inject;
 use crate::placement::Placement;
 use crate::service::{current_token, user_sid};
@@ -58,7 +57,7 @@ fn check_peer(pipe: &Pipe, session: u32) -> Result<u32, (u32, String)> {
     if peer_session != session {
         return Err(refuse(format!("it is in session {peer_session}")));
     }
-    identity::check_process(process_id, identity::registered().as_deref()).map_err(|error| refuse(error.to_string()))?;
+    elevated_permission::check_server(process_id, elevated_permission::registered_server().as_deref()).map_err(|error| refuse(error.to_string()))?;
     Ok(process_id)
 }
 

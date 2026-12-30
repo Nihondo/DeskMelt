@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use dm_core::elevated_control::{Consent, HelperPresence};
 use dm_core::gamepad;
 use dm_protocol::{
     ControlMessage, FilePurpose, FrameError, HEADER_SIZE, Hello, HelloAck, PROTOCOL_VERSION, RemoteSessionState,
@@ -26,7 +27,7 @@ use super::Server;
 use super::audio::AudioPipeline;
 use super::auto_open::{self, Recorder, Watcher};
 use super::gamepad::Gamepad;
-use super::input::Injector;
+use super::input::{ElevatedSwitch, Injector};
 use super::outbox::Outbox;
 use super::stream::{self, Context, StreamTable};
 use super::transfer::{Drops, Offers, Transfers};
@@ -87,6 +88,7 @@ fn serve(server: &Arc<Server>, stream: TcpStream, peer: SocketAddr) -> io::Resul
         auto_open: None,
         accepts_video_canvas: false,
         max_video_size: None,
+        consent: Arc::default(),
     };
     let result = receive(server, &mut reader, &sender, &requests, &mut streams, peer);
     // Do not wait for an encoder callback blocked in a socket write while stopping its worker.
@@ -124,6 +126,8 @@ struct Streams {
     /// The largest picture the client's decoder takes (`Hello.maxVideoWidth` / `maxVideoHeight`, G-59); every stream's
     /// video is fitted into it.
     max_video_size: Option<dm_core::video_limit::VideoSizeLimit>,
+    /// To control administrator windows and User Account Control prompts (W-136).
+    consent: Arc<Consent>,
 }
 
 fn receive(
@@ -198,9 +202,11 @@ fn receive(
                         sender.clone(),
                         Arc::downgrade(&streams.table),
                         recorder,
+                        streams.consent.clone(),
                     );
                     streams.auto_open =
                         Some(Watcher::start(server.clone(), session, Arc::downgrade(&streams.table), sender.clone()));
+                    let elevated = injector.elevated_switch();
                     let drops = Drops { streams: Arc::downgrade(&streams.table), dropper: injector.dropper() };
                     streams.injector = Some(injector);
                     streams.accepts_video_canvas = hello.accepts_video_canvas == Some(true);
@@ -226,7 +232,7 @@ fn receive(
                         sender.send(ControlMessage::Cursor { value: cursor });
                     }
                     let gamepad = streams.gamepad.as_ref().map(Gamepad::sender);
-                    watch_session_state(sender.clone(), streams.watching.clone(), gamepad, dm_core::address::is_own(peer.ip()));
+                    watch_session_state(sender.clone(), streams.watching.clone(), gamepad, elevated, dm_core::address::is_own(peer.ip()));
                 }
                 Err(text) => {
                     log!("{peer}: refused: {text}");
@@ -266,15 +272,12 @@ fn receive(
                 server.set_notifications(listener, *is_enabled);
             }
         } else if let ControlMessage::SetElevatedInput { is_enabled } = &message {
-            // A connection of this PC's own can only be one from before the permission (`check_hello`).
-            let is_enabled = *is_enabled && !dm_core::address::is_own(peer.ip());
+            // Never on for a connection of this PC's own, which is not offered it (`watch_session_state`).
+            let is_enabled = streams.injector.as_ref().is_some_and(|injector| injector.elevated_switch().give(*is_enabled));
             log!(
                 "elevated: {peer}: control of administrator windows and prompts turned {} for this connection",
                 if is_enabled { "on" } else { "off" }
             );
-            if let Some(injector) = &streams.injector {
-                injector.set_elevated(is_enabled);
-            }
         } else if let ControlMessage::SetAudio { mode } = &message {
             if let Some(audio) = &streams.audio {
                 audio.set_mode(*mode);
@@ -364,6 +367,7 @@ fn handle_stream_message(
                 priority: value.priority,
                 accepts_video_canvas: streams.accepts_video_canvas,
                 max_video_size: streams.max_video_size,
+                consent: streams.consent.clone(),
             };
             let window_id = value.window_id;
             let described = server.clone();
@@ -684,19 +688,25 @@ fn hello_ack(server: &Server, has_virtual_gamepad: bool, is_short_code: bool) ->
 
 /// `sessionState` right away and then whenever it changes, checked once a second while the connection lasts. The
 /// virtual pad is told too: it holds nothing while the screen is locked, the session is not on the console or a
-/// secure desktop is shown (`dm_core::gamepad::is_blocked`). The state also says whether this PC lets clients control
-/// administrator windows and User Account Control prompts (W-136), never to a connection of its own (`is_own_pc`).
+/// secure desktop is shown (`dm_core::gamepad::is_blocked`). The state also says whether this client can control
+/// administrator windows and User Account Control prompts once its user agreed (W-136, `elevated_input::is_offered`), never
+/// a connection of the PC's own (`is_own_pc`).
 fn watch_session_state(
     sender: Outbox,
     watching: Arc<std::sync::atomic::AtomicBool>,
     gamepad: Option<Sender<gamepad::Message>>,
+    elevated: ElevatedSwitch,
     is_own_pc: bool,
 ) {
     let _ = thread::Builder::new().name("session state".into()).spawn(move || {
         let mut last: Option<RemoteSessionState> = None;
+        let mut helper = HelperPresence::default();
         while watching.load(Ordering::Relaxed) {
             let mut state = session_state::current();
-            state.is_elevated_input_allowed = (!is_own_pc && dm_win::elevated_permission::is_allowed()).then_some(true);
+            let is_offered = !is_own_pc && dm_win::elevated_input::is_offered(&mut helper);
+            state.is_elevated_input_allowed = is_offered.then_some(true);
+            // Before the client is told, so that its answer counts.
+            elevated.offer(is_offered);
             if last.as_ref() != Some(&state) {
                 if last.is_some() {
                     log!(

@@ -112,11 +112,17 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 !endif
 
+; The copy in Program Files is every user's. A user whose own copy is registered keeps to that one: another account installed
+; the component, and removing or updating this user's app must not touch it.
 !macro FindTheApp
   StrCpy $AppFolder $INSTDIR
 !ifdef SERVICE
   ${If} ${FileExists} "${PROTECTED}\${EXE}"
-    StrCpy $AppFolder "${PROTECTED}"
+    ReadRegStr $R0 HKCU "${UNINSTALL_KEY}" "DisplayIcon"
+    ${IfNot} ${FileExists} "$INSTDIR\${EXE}"
+    ${OrIf} $R0 != "$INSTDIR\${EXE}"
+      StrCpy $AppFolder "${PROTECTED}"
+    ${EndIf}
   ${EndIf}
 !endif
 !macroend

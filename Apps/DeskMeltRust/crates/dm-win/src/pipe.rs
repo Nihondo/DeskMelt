@@ -10,7 +10,7 @@ use dm_core::elevated_ipc::{self, MAX_FRAME, PIPE_CLIENT_ACCESS, SYSTEM_SID};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use windows::Win32::Foundation::{
-    CloseHandle, ERROR_IO_PENDING, ERROR_PIPE_CONNECTED, HANDLE, HLOCAL, INVALID_HANDLE_VALUE, LocalFree,
+    CloseHandle, ERROR_IO_PENDING, ERROR_PIPE_CONNECTED, ERROR_SEM_TIMEOUT, HANDLE, HLOCAL, INVALID_HANDLE_VALUE, LocalFree,
 };
 use windows::Win32::Security::Authorization::{
     ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, GetSecurityInfo, SDDL_REVISION_1,
@@ -24,7 +24,7 @@ use windows::Win32::Storage::FileSystem::{
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
 use windows::Win32::System::Pipes::{
     ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, GetNamedPipeClientProcessId, PIPE_READMODE_BYTE,
-    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
+    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT, WaitNamedPipeW,
 };
 use windows::Win32::System::Threading::{CreateEventW, INFINITE, WaitForSingleObject};
 use windows::Win32::Foundation::WAIT_OBJECT_0;
@@ -243,6 +243,13 @@ impl Listener {
     }
 }
 
+/// Whether a pipe of this name is there, without connecting to it. Whose it is shows only at `connect`.
+pub fn exists(name: &str) -> bool {
+    let answer = unsafe { WaitNamedPipeW(&HSTRING::from(name), 1) };
+    // Read before anything else can change it. Timed out: it is there, with no instance free.
+    answer.as_bool() || windows::core::Error::from_thread().code() == ERROR_SEM_TIMEOUT.to_hresult()
+}
+
 /// Connects to the helper of `session`. An error when there is none, or when the pipe is not SYSTEM's: what the user types
 /// into an administrator's window goes through it.
 pub fn connect(session: u32) -> io::Result<Pipe> {
@@ -314,7 +321,9 @@ mod tests {
     fn a_silent_peer_is_given_up_and_the_name_is_taken_once() {
         let (mut listener, name) = pair("silent");
         assert!(Listener::new(&name, "D:P(A;;FA;;;OW)").is_err(), "a second first instance");
+        assert!(exists(&name) && !exists(&format!("{name}.none")));
         let client = open(&name);
+        assert!(exists(&name), "its only instance is taken");
         let server = listener.accept().unwrap();
         let start = std::time::Instant::now();
         let failure = client.read::<Response>(Some(Duration::from_millis(100)), SHORT).unwrap_err();

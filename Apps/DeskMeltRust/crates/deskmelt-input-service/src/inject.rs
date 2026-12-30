@@ -14,10 +14,10 @@ use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
 use windows::Win32::System::Threading::{
     GetCurrentThreadId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_MOVE};
+use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_MOVE, MOUSEEVENTF_VIRTUALDESK};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetSystemMetrics, GetWindowThreadProcessId, IsWindowVisible, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
-    SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WindowFromPoint,
+    GetForegroundWindow, GetSystemMetrics, GetWindowThreadProcessId, IsWindowVisible, SM_CXSCREEN, SM_CXVIRTUALSCREEN,
+    SM_CYSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WindowFromPoint,
 };
 use windows::core::{BOOL, PWSTR};
 
@@ -123,29 +123,32 @@ fn process_exe(process_id: u32) -> Option<String> {
 }
 
 /// Where the buttons and the wheel of `inputs` act: where the pointer is or was moved to before.
-fn pressed_points(inputs: &[INPUT], cursor: (i32, i32), to_pixels: impl Fn(i32, i32) -> (i32, i32)) -> Vec<(i32, i32)> {
+fn pressed_points(inputs: &[INPUT], cursor: (i32, i32), to_pixels: impl Fn(i32, i32, bool) -> (i32, i32)) -> Vec<(i32, i32)> {
     let mut at = cursor;
     let mut points = Vec::new();
     for input in inputs.iter().filter(|input| input.r#type == INPUT_MOUSE) {
         let mouse = unsafe { input.Anonymous.mi };
         if mouse.dwFlags.contains(MOUSEEVENTF_MOVE) {
             at = if mouse.dwFlags.contains(MOUSEEVENTF_ABSOLUTE) {
-                to_pixels(mouse.dx, mouse.dy)
+                to_pixels(mouse.dx, mouse.dy, mouse.dwFlags.contains(MOUSEEVENTF_VIRTUALDESK))
             } else {
                 (at.0 + mouse.dx, at.1 + mouse.dy)
             };
         }
-        if mouse.dwFlags.0 & !(MOUSEEVENTF_MOVE.0 | MOUSEEVENTF_ABSOLUTE.0 | 0x4000) != 0 {
+        if mouse.dwFlags.0 & !(MOUSEEVENTF_MOVE.0 | MOUSEEVENTF_ABSOLUTE.0 | MOUSEEVENTF_VIRTUALDESK.0) != 0 {
             points.push(at);
         }
     }
     points
 }
 
-/// The pixel of a normalized position (`input::move_to`).
-fn to_pixels(x: i32, y: i32) -> (i32, i32) {
+/// The pixel of a normalized position on all screens together (`input::move_to`), or on the main one.
+fn to_pixels(x: i32, y: i32, is_on_virtual_desktop: bool) -> (i32, i32) {
     let metric = |index| i64::from(unsafe { GetSystemMetrics(index) });
     let pixel = |value: i32, origin: i64, size: i64| (origin + i64::from(value) * size / 65536) as i32;
+    if !is_on_virtual_desktop {
+        return (pixel(x, 0, metric(SM_CXSCREEN)), pixel(y, 0, metric(SM_CYSCREEN)));
+    }
     (
         pixel(x, metric(SM_XVIRTUALSCREEN), metric(SM_CXVIRTUALSCREEN)),
         pixel(y, metric(SM_YVIRTUALSCREEN), metric(SM_CYVIRTUALSCREEN)),
@@ -158,15 +161,22 @@ mod tests {
 
     #[test]
     fn a_press_acts_where_the_pointer_is_then() {
-        let plain = |x, y| (x, y);
+        let plain = |x, y, _| (x, y);
         let press = input::left_button(true);
         assert_eq!(pressed_points(&[press], (5, 6), plain), [(5, 6)]);
         assert_eq!(pressed_points(&[input::wheel(120, false)], (5, 6), plain), [(5, 6)]);
         let moved = input::move_to(10, 20);
         assert!(pressed_points(&[moved], (5, 6), plain).is_empty());
-        let target = to_pixels(unsafe { moved.Anonymous.mi.dx }, unsafe { moved.Anonymous.mi.dy });
+        let target = to_pixels(unsafe { moved.Anonymous.mi.dx }, unsafe { moved.Anonymous.mi.dy }, true);
         assert_eq!(pressed_points(&[moved, press], (5, 6), to_pixels), [target]);
         assert_eq!(target, (10, 20));
+        // Without the flag for all screens, the position is one of the main screen.
+        let mut on_main = moved;
+        on_main.Anonymous.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE;
+        let told = |x, y, is_on_virtual_desktop| if is_on_virtual_desktop { (x, y) } else { (-1, -1) };
+        assert_eq!(pressed_points(&[on_main, press], (5, 6), told), [(-1, -1)]);
+        let middle = to_pixels(32768, 32768, false);
+        assert_eq!(middle, unsafe { (GetSystemMetrics(SM_CXSCREEN) / 2, GetSystemMetrics(SM_CYSCREEN) / 2) });
     }
 
     #[test]

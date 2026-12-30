@@ -27,6 +27,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use dm_core::annexb::NAL_LENGTH_SIZE;
+use dm_core::elevated_control::{Consent, DisplayCapture};
 use dm_core::flow::{AckTracker, BitrateController, recommended_bit_rate};
 use dm_core::scale::CaptureScaleController;
 use dm_core::stream_activity;
@@ -55,7 +56,7 @@ use crate::win::convert::{Converter, SLOTS};
 use crate::win::encoder::{Configuration, Encoder, Output};
 use crate::win::thumbnail::capture_item;
 use crate::win::tracker::{self, Event};
-use crate::win::{clock, d3d, display, input, window};
+use crate::win::{clock, d3d, display, input, session_state, window};
 #[cfg(test)]
 use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
 use windows::Win32::UI::WindowsAndMessaging::{WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP};
@@ -265,6 +266,8 @@ pub struct Context {
     pub accepts_video_canvas: bool,
     /// The largest picture the client's decoder takes (`Hello.maxVideoWidth` / `maxVideoHeight`): the output is fitted into it.
     pub max_video_size: Option<dm_core::video_limit::VideoSizeLimit>,
+    /// Of the connection's user, to see and answer User Account Control prompts (W-136).
+    pub consent: Arc<Consent>,
 }
 
 impl Context {
@@ -383,6 +386,9 @@ impl Context {
 }
 
 const MAX_FRAMES_ENCODING: usize = 1;
+
+/// After a capture for another desktop failed (`Shared::capture_again`).
+const CAPTURE_RETRY: Duration = Duration::from_millis(500);
 
 /// The bit rate a refine may ask for at most (four times the current one up to this).
 const REFINE_CEILING: i64 = 40_000_000;
@@ -514,6 +520,8 @@ struct Shared {
     /// Held while a window change for the client is made and sent, so that they leave in the order they were made.
     announce: Mutex<()>,
     describe: Describe,
+    /// See `Context::consent`.
+    consent: Arc<Consent>,
 }
 
 /// An asynchronous setup error must survive the short interval before Shared exists.
@@ -647,6 +655,10 @@ impl Drop for CaptureResources {
         let _ = self.session.Close();
         let _ = self.pool.Close();
     }
+}
+
+fn time_span(duration: Duration) -> TimeSpan {
+    TimeSpan { Duration: (duration.as_nanos() / 100) as i64 }
 }
 
 fn seconds_now() -> f64 {
@@ -817,6 +829,7 @@ impl Stream {
             canvas,
             announce: Mutex::new(()),
             describe: describe.clone(),
+            consent: context.consent.clone(),
         });
         relay.bind(&shared);
 
@@ -840,16 +853,35 @@ impl Stream {
                     }
                 };
                 let mut ticks_left = 10;
-                let mut shows_secure_desktop = false;
+                // A capture made while the secure desktop is up shows that one.
+                let mut captured =
+                    if dm_win::desktop::is_secure_desktop_shown() { DisplayCapture::Opened } else { DisplayCapture::User };
+                let mut retry_at: Option<Instant> = None;
                 while let Some(shared) = ticks.upgrade() {
                     if shared.ended.load(Ordering::Relaxed) {
                         break;
                     }
                     if let Some(capture) = &recaptured {
-                        let is_shown = dm_win::elevated_permission::is_allowed() && dm_win::desktop::is_secure_desktop_shown();
-                        if is_shown != shows_secure_desktop {
-                            shows_secure_desktop = is_shown;
-                            shared.capture_again(source, capture, is_shown);
+                        let wanted = shared.wanted_capture(captured);
+                        if wanted == captured {
+                            retry_at = None;
+                        } else if wanted == DisplayCapture::Nothing {
+                            shared.stop_capture(capture);
+                            captured = wanted;
+                        } else if retry_at.is_none_or(|at| at <= Instant::now()) {
+                            match shared.capture_again(source, capture) {
+                                Ok(()) => {
+                                    log!("stream {}: captures again, for {wanted:?}", shared.id);
+                                    captured = wanted;
+                                }
+                                Err(error) => {
+                                    // Once for each change: right after it Windows may not be ready.
+                                    if retry_at.is_none() {
+                                        log!("stream {}: cannot capture for {wanted:?}: {error}; tries again", shared.id);
+                                    }
+                                    retry_at = Some(Instant::now() + CAPTURE_RETRY);
+                                }
+                            }
                         }
                     }
                     shared.refine_if_still();
@@ -993,7 +1025,7 @@ impl Stream {
     /// interval after it started is not documented; when it does not, the frames are held back in `submit` all the same.
     fn apply_capture_interval(&self, interval: Option<Duration>) {
         let interval = interval.unwrap_or_else(|| Duration::from_secs(1) / self.shared.frame_rate.max(1));
-        let result = self.capture.lock().unwrap().session.SetMinUpdateInterval(TimeSpan { Duration: (interval.as_nanos() / 100) as i64 });
+        let result = self.capture.lock().unwrap().session.SetMinUpdateInterval(time_span(interval));
         match result {
             Ok(()) => log!("stream {}: capture interval {interval:?} accepted", self.id),
             Err(error) => log!("stream {}: the capture would not take an interval of {interval:?}: {error}", self.id),
@@ -1059,31 +1091,54 @@ impl Drop for Stream {
 }
 
 impl Shared {
+    /// What the display's capture is to show now (`DisplayCapture::next`): a prompt only to a connection whose user agreed, and
+    /// never the lock screen.
+    fn wanted_capture(&self, captured: DisplayCapture) -> DisplayCapture {
+        let may_control = self.consent.is_given() && dm_win::elevated_permission::is_allowed();
+        if captured == DisplayCapture::User && !may_control {
+            return captured;
+        }
+        let is_shown = dm_win::desktop::is_secure_desktop_shown();
+        // In the unlocked session only.
+        let is_prompt = is_shown && may_control && session_state::current().is_secure_desktop_active == Some(true);
+        captured.next(is_shown, is_prompt)
+    }
+
+    /// No more pictures until `capture_again`. The stream goes on, with the last one.
+    fn stop_capture(&self, capture: &Mutex<CaptureResources>) {
+        let capture = capture.lock().unwrap();
+        let _ = capture.session.Close();
+        let _ = capture.pool.Close();
+        log!("stream {}: shows no more of the secure desktop", self.id);
+    }
+
     /// A new capture of the display in place of the old one, which gets no frames while Windows shows its secure desktop: one
     /// made then shows the User Account Control prompt (W-104, W-136). Made again when the user's desktop is back. With a
-    /// failure the old one stays: it goes on by itself on the user's desktop.
-    fn capture_again(self: &Arc<Self>, source: Source, capture: &Mutex<CaptureResources>, is_secure: bool) {
+    /// failure the old one stays.
+    fn capture_again(self: &Arc<Self>, source: Source, capture: &Mutex<CaptureResources>) -> Result<()> {
+        // Held to the end: a new activity of the stream waits, and then sets the interval of the new session.
         let mut capture = capture.lock().unwrap();
         if self.ended.load(Ordering::Relaxed) {
-            return;
+            return Ok(());
         }
-        let made = capture_item(source).and_then(|item| {
-            let size = item.Size()?;
-            let new = CaptureResources::new(&self.devices.winrt, source, &item, size, self.frame_rate)?;
-            new.deliver(source, &item, self)?;
-            self.state.lock().unwrap().pool_size = size;
-            new.session.StartCapture()?;
-            Ok(new)
-        });
-        let desktop = if is_secure { "the secure desktop" } else { "the user's desktop" };
-        match made {
-            Ok(new) => {
-                // Closes the old one.
-                *capture = new;
-                log!("stream {}: captures again, for {desktop}", self.id);
-            }
-            Err(error) => log!("stream {}: cannot capture {desktop}: {error}", self.id),
+        let item = capture_item(source)?;
+        let size = item.Size()?;
+        let new = CaptureResources::new(&self.devices.winrt, source, &item, size, self.frame_rate)?;
+        new.deliver(source, &item, self)?;
+        let (old_size, activity) = {
+            let mut state = self.state.lock().unwrap();
+            (std::mem::replace(&mut state.pool_size, size), state.activity())
+        };
+        if let Some(interval) = stream_activity::capture_interval(activity) {
+            let _ = new.session.SetMinUpdateInterval(time_span(interval));
         }
+        if let Err(error) = new.session.StartCapture() {
+            self.state.lock().unwrap().pool_size = old_size;
+            return Err(error);
+        }
+        // Closes the old one.
+        *capture = new;
+        Ok(())
     }
 
     fn announce_start(&self, started: StreamStarted) -> bool {
@@ -2202,6 +2257,7 @@ mod codec_tests {
             canvas: false,
             announce: Mutex::new(()),
             describe: Arc::new(|| None),
+            consent: Arc::default(),
         });
         (shared, reader)
     }

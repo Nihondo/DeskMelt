@@ -21,7 +21,8 @@
 //! - Input for a window of an app that runs as administrator goes through the elevated input helper (W-136,
 //!   `State::choose_route`): Windows drops the server's own there (UIPI). So does input on a display's stream while a User
 //!   Account Control prompt is up (`State::inject_on_prompt`). Both only when an administrator allowed it at the PC
-//!   (`dm_win::elevated_permission`) and this connection's user agreed (`setElevatedInput`); the MCP helper never does.
+//!   (`dm_win::elevated_permission`) and this connection's user agreed (`setElevatedInput`, `Consent`); the MCP helper never
+//!   does.
 //!   Dropping files, dragging them out and the menus stay the server's own.
 //! - For windows whose client keeps the caret in view (`setCaretTracking`), the caret is read 0.1 s after text, key
 //!   presses and mouse-ups, and `textCaret` sent when it moved; input during a check leads to one more afterwards.
@@ -34,6 +35,7 @@ use std::sync::{Arc, Weak};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use dm_core::elevated_control::Consent;
 use dm_core::keymap::{CommandKeyMapping, KeyStroke, KeyTranslator, is_tap_key};
 use dm_core::transfer::Manifest;
 use dm_core::user_opened_window::OperationKind;
@@ -67,6 +69,8 @@ const FOCUS_TIMEOUT: Duration = Duration::from_millis(300);
 const CARET_DELAY: Duration = Duration::from_millis(100);
 /// A drop is cancelled after 8 s; this leaves the wait for other input before it and the cancelling after.
 const DROP_TIMEOUT: Duration = Duration::from_secs(40);
+/// How often to look whether the prompt that takes the input is gone.
+const PROMPT_CHECK: Duration = Duration::from_millis(150);
 
 enum Job {
     Elements {
@@ -133,8 +137,8 @@ enum Job {
     EndDragOut {
         drag_id: u32,
     },
-    /// `setElevatedInput`.
-    SetElevated(bool),
+    /// The consent to control administrator windows and prompts was given or taken back (`Consent`).
+    ConsentChanged,
     ReleaseAll,
     Stop,
 }
@@ -149,6 +153,7 @@ struct DragOut {
 
 pub struct Injector {
     jobs: Sender<Job>,
+    elevated: ElevatedSwitch,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -161,8 +166,10 @@ impl Injector {
         outbox: Outbox,
         streams: Weak<StreamTable>,
         operations: super::auto_open::Recorder,
+        consent: Arc<Consent>,
     ) -> Self {
         let (jobs, receiver) = mpsc::channel();
+        let elevated = ElevatedSwitch { consent: consent.clone(), jobs: jobs.clone() };
         let thread = thread::Builder::new()
             .name("input".into())
             .spawn(move || {
@@ -195,6 +202,8 @@ impl Injector {
                         .filter_map(|caret| caret.due)
                         .chain(menus.held_until())
                         .chain(state.drag_out.as_ref().map(|drag| drag.deadline))
+                        // The end of a prompt is no job: without one, what was held before it would stay down.
+                        .chain((state.route == Route::Prompt).then(|| Instant::now() + PROMPT_CHECK))
                         .min();
                     let job = match next_check {
                         Some(due) => receiver.recv_timeout(due.saturating_duration_since(Instant::now())),
@@ -342,7 +351,7 @@ impl Injector {
                         Ok(Job::InvalidateElements { stream_id }) => {
                             elements.invalidate(stream_id);
                         }
-                        Ok(Job::SetElevated(is_enabled)) => state.set_elevated(is_enabled),
+                        Ok(Job::ConsentChanged) => state.set_elevated(consent.is_given()),
                         Ok(Job::ReleaseAll) => state.release_all(),
                         Ok(Job::Stop) | Err(RecvTimeoutError::Disconnected) => break,
                         Err(RecvTimeoutError::Timeout) => {}
@@ -355,13 +364,14 @@ impl Injector {
                 }
                 state.end_drag_out_now();
                 state.release_all();
+                state.leave_prompt();
                 drop(menus);
                 if com {
                     unsafe { CoUninitialize() };
                 }
             })
             .ok();
-        Self { jobs, thread }
+        Self { jobs, elevated, thread }
     }
 
     /// `event` for the stream showing `target`, whose keys go to `focus` (`Stream::focus`).
@@ -387,9 +397,9 @@ impl Injector {
         let _ = self.jobs.send(Job::ReleaseAll);
     }
 
-    /// The client's user agreed to control administrator windows and User Account Control prompts, or took it back.
-    pub fn set_elevated(&self, is_enabled: bool) {
-        let _ = self.jobs.send(Job::SetElevated(is_enabled));
+    /// The control of administrator windows and User Account Control prompts by this connection.
+    pub fn elevated_switch(&self) -> ElevatedSwitch {
+        self.elevated.clone()
     }
 
     /// The client's pointer left the video of `target` during a forwarded drag: the drag catcher takes the drag and
@@ -450,6 +460,30 @@ impl Injector {
 
     pub fn invalidate_elements(&self, stream_id: u32) {
         let _ = self.jobs.send(Job::InvalidateElements { stream_id });
+    }
+}
+
+/// The consent of this connection's user, with the input thread told of each change (W-136).
+#[derive(Clone)]
+pub struct ElevatedSwitch {
+    consent: Arc<Consent>,
+    jobs: Sender<Job>,
+}
+
+impl ElevatedSwitch {
+    /// Whether the client is offered the control (`Consent::offer`).
+    pub fn offer(&self, is_offered: bool) {
+        if self.consent.offer(is_offered) {
+            log!("elevated: no longer offered: the consent of this connection ends");
+            let _ = self.jobs.send(Job::ConsentChanged);
+        }
+    }
+
+    /// `setElevatedInput`; whether it is on now.
+    pub fn give(&self, is_given: bool) -> bool {
+        let is_given = self.consent.give(is_given);
+        let _ = self.jobs.send(Job::ConsentChanged);
+        is_given
     }
 }
 
@@ -520,6 +554,27 @@ impl Dropper {
         }
         await_drop_job(&job_state, result, DROP_TIMEOUT)
     }
+}
+
+/// Lets go of keys and buttons on the user's desktop once Windows shows it again: the connection that held them ended, or
+/// lost the control, with a prompt up. On a thread of its own, since a prompt can stay for long.
+fn release_later(label: String, inputs: Vec<INPUT>) {
+    if inputs.is_empty() {
+        return;
+    }
+    let _ = thread::Builder::new().name("late release".into()).spawn(move || {
+        while dm_win::desktop::is_secure_desktop_shown() {
+            thread::sleep(PROMPT_CHECK);
+        }
+        // An administrator's window in front takes them from the helper only, if it still lets this server in.
+        let elevated = ElevatedInput::default();
+        if window::blocks_input(unsafe { GetForegroundWindow() }) && elevated.is_available() {
+            elevated.send(&inputs);
+        } else {
+            send(&inputs);
+        }
+        log!("elevated: {label}: let go of {} keys and buttons held since before the secure desktop", inputs.len());
+    });
 }
 
 /// Resolve at execution time too: queued work must not act after its stream closed.
@@ -761,18 +816,24 @@ impl State {
         is_shown
     }
 
-    /// The prompt is gone: lets go of what was held before it and on it, on the user's desktop.
+    /// The prompt is gone, or no longer this connection's: lets go of what was held before it and on it, on the user's
+    /// desktop.
     fn leave_prompt(&mut self) {
         if self.route != Route::Prompt {
             return;
         }
-        log!("elevated: {}: the secure desktop is gone after {} presses on it", self.label, self.prompt_presses);
         let mut releases = std::mem::take(&mut self.left_behind);
         releases.extend(self.take_releases());
         self.route = Route::Own;
-        self.choose_route(&[], None);
-        self.send(&releases);
-        self.log_modifiers("the secure desktop is gone");
+        if dm_win::desktop::is_secure_desktop_shown() {
+            log!("elevated: {}: leaves the secure desktop after {} presses on it", self.label, self.prompt_presses);
+            release_later(self.label.clone(), releases);
+        } else {
+            log!("elevated: {}: the secure desktop is gone after {} presses on it", self.label, self.prompt_presses);
+            self.choose_route(&[], None);
+            self.send(&releases);
+        }
+        self.log_modifiers("the secure desktop is left");
     }
 
     /// Input of a display's stream for the prompt on the secure desktop: no window to bring to the front, and Windows tells

@@ -11,6 +11,7 @@ pub mod child_dialog;
 pub mod clipboard;
 pub mod caret;
 pub mod elements;
+pub mod elevated_control;
 pub mod elevated_ipc;
 pub mod encoding_policy;
 pub mod even_window;

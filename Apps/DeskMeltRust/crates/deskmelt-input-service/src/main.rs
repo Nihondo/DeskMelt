@@ -42,6 +42,8 @@ fn main() {
 fn main() {
     use arguments::Command;
 
+    // Where the events go is given in pixels, and so is asked what is there (`inject`).
+    let _ = dm_win::dpi::become_aware();
     let arguments: Vec<_> = std::env::args().skip(1).collect();
     let result = match arguments::parse(&arguments) {
         Some(Command::Service) => {

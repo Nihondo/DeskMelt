@@ -184,7 +184,6 @@ struct State {
     notification_access: Option<notifications::Access>,
     is_elevated: Option<bool>,
     elevated_control: Option<Control>,
-    is_changing_elevated_control: bool,
     os_text: String,
     vigem_installed: Option<bool>,
     tailscale_status: Option<dm_win::tailscale::ProbeStatus>,
@@ -533,6 +532,7 @@ fn create(server: Arc<Server>) -> Result<()> {
     let capture_supported = GraphicsCaptureSession::IsSupported().unwrap_or(false);
     let notification_access = notifications::access_status().ok();
     let is_elevated = dm_win::system_info::is_elevated();
+    elevated_control::forget_old_failure();
     let elevated_control = Control::read(&server);
     let os_text = dm_win::system_info::os_description();
 
@@ -577,7 +577,6 @@ fn create(server: Arc<Server>) -> Result<()> {
         notification_access,
         is_elevated,
         elevated_control,
-        is_changing_elevated_control: false,
         os_text,
         vigem_installed: None,
         tailscale_status: None,
@@ -1116,7 +1115,6 @@ fn paint(state: &mut State) -> (Option<Rect>, Option<Rect>) {
     let notification_access = state.notification_access;
     let is_elevated = state.is_elevated;
     let elevated_control = state.elevated_control;
-    let is_changing_elevated_control = state.is_changing_elevated_control;
     let sysinfo_copied = state.sysinfo_copied;
     let last_update_check = state.last_update_check;
     let system_rows = if active_page == ABOUT_PAGE { server_system_info_rows(state) } else { Vec::new() };
@@ -1437,7 +1435,7 @@ fn paint(state: &mut State) -> (Option<Rect>, Option<Rect>) {
                 if let Some(control) = elevated_control {
                     let row_h = 48.0;
                     ctx.section_card(Rect::new(left, y, CONTENT_WIDTH, row_h));
-                    ctx.draw_checkbox(Rect::new(inner_x, y + SECTION_ROW_PAD_Y, inner_w, CONTROL_HEIGHT), &text("settings.elevated_control", &[]), control.is_on, control.can_change() && !is_changing_elevated_control, Action::ToggleElevatedControl);
+                    ctx.draw_checkbox(Rect::new(inner_x, y + SECTION_ROW_PAD_Y, inner_w, CONTROL_HEIGHT), &text("settings.elevated_control", &[]), control.is_on, control.can_change(), Action::ToggleElevatedControl);
                     y += row_h + 6.0;
 
                     let note = text(control.note_key(), &[]);
@@ -2173,15 +2171,12 @@ fn act(action: Action, anchor: Option<Rect>) {
                 let s = slot.as_mut()?;
                 // As it is now: a device may have connected since the last tick.
                 s.elevated_control = Control::read(&s.server);
-                let control = s.elevated_control.filter(|control| control.can_change() && !s.is_changing_elevated_control);
-                s.is_changing_elevated_control |= control.is_some();
-                Some((s.hwnd, control.map(|control| !control.is_on)))
+                Some((s.hwnd, s.elevated_control.filter(|control| control.can_change()).map(|control| !control.is_on)))
             });
             if let Some((hwnd, is_on)) = wanted {
-                if let Some(is_on) = is_on
-                    && let Err(error) = elevated_control::change(hwnd, WM_ELEVATED_CONTROL, is_on)
-                {
-                    end_elevated_control_change();
+                let started = is_on.map(|is_on| elevated_control::change(hwnd, WM_ELEVATED_CONTROL, is_on));
+                refresh_elevated_control();
+                if let Some(Err(error)) = started {
                     show_error(hwnd, "settings.elevated_control_failed", &error.to_string());
                 }
                 invalidate(hwnd);
@@ -2224,10 +2219,9 @@ fn act(action: Action, anchor: Option<Rect>) {
     }
 }
 
-fn end_elevated_control_change() {
+fn refresh_elevated_control() {
     WINDOW.with(|slot| {
         if let Some(s) = slot.borrow_mut().as_mut() {
-            s.is_changing_elevated_control = false;
             s.elevated_control = Control::read(&s.server);
         }
     });
@@ -2566,7 +2560,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wp: WPARAM, lp: 
             LRESULT(0)
         }
         WM_ELEVATED_CONTROL => {
-            end_elevated_control_change();
+            refresh_elevated_control();
             invalidate(window);
             if let Some(key) = elevated_control::take_failure() {
                 show_error(window, key, "");
@@ -2818,6 +2812,10 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wp: WPARAM, lp: 
                 });
                 if changed == Some(true) {
                     invalidate(window);
+                }
+                // Of a change begun in a window that was closed since.
+                if let Some(key) = elevated_control::take_failure() {
+                    show_error(window, key, "");
                 }
             }
             LRESULT(0)

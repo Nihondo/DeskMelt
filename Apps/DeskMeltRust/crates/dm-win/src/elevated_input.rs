@@ -6,8 +6,9 @@ use std::cell::{Cell, RefCell};
 use std::io;
 use std::time::{Duration, Instant};
 
+use dm_core::elevated_control::HelperPresence;
 use dm_core::elevated_ipc::{
-    Desktop, MAX_FOREGROUND_WAIT, MAX_INPUTS, Request, Response, VERSION, WireFocusMethod, WireInput,
+    self, Desktop, MAX_FOREGROUND_WAIT, MAX_INPUTS, Request, Response, VERSION, WireFocusMethod, WireInput,
 };
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
@@ -90,6 +91,16 @@ pub fn disallow() -> io::Result<()> {
     pipe.write(&Request::Disallow, ANSWER_TIMEOUT)?;
     pipe.read::<Response>(Some(ANSWER_TIMEOUT), ANSWER_TIMEOUT)?;
     if elevated_permission::is_allowed() { Err(io::Error::other("it is still allowed")) } else { Ok(()) }
+}
+
+/// Whether the helper would take this server's input: it is allowed, this process runs the registered server (another one of
+/// the PC, such as a named instance elsewhere, is not let in) and there is a helper in this session (none in one over Remote
+/// Desktop). Without connecting: asked once a second, for what the clients are offered.
+pub fn is_offered(presence: &mut HelperPresence) -> bool {
+    let is_there = current_session().is_some_and(|session| pipe::exists(&elevated_ipc::pipe_name(session)));
+    presence.look(is_there)
+        && elevated_permission::is_allowed()
+        && elevated_permission::check_server(std::process::id(), elevated_permission::registered_server().as_deref()).is_ok()
 }
 
 /// The helper, connected when it is first needed. Used by one input thread.
@@ -240,5 +251,6 @@ mod tests {
         assert_eq!(elevated.input_method_open(HWND::default()), None);
         elevated.retry_at.set(Some(Instant::now() + RETRY_AFTER));
         assert!(!elevated.is_available());
+        assert!(!is_offered(&mut HelperPresence::default()), "the tests' exe is not a registered server");
     }
 }
