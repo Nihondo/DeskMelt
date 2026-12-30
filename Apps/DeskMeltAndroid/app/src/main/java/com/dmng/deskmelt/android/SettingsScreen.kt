@@ -624,7 +624,7 @@ private fun AboutPage() {
         runCatching {
             @Suppress("DEPRECATION")
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "0.9.2"
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "0.9.3"
     }
     val protocol = remember { protocolVersion().toInt() }
     val probe = remember { AndroidSystemProbe.read() }

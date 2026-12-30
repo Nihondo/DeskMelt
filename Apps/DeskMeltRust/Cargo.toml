@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/dm-protocol", "crates/dm-core", "crates/dm-client-core", "crates/dm-win", "crates/deskmelt-server-win", "crates/deskmelt-client-win", "crates/deskmelt-mcp", "crates/deskmelt-input-service", "crates/dm-android"]
 
 [workspace.package]
-version = "0.9.2"
+version = "0.9.3"
 edition = "2024"
 publish = false
 license = "MIT"
