@@ -816,7 +816,15 @@ final class RemoteVideoView: UIView {
         presses.filter { !keyboard.canForward($0) }
     }
 
+    /// Without the presses that the window gave to the text bar's field in text mode, out of an event with others in it.
+    private func notHandedToTextField(_ presses: Set<UIPress>) -> Set<UIPress> {
+        guard let window = window as? StageWindow else { return presses }
+        return presses.filter { !window.isHandedToTextField($0) }
+    }
+
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let presses = notHandedToTextField(presses)
+        if presses.isEmpty { return }
         if passOnWhileKeysStayOnDevice() {
             super.pressesBegan(presses, with: event)
             return
@@ -831,6 +839,8 @@ final class RemoteVideoView: UIView {
     }
 
     override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let presses = notHandedToTextField(presses)
+        if presses.isEmpty { return }
         if passOnWhileKeysStayOnDevice() {
             super.pressesEnded(presses, with: event)
             return
@@ -845,6 +855,8 @@ final class RemoteVideoView: UIView {
     }
 
     override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let presses = notHandedToTextField(presses)
+        if presses.isEmpty { return }
         if passOnWhileKeysStayOnDevice() {
             super.pressesCancelled(presses, with: event)
             return
