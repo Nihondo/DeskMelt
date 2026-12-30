@@ -20,9 +20,15 @@ from .shell import ps, run
 
 
 class DesktopTask:
-    def __init__(self, host, script, log=None, time_limit_minutes=3):
+    def __init__(self, host, script, log=None, time_limit_minutes=3, system=False, elevated=False):
         self.host, self.script, self.log = host, script, log or (lambda m: None)
         self.limit = time_limit_minutes
+        # Run the task as LocalSystem instead of the signed-in user (needs an elevated SSH session). Used only to study
+        # access to the secure desktop (UAC); still launched into the interactive session with RunEx.
+        self.system = system
+        # Run the task as administrator (the user's full token), without a UAC prompt: an app the script starts is then one
+        # that UIPI keeps the server's input from (W-136). Needs an elevated SSH session.
+        self.elevated = elevated
         self.id = uuid.uuid4().hex[:8]
         self.task = f"DeskMelt-Test-{self.id}"
         self.remote = None  # Windows path
@@ -41,15 +47,19 @@ class DesktopTask:
             run(["scp", "-q", str(local), f"{self.host}:{self._scp_path()}/task.ps1"], timeout=60, check=True, log=self.log)
         return self
 
-    def start(self):
+    def start(self, session_id=True):
+        # session_id=False starts the task without binding it to the interactive session id (RunEx flag 4): a SYSTEM
+        # task then runs in session 0, from where it can place a worker on the interactive window station itself.
+        run = "$sc.GetFolder('\\').GetTask('%s').RunEx($null,4,[int]$s[0],$null)" % self.task if session_id \
+            else "$sc.GetFolder('\\').GetTask('%s').Run($null)" % self.task
         setup = f"""$id=[Security.Principal.WindowsIdentity]::GetCurrent();
 $s=@(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'"|Where-Object {{$_.SessionId -gt 0 -and (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid).Sid -eq $id.User.Value}}|Select-Object -ExpandProperty SessionId -Unique);
 if($s.Count -ne 1){{throw 'owned desktop session is not unique'}};
 $a=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{self.remote}\\task.ps1" "{self.remote}\\out"';
-$p=New-ScheduledTaskPrincipal -UserId $id.User.Value -LogonType Interactive -RunLevel Limited;
+{"$p=New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest;" if self.system else "$p=New-ScheduledTaskPrincipal -UserId $id.User.Value -LogonType Interactive -RunLevel " + ("Highest;" if self.elevated else "Limited;")}
 $st=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes {self.limit});
 Register-ScheduledTask -TaskName '{self.task}' -Action $a -Principal $p -Settings $st|Out-Null;
-$sc=New-Object -ComObject Schedule.Service;$sc.Connect();$null=$sc.GetFolder('\\').GetTask('{self.task}').RunEx($null,4,[int]$s[0],$null)"""
+$sc=New-Object -ComObject Schedule.Service;$sc.Connect();$null={run}"""
         ps(self.host, setup, log=self.log)
         self.started = True
 

@@ -18,6 +18,9 @@
 //!   and the rest of that press dropped (`WindowDragDetector` on the Mac). Dialogs the client places over their
 //!   parent move here instead (else the parent's frames still showed the dialog where it was), and their positions map
 //!   onto the frame the client was last told, where it shows them while following them late.
+//! - Input for a window of an app that runs as administrator goes through the elevated input helper when the settings allow
+//!   it and the helper is there (W-136, `State::choose_route`): Windows drops the server's own there (UIPI). Dropping files,
+//!   dragging them out and the menus stay the server's own.
 //! - For windows whose client keeps the caret in view (`setCaretTracking`), the caret is read 0.1 s after text, key
 //!   presses and mouse-ups, and `textCaret` sent when it moved; input during a check leads to one more afterwards.
 
@@ -33,10 +36,12 @@ use dm_core::keymap::{CommandKeyMapping, KeyStroke, KeyTranslator, is_tap_key};
 use dm_core::transfer::Manifest;
 use dm_core::user_opened_window::OperationKind;
 use dm_core::window::is_window_move;
+use dm_win::elevated_input::ElevatedInput;
 use dm_protocol::{ControlMessage, InputEvent, MenuPathElement, MouseButton, NormalizedPoint, Rect, Scroll};
-use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, IsWindow};
+use windows::Win32::UI::Input::KeyboardAndMouse::INPUT;
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, IsWindow, WindowFromPoint};
 
 use super::outbox::Outbox;
 use super::stream::StreamTable;
@@ -45,7 +50,7 @@ use crate::log;
 use crate::win::catalog::Source;
 use crate::win::drag_catcher::{self, Catcher};
 use crate::win::drop_source::{self, DropOutcome, PendingDrop};
-use crate::win::input::{self, FocusMethod};
+use crate::win::input::{self, FocusMethod, InputSink};
 use crate::win::{
     caret, display,
     menu::{MenuReader, Read},
@@ -146,8 +151,10 @@ pub struct Injector {
 impl Injector {
     /// `label` names the connection in the log (its peer address).
     /// `operations` records the client's operations, for opening the windows they bring up (W-126).
+    /// `allows_elevated_input`: `Settings::allows_elevated_input` (W-136).
     pub fn new(
         command: CommandKeyMapping,
+        allows_elevated_input: bool,
         label: String,
         outbox: Outbox,
         streams: Weak<StreamTable>,
@@ -172,6 +179,8 @@ impl Injector {
                     carets: HashMap::new(),
                     drag_out: None,
                     scroll_trace: ScrollTrace::default(),
+                    elevated: allows_elevated_input.then(ElevatedInput::default),
+                    uses_elevated: false,
                     outbox,
                 };
                 loop {
@@ -534,6 +543,10 @@ struct State {
     carets: HashMap<u32, Caret>,
     drag_out: Option<DragOut>,
     scroll_trace: ScrollTrace,
+    /// The elevated input helper (W-136); None unless the settings allow it.
+    elevated: Option<ElevatedInput>,
+    /// Whether input goes through `elevated` now (`choose_route`).
+    uses_elevated: bool,
     outbox: Outbox,
 }
 
@@ -630,6 +643,55 @@ impl State {
             self.target = Some(target);
             self.wheel = (0.0, 0.0);
         }
+        self.choose_route(&[target], None);
+    }
+
+    /// Decides whether the input that follows goes through the elevated helper (W-136): when it is for a window of an app
+    /// that runs as administrator, or when such a window is in front or under the pointer (a display's input goes there, and
+    /// Windows does not let this process take the front from it). What is held went down through the helper keeps to it until
+    /// it is up: the helper reaches every window, this process may not reach the one that is in front then.
+    fn choose_route(&mut self, sources: &[Source], pointer: Option<(i32, i32)>) {
+        let Some(elevated) = &self.elevated else { return };
+        if self.uses_elevated && self.is_holding() && elevated.is_available() {
+            return;
+        }
+        let windows = sources.iter().filter_map(|source| match source {
+            Source::Window(hwnd) => Some(window::hwnd(*hwnd)),
+            Source::Display(_) => None,
+        });
+        let front = std::iter::once_with(|| unsafe { GetForegroundWindow() });
+        let pointed = pointer.into_iter().map(|(x, y)| unsafe { WindowFromPoint(POINT { x, y }) });
+        let blocking = windows.chain(front).chain(pointed).find(|&window| window::blocks_input(window));
+        let uses_elevated = blocking.is_some() && elevated.is_available();
+        if uses_elevated != self.uses_elevated {
+            self.uses_elevated = uses_elevated;
+            match blocking {
+                Some(window) if uses_elevated => {
+                    log!("elevated: {}: input through the helper, for window 0x{:X}", self.label, window::value(window));
+                }
+                _ => log!("elevated: {}: input by the server itself again", self.label),
+            }
+        }
+    }
+
+    fn is_holding(&self) -> bool {
+        self.translator.is_holding_keys() || !self.buttons.is_empty()
+    }
+
+    fn sink(&self) -> &dyn InputSink {
+        match &self.elevated {
+            Some(elevated) if self.uses_elevated => elevated,
+            _ => &input::Local,
+        }
+    }
+
+    /// Sends the events where `choose_route` decided.
+    fn send(&self, inputs: &[INPUT]) -> u32 {
+        match &self.elevated {
+            // It logs its failures itself.
+            Some(elevated) if self.uses_elevated => elevated.send(inputs),
+            _ => send(inputs),
+        }
     }
 
     fn release_all(&mut self) {
@@ -637,7 +699,11 @@ impl State {
         for button in std::mem::take(&mut self.buttons) {
             inputs.push(input::button(button_from(button), false));
         }
-        send(&inputs);
+        if !inputs.is_empty() {
+            // Keys pressed in another window are let go of with an administrator's window in front now and then.
+            self.choose_route(&[], None);
+        }
+        self.send(&inputs);
         self.log_modifiers("release all");
         if let Some(Source::Window(hwnd)) = self.target {
             input::clear_nonclient_hover(window::hwnd(hwnd));
@@ -688,20 +754,20 @@ impl State {
             dm_core::buttons::button_names(&strays)
         );
         let inputs: Vec<_> = strays.iter().map(|&button| input::button(button_from(button), false)).collect();
-        send(&inputs);
+        self.send(&inputs);
     }
 
     /// Sends the strokes for a key going down, after the stray modifiers' releases.
     fn send_key_down(&mut self, strokes: Vec<KeyStroke>, cause: &str) {
         let mut all = self.release_stray_modifiers(&strokes);
         all.extend(strokes);
-        send(&input::keys(&all));
+        self.send(&input::keys(&all));
         self.log_modifiers(cause);
     }
 
     fn bring_to_front(&self, target: HWND) -> bool {
         for method in [FocusMethod::Plain, FocusMethod::AltTap, FocusMethod::AttachThread] {
-            if let Some(elapsed) = input::bring_to_front(target, method, FOCUS_TIMEOUT) {
+            if let Some(elapsed) = self.sink().bring_to_front(target, method, FOCUS_TIMEOUT) {
                 log!(
                     "input: 0x{:X} in front with {method:?} after {:.1} ms",
                     window::value(target),
@@ -722,6 +788,10 @@ impl State {
             Source::Display(_) => None,
         };
         let (window, front) = (as_window(source), as_window(focus));
+        if self.elevated.is_some() {
+            let pointer = event_position(&event).map(|position| point(source, position));
+            self.choose_route(&[source, focus], pointer);
+        }
         match event {
             InputEvent::MouseDrag { button: MouseButton::Left, .. }
             | InputEvent::MouseUp { button: MouseButton::Left, .. }
@@ -736,10 +806,10 @@ impl State {
             InputEvent::MouseMove { position, .. } | InputEvent::MouseDrag { position, .. } => {
                 let (x, y) = point(source, position);
                 if self.has_moved_pointer {
-                    send(&[input::move_to(x, y)]);
+                    self.send(&[input::move_to(x, y)]);
                 } else {
                     // Without a button press to wait for, the first move would otherwise be lost (S14, W-33).
-                    input::move_and_wait(x, y, Duration::from_millis(30));
+                    input::move_and_wait_with(self.sink(), x, y, Duration::from_millis(30));
                     self.has_moved_pointer = true;
                 }
                 if matches!(event, InputEvent::MouseDrag { button: MouseButton::Left, .. })
@@ -769,7 +839,7 @@ impl State {
                 // the window came to the front: its Alt-tap fallback with Shift held would switch the input language.
                 let strokes = self.translator.pointer_modifiers(modifiers);
                 self.send_key_down(strokes, "mouse down");
-                input::move_and_wait(x, y, Duration::from_millis(30));
+                input::move_and_wait_with(self.sink(), x, y, Duration::from_millis(30));
                 self.has_moved_pointer = true;
                 if button == MouseButton::Left
                     && let Some(target) = window
@@ -777,13 +847,13 @@ impl State {
                     self.drag = Drag::Pressed(window::frame(target));
                 }
                 self.buttons.insert(button as u8);
-                send(&[input::button(button, true)]);
+                self.send(&[input::button(button, true)]);
             }
             InputEvent::MouseUp { button, position, .. } => {
                 let (x, y) = point(source, position);
-                send(&[input::move_to(x, y)]);
+                self.send(&[input::move_to(x, y)]);
                 if self.buttons.remove(&(button as u8)) {
-                    send(&[input::button(button, false)]);
+                    self.send(&[input::button(button, false)]);
                 }
                 // The modifiers pressed for the buttons (W-99) go once every button is up, after the release.
                 self.release_pointer_modifiers("mouse up");
@@ -805,28 +875,29 @@ impl State {
                         note();
                         self.send_key_down(strokes, "key down");
                     } else {
-                        send(&input::keys(&strokes));
+                        self.send(&input::keys(&strokes));
                         self.log_modifiers("key up");
                     }
                 }
             }
             InputEvent::FlagsChanged { key_code, modifiers } => {
                 // Releases always go through, so that nothing stays held.
-                send(&input::keys(&self.translator.flags_changed(key_code, modifiers)));
+                let strokes = self.translator.flags_changed(key_code, modifiers);
+                self.send(&input::keys(&strokes));
                 self.log_modifiers("modifier key");
             }
             InputEvent::Text { value } => {
                 // Typed Unicode with a Ctrl down is a shortcut, not the text.
                 let strays = self.release_stray_modifiers(&[]);
-                send(&input::keys(&strays));
+                self.send(&input::keys(&strays));
                 if let Some(front) = front {
                     if self.ready_for_keys(front, "text dropped") {
                         note();
-                        type_text(front, &value);
+                        type_text(self.sink(), front, &value);
                     }
                 } else {
                     note();
-                    type_text(unsafe { GetForegroundWindow() }, &value);
+                    type_text(self.sink(), unsafe { GetForegroundWindow() }, &value);
                 }
             }
         }
@@ -858,7 +929,7 @@ impl State {
         }
         let strokes = self.translator.pointer_released();
         if !strokes.is_empty() {
-            send(&input::keys(&strokes));
+            self.send(&input::keys(&strokes));
             self.log_modifiers(reason);
         }
     }
@@ -950,7 +1021,7 @@ impl State {
         if !is_window_move(rect(start), rect(current)) {
             return;
         }
-        send(&[input::button(MouseButton::Left, false)]);
+        self.send(&[input::button(MouseButton::Left, false)]);
         self.buttons.remove(&(MouseButton::Left as u8));
         // The client moves its own window from here and may send no release: the modifiers of the press go now.
         self.release_pointer_modifiers("window drag handed over");
@@ -989,7 +1060,7 @@ impl State {
         if !input::is_on_screen(x, y) {
             return;
         }
-        send(&[input::move_to(x, y)]);
+        self.send(&[input::move_to(x, y)]);
         let notches = |delta: i32| {
             if scroll.is_continuous { f64::from(delta) / PIXELS_PER_NOTCH } else { f64::from(delta) }
         };
@@ -1006,14 +1077,14 @@ impl State {
                 *amount -= whole;
             }
         }
-        send(&inputs);
+        self.send(&inputs);
         self.scroll_trace.record(&scroll, &sent);
     }
 }
 
 /// `SendInput`, logging when Windows takes fewer events than given (the desktop not accepting input, a session not
 /// active, or a blocked call; UIPI blocking is not reported here).
-fn send(inputs: &[windows::Win32::UI::Input::KeyboardAndMouse::INPUT]) -> u32 {
+fn send(inputs: &[INPUT]) -> u32 {
     let sent = input::send(inputs);
     if (sent as usize) < inputs.len() {
         log!("input: SendInput took {sent} of {} events: {}", inputs.len(), windows::core::Error::from_thread());
@@ -1059,20 +1130,32 @@ fn point(source: Source, position: NormalizedPoint) -> (i32, i32) {
     )
 }
 
+/// The position of an event of the pointer.
+fn event_position(event: &InputEvent) -> Option<NormalizedPoint> {
+    match event {
+        InputEvent::MouseMove { position, .. }
+        | InputEvent::MouseDrag { position, .. }
+        | InputEvent::MouseDown { position, .. }
+        | InputEvent::MouseUp { position, .. } => Some(*position),
+        InputEvent::Scroll { value } => Some(value.position),
+        InputEvent::Key { .. } | InputEvent::FlagsChanged { .. } | InputEvent::Text { .. } => None,
+    }
+}
+
 /// Unicode text with the input method closed meanwhile, then opened again if it was. Typed in paced pieces
 /// (`dm_core::typing`), since Notepad mangled text with spaces sent in one go (W-72).
-fn type_text(target: HWND, text: &str) {
-    let was_open = input::input_method_open(target) == Some(true);
+fn type_text(sink: &dyn InputSink, target: HWND, text: &str) {
+    let was_open = sink.input_method_open(target) == Some(true);
     if was_open {
-        input::set_input_method_open(target, false);
+        sink.set_input_method_open(target, false);
     }
-    if !input::type_paced(text) {
+    if !input::type_paced_with(sink, text) {
         log!("input: SendInput took fewer events than the typed text has: {}", windows::core::Error::from_thread());
     }
     if was_open {
         // After the characters are taken: they are queued messages of the target's thread.
         thread::sleep(Duration::from_millis(30));
-        input::set_input_method_open(target, true);
+        sink.set_input_method_open(target, true);
     }
 }
 

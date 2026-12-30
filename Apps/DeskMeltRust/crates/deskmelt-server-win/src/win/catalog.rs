@@ -246,21 +246,6 @@ fn info(id: u32, summary: &window::WindowSummary) -> WindowInfo {
         display_id: None,
         is_minimized: summary.is_minimized.then_some(true),
         is_frontmost: None,
-        is_input_blocked: is_input_blocked(summary, process_id).then_some(true),
+        is_input_blocked: window::is_input_blocked(summary.process_id, process_id).then_some(true),
     }
-}
-
-/// Whether input the server injects is dropped before it reaches the window (UIPI, W-45): the window's process, or the
-/// app inside a UWP frame, runs as administrator and the server does not.
-fn is_input_blocked(summary: &window::WindowSummary, app_process_id: u32) -> bool {
-    static SERVER_ELEVATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let server_elevated = *SERVER_ELEVATED.get_or_init(|| window::is_elevated(std::process::id()).unwrap_or(false));
-    if server_elevated {
-        return false;
-    }
-    let mut elevated = vec![window::is_elevated(summary.process_id)];
-    if app_process_id != summary.process_id {
-        elevated.push(window::is_elevated(app_process_id));
-    }
-    dm_core::input_reach::is_blocked(server_elevated, &elevated)
 }

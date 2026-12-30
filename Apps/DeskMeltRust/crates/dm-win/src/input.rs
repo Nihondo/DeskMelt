@@ -1,5 +1,6 @@
 //! Injected input: key strokes from `dm_core::keymap`, Unicode text, the pointer in physical pixels, and bringing a
-//! window to the front first (`docs/windows-wise-token.md` §5.4, S14).
+//! window to the front first (`docs/windows-wise-token.md` §5.4, S14). Shared by the server and its elevated input helper
+//! (`deskmelt-input-service`, W-136), which does the same from a process that UIPI does not hold back.
 
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -20,6 +21,40 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_RESTORE, SetForegroundWindow,
     ShowWindow,
 };
+
+/// What puts input into Windows for the server's input thread: this process (`Local`), or the elevated helper for windows of
+/// apps that run as administrator (`crate::elevated_input::ElevatedInput`, W-136).
+pub trait InputSink {
+    /// `send`.
+    fn send(&self, inputs: &[INPUT]) -> u32;
+    /// `bring_to_front`.
+    fn bring_to_front(&self, window: HWND, method: FocusMethod, timeout: Duration) -> Option<Duration>;
+    /// `input_method_open`.
+    fn input_method_open(&self, window: HWND) -> Option<bool>;
+    /// `set_input_method_open`.
+    fn set_input_method_open(&self, window: HWND, is_open: bool);
+}
+
+/// This process itself.
+pub struct Local;
+
+impl InputSink for Local {
+    fn send(&self, inputs: &[INPUT]) -> u32 {
+        send(inputs)
+    }
+
+    fn bring_to_front(&self, window: HWND, method: FocusMethod, timeout: Duration) -> Option<Duration> {
+        bring_to_front(window, method, timeout)
+    }
+
+    fn input_method_open(&self, window: HWND) -> Option<bool> {
+        input_method_open(window)
+    }
+
+    fn set_input_method_open(&self, window: HWND, is_open: bool) {
+        set_input_method_open(window, is_open);
+    }
+}
 
 fn keyboard(virtual_key: u16, scan: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
     INPUT {
@@ -82,13 +117,18 @@ pub fn text(text: &str) -> Vec<INPUT> {
 /// Types `value` as `text` does, but in the pieces `dm_core::typing::pieces` gives, `PACE` apart (W-72: Notepad mangled
 /// text with spaces or punctuation sent in one go). False if Windows did not take every event.
 pub fn type_paced(value: &str) -> bool {
+    type_paced_with(&Local, value)
+}
+
+/// `type_paced` through `sink`.
+pub fn type_paced_with(sink: &dyn InputSink, value: &str) -> bool {
     let mut all_taken = true;
     for (index, piece) in dm_core::typing::pieces(value).into_iter().enumerate() {
         if index > 0 {
             sleep(dm_core::typing::PACE);
         }
         let events = text(piece);
-        all_taken &= send(&events) as usize == events.len();
+        all_taken &= sink.send(&events) as usize == events.len();
     }
     all_taken
 }
@@ -167,8 +207,13 @@ pub fn wheel(amount: i32, horizontal: bool) -> INPUT {
 /// Moves the pointer and waits until Windows reports it there (S14: the first absolute move of a process was not in
 /// place 50 ms later), so that a button press lands where it is meant to. Gives up after `timeout`.
 pub fn move_and_wait(x: i32, y: i32, timeout: Duration) -> bool {
+    move_and_wait_with(&Local, x, y, timeout)
+}
+
+/// `move_and_wait` through `sink`.
+pub fn move_and_wait_with(sink: &dyn InputSink, x: i32, y: i32, timeout: Duration) -> bool {
     let start = Instant::now();
-    send(&[move_to(x, y)]);
+    sink.send(&[move_to(x, y)]);
     loop {
         let (actual_x, actual_y) = cursor();
         if (actual_x - x).abs() <= 1 && (actual_y - y).abs() <= 1 {
@@ -179,7 +224,7 @@ pub fn move_and_wait(x: i32, y: i32, timeout: Duration) -> bool {
         }
         sleep(Duration::from_millis(2));
         if start.elapsed() >= timeout / 2 {
-            send(&[move_to(x, y)]);
+            sink.send(&[move_to(x, y)]);
         }
     }
 }

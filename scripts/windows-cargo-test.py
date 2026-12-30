@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from testlib import ps, run  # noqa: E402
 from testlib.lab import device_value  # noqa: E402
 
-WINDOWS_CRATES = ["deskmelt-server-win", "dm-win", "deskmelt-client-win"]
+WINDOWS_CRATES = ["deskmelt-server-win", "dm-win", "deskmelt-client-win", "deskmelt-input-service"]
 RESULT = re.compile(r"test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out")
 RUNNING = re.compile(r"^\s*Running (?:unittests )?(\S+) \(([^)]+)\)")
 FAILED_TEST = re.compile(r"^test (\S+) \.\.\. FAILED")

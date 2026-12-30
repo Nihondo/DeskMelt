@@ -1,5 +1,8 @@
 //! Windows APIs used by the server.
 
+/// Injected input, shared with the elevated input helper (W-136).
+pub use dm_win::input;
+
 pub mod app;
 pub mod apps;
 pub mod caret;
@@ -15,7 +18,6 @@ pub mod drag_catcher;
 pub mod drop_source;
 pub mod elements;
 pub mod encoder;
-pub mod input;
 pub mod instance_lock;
 pub mod known_folder;
 pub mod log;

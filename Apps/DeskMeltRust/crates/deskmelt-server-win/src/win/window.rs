@@ -369,6 +369,29 @@ pub fn is_elevated(process_id: u32) -> Option<bool> {
     Some(elevation.TokenIsElevated != 0)
 }
 
+/// Whether input the server injects is dropped before it reaches a window (UIPI, W-45): the window's process, or the app
+/// inside a UWP frame, runs as administrator and the server does not.
+pub fn is_input_blocked(process_id: u32, app_process_id: u32) -> bool {
+    static SERVER_ELEVATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let server_elevated = *SERVER_ELEVATED.get_or_init(|| is_elevated(std::process::id()).unwrap_or(false));
+    if server_elevated {
+        return false;
+    }
+    let mut elevated = vec![is_elevated(process_id)];
+    if app_process_id != process_id {
+        elevated.push(is_elevated(app_process_id));
+    }
+    dm_core::input_reach::is_blocked(server_elevated, &elevated)
+}
+
+/// `is_input_blocked` for a window right before input goes to it (W-136): by its own process only, which is the one UIPI
+/// looks at.
+pub fn blocks_input(window: HWND) -> bool {
+    let mut process_id = 0;
+    unsafe { GetWindowThreadProcessId(window, Some(&mut process_id)) };
+    process_id != 0 && is_input_blocked(process_id, process_id)
+}
+
 /// When the process started (100 ns units since 1601): with the process ID it names one process, as IDs are reused.
 pub fn process_creation_time(process_id: u32) -> Option<u64> {
     let process = open_process(process_id)?;

@@ -188,16 +188,21 @@ fn receive(
             match check_hello(server, &hello, peer) {
                 Ok(is_short_code) => {
                     is_authenticated = true;
-                    let command = server
-                        .settings
-                        .read()
-                        .unwrap()
-                        .command_key
-                        .mapping_for(hello.right_command_is_windows_key == Some(true));
+                    let (command, allows_elevated_input) = {
+                        let settings = server.settings.read().unwrap();
+                        let right_command_is_windows = hello.right_command_is_windows_key == Some(true);
+                        (settings.command_key.mapping_for(right_command_is_windows), settings.allows_elevated_input)
+                    };
                     let session = auto_open::new_session();
                     let recorder = Recorder { ledger: server.operations.clone(), session };
-                    let injector =
-                        Injector::new(command, peer.to_string(), sender.clone(), Arc::downgrade(&streams.table), recorder);
+                    let injector = Injector::new(
+                        command,
+                        allows_elevated_input,
+                        peer.to_string(),
+                        sender.clone(),
+                        Arc::downgrade(&streams.table),
+                        recorder,
+                    );
                     streams.auto_open =
                         Some(Watcher::start(server.clone(), session, Arc::downgrade(&streams.table), sender.clone()));
                     let drops = Drops { streams: Arc::downgrade(&streams.table), dropper: injector.dropper() };
