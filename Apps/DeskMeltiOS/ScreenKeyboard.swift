@@ -25,8 +25,15 @@ final class ScreenKeyboard {
         holdTask?.cancel()
         holdTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(OnScreenKeyboardInput.holdTime))
-            guard !Task.isCancelled, let self else { return }
-            input.engageHeldModifiers().forEach { self.send?($0) }
+            // Watched for as long as it is held: a modifier by itself has no repeat that would notice the widgets or a sheet.
+            while !Task.isCancelled, let self, input.isHoldingModifier {
+                if keepsKeysOnDevice() {
+                    releaseAll()
+                    return
+                }
+                input.engageHeldModifiers().forEach { self.send?($0) }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
         }
     }
 

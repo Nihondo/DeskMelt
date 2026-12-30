@@ -157,6 +157,20 @@ import Testing
         #expect(try release("⇧") == [.flagsChanged(keyCode: 0x38, modifiers: 0)])
     }
 
+    @Test func bothKeysOfAPairAreOneModifier() throws {
+        let left = try #require(layout.keys.first { $0.usage == 0xE1 })
+        let right = try #require(layout.keys.first { $0.usage == 0xE5 })
+        let shift = ModifierKey.shiftMask
+        _ = input.down(left, usage: left.usage)
+        _ = input.down(right, usage: right.usage)
+        #expect(input.engageHeldModifiers() == [.flagsChanged(keyCode: 0x38, modifiers: shift)])
+        // The other one still holds it.
+        #expect(input.up(usage: left.usage).events.isEmpty)
+        #expect(try press("A") == [.key(keyCode: 0x00, isDown: true, isRepeat: false, modifiers: shift)])
+        #expect(try release("A") == [.key(keyCode: 0x00, isDown: false, isRepeat: false, modifiers: shift)])
+        #expect(input.up(usage: right.usage).events == [.flagsChanged(keyCode: 0x38, modifiers: 0)])
+    }
+
     @Test func aModifierUsedForAClickIsNotATap() throws {
         var taps = 0
         input.onModifierTap = { _ in taps += 1 }

@@ -139,7 +139,10 @@ final class WindowStage {
     /// (`RemoteVideoView` sends nothing while they are up, I-62).
     var widgetOverlayHostKey: String? {
         didSet {
-            if widgetOverlayHostKey != nil, oldValue == nil { keySurface?.canvas.videoView.keyboard.releaseAll() }
+            if widgetOverlayHostKey != nil, oldValue == nil {
+                keySurface?.canvas.videoView.keyboard.releaseAll()
+                screenKeyboard.releaseAll()
+            }
             // The menu bar leaves out the remote menus while they are up (`AppDelegate.buildMenu`).
             if (widgetOverlayHostKey == nil) != (oldValue == nil) { UIMenuSystem.main.setNeedsRebuild() }
         }

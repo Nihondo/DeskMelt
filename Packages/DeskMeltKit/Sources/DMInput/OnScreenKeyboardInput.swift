@@ -16,8 +16,9 @@ public final class OnScreenKeyboardInput {
 
     private struct HeldModifier {
         var modifier: KeyPaletteModifier
-        /// Down on the remote machine.
-        var isEngaged = false
+        /// Down on the remote machine: the usage it was sent as. The left and the right key of a pair held together are one key
+        /// there, which goes up with the last of them.
+        var sentUsage: Int?
         /// Applied to something (a click), so letting it go is not a tap.
         var isUsed = false
     }
@@ -46,8 +47,9 @@ public final class OnScreenKeyboardInput {
         guard let modifier = held.removeValue(forKey: usage) else {
             return router.handle(HardwareKeyInput(phase: .ended, usage: usage, modifierFlags: engagedFlags))
         }
-        if modifier.isEngaged {
-            return router.handle(HardwareKeyInput(phase: .ended, usage: usage, modifierFlags: engagedFlags))
+        if let sentUsage = modifier.sentUsage {
+            if held.values.contains(where: { $0.sentUsage == sentUsage }) { return HardwareKeyRouter.Outcome(handled: true) }
+            return router.handle(HardwareKeyInput(phase: .ended, usage: sentUsage, modifierFlags: engagedFlags))
         }
         if !modifier.isUsed, !isCancelled { onModifierTap?(modifier.modifier) }
         return HardwareKeyRouter.Outcome(handled: true)
@@ -56,12 +58,20 @@ public final class OnScreenKeyboardInput {
     /// The modifiers under a finger go down on the remote machine: another key was pressed, or they were held for `holdTime`.
     public func engageHeldModifiers() -> [InputEvent] {
         var events: [InputEvent] = []
-        for usage in held.keys.sorted() where held[usage]?.isEngaged == false {
+        for usage in held.keys.sorted() {
+            guard let modifier = held[usage], modifier.sentUsage == nil else { continue }
+            if let other = held.values.first(where: { $0.modifier == modifier.modifier && $0.sentUsage != nil }) {
+                held[usage]?.sentUsage = other.sentUsage
+                continue
+            }
             events += router.handle(HardwareKeyInput(phase: .began, usage: usage, modifierFlags: engagedFlags)).events
-            held[usage]?.isEngaged = true
+            held[usage]?.sentUsage = usage
         }
         return events
     }
+
+    /// Whether a finger is on a modifier.
+    public var isHoldingModifier: Bool { !held.isEmpty }
 
     /// The modifiers under a finger, for a click or a scroll of the trackpad.
     public func modifiersForPointer() -> UInt64 {
@@ -73,14 +83,17 @@ public final class OnScreenKeyboardInput {
     public func releaseAll() -> [InputEvent] {
         var events = router.handle(HardwareKeyInput(phase: .releaseAll)).events
         for usage in held.keys.sorted() {
-            guard let modifier = held.removeValue(forKey: usage), modifier.isEngaged else { continue }
-            events += router.handle(HardwareKeyInput(phase: .ended, usage: usage, modifierFlags: engagedFlags)).events
+            guard held[usage]?.sentUsage != nil else {
+                held[usage] = nil
+                continue
+            }
+            events += up(usage: usage).events
         }
         return events
     }
 
     /// What is down on the remote machine, in the bits of `UIKeyModifierFlags` (the same as the wire's).
     private var engagedFlags: Int {
-        Int(held.values.filter(\.isEngaged).reduce(UInt64(0)) { $0 | $1.modifier.mask })
+        Int(held.values.filter { $0.sentUsage != nil }.reduce(UInt64(0)) { $0 | $1.modifier.mask })
     }
 }
