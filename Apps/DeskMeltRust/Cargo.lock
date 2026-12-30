@@ -254,6 +254,7 @@ dependencies = [
  "dm-core",
  "dm-win",
  "windows",
+ "windows-future",
 ]
 
 [[package]]

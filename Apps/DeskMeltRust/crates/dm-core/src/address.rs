@@ -1,7 +1,8 @@
 //! `DMTransport/RemoteAddressPolicy.swift`: the server accepts loopback and Tailscale addresses only, so it is never
 //! exposed on the LAN.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::io::ErrorKind;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, UdpSocket};
 
 // parity: P-remote-address
 /// 127.0.0.0/8, 100.64.0.0/10 (Tailscale's CGNAT range), ::1, fd7a:115c:a1e0::/48 (Tailscale's ULA range) and
@@ -24,6 +25,14 @@ fn is_allowed_v4(address: Ipv4Addr) -> bool {
 /// Connections from this computer itself skip the Tailscale user check.
 pub fn is_loopback(address: IpAddr) -> bool {
     unmapped(address).is_loopback()
+}
+
+/// Whether a peer is this computer itself: a loopback address, or one of its own (its Tailscale address), which is one a
+/// socket can be bound to. Counts as its own when that cannot be told.
+pub fn is_own(address: IpAddr) -> bool {
+    let address = unmapped(address);
+    is_loopback(address)
+        || !matches!(UdpSocket::bind((address, 0)), Err(error) if error.kind() == ErrorKind::AddrNotAvailable)
 }
 
 /// IPv4-mapped IPv6 addresses as IPv4, which is how `tailscale whois` wants them.
@@ -69,6 +78,17 @@ mod tests {
             ("2001:db8::1", false),
         ] {
             assert_eq!(allowed(text), expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn this_computer_by_its_addresses() {
+        for own in ["127.0.0.1", "127.0.0.2", "::1", "::ffff:127.0.0.1"] {
+            assert!(is_own(own.parse().unwrap()), "{own}");
+        }
+        // Documentation addresses: nobody has them.
+        for other in ["192.0.2.1", "::ffff:192.0.2.1", "2001:db8::1"] {
+            assert!(!is_own(other.parse().unwrap()), "{other}");
         }
     }
 

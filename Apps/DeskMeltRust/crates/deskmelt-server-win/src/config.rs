@@ -113,10 +113,6 @@ pub struct Settings {
     /// The screen stays awake and unlocked also while no client is connected (the Mac server's "Keep Screen Unlocked").
     /// The Windows power worker honors OS idle-reset policy and never unlocks an already locked session.
     pub keeps_screen_unlocked: bool,
-    /// Input for windows of apps that run as administrator goes through the elevated input helper (`deskmelt-input-service`),
-    /// when that service is installed (W-136). Off, and with no switch in the settings window until the identity check and
-    /// the consent of each connection are there (Phase 2 of `docs/plan/w136-elevated-input-design-20261230.md`).
-    pub allows_elevated_input: bool,
     /// Whether the user has completed the first-run setup guide (`hasCompletedSetup` on the Mac server).
     pub has_completed_setup: bool,
 }
@@ -135,7 +131,6 @@ impl Default for Settings {
             forwards_notifications: true,
             file_save_folder: String::new(),
             keeps_screen_unlocked: false,
-            allows_elevated_input: false,
             has_completed_setup: false,
         }
     }
@@ -263,7 +258,6 @@ mod tests {
         assert_eq!(older.server_id, created.server_id);
         assert_eq!(older.port, 47900);
         assert_eq!(older.codec, CodecChoice::Automatic);
-        assert!(!older.allows_elevated_input, "off unless chosen");
         fs::remove_dir_all(folder).unwrap();
     }
 

@@ -17,6 +17,7 @@ pub mod display;
 pub mod drag_catcher;
 pub mod drop_source;
 pub mod elements;
+pub mod elevated_control;
 pub mod encoder;
 pub mod instance_lock;
 pub mod known_folder;

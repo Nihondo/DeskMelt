@@ -1031,7 +1031,7 @@ public final class HostConnection: Identifiable {
              .offerFiles, .fileOfferAnswer, .fileAck, .fileTransferEnded, .cancelFileTransfer, .probeDragOut,
              .requestDragOut, .endDragOut, .requestScreenshot, .setNotificationForwarding, .openNotification,
              .requestElements, .elementTree, .elementsFailed, .performElementAction, .elementActionResult,
-             .requestLogs, .logs, .logsFailed, .listWidgets, .requestWidgetPictures:
+             .requestLogs, .logs, .logsFailed, .listWidgets, .requestWidgetPictures, .setElevatedInput:
             // The transfer messages are taken by `fileEndpoint` before they get here.
             break
         }

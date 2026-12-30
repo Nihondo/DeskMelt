@@ -141,6 +141,11 @@ public enum ControlMessage: Codable, Sendable, Equatable {
     /// Pictures of listed widgets (client → server); answered with one `widgetPictures`, a picture or a failure per widget.
     case requestWidgetPictures(WidgetPictureRequest)
     case widgetPictures(WidgetPictures)
+    /// The user agrees that this connection controls windows of apps that run as administrator and User Account Control prompts
+    /// of a Windows server, or takes it back (client → server, W-136). Off at the start of every connection; without it the
+    /// server drops that input. Only for servers that offer it: the capability and the clients' part come with the next
+    /// protocol version.
+    case setElevatedInput(isEnabled: Bool)
     case ping(clientTime: UInt64)
     case pong(clientTime: UInt64, serverTime: UInt64)
 

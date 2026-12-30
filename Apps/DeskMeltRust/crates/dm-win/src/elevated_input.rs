@@ -1,18 +1,21 @@
 //! The server's side of the elevated input helper (W-136): the same calls as `input`, carried out by the helper of
 //! `deskmelt-input-service`, whose input also reaches windows of apps that run as administrator. Windows drops the server's
-//! own input there without an error (UIPI, W-45).
+//! own input there without an error (UIPI, W-45). It also reaches a User Account Control prompt (`send_to_prompt`).
 
 use std::cell::{Cell, RefCell};
 use std::io;
 use std::time::{Duration, Instant};
 
-use dm_core::elevated_ipc::{MAX_FOREGROUND_WAIT, MAX_INPUTS, Request, Response, VERSION, WireFocusMethod, WireInput};
+use dm_core::elevated_ipc::{
+    Desktop, MAX_FOREGROUND_WAIT, MAX_INPUTS, Request, Response, VERSION, WireFocusMethod, WireInput,
+};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBD_EVENT_FLAGS, KEYBDINPUT, MOUSE_EVENT_FLAGS, MOUSEINPUT, VIRTUAL_KEY,
 };
 
+use crate::elevated_permission;
 use crate::input::{FocusMethod, InputSink};
 use crate::log;
 use crate::pipe::{self, Pipe};
@@ -81,6 +84,14 @@ pub fn current_session() -> Option<u32> {
     Some(session)
 }
 
+/// Asks the helper to take back the permission (`elevated_permission`): that needs no administrator.
+pub fn disallow() -> io::Result<()> {
+    let pipe = ElevatedInput::connect()?;
+    pipe.write(&Request::Disallow, ANSWER_TIMEOUT)?;
+    pipe.read::<Response>(Some(ANSWER_TIMEOUT), ANSWER_TIMEOUT)?;
+    if elevated_permission::is_allowed() { Err(io::Error::other("it is still allowed")) } else { Ok(()) }
+}
+
 /// The helper, connected when it is first needed. Used by one input thread.
 #[derive(Default)]
 pub struct ElevatedInput {
@@ -89,8 +100,12 @@ pub struct ElevatedInput {
 }
 
 impl ElevatedInput {
-    /// Whether the helper is there and takes this server's input, connecting to it if it is not connected.
+    /// Whether remote control of administrator windows is allowed and the helper is there and takes this server's input,
+    /// connecting to it if it is not connected.
     pub fn is_available(&self) -> bool {
+        if !elevated_permission::is_allowed() {
+            return false;
+        }
         if self.pipe.borrow().is_some() {
             return true;
         }
@@ -144,20 +159,37 @@ impl ElevatedInput {
     }
 }
 
-impl InputSink for ElevatedInput {
-    fn send(&self, inputs: &[INPUT]) -> u32 {
+impl ElevatedInput {
+    /// Puts events on the secure desktop, for a User Account Control prompt. False when the helper did not take them all: no
+    /// prompt is there (any more), or it is the lock screen.
+    pub fn send_to_prompt(&self, inputs: &[INPUT]) -> bool {
+        self.inject(Desktop::Secure, inputs) as usize == inputs.len()
+    }
+
+    fn inject(&self, desktop: Desktop, inputs: &[INPUT]) -> u32 {
         let mut sent = 0;
         for chunk in inputs.chunks(MAX_INPUTS) {
             let inputs: Vec<_> = chunk.iter().filter_map(to_wire).collect();
             let given = inputs.len() as u32;
-            let Some(Response::Injected { count, error }) = self.ask(&Request::Inject { inputs }, Duration::ZERO) else { break };
+            let request = Request::Inject { desktop, inputs };
+            let Some(Response::Injected { count, error }) = self.ask(&request, Duration::ZERO) else { break };
             sent += count;
             if count < given {
+                if desktop == Desktop::Secure {
+                    // The caller says so, once for a prompt.
+                    break;
+                }
                 log!("elevated: the helper's SendInput took {count} of {given} events (error {error})");
                 break;
             }
         }
         sent
+    }
+}
+
+impl InputSink for ElevatedInput {
+    fn send(&self, inputs: &[INPUT]) -> u32 {
+        self.inject(Desktop::User, inputs)
     }
 
     fn bring_to_front(&self, window: HWND, method: FocusMethod, timeout: Duration) -> Option<Duration> {

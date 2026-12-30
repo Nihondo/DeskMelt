@@ -12,6 +12,7 @@ use std::os::windows::io::AsRawHandle;
 use std::path::Path;
 
 use dm_core::elevated_ipc::{RegisteredServer, drive_path, is_registered_path, is_registered_server};
+use dm_win::elevated_permission::{KEY, SERVER_PATH_VALUE as PATH_VALUE};
 use dm_win::pipe::Owned;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, HANDLE};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
@@ -27,10 +28,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
-/// Writable by administrators only, like the exe in Program Files.
-const KEY: PCWSTR = w!(r"SOFTWARE\DeskMelt\InputService");
 const PARENT: PCWSTR = w!(r"SOFTWARE\DeskMelt");
-const PATH_VALUE: PCWSTR = w!("ServerPath");
 const HASH_VALUE: PCWSTR = w!("ServerSha256");
 /// Far above the server's size; a file that is larger is not read.
 const LARGEST_EXE: u64 = 256 * 1024 * 1024;

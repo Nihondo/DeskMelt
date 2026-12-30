@@ -2,14 +2,14 @@
 //! its log are in Program Files, where only administrators can write.
 
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use dm_win::elevated_permission::{SERVICE_EXE as EXE, service_folder as folder};
 use dm_win::log;
 use windows::Win32::Foundation::{ERROR_SERVICE_ALREADY_RUNNING, ERROR_SERVICE_DOES_NOT_EXIST, ERROR_SERVICE_NOT_ACTIVE};
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
-use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Services::{
     ChangeServiceConfig2W, ChangeServiceConfigW, CloseServiceHandle, ControlService, CreateServiceW, DeleteService,
     OpenSCManagerW, OpenServiceW, QueryServiceStatus, SC_ACTION, SC_ACTION_RESTART, SC_HANDLE, SC_MANAGER_ALL_ACCESS,
@@ -17,25 +17,15 @@ use windows::Win32::System::Services::{
     SERVICE_DESCRIPTIONW, SERVICE_ERROR_NORMAL, SERVICE_FAILURE_ACTIONSW, SERVICE_RUNNING, SERVICE_STATUS,
     SERVICE_STATUS_CURRENT_STATE, SERVICE_STOPPED, SERVICE_WIN32_OWN_PROCESS, StartServiceW,
 };
-use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
 use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 use crate::{identity, service};
 
-const EXE: &str = "deskmelt-input-service.exe";
 const LOG: &str = "input-service.log";
 const LARGEST_LOG: u64 = 1024 * 1024;
 const DISPLAY_NAME: &str = "DeskMelt Input Service";
 const DESCRIPTION: &str = "Lets the DeskMelt Server of the signed-in user control windows of apps that run as administrator, \
     when its settings allow that.";
-
-/// `…\Program Files\DeskMelt\InputService`, asked from Windows: environment variables are the caller's.
-fn folder() -> io::Result<PathBuf> {
-    let path = unsafe { SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KNOWN_FOLDER_FLAG(0), None) }?;
-    let text = unsafe { path.to_string() };
-    unsafe { CoTaskMemFree(Some(path.0.cast())) };
-    Ok(Path::new(&text.map_err(io::Error::other)?).join("DeskMelt").join("InputService"))
-}
 
 /// The service and the helper write to one file; it starts again when the service starts with a large one.
 pub fn open_log() {
@@ -67,7 +57,7 @@ fn installed(manager: &Handle) -> io::Result<Option<Handle>> {
     }
 }
 
-fn require_elevation() -> io::Result<()> {
+pub fn require_elevation() -> io::Result<()> {
     match dm_win::system_info::is_elevated() {
         Some(true) => Ok(()),
         _ => Err(io::Error::new(io::ErrorKind::PermissionDenied, "run as administrator")),

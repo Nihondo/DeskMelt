@@ -1,9 +1,13 @@
 //! DeskMelt Input Service (W-136): lets the DeskMelt Server, which runs with the user's rights, put input into windows of apps
-//! that run as administrator. Optional, installed by an administrator, and used only when the server's settings allow it.
+//! that run as administrator and into User Account Control prompts. Optional, installed by an administrator, and used only after
+//! an administrator allowed it at the PC.
 //!
 //! - `--install-service --server PATH` (elevated): copies this exe to Program Files, registers PATH (the server's exe) as the
 //!   only program that may use it, and registers and starts the service. Again after the server's exe changed.
 //! - `--uninstall-service` (elevated): stops and removes the service, its files and its registration.
+//! - `--allow` (elevated, at the PC): checks who is there and then allows remote control of administrator windows and User
+//!   Account Control prompts (`permit`). Off until then. Exit code 0 allowed, 2 cancelled, 3 nothing to check with, 1 failed.
+//! - `--disallow` (elevated): takes that back. The server does it through the helper, without administrator rights.
 //! - no arguments, started by Windows: the service. It keeps one helper in the session at the PC's screen (`service`).
 //! - `--helper SESSION USER-SID`, started by the service: the helper, which takes the server's requests (`helper`).
 //!
@@ -20,7 +24,11 @@ mod helper;
 #[cfg(windows)]
 mod identity;
 #[cfg(windows)]
+mod inject;
+#[cfg(windows)]
 mod install;
+#[cfg(windows)]
+mod permit;
 #[cfg(windows)]
 mod service;
 
@@ -46,6 +54,14 @@ fn main() {
         }
         Some(Command::Install { server }) => install::install(&server),
         Some(Command::Uninstall) => install::uninstall(),
+        Some(Command::Allow) => {
+            install::open_log();
+            std::process::exit(permit::allow());
+        }
+        Some(Command::Disallow) => {
+            install::open_log();
+            permit::disallow()
+        }
         None => Err(std::io::Error::other(arguments::USAGE)),
     };
     if let Err(error) = result {

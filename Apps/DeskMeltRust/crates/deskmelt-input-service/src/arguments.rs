@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use crate::placement::Placement;
 
 #[cfg_attr(not(windows), allow(dead_code))]
-pub const USAGE: &str = "usage: deskmelt-input-service --install-service --server PATH | --uninstall-service";
+pub const USAGE: &str = "usage: deskmelt-input-service --install-service --server PATH | --uninstall-service | --allow | --disallow";
 
 #[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -14,6 +14,8 @@ pub enum Command {
     Helper(Placement),
     Install { server: PathBuf },
     Uninstall,
+    Allow,
+    Disallow,
 }
 
 /// None for anything else than exactly one of the forms: a service that runs as SYSTEM guesses nothing.
@@ -24,6 +26,8 @@ pub fn parse(arguments: &[String]) -> Option<Command> {
         [] => Some(Command::Service),
         ["--install-service", "--server", server] if !server.is_empty() => Some(Command::Install { server: server.into() }),
         ["--uninstall-service"] => Some(Command::Uninstall),
+        ["--allow"] => Some(Command::Allow),
+        ["--disallow"] => Some(Command::Disallow),
         ["--helper", session, user_sid] => {
             Some(Command::Helper(Placement { session: session.parse().ok()?, user_sid: user_sid.into() }))
         }
@@ -47,6 +51,8 @@ mod tests {
             Some(Command::Install { server: r"C:\a b\s.exe".into() })
         );
         assert_eq!(parsed(&["--uninstall-service"]), Some(Command::Uninstall));
+        assert_eq!(parsed(&["--allow"]), Some(Command::Allow));
+        assert_eq!(parsed(&["--disallow"]), Some(Command::Disallow));
         assert_eq!(
             parsed(&["--helper", "5", "S-1-5-21-1"]),
             Some(Command::Helper(Placement { session: 5, user_sid: "S-1-5-21-1".into() }))
@@ -56,6 +62,7 @@ mod tests {
             &["--install-service", "--server"],
             &["--install-service", "--server", ""],
             &["--uninstall-service", "now"],
+            &["--allow", "--quiet"],
             &["--helper", "x", "S-1-5-21-1"],
             &["--helper", "5"],
             &["--help"],

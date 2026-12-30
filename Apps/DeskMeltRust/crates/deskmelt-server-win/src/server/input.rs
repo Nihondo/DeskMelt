@@ -18,9 +18,11 @@
 //!   and the rest of that press dropped (`WindowDragDetector` on the Mac). Dialogs the client places over their
 //!   parent move here instead (else the parent's frames still showed the dialog where it was), and their positions map
 //!   onto the frame the client was last told, where it shows them while following them late.
-//! - Input for a window of an app that runs as administrator goes through the elevated input helper when the settings allow
-//!   it and the helper is there (W-136, `State::choose_route`): Windows drops the server's own there (UIPI). Dropping files,
-//!   dragging them out and the menus stay the server's own.
+//! - Input for a window of an app that runs as administrator goes through the elevated input helper (W-136,
+//!   `State::choose_route`): Windows drops the server's own there (UIPI). So does input on a display's stream while a User
+//!   Account Control prompt is up (`State::inject_on_prompt`). Both only when an administrator allowed it at the PC
+//!   (`dm_win::elevated_permission`) and this connection's user agreed (`setElevatedInput`); the MCP helper never does.
+//!   Dropping files, dragging them out and the menus stay the server's own.
 //! - For windows whose client keeps the caret in view (`setCaretTracking`), the caret is read 0.1 s after text, key
 //!   presses and mouse-ups, and `textCaret` sent when it moved; input during a check leads to one more afterwards.
 
@@ -131,6 +133,8 @@ enum Job {
     EndDragOut {
         drag_id: u32,
     },
+    /// `setElevatedInput`.
+    SetElevated(bool),
     ReleaseAll,
     Stop,
 }
@@ -151,10 +155,8 @@ pub struct Injector {
 impl Injector {
     /// `label` names the connection in the log (its peer address).
     /// `operations` records the client's operations, for opening the windows they bring up (W-126).
-    /// `allows_elevated_input`: `Settings::allows_elevated_input` (W-136).
     pub fn new(
         command: CommandKeyMapping,
-        allows_elevated_input: bool,
         label: String,
         outbox: Outbox,
         streams: Weak<StreamTable>,
@@ -179,8 +181,11 @@ impl Injector {
                     carets: HashMap::new(),
                     drag_out: None,
                     scroll_trace: ScrollTrace::default(),
-                    elevated: allows_elevated_input.then(ElevatedInput::default),
-                    uses_elevated: false,
+                    elevated: None,
+                    route: Route::Own,
+                    left_behind: Vec::new(),
+                    prompt_presses: 0,
+                    is_refusal_logged: false,
                     outbox,
                 };
                 loop {
@@ -195,7 +200,9 @@ impl Injector {
                         Some(due) => receiver.recv_timeout(due.saturating_duration_since(Instant::now())),
                         None => receiver.recv().map_err(|_| RecvTimeoutError::Disconnected),
                     };
+                    let is_on_prompt = state.is_on_prompt();
                     match job {
+                        Ok(Job::Input { target, event, .. }) if is_on_prompt => state.inject_on_prompt(target, event),
                         Ok(Job::Input { target, focus, stream_id, event }) => {
                             let moves_caret = matches!(
                                 event,
@@ -335,6 +342,7 @@ impl Injector {
                         Ok(Job::InvalidateElements { stream_id }) => {
                             elements.invalidate(stream_id);
                         }
+                        Ok(Job::SetElevated(is_enabled)) => state.set_elevated(is_enabled),
                         Ok(Job::ReleaseAll) => state.release_all(),
                         Ok(Job::Stop) | Err(RecvTimeoutError::Disconnected) => break,
                         Err(RecvTimeoutError::Timeout) => {}
@@ -377,6 +385,11 @@ impl Injector {
 
     pub fn release_all(&self) {
         let _ = self.jobs.send(Job::ReleaseAll);
+    }
+
+    /// The client's user agreed to control administrator windows and User Account Control prompts, or took it back.
+    pub fn set_elevated(&self, is_enabled: bool) {
+        let _ = self.jobs.send(Job::SetElevated(is_enabled));
     }
 
     /// The client's pointer left the video of `target` during a forwarded drag: the drag catcher takes the drag and
@@ -543,11 +556,28 @@ struct State {
     carets: HashMap<u32, Caret>,
     drag_out: Option<DragOut>,
     scroll_trace: ScrollTrace,
-    /// The elevated input helper (W-136); None unless the settings allow it.
+    /// The elevated input helper (W-136); None unless this connection's user agreed (`set_elevated`).
     elevated: Option<ElevatedInput>,
-    /// Whether input goes through `elevated` now (`choose_route`).
-    uses_elevated: bool,
+    route: Route,
+    /// Releases of what was held when a prompt came up, for the user's desktop once the prompt is gone: the secure desktop
+    /// has its own keys, and nothing reaches the user's meanwhile.
+    left_behind: Vec<INPUT>,
+    /// Keys and buttons pressed on the prompt that is up, for the log.
+    prompt_presses: u32,
+    /// Whether the log says already that the prompt's desktop took no input.
+    is_refusal_logged: bool,
     outbox: Outbox,
+}
+
+/// Where the input of this connection goes now.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Route {
+    /// This process puts it in itself.
+    Own,
+    /// Through the elevated helper, into the user's desktop (`choose_route`).
+    Helper,
+    /// Through the elevated helper, to the User Account Control prompt on the secure desktop (`is_on_prompt`).
+    Prompt,
 }
 
 /// One log line per scroll gesture: how evenly the events arrived and how much wheel movement went out, to tell
@@ -652,7 +682,7 @@ impl State {
     /// it is up: the helper reaches every window, this process may not reach the one that is in front then.
     fn choose_route(&mut self, sources: &[Source], pointer: Option<(i32, i32)>) {
         let Some(elevated) = &self.elevated else { return };
-        if self.uses_elevated && self.is_holding() && elevated.is_available() {
+        if self.route == Route::Prompt || (self.route == Route::Helper && self.is_holding() && elevated.is_available()) {
             return;
         }
         let windows = sources.iter().filter_map(|source| match source {
@@ -662,11 +692,11 @@ impl State {
         let front = std::iter::once_with(|| unsafe { GetForegroundWindow() });
         let pointed = pointer.into_iter().map(|(x, y)| unsafe { WindowFromPoint(POINT { x, y }) });
         let blocking = windows.chain(front).chain(pointed).find(|&window| window::blocks_input(window));
-        let uses_elevated = blocking.is_some() && elevated.is_available();
-        if uses_elevated != self.uses_elevated {
-            self.uses_elevated = uses_elevated;
+        let route = if blocking.is_some() && elevated.is_available() { Route::Helper } else { Route::Own };
+        if route != self.route {
+            self.route = route;
             match blocking {
-                Some(window) if uses_elevated => {
+                Some(window) if route == Route::Helper => {
                     log!("elevated: {}: input through the helper, for window 0x{:X}", self.label, window::value(window));
                 }
                 _ => log!("elevated: {}: input by the server itself again", self.label),
@@ -680,7 +710,7 @@ impl State {
 
     fn sink(&self) -> &dyn InputSink {
         match &self.elevated {
-            Some(elevated) if self.uses_elevated => elevated,
+            Some(elevated) if self.route == Route::Helper => elevated,
             _ => &input::Local,
         }
     }
@@ -689,16 +719,118 @@ impl State {
     fn send(&self, inputs: &[INPUT]) -> u32 {
         match &self.elevated {
             // It logs its failures itself.
-            Some(elevated) if self.uses_elevated => elevated.send(inputs),
+            Some(elevated) if self.route == Route::Helper => elevated.send(inputs),
+            Some(elevated) if self.route == Route::Prompt => {
+                if inputs.is_empty() || elevated.send_to_prompt(inputs) { inputs.len() as u32 } else { 0 }
+            }
             _ => send(inputs),
         }
     }
 
-    fn release_all(&mut self) {
-        let mut inputs = input::keys(&self.translator.release_all());
-        for button in std::mem::take(&mut self.buttons) {
-            inputs.push(input::button(button_from(button), false));
+    fn set_elevated(&mut self, is_enabled: bool) {
+        if is_enabled == self.elevated.is_some() {
+            return;
         }
+        if !is_enabled {
+            self.release_all();
+            self.leave_prompt();
+        }
+        self.elevated = is_enabled.then(ElevatedInput::default);
+        self.route = Route::Own;
+    }
+
+    /// Whether Windows shows its secure desktop and this connection may use it; asked for every job, since a prompt comes
+    /// and goes at any time. Takes care of what is held on the way there and back. The lock screen looks the same from here:
+    /// the helper refuses it.
+    fn is_on_prompt(&mut self) -> bool {
+        let is_shown = self
+            .elevated
+            .as_ref()
+            .is_some_and(|elevated| dm_win::desktop::is_secure_desktop_shown() && elevated.is_available());
+        match (self.route == Route::Prompt, is_shown) {
+            (false, true) => {
+                self.left_behind = self.take_releases();
+                self.drag = Drag::None;
+                self.route = Route::Prompt;
+                (self.prompt_presses, self.is_refusal_logged) = (0, false);
+                log!("elevated: {}: the secure desktop is up; input goes there", self.label);
+            }
+            (true, false) => self.leave_prompt(),
+            _ => {}
+        }
+        is_shown
+    }
+
+    /// The prompt is gone: lets go of what was held before it and on it, on the user's desktop.
+    fn leave_prompt(&mut self) {
+        if self.route != Route::Prompt {
+            return;
+        }
+        log!("elevated: {}: the secure desktop is gone after {} presses on it", self.label, self.prompt_presses);
+        let mut releases = std::mem::take(&mut self.left_behind);
+        releases.extend(self.take_releases());
+        self.route = Route::Own;
+        self.choose_route(&[], None);
+        self.send(&releases);
+        self.log_modifiers("the secure desktop is gone");
+    }
+
+    /// Input of a display's stream for the prompt on the secure desktop: no window to bring to the front, and Windows tells
+    /// this process nothing about that desktop (the pointer, the keys down). Input of a window's stream is dropped.
+    fn inject_on_prompt(&mut self, source: Source, event: InputEvent) {
+        if !matches!(source, Source::Display(_)) {
+            return;
+        }
+        let at = |position| {
+            let (x, y) = point(source, position);
+            input::move_to(x, y)
+        };
+        let is_press = matches!(
+            event,
+            InputEvent::MouseDown { .. } | InputEvent::Key { is_down: true, is_repeat: false, .. } | InputEvent::Text { .. }
+        );
+        let inputs = match event {
+            InputEvent::MouseMove { position, .. } | InputEvent::MouseDrag { position, .. } => vec![at(position)],
+            InputEvent::MouseDown { button, position, .. } => {
+                self.buttons.insert(button as u8);
+                vec![at(position), input::button(button, true)]
+            }
+            InputEvent::MouseUp { button, position, .. } => {
+                let mut inputs = vec![at(position)];
+                if self.buttons.remove(&(button as u8)) {
+                    inputs.push(input::button(button, false));
+                }
+                inputs
+            }
+            InputEvent::Scroll { value } => return self.scroll(source, value),
+            // No input method there.
+            InputEvent::Key { key_code, .. } if is_tap_key(key_code) => return,
+            InputEvent::Key { key_code, is_down, modifiers, .. } => {
+                input::keys(&self.translator.key(key_code, is_down, modifiers))
+            }
+            InputEvent::FlagsChanged { key_code, modifiers } => {
+                input::keys(&self.translator.flags_changed(key_code, modifiers))
+            }
+            InputEvent::Text { value } => input::text(&value),
+        };
+        let was_taken = self.send(&inputs) as usize == inputs.len();
+        if is_press && was_taken {
+            self.prompt_presses += 1;
+        }
+        if !was_taken && !std::mem::replace(&mut self.is_refusal_logged, true) {
+            log!("elevated: {}: the secure desktop took no input: no User Account Control prompt is on it", self.label);
+        }
+    }
+
+    /// Everything held, as releases to send.
+    fn take_releases(&mut self) -> Vec<INPUT> {
+        let mut releases = input::keys(&self.translator.release_all());
+        releases.extend(std::mem::take(&mut self.buttons).into_iter().map(|button| input::button(button_from(button), false)));
+        releases
+    }
+
+    fn release_all(&mut self) {
+        let inputs = self.take_releases();
         if !inputs.is_empty() {
             // Keys pressed in another window are let go of with an administrator's window in front now and then.
             self.choose_route(&[], None);

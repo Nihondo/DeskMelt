@@ -244,6 +244,7 @@ enum ProtocolSamples {
                        title: "Month", appName: "Calendar", bundleID: "com.apple.iCal", size: CGSize(width: 164, height: 164)),
         ]))),
         ("widgetList-empty", .widgetList(WidgetList(generation: 1, widgets: []))),
+        ("setElevatedInput", .setElevatedInput(isEnabled: true)),
         ("requestWidgetPictures", .requestWidgetPictures(WidgetPictureRequest(generation: 3, windowIDs: [57, 853], scale: 2))),
         ("widgetPictures", .widgetPictures(WidgetPictures(generation: 3, pictures: [
             WidgetPicture(windowID: 57, jpeg: Data([0xFF, 0xD8, 0xFF])),

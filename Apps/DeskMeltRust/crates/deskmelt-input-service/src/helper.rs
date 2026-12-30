@@ -1,9 +1,9 @@
 //! The helper: SYSTEM, in the session at the PC's screen, started by the service. It listens on the session's pipe and puts the
-//! registered server's input into the user's desktop. Being SYSTEM, its input also reaches windows of apps that run as
-//! administrator; on the secure desktop (a User Account Control prompt, the lock screen) `SendInput` fails here as it does in
-//! the server, since this thread stays on the user's desktop.
+//! registered server's input into the user's desktop, or into the secure one while a User Account Control prompt is on it
+//! (`inject`). Being SYSTEM, its input also reaches windows of apps that run as administrator. It does none of it unless an
+//! administrator allowed it on this PC (`dm_win::elevated_permission`), asked again before every request.
 //!
-//! What is typed is never logged: only who connected, who was refused, and how much was asked.
+//! What is typed is never logged: only who connected, who was refused, how much was asked, and when input went to a prompt.
 
 use std::io;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -12,13 +12,15 @@ use std::time::Duration;
 
 use dm_core::elevated_ipc::{self, Request, Response, SYSTEM_SID, VERSION};
 use dm_win::elevated_input::{current_session, from_wire};
+use dm_win::elevated_permission;
 use dm_win::input;
 use dm_win::log;
 use dm_win::pipe::{Listener, Pipe};
-use windows::Win32::Foundation::{GetLastError, HWND, SetLastError, WIN32_ERROR};
+use windows::Win32::Foundation::HWND;
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 
 use crate::identity;
+use crate::inject::inject;
 use crate::placement::Placement;
 use crate::service::{current_token, user_sid};
 
@@ -80,6 +82,7 @@ fn serve(pipe: &Pipe, session: u32) {
     }
     log!("helper: server process {process_id} connected");
     let (mut fronts, mut events) = (0u64, 0u64);
+    let mut last_prompt = None;
     let end = loop {
         let request: Request = match pipe.read(None, TRANSFER_TIMEOUT) {
             Ok(request) => request,
@@ -90,30 +93,43 @@ fn serve(pipe: &Pipe, session: u32) {
         }
         match &request {
             Request::Foreground { .. } => fronts += 1,
-            Request::Inject { inputs } => events += inputs.len() as u64,
+            Request::Inject { inputs, .. } => events += inputs.len() as u64,
             _ => {}
         }
-        if let Err(error) = pipe.write(&carry_out(request, session), TRANSFER_TIMEOUT) {
+        let (answer, prompt) = carry_out(request, session);
+        // Once for each prompt, however soon one follows another.
+        if prompt.is_some() && prompt != last_prompt && matches!(answer, Response::Injected { count: 1.., .. }) {
+            last_prompt = prompt;
+            log!("helper: input of server process {process_id} on a User Account Control prompt");
+        }
+        if let Err(error) = pipe.write(&answer, TRANSFER_TIMEOUT) {
             break error.to_string();
         }
     };
     log!("helper: server process {process_id} gone ({end}); {events} events, {fronts} windows brought to the front");
 }
 
-fn carry_out(request: Request, session: u32) -> Response {
+/// The answer, and the process of the prompt that took the input.
+fn carry_out(request: Request, session: u32) -> (Response, Option<u32>) {
     let window = |value: u64| HWND(value as usize as *mut _);
-    match request {
+    if !matches!(request, Request::Hello { .. } | Request::Disallow) && !elevated_permission::is_allowed() {
+        return (Response::NotAllowed, None);
+    }
+    let answer = match request {
         Request::Hello { .. } => Response::Hello { version: VERSION, session },
         Request::Foreground { window: value, method, timeout_ms } => {
             let elapsed = input::bring_to_front(window(value), method.into(), Duration::from_millis(u64::from(timeout_ms)));
             Response::Foreground { elapsed_ms: elapsed.map(|elapsed| elapsed.as_millis() as u32) }
         }
-        Request::Inject { inputs } => {
-            let inputs: Vec<_> = inputs.into_iter().map(from_wire).collect();
-            unsafe { SetLastError(WIN32_ERROR(0)) };
-            let count = input::send(&inputs);
-            let error = if (count as usize) < inputs.len() { unsafe { GetLastError() }.0 } else { 0 };
-            Response::Injected { count, error }
+        Request::Inject { desktop, inputs } => {
+            return inject(desktop, &inputs.into_iter().map(from_wire).collect::<Vec<_>>(), session);
+        }
+        Request::Disallow => {
+            match elevated_permission::set_allowed(false) {
+                Ok(()) => log!("helper: remote control of administrator windows and prompts turned off by the server"),
+                Err(error) => log!("helper: cannot turn it off: {error}"),
+            }
+            Response::NotAllowed
         }
         Request::InputMethod { window: value, open: None } => {
             Response::InputMethod { is_open: input::input_method_open(window(value)) }
@@ -122,5 +138,6 @@ fn carry_out(request: Request, session: u32) -> Response {
             input::set_input_method_open(window(value), is_open);
             Response::InputMethod { is_open: None }
         }
-    }
+    };
+    (answer, None)
 }

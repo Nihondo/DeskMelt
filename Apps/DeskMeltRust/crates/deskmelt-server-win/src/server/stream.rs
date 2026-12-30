@@ -311,7 +311,7 @@ impl Context {
             }
         };
         started.encoding.codec = stream.shared.codec;
-        let session = stream.capture.session.clone();
+        let session = stream.capture.lock().unwrap().session.clone();
         let ready = stream.ready.clone();
         let shared = stream.shared.clone();
         if !self.table.insert(stream) {
@@ -567,7 +567,8 @@ pub struct Stream {
     /// Creation time of `process_id` when the stream opened (`GetProcessTimes`), guarding against PID reuse (R2).
     pub process_started: Option<u64>,
     shared: Arc<Shared>,
-    capture: CaptureResources,
+    /// Made again by the ticker of a display's stream (`Shared::capture_again`).
+    capture: Arc<Mutex<CaptureResources>>,
     ready: Arc<StartGate>,
     stopped: bool,
     ticker: Option<JoinHandle<()>>,
@@ -598,6 +599,48 @@ impl StartGate {
 struct CaptureResources {
     session: GraphicsCaptureSession,
     pool: Direct3D11CaptureFramePool,
+}
+impl CaptureResources {
+    /// Sets up a capture of `item`, not started yet.
+    fn new(winrt: &IDirect3DDevice, source: Source, item: &GraphicsCaptureItem, size: SizeInt32, frame_rate: u32) -> Result<Self> {
+        let pool =
+            Direct3D11CaptureFramePool::CreateFreeThreaded(winrt, DirectXPixelFormat::B8G8R8A8UIntNormalized, 2, size)?;
+        let session = pool.CreateCaptureSession(item)?;
+        let _ = session.SetIsCursorCaptureEnabled(false);
+        if matches!(source, Source::Window(_)) {
+            // Menus, dropdowns and dialogs of the window's app are drawn into its frames (S12).
+            let _ = session.SetIncludeSecondaryWindows(true);
+        }
+        let _ = session.SetDirtyRegionMode(GraphicsCaptureDirtyRegionMode::ReportAndRender);
+        let _ = session.SetMinUpdateInterval(TimeSpan { Duration: 10_000_000 / i64::from(frame_rate.max(1)) });
+        Ok(Self { session, pool })
+    }
+
+    /// Hands its frames to the stream, and ends the stream when `item` is gone.
+    fn deliver(&self, source: Source, item: &GraphicsCaptureItem, shared: &Arc<Shared>) -> Result<()> {
+        let frames = Arc::downgrade(shared);
+        self.pool.FrameArrived(&TypedEventHandler::new(move |pool: Ref<Direct3D11CaptureFramePool>, _| {
+            let (Some(shared), Ok(pool)) = (frames.upgrade(), pool.ok()) else { return Ok(()) };
+            if let Ok(frame) = pool.TryGetNextFrame()
+                && let Err(error) = shared.frame_arrived(pool, &frame)
+            {
+                shared.end(&crate::localization::text("error.capture", &[("error", error.to_string())]));
+            }
+            Ok(())
+        }))?;
+        let closed = Arc::downgrade(shared);
+        let reason = match source {
+            Source::Window(_) => crate::localization::text("stream.window_closed", &[]),
+            Source::Display(_) => crate::localization::text("stream.display_disconnected", &[]),
+        };
+        item.Closed(&TypedEventHandler::new(move |_, _| {
+            if let Some(shared) = closed.upgrade() {
+                shared.end(&reason);
+            }
+            Ok(())
+        }))?;
+        Ok(())
+    }
 }
 impl Drop for CaptureResources {
     fn drop(&mut self) {
@@ -641,21 +684,7 @@ impl Stream {
         } else {
             item_size
         };
-        let pool = Direct3D11CaptureFramePool::CreateFreeThreaded(
-            &winrt,
-            DirectXPixelFormat::B8G8R8A8UIntNormalized,
-            2,
-            size,
-        )?;
-        let session = pool.CreateCaptureSession(&item)?;
-        let capture = CaptureResources { session: session.clone(), pool: pool.clone() };
-        let _ = session.SetIsCursorCaptureEnabled(false);
-        if matches!(source, Source::Window(_)) {
-            // Menus, dropdowns and dialogs of the window's app are drawn into its frames (S12).
-            let _ = session.SetIncludeSecondaryWindows(true);
-        }
-        let _ = session.SetDirtyRegionMode(GraphicsCaptureDirtyRegionMode::ReportAndRender);
-        let _ = session.SetMinUpdateInterval(TimeSpan { Duration: 10_000_000 / i64::from(frame_rate.max(1)) });
+        let capture = CaptureResources::new(&winrt, source, &item, size, frame_rate)?;
 
         let monitor_scale = match source {
             Source::Window(hwnd) => window::WindowSummary::of(window::hwnd(hwnd)).scale(),
@@ -791,30 +820,12 @@ impl Stream {
         });
         relay.bind(&shared);
 
-        let frames = Arc::downgrade(&shared);
-        pool.FrameArrived(&TypedEventHandler::new(move |pool: Ref<Direct3D11CaptureFramePool>, _| {
-            let (Some(shared), Ok(pool)) = (frames.upgrade(), pool.ok()) else { return Ok(()) };
-            if let Ok(frame) = pool.TryGetNextFrame()
-                && let Err(error) = shared.frame_arrived(pool, &frame)
-            {
-                shared.end(&crate::localization::text("error.capture", &[("error", error.to_string())]));
-            }
-            Ok(())
-        }))?;
-        let closed = Arc::downgrade(&shared);
-        let reason = match source {
-            Source::Window(_) => crate::localization::text("stream.window_closed", &[]),
-            Source::Display(_) => crate::localization::text("stream.display_disconnected", &[]),
-        };
-        item.Closed(&TypedEventHandler::new(move |_, _| {
-            if let Some(shared) = closed.upgrade() {
-                shared.end(&reason);
-            }
-            Ok(())
-        }))?;
+        capture.deliver(source, &item, &shared)?;
+        let capture = Arc::new(Mutex::new(capture));
         let ready = Arc::new(StartGate::default());
         let start_ticks = ready.clone();
         let ticks = Arc::downgrade(&shared);
+        let recaptured = matches!(source, Source::Display(_)).then(|| capture.clone());
         let ticker = thread::Builder::new()
             .name(format!("stream {id} ticker"))
             .spawn(move || {
@@ -829,9 +840,17 @@ impl Stream {
                     }
                 };
                 let mut ticks_left = 10;
+                let mut shows_secure_desktop = false;
                 while let Some(shared) = ticks.upgrade() {
                     if shared.ended.load(Ordering::Relaxed) {
                         break;
+                    }
+                    if let Some(capture) = &recaptured {
+                        let is_shown = dm_win::elevated_permission::is_allowed() && dm_win::desktop::is_secure_desktop_shown();
+                        if is_shown != shows_secure_desktop {
+                            shows_secure_desktop = is_shown;
+                            shared.capture_again(source, capture, is_shown);
+                        }
                     }
                     shared.refine_if_still();
                     shared.release_held_frame();
@@ -974,7 +993,7 @@ impl Stream {
     /// interval after it started is not documented; when it does not, the frames are held back in `submit` all the same.
     fn apply_capture_interval(&self, interval: Option<Duration>) {
         let interval = interval.unwrap_or_else(|| Duration::from_secs(1) / self.shared.frame_rate.max(1));
-        let result = self.capture.session.SetMinUpdateInterval(TimeSpan { Duration: (interval.as_nanos() / 100) as i64 });
+        let result = self.capture.lock().unwrap().session.SetMinUpdateInterval(TimeSpan { Duration: (interval.as_nanos() / 100) as i64 });
         match result {
             Ok(()) => log!("stream {}: capture interval {interval:?} accepted", self.id),
             Err(error) => log!("stream {}: the capture would not take an interval of {interval:?}: {error}", self.id),
@@ -1010,8 +1029,12 @@ impl Stream {
         }
         self.shared.ended.store(true, Ordering::Relaxed);
         self.ready.release();
-        let _ = self.capture.session.Close();
-        let _ = self.capture.pool.Close();
+        {
+            // The ticker makes no other one once `ended` is set.
+            let capture = self.capture.lock().unwrap();
+            let _ = capture.session.Close();
+            let _ = capture.pool.Close();
+        }
         for thread in [self.ticker.take(), self.follower.take()].into_iter().flatten() {
             let _ = thread.join();
         }
@@ -1036,6 +1059,33 @@ impl Drop for Stream {
 }
 
 impl Shared {
+    /// A new capture of the display in place of the old one, which gets no frames while Windows shows its secure desktop: one
+    /// made then shows the User Account Control prompt (W-104, W-136). Made again when the user's desktop is back. With a
+    /// failure the old one stays: it goes on by itself on the user's desktop.
+    fn capture_again(self: &Arc<Self>, source: Source, capture: &Mutex<CaptureResources>, is_secure: bool) {
+        let mut capture = capture.lock().unwrap();
+        if self.ended.load(Ordering::Relaxed) {
+            return;
+        }
+        let made = capture_item(source).and_then(|item| {
+            let size = item.Size()?;
+            let new = CaptureResources::new(&self.devices.winrt, source, &item, size, self.frame_rate)?;
+            new.deliver(source, &item, self)?;
+            self.state.lock().unwrap().pool_size = size;
+            new.session.StartCapture()?;
+            Ok(new)
+        });
+        let desktop = if is_secure { "the secure desktop" } else { "the user's desktop" };
+        match made {
+            Ok(new) => {
+                // Closes the old one.
+                *capture = new;
+                log!("stream {}: captures again, for {desktop}", self.id);
+            }
+            Err(error) => log!("stream {}: cannot capture {desktop}: {error}", self.id),
+        }
+    }
+
     fn announce_start(&self, started: StreamStarted) -> bool {
         let _order = self.announce.lock().unwrap();
         if self.ended.load(Ordering::Relaxed) {

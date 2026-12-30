@@ -387,7 +387,9 @@ final class ClientSession: @unchecked Sendable {
         case .hello, .helloAck, .error, .windowList, .thumbnail, .streamStarted, .streamEnded, .pong, .windowChanged, .beginWindowDrag, .serverStats, .cursor, .menuBar, .menuUpdated,
              .audioStarted, .audioEnded, .sessionState, .appIcon, .textCaret, .appList, .appLaunched, .dragOutOffer, .screenshotFailed,
              .remoteNotification, .notificationOpened, .windowOpenedByInput, .elementTree, .elementsFailed, .elementActionResult, .logs, .logsFailed,
-             .widgetList, .widgetPictures:
+             .widgetList, .widgetPictures,
+             // Windows servers only.
+             .setElevatedInput:
             break
         }
     }

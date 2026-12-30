@@ -52,6 +52,7 @@ use super::settings_d2d::{
     TAILSCALE_WIDTH, appearance_palette, bitmap_from_hicon, color_to_colorref, draw_menu, high_contrast, measure_menu,
     measure_wrapped_height, with_alpha,
 };
+use super::elevated_control::{self, Control};
 use super::{notifications, pairing_qr, pairing_short_code, startup, tray, vigem};
 use crate::config::CommandKey;
 use crate::encoding::CodecChoice;
@@ -83,6 +84,7 @@ const SYSINFO_COPIED_TIMER: usize = 3;
 const WM_REFRESH_APPEARANCE: u32 = WM_APP + 6;
 const WM_SYSTEM_PROBE: u32 = WM_APP + 7;
 const WM_NOTIFICATION_ACCESS: u32 = WM_APP + 8;
+const WM_ELEVATED_CONTROL: u32 = WM_APP + 9;
 const EM_SETCUEBANNER: u32 = 0x1501;
 const ABOUT_ICON_SIZE: f32 = 64.0;
 const ABOUT_TOP_MARGIN: f32 = 16.0;
@@ -127,6 +129,7 @@ enum Action {
     OpenSettingsFolder,
     RequestNotificationAccess,
     OpenNotificationSettings,
+    ToggleElevatedControl,
     OpenFirewall,
     CopySystemInfo,
     CheckForUpdates,
@@ -180,6 +183,8 @@ struct State {
     capture_supported: bool,
     notification_access: Option<notifications::Access>,
     is_elevated: Option<bool>,
+    elevated_control: Option<Control>,
+    is_changing_elevated_control: bool,
     os_text: String,
     vigem_installed: Option<bool>,
     tailscale_status: Option<dm_win::tailscale::ProbeStatus>,
@@ -528,6 +533,7 @@ fn create(server: Arc<Server>) -> Result<()> {
     let capture_supported = GraphicsCaptureSession::IsSupported().unwrap_or(false);
     let notification_access = notifications::access_status().ok();
     let is_elevated = dm_win::system_info::is_elevated();
+    let elevated_control = Control::read(&server);
     let os_text = dm_win::system_info::os_description();
 
     let mut state = State {
@@ -570,6 +576,8 @@ fn create(server: Arc<Server>) -> Result<()> {
         capture_supported,
         notification_access,
         is_elevated,
+        elevated_control,
+        is_changing_elevated_control: false,
         os_text,
         vigem_installed: None,
         tailscale_status: None,
@@ -806,7 +814,11 @@ fn measure_page_height(state: &State, page: usize) -> f32 {
             let notif_has_button = matches!(state.notification_access, Some(notifications::Access::Unspecified | notifications::Access::Denied));
             let c2 = 22.0 + 4.0 + n_notif + 20.0 + if notif_has_button { 34.0 } else { 0.0 };
             let n_priv = measure_wrapped_height(w, &f.note, &text("settings.run_privilege_note", &[]), SECTION_INNER_WIDTH - 110.0);
-            let c3 = 22.0 + 4.0 + n_priv + 20.0;
+            // Either of the two, as `paint` draws them.
+            let c3 = match state.elevated_control {
+                Some(control) => 48.0 + 6.0 + measure_wrapped_height(w, &f.note, &text(control.note_key(), &[]), CONTENT_WIDTH - 8.0),
+                None => 22.0 + 4.0 + n_priv + 20.0,
+            };
             let n_fw = measure_wrapped_height(w, &f.note, &text("settings.firewall_note", &[]), CONTENT_WIDTH - 8.0);
             y += (22.0 + 4.0 + c1 + 20.0) + SECTION_GAP + c2 + SECTION_GAP + c3 + SECTION_GAP + 46.0 + 6.0 + n_fw + SECTION_GAP;
         }
@@ -1103,6 +1115,8 @@ fn paint(state: &mut State) -> (Option<Rect>, Option<Rect>) {
     let capture_supported = state.capture_supported;
     let notification_access = state.notification_access;
     let is_elevated = state.is_elevated;
+    let elevated_control = state.elevated_control;
+    let is_changing_elevated_control = state.is_changing_elevated_control;
     let sysinfo_copied = state.sysinfo_copied;
     let last_update_check = state.last_update_check;
     let system_rows = if active_page == ABOUT_PAGE { server_system_info_rows(state) } else { Vec::new() };
@@ -1418,23 +1432,36 @@ fn paint(state: &mut State) -> (Option<Rect>, Option<Rect>) {
                 }
                 y += card2_h + SECTION_GAP;
 
-                // Permissions: Card 3 (Run Privilege)
-                let priv_note = text("settings.run_privilege_note", &[]);
-                let priv_nh = measure_wrapped_height(ctx.c.write, &ctx.c.formats.note, &priv_note, inner_w - 110.0);
-                let card3_h = 22.0 + 4.0 + priv_nh + 20.0;
-                ctx.section_card(Rect::new(left, y, CONTENT_WIDTH, card3_h));
-                ctx.c.text(&text("settings.run_privilege", &[]), Rect::new(inner_x, y + 10.0, inner_w - 110.0, 22.0), &ctx.c.formats.body, ctx.c.palette.text);
-                let (priv_status, priv_col) = match is_elevated {
-                    Some(true) => (
-                        text("settings.administrator", &[]),
-                        if ctx.c.high_contrast { ctx.c.palette.text } else { ctx.c.palette.success },
-                    ),
-                    Some(false) => (text("settings.standard_user", &[]), ctx.c.palette.secondary),
-                    None => (text("settings.unavailable", &[]), ctx.c.palette.secondary),
-                };
-                ctx.c.text(&priv_status, Rect::new(inner_x + inner_w - 110.0, y + 10.0, 110.0, 22.0), &ctx.c.formats.body_right_vcenter, priv_col);
-                ctx.c.text(&priv_note, Rect::new(inner_x, y + 34.0, inner_w - 110.0, priv_nh), &ctx.c.formats.note, ctx.c.palette.secondary);
-                y += card3_h + SECTION_GAP;
+                // Permissions: Card 3: with the input service, control of administrator windows and prompts (W-136); without
+                // it, whether this server runs as administrator.
+                if let Some(control) = elevated_control {
+                    let row_h = 48.0;
+                    ctx.section_card(Rect::new(left, y, CONTENT_WIDTH, row_h));
+                    ctx.draw_checkbox(Rect::new(inner_x, y + SECTION_ROW_PAD_Y, inner_w, CONTROL_HEIGHT), &text("settings.elevated_control", &[]), control.is_on, control.can_change() && !is_changing_elevated_control, Action::ToggleElevatedControl);
+                    y += row_h + 6.0;
+
+                    let note = text(control.note_key(), &[]);
+                    let nh = measure_wrapped_height(ctx.c.write, &ctx.c.formats.note, &note, CONTENT_WIDTH - 8.0);
+                    ctx.c.text(&note, Rect::new(left + 4.0, y, CONTENT_WIDTH - 8.0, nh), &ctx.c.formats.note, ctx.c.palette.secondary);
+                    y += nh + SECTION_GAP;
+                } else {
+                    let priv_note = text("settings.run_privilege_note", &[]);
+                    let priv_nh = measure_wrapped_height(ctx.c.write, &ctx.c.formats.note, &priv_note, inner_w - 110.0);
+                    let card3_h = 22.0 + 4.0 + priv_nh + 20.0;
+                    ctx.section_card(Rect::new(left, y, CONTENT_WIDTH, card3_h));
+                    ctx.c.text(&text("settings.run_privilege", &[]), Rect::new(inner_x, y + 10.0, inner_w - 110.0, 22.0), &ctx.c.formats.body, ctx.c.palette.text);
+                    let (priv_status, priv_col) = match is_elevated {
+                        Some(true) => (
+                            text("settings.administrator", &[]),
+                            if ctx.c.high_contrast { ctx.c.palette.text } else { ctx.c.palette.success },
+                        ),
+                        Some(false) => (text("settings.standard_user", &[]), ctx.c.palette.secondary),
+                        None => (text("settings.unavailable", &[]), ctx.c.palette.secondary),
+                    };
+                    ctx.c.text(&priv_status, Rect::new(inner_x + inner_w - 110.0, y + 10.0, 110.0, 22.0), &ctx.c.formats.body_right_vcenter, priv_col);
+                    ctx.c.text(&priv_note, Rect::new(inner_x, y + 34.0, inner_w - 110.0, priv_nh), &ctx.c.formats.note, ctx.c.palette.secondary);
+                    y += card3_h + SECTION_GAP;
+                }
 
                 // Permissions: Card 4 (Windows Firewall shortcut)
                 let btn_row_h = 46.0;
@@ -2140,6 +2167,26 @@ fn act(action: Action, anchor: Option<Rect>) {
                 launch(hwnd, "ms-settings:privacy-notifications", None);
             }
         }
+        Action::ToggleElevatedControl => {
+            let wanted = WINDOW.with(|slot| {
+                let mut slot = slot.borrow_mut();
+                let s = slot.as_mut()?;
+                // As it is now: a device may have connected since the last tick.
+                s.elevated_control = Control::read(&s.server);
+                let control = s.elevated_control.filter(|control| control.can_change() && !s.is_changing_elevated_control);
+                s.is_changing_elevated_control |= control.is_some();
+                Some((s.hwnd, control.map(|control| !control.is_on)))
+            });
+            if let Some((hwnd, is_on)) = wanted {
+                if let Some(is_on) = is_on
+                    && let Err(error) = elevated_control::change(hwnd, WM_ELEVATED_CONTROL, is_on)
+                {
+                    end_elevated_control_change();
+                    show_error(hwnd, "settings.elevated_control_failed", &error.to_string());
+                }
+                invalidate(hwnd);
+            }
+        }
         Action::OpenFirewall => {
             if let Some(hwnd) = WINDOW.with(|slot| slot.borrow().as_ref().map(|s| s.hwnd)) {
                 launch(hwnd, "control.exe", Some("/name Microsoft.WindowsFirewall"));
@@ -2175,6 +2222,15 @@ fn act(action: Action, anchor: Option<Rect>) {
             }
         }
     }
+}
+
+fn end_elevated_control_change() {
+    WINDOW.with(|slot| {
+        if let Some(s) = slot.borrow_mut().as_mut() {
+            s.is_changing_elevated_control = false;
+            s.elevated_control = Control::read(&s.server);
+        }
+    });
 }
 
 fn launch(hwnd: HWND, target: &str, parameters: Option<&str>) {
@@ -2509,6 +2565,14 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wp: WPARAM, lp: 
             }
             LRESULT(0)
         }
+        WM_ELEVATED_CONTROL => {
+            end_elevated_control_change();
+            invalidate(window);
+            if let Some(key) = elevated_control::take_failure() {
+                show_error(window, key, "");
+            }
+            LRESULT(0)
+        }
         WM_ERASEBKGND => LRESULT(1),
         WM_PAINT => {
             let mut ps = PAINTSTRUCT::default();
@@ -2731,18 +2795,21 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wp: WPARAM, lp: 
                     let code = s.server.pairing_code.read().unwrap().clone();
                     let (status, note) = compute_network_texts(&s.server);
                     let notif = if s.page == 4 { notifications::access_status().ok() } else { s.notification_access };
+                    let elevated_control = if s.page == 4 { Control::read(&s.server) } else { s.elevated_control };
                     // WinSparkle checks on its own threads.
                     let last_check = updater::last_check();
                     let dirty = s.pairing_code != code
                         || s.status_text != status
                         || s.network_note_text != note
                         || s.notification_access != notif
+                        || s.elevated_control != elevated_control
                         || s.last_update_check != last_check;
                     s.last_update_check = last_check;
                     s.pairing_code = code;
                     s.status_text = status;
                     s.network_note_text = note;
                     s.notification_access = notif;
+                    s.elevated_control = elevated_control;
                     Some(dirty)
                 });
                 if changed == Some(true) {

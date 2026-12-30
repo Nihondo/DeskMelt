@@ -188,16 +188,12 @@ fn receive(
             match check_hello(server, &hello, peer) {
                 Ok(is_short_code) => {
                     is_authenticated = true;
-                    let (command, allows_elevated_input) = {
-                        let settings = server.settings.read().unwrap();
-                        let right_command_is_windows = hello.right_command_is_windows_key == Some(true);
-                        (settings.command_key.mapping_for(right_command_is_windows), settings.allows_elevated_input)
-                    };
+                    let right_command_is_windows = hello.right_command_is_windows_key == Some(true);
+                    let command = server.settings.read().unwrap().command_key.mapping_for(right_command_is_windows);
                     let session = auto_open::new_session();
                     let recorder = Recorder { ledger: server.operations.clone(), session };
                     let injector = Injector::new(
                         command,
-                        allows_elevated_input,
                         peer.to_string(),
                         sender.clone(),
                         Arc::downgrade(&streams.table),
@@ -268,6 +264,16 @@ fn receive(
         } else if let ControlMessage::SetNotificationForwarding { is_enabled } = &message {
             if let Some(listener) = streams.listener {
                 server.set_notifications(listener, *is_enabled);
+            }
+        } else if let ControlMessage::SetElevatedInput { is_enabled } = &message {
+            // A connection of this PC's own can only be one from before the permission (`check_hello`).
+            let is_enabled = *is_enabled && !dm_core::address::is_own(peer.ip());
+            log!(
+                "elevated: {peer}: control of administrator windows and prompts turned {} for this connection",
+                if is_enabled { "on" } else { "off" }
+            );
+            if let Some(injector) = &streams.injector {
+                injector.set_elevated(is_enabled);
             }
         } else if let ControlMessage::SetAudio { mode } = &message {
             if let Some(audio) = &streams.audio {
@@ -627,6 +633,11 @@ fn check_hello(server: &Server, hello: &Hello, peer: SocketAddr) -> Result<bool,
             "error.protocol",
             &[("server", PROTOCOL_VERSION.to_string()), ("client", hello.protocol_version.to_string())],
         ));
+    }
+    // Any program of the user can read the pairing code and connect from this PC; it could then answer User Account Control
+    // prompts for itself (W-136, the user's decision).
+    if dm_win::elevated_permission::is_allowed() && dm_core::address::is_own(peer.ip()) {
+        return Err(text("error.own_pc", &[]));
     }
     let is_short_code = dm_core::one_time_pairing_code::is_short_code(&hello.pairing_code);
     let allows_others = server.settings.read().unwrap().allows_other_tailscale_users;

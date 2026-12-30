@@ -319,6 +319,12 @@ pub enum ControlMessage {
         #[serde(rename = "_0")]
         value: WidgetPictures,
     },
+    /// The client's user agrees that this connection controls windows of apps that run as administrator and User Account
+    /// Control prompts, or takes it back (W-136). Off at the start of every connection; without it the server drops that input.
+    /// Only for servers that offer it: the capability and the clients' part come with the next protocol version.
+    SetElevatedInput {
+        is_enabled: bool,
+    },
     Ping {
         client_time: u64,
     },

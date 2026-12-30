@@ -10,7 +10,8 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-pub const VERSION: u32 = 1;
+/// 2: the desktop of `Inject`, the secure desktop, `Disallow` and `NotAllowed` (Phase 2).
+pub const VERSION: u32 = 2;
 /// Largest message, without its length prefix.
 pub const MAX_FRAME: usize = 256 * 1024;
 /// Events in one `Request::Inject`: more than any key press, paced piece of text or release of everything held.
@@ -24,6 +25,16 @@ pub const MAX_FOREGROUND_WAIT: Duration = Duration::from_millis(1000);
 pub enum WireInput {
     Key { vk: u16, scan: u16, flags: u32 },
     Mouse { dx: i32, dy: i32, data: u32, flags: u32 },
+}
+
+/// Where events go. The helper carries out neither when Windows shows the other one at that moment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Desktop {
+    /// The user's own, where the apps are.
+    User,
+    /// The secure desktop, only while a User Account Control prompt is on it.
+    Secure,
 }
 
 /// `dm_win::input::FocusMethod`.
@@ -42,10 +53,12 @@ pub enum Request {
     Hello { version: u32 },
     /// Bring a window to the front, waiting until Windows reports it there.
     Foreground { window: u64, method: WireFocusMethod, timeout_ms: u32 },
-    /// Put events into the user's desktop.
-    Inject { inputs: Vec<WireInput> },
+    /// Put events into a desktop.
+    Inject { desktop: Desktop, inputs: Vec<WireInput> },
     /// Read (`open: None`) or set whether the input method of the window's focused control is on.
     InputMethod { window: u64, open: Option<bool> },
+    /// Take the permission back (`is_input_allowed`). Giving it takes an administrator at the PC, taking it back does not.
+    Disallow,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,6 +71,33 @@ pub enum Response {
     Injected { count: u32, error: u32 },
     /// None: the control did not answer (or was only set).
     InputMethod { is_open: Option<bool> },
+    /// Remote control of administrator windows and prompts is off on this PC. Also the answer to `Disallow`.
+    NotAllowed,
+}
+
+/// The desktop's name in Windows while it is secure. The lock screen and Ctrl+Alt+Del are on it as well.
+const SECURE_DESKTOP: &str = "Winlogon";
+const USER_DESKTOP: &str = "Default";
+
+/// What Windows shows at the moment the helper is about to put events in.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Scene<'a> {
+    /// The name of the desktop that takes input now.
+    pub desktop: &'a str,
+    pub is_session_locked: bool,
+    /// A window of a User Account Control prompt is where the events would go: on the secure desktop any visible one, on the
+    /// user's own the one in front or under the pointer.
+    pub has_consent_prompt: bool,
+}
+
+/// Whether events for `desktop` may go in. The secure desktop only for a User Account Control prompt: not to the lock screen,
+/// the sign-in screen or Ctrl+Alt+Del. On the user's desktop not to such a prompt either (a PC whose policy shows it there):
+/// it would be answered as if it were any administrator's window.
+pub fn may_inject(desktop: Desktop, scene: Scene) -> bool {
+    match desktop {
+        Desktop::User => scene.desktop == USER_DESKTOP && !scene.has_consent_prompt,
+        Desktop::Secure => scene.desktop == SECURE_DESKTOP && !scene.is_session_locked && scene.has_consent_prompt,
+    }
 }
 
 impl Request {
@@ -66,8 +106,8 @@ impl Request {
         match self {
             Self::Hello { version } => *version == VERSION,
             Self::Foreground { timeout_ms, .. } => u128::from(*timeout_ms) <= MAX_FOREGROUND_WAIT.as_millis(),
-            Self::Inject { inputs } => inputs.len() <= MAX_INPUTS,
-            Self::InputMethod { .. } => true,
+            Self::Inject { inputs, .. } => inputs.len() <= MAX_INPUTS,
+            Self::InputMethod { .. } | Self::Disallow => true,
         }
     }
 }
@@ -167,6 +207,7 @@ mod tests {
         round_trip(Request::Hello { version: VERSION });
         round_trip(Request::Foreground { window: u64::MAX, method: WireFocusMethod::AltTap, timeout_ms: 300 });
         round_trip(Request::Inject {
+            desktop: Desktop::Secure,
             inputs: vec![
                 WireInput::Key { vk: 0x41, scan: 0x1E, flags: 2 },
                 WireInput::Mouse { dx: -1, dy: 65535, data: (-120i32) as u32, flags: 0x800 },
@@ -174,6 +215,8 @@ mod tests {
         });
         round_trip(Request::InputMethod { window: 1, open: None });
         round_trip(Request::InputMethod { window: 1, open: Some(false) });
+        round_trip(Request::Disallow);
+        round_trip(Response::NotAllowed);
         round_trip(Response::Hello { version: VERSION, session: 5 });
         round_trip(Response::Foreground { elapsed_ms: None });
         round_trip(Response::Injected { count: 2, error: 5 });
@@ -192,13 +235,27 @@ mod tests {
     }
 
     #[test]
+    fn events_go_only_where_they_are_meant_for() {
+        let scene = |desktop, is_session_locked, has_consent_prompt| Scene { desktop, is_session_locked, has_consent_prompt };
+        assert!(may_inject(Desktop::User, scene("Default", false, false)));
+        assert!(!may_inject(Desktop::User, scene("Default", false, true)), "a prompt on the user's desktop");
+        assert!(!may_inject(Desktop::User, scene("Winlogon", false, true)));
+        assert!(may_inject(Desktop::Secure, scene("Winlogon", false, true)));
+        assert!(!may_inject(Desktop::Secure, scene("Winlogon", false, false)), "Ctrl+Alt+Del");
+        assert!(!may_inject(Desktop::Secure, scene("Winlogon", true, false)), "the lock screen");
+        assert!(!may_inject(Desktop::Secure, scene("Winlogon", true, true)));
+        assert!(!may_inject(Desktop::Secure, scene("Default", false, true)), "the prompt was answered meanwhile");
+        assert!(!may_inject(Desktop::Secure, Scene::default()) && !may_inject(Desktop::User, Scene::default()));
+    }
+
+    #[test]
     fn requests_are_bounded() {
         let key = WireInput::Key { vk: 0x41, scan: 0, flags: 0 };
-        assert!(Request::Inject { inputs: vec![key; MAX_INPUTS] }.is_acceptable());
-        assert!(!Request::Inject { inputs: vec![key; MAX_INPUTS + 1] }.is_acceptable());
+        assert!(Request::Inject { desktop: Desktop::User, inputs: vec![key; MAX_INPUTS] }.is_acceptable());
+        assert!(!Request::Inject { desktop: Desktop::User, inputs: vec![key; MAX_INPUTS + 1] }.is_acceptable());
         // The largest accepted request fits in a frame.
         let widest = WireInput::Mouse { dx: i32::MIN, dy: i32::MIN, data: u32::MAX, flags: u32::MAX };
-        assert!(encode(&Request::Inject { inputs: vec![widest; MAX_INPUTS] }).is_some());
+        assert!(encode(&Request::Inject { desktop: Desktop::User, inputs: vec![widest; MAX_INPUTS] }).is_some());
         let foreground = |timeout_ms| Request::Foreground { window: 1, method: WireFocusMethod::Plain, timeout_ms };
         assert!(foreground(1000).is_acceptable());
         assert!(!foreground(1001).is_acceptable());
