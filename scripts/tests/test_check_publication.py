@@ -96,6 +96,22 @@ class PublicationChecksTests(unittest.TestCase):
         self.assertFalse(self.quietly(publication.scan_secrets, self.root, self.scratch(), True, revisions))
 
     @unittest.skipUnless(all(map(shutil.which, publication.TOOLS)), "needs gitleaks and betterleaks")
+    def test_secret_in_a_commit_message_is_found(self):
+        # Put together here so that the scanners do not find it in this file.
+        secret = "token = " + "ghp_" + "x7Kq2mZp9RtV4bNc8LwYd3HsJf6GaEu1TiQo"
+        self.git("init", "-q")
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+        self.git("commit", "-q", "--allow-empty", "-m", secret)
+        self.git("commit", "-q", "--allow-empty", "-m", "clean")
+        self.git("commit", "-q", "--allow-empty", "-m", "a change", "-m", secret)
+        for name, revisions, is_clean in (("subject", ("HEAD~3..HEAD~2",), False), ("clean", ("HEAD~2..HEAD~1",), True),
+                                          ("body", ("HEAD~1..HEAD",), False), ("none", ("HEAD..HEAD",), True),
+                                          ("every commit", publication.ALL_REFS, False)):
+            with self.subTest(name):
+                result = self.quietly(publication.scan_commit_messages, self.root, self.scratch(), revisions)
+                self.assertEqual(result, is_clean)
+
+    @unittest.skipUnless(all(map(shutil.which, publication.TOOLS)), "needs gitleaks and betterleaks")
     def test_annotated_tag_messages_are_scanned_through_nested_tags(self):
         self.git("init", "-q")
         self.git("commit", "-q", "--allow-empty", "-m", "clean")

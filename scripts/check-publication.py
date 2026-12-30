@@ -178,6 +178,18 @@ def scan_secrets(target, scratch, history=False, revisions=ALL_REFS, label=None)
     return passed
 
 
+def scan_commit_messages(target, scratch, revisions=ALL_REFS, label="history"):
+    """The messages of commits, which the tools do not read: their Git scans look only at what a commit changes.
+    A finding names the commit as its file."""
+    label = f"{label}-messages"
+    messages = scratch / label
+    messages.mkdir()
+    for entry in filter(None, git(target, "log", *revisions, "--full-history", "-z", "--format=%H%n%B").split(b"\0")):
+        commit, message = entry.split(b"\n", 1)
+        (messages / f"{commit.decode()}.txt").write_bytes(message)
+    return scan_secrets(messages, scratch, label=label) if any(messages.iterdir()) else True
+
+
 def scan_history_markers(target, markers, revisions=ALL_REFS, label="history"):
     needles = [marker.encode("utf-8").lower() for marker in markers]
     command = ["git", "-C", target, "log", *revisions, "--full-history", "-m", "--no-color", "--no-ext-diff",
@@ -309,10 +321,12 @@ def main():
         if args.history:
             mirror = args.history.resolve()
             clean &= scan_secrets(mirror, scratch, history=True)
+            clean &= scan_commit_messages(mirror, scratch)
             clean &= scan_history_markers(mirror, markers)
         for number, commits in enumerate(args.commits, 1):
             revisions, label = tuple(commits.split()), f"commits-{number}"
             clean &= scan_secrets(ROOT, scratch, history=True, revisions=revisions, label=label)
+            clean &= scan_commit_messages(ROOT, scratch, revisions, label)
             clean &= scan_history_markers(ROOT, markers, revisions, label)
         if args.tag:
             clean &= scan_tags(args.tag, scratch, markers)
