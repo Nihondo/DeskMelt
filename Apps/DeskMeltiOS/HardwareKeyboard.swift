@@ -9,10 +9,12 @@ import UIKit
 @MainActor
 final class HardwareKeyboard {
     /// iPadOS reports a held key once; the repeats the Mac would make come from here.
-    private static let repeatDelay: Duration = .milliseconds(500)
-    private static let repeatInterval: Duration = .milliseconds(35)
+    static let repeatDelay: Duration = .milliseconds(500)
+    static let repeatInterval: Duration = .milliseconds(35)
 
     var onInput: ((InputEvent) -> Void)?
+    /// A key went down, before it is sent.
+    var onPress: (() -> Void)?
     /// Whether the keys stay on this device now (the widgets or a sheet over the stage): a held key then stops repeating
     /// and what was held is let go, instead of repeating into the remote window until the key comes up (I-64).
     var keepsKeysOnDevice: (() -> Bool)?
@@ -84,6 +86,7 @@ final class HardwareKeyboard {
                 unhandled.insert(press)
                 continue
             }
+            if phase == .began { onPress?() }
             let input = Self.input(key, phase: phase)
             #if DEBUG
             let context = HardwareKeyRecorder.shared.context(of: self)

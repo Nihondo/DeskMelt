@@ -137,6 +137,13 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
     }
     /// Where the pointer is or last clicked or dragged (the cursor in trackpad mode); the key palette's mouse actions act there.
     var pointerPosition: NormalizedPoint? { pointerInput.focusPosition }
+    /// The trackpad below the fold moves this canvas's cursor.
+    func attach(trackpad view: UIView) { pointerInput.attach(trackpad: view) }
+    func detachTrackpad() { pointerInput.detachTrackpad() }
+    /// Modifiers held on the keyboard below the fold, for what the fingers do here.
+    var softModifiers: (() -> UInt64)? {
+        didSet { pointerInput.softModifiers = softModifiers }
+    }
     /// Whether this surface currently accepts file drops from another app.
     var canAcceptFileDrop: (() -> Bool)?
     /// Called as dragged files enter or leave the canvas.

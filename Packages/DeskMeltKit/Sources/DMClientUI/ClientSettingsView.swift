@@ -517,6 +517,19 @@ private struct TouchSettings: View {
             } footer: {
                 Text(L10n.text("How long a finger rests before it counts as a long press (the ring closes). A shorter time can fire by mistake while a finger rests; a longer one makes you wait. Open windows change at once."))
             }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                Section {
+                    Picker(L10n.text("When iPad Lies Flat in Portrait"),
+                           selection: Binding(get: { settings.laidFlatLayout }, set: { settings.laidFlatLayout = $0 })) {
+                        Text(L10n.text("Off")).tag(LaidFlatLayout.off)
+                        Text(L10n.text("Two Halves, iPhone Duo Size")).tag(LaidFlatLayout.duoSize)
+                        Text(L10n.text("Two Halves, Full Screen")).tag(LaidFlatLayout.fullScreen)
+                    }
+                    .accessibilityIdentifier("LaidFlatLayout")
+                } footer: {
+                    Text(L10n.text("As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen."))
+                }
+            }
             Section {
                 NavigationLink {
                     KeyPaletteSettingsView(settings: settings)

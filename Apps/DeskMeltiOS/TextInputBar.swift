@@ -19,13 +19,15 @@ struct TextInputBar: View {
     /// The user's key remapping rules for the server of the window (I-44), and the wire code of a key by its HID usage.
     let remapRules: () -> [KeyRemapRule]
     let wireCode: (Int) -> UInt16?
+    /// Below the fold the palette is beside the stage's buttons.
+    var showsPalette = true
     let setFloating: (Bool) -> Void
     let appSettings: () -> Void
     let editPresets: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
-            if !keyPalette.isFloating {
+            if showsPalette, !keyPalette.isFloating {
                 HStack(spacing: 6) {
                     KeyPalettePresetMenu(keyPalette: keyPalette, setFloating: setFloating, appSettings: appSettings, editPresets: editPresets)
                     ScrollView(.horizontal) {

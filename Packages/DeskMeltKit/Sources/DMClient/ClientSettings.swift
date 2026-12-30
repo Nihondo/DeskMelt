@@ -80,6 +80,7 @@ public final class ClientSettings {
         static let touchMode = "touchMode"
         static let trackpadEdgeScroll = "trackpadEdgeScroll"
         static let longPressDuration = "longPressDuration"
+        static let laidFlatLayout = "laidFlatLayout"
         static let keyboardLayout = "keyboardLayout"
         static let identifiedKeyboard = "identifiedKeyboard"
         static let closeButtonAction = "closeButtonAction"
@@ -199,6 +200,11 @@ public final class ClientSettings {
         guard value.isFinite else { return defaultLongPressDuration }
         let rounded = (value * 10).rounded() / 10
         return min(max(rounded, longPressDurationRange.lowerBound), longPressDurationRange.upperBound)
+    }
+
+    /// What an iPad does while it lies flat in portrait: off, or the layout of a half folded iPhone Duo.
+    public var laidFlatLayout: LaidFlatLayout {
+        didSet { defaults.set(laidFlatLayout.rawValue, forKey: Key.laidFlatLayout) }
     }
 
     public var closeButtonAction: CloseButtonAction {
@@ -394,6 +400,7 @@ public final class ClientSettings {
         scrollsAtEdgesInTrackpadMode = defaults.object(forKey: Key.trackpadEdgeScroll) as? Bool ?? true
         longPressDuration = Self.clampedLongPressDuration(
             defaults.object(forKey: Key.longPressDuration) as? Double ?? Self.defaultLongPressDuration)
+        laidFlatLayout = defaults.string(forKey: Key.laidFlatLayout).flatMap(LaidFlatLayout.init(rawValue:)) ?? .off
         keyboardLayout = defaults.string(forKey: Key.keyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
         identifiedKeyboard = defaults.string(forKey: Key.identifiedKeyboard).flatMap(KeyboardIdentificationRecord.init(rawValue:))
         closeButtonAction = defaults.string(forKey: Key.closeButtonAction).flatMap(CloseButtonAction.init(rawValue:)) ?? .stopViewing

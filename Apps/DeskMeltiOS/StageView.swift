@@ -20,19 +20,34 @@ struct StageView: View {
     /// The hint shown over the stage (G-76): the stage's the first time a window is on it, then the key palette's.
     @State private var hint: OnboardingHint?
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The size of the stage and its fold.
+    @State private var area = StageAreaReader.Area()
+    @State private var laidFlat = LaidFlatObserver()
+
+    /// The stage in two halves: folded in the middle, or an iPad lying flat; nil while it is in one piece.
+    private var deck: StageDeck? {
+        guard area.size.width > 0 else { return nil }
+        return StageDeck(area: area.size, folds: area.folds, isLaidFlat: isPad && laidFlat.isFlat,
+                         laidFlatLayout: manager.settings.laidFlatLayout, pointsPerInch: ScreenScale.current)
+    }
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// The motion sensors are read only for the setting that needs them.
+    private var watchesLaidFlat: Bool { isPad && manager.settings.laidFlatLayout != .off }
 
     var body: some View {
+        let deck = deck
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                if !stage.isBarHidden { bar }
-                if showsMenuStrip, !stage.isBarHidden {
+                if !stage.isBarHidden, deck == nil { bar }
+                if showsMenuStrip, !stage.isBarHidden, deck == nil {
                     // Always there, so that switching between apps does not resize a fitted window.
                     RemoteMenuBarView(model: stage.menus)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.bar)
                 }
                 if let surface = stage.current {
-                    SurfaceStack(surface: surface, stage: stage, touchMode: stage.keyPalette.touchMode,
+                    SurfaceStack(surface: surface, stage: stage, touchMode: touchMode(isInDeck: deck != nil),
                                  scrollsAtEdges: manager.settings.scrollsAtEdgesInTrackpadMode,
                                  longPressDuration: manager.settings.longPressDuration,
                                  closeButtonAction: manager.settings.closeButtonAction) { unlockingSurface = $0 }
@@ -40,21 +55,27 @@ struct StageView: View {
                         // Over the window only (not the bar above it), in either key mode, and not resized by the keyboard.
                         .overlay {
                             // The pad under the palette, so that a palette moved over a corner stays usable.
-                            if stage.keyPalette.showsVirtualGamepad {
+                            if stage.keyPalette.showsVirtualGamepad, deck == nil {
                                 VirtualGamepadOverlay(stage: stage)
                                     .transition(.opacity)
                             }
                         }
                         .overlay {
-                            if stage.keyPalette.isFloating {
+                            if stage.keyPalette.isFloating, deck == nil {
                                 FloatingKeyPalette(stage: stage, settings: manager.settings, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
                                     .transition(.opacity)
                             }
                         }
+                        // Above the fold only the window; the same view as in one piece, so that its canvas stays where it is.
+                        .frame(height: deck?.layout.upper.height)
+                    if let deck {
+                        Color.black.frame(height: deck.layout.lower.minY - deck.layout.upper.maxY)
+                        lowerHalf(surface).frame(height: deck.layout.lower.height)
+                    }
                 }
                 // Text mode keeps the text bar's room under the window (I-52), keyboard or not: with the keyboard put away the
                 // bar stays and the whole window is above it; the keyboard then covers this room and does not resize the window.
-                if stage.keyInputMode == .text {
+                if stage.keyInputMode == .text, deck == nil {
                     Color.clear
                         .frame(height: textBarHeight)
                         .allowsHitTesting(false)
@@ -63,16 +84,12 @@ struct StageView: View {
             // The software keyboard covers the window instead of shrinking it (which would resize a fitted window);
             // only the text bar rides on the keyboard, and the window's video moves up above it (`RemoteCanvasView`).
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            if stage.isBarHidden {
+            if stage.isBarHidden, deck == nil {
                 showBarButton
                     .frame(maxHeight: .infinity, alignment: .top)
             }
-            if stage.keyInputMode == .text {
-                // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
-                TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
-                             remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
-                             wireCode: { stage.wireKeyCode(forHIDUsage: $0) },
-                             setFloating: { stage.setKeyPaletteFloating($0) }, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
+            if stage.keyInputMode == .text, deck == nil {
+                textInputBar()
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stage.textBarTop = $0 }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textBarHeight = $0 }
                     .onDisappear {
@@ -82,6 +99,19 @@ struct StageView: View {
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        // An iPhone Duo at its real size in the middle of an iPad; otherwise the whole stage, as it is.
+        .frame(width: trialSize(deck)?.width, height: trialSize(deck)?.height)
+        .scaleEffect(deck?.scale ?? 1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea(deck == nil ? [] : .keyboard, edges: .bottom)
+        .background { StageAreaReader { area = $0 } }
+        .animation(DeskMeltTheme.animation, value: deck)
+        .onChange(of: deck != nil, initial: true) { _, isShown in stage.isDeckShown = isShown }
+        .onChange(of: watchesLaidFlat, initial: true) { _, isWatching in laidFlat.setRunning(isWatching) }
+        .onDisappear {
+            laidFlat.setRunning(false)
+            stage.isDeckShown = false
         }
         .animation(DeskMeltTheme.animation, value: stage.keyInputMode)
         .animation(DeskMeltTheme.animation, value: stage.isBarHidden)
@@ -122,6 +152,75 @@ struct StageView: View {
             UnlockView(serverName: surface.hostName, unlock: { surface.unlock(password: $0) },
                        close: { unlockingSurface = nil })
         }
+    }
+
+    // MARK: Below the fold
+
+    private func trialSize(_ deck: StageDeck?) -> CGSize? {
+        deck.flatMap { $0.size == area.size ? nil : $0.size }
+    }
+
+    /// The trackpad below the fold needs the cursor, whatever the app's touch mode is.
+    private func touchMode(isInDeck: Bool) -> TouchMode {
+        isInDeck && stage.deckPanel == .keyboard ? .trackpad : stage.keyPalette.touchMode
+    }
+
+    /// The stage's buttons with the key palette, and the panel.
+    private func lowerHalf(_ surface: RemoteSurface) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 2) {
+                Group {
+                    serversButton
+                    switcherButton(isCompact: true)
+                    RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44)
+                    if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
+                    if stage.deckPanel != .keyboard { touchButton }
+                    optionsButton
+                }
+                .font(.title3)
+                DeckPanelPicker(stage: stage)
+                    .padding(.trailing, 6)
+                KeyPalettePresetMenu(keyPalette: stage.keyPalette, canFloat: false, setFloating: { _ in }, appSettings: { menuModel.showAppSettings() }) {
+                    menuModel.sheet = .presets
+                }
+                ScrollView(.horizontal) {
+                    KeyPaletteKeys(keyPalette: stage.keyPalette)
+                }
+                .scrollIndicators(.hidden)
+                .scrollDismissesKeyboard(.never)
+                .frame(height: 38)
+            }
+            .labelStyle(.iconOnly)
+            .padding(.horizontal, 8)
+            .padding(.top, 4)
+            switch stage.deckPanel {
+            case .keyboard:
+                DeckKeyboardPanel(stage: stage, surface: surface, kind: screenKeyboardKind)
+            case .gamepad:
+                VirtualGamepadOverlay(stage: stage, hasOwnArea: true)
+            case .text:
+                // This device's keyboard comes up under it.
+                textInputBar(showsPalette: false)
+                    .onDisappear { DispatchQueue.main.async { stage.keySurface?.keyInputModeChanged() } }
+                Spacer(minLength: 0)
+            }
+        }
+        .background(Color(.secondarySystemBackground).ignoresSafeArea(edges: [.bottom, .horizontal]))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("StageDeck")
+    }
+
+    private var screenKeyboardKind: OnScreenKeyboardLayout.Kind {
+        OnScreenKeyboardLayout.Kind(setting: manager.settings.keyboardLayout, identified: manager.settings.identifiedKeyboard?.keyboardType,
+                                    isJapanese: Locale.preferredLanguages.first?.hasPrefix("ja") == true)
+    }
+
+    private func textInputBar(showsPalette: Bool = true) -> TextInputBar {
+        // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
+        TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
+                     remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
+                     wireCode: { stage.wireKeyCode(forHIDUsage: $0) }, showsPalette: showsPalette,
+                     setFloating: { stage.setKeyPaletteFloating($0) }, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
     }
 
     /// A message over the window says that it takes no input: the software keyboard goes, since on an iPhone it covered the

@@ -62,7 +62,10 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     /// A setting (`ClientSettings.longPressDuration`, I-36): 0.5 s fired by mistake for the user and 0.8 s was too slow
     /// (2026-11-18), so the length is theirs to choose.
     var longPressDuration: TimeInterval = ClientSettings.defaultLongPressDuration {
-        didSet { longPress.minimumPressDuration = longPressDuration }
+        didSet {
+            longPress.minimumPressDuration = longPressDuration
+            pad?.longPress.minimumPressDuration = longPressDuration
+        }
     }
     var onInput: ((InputEvent) -> Void)?
     /// Trackpad mode: a click of the cursor the window takes itself (a Windows window's close button in the video follows
@@ -95,6 +98,8 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     var focusPosition: NormalizedPoint? {
         hoverPosition ?? (touchMode == .trackpad ? (isOverlay ? lentCursorPosition : cursor.position) : lastPosition)
     }
+    /// Modifiers held on the keyboard below the fold, besides those of a hardware keyboard.
+    var softModifiers: (() -> UInt64)?
     /// Any touch or click; the window becomes the one input goes to.
     var onTouch: (() -> Void)?
     /// Whether a point of the canvas is on the map of the video, which takes the touches there.
@@ -122,6 +127,8 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     /// remote window until every finger is up (the pan ends only then).
     private let threeFingerPan = UIPanGestureRecognizer()
     private var isWaitingForFingersUp = false
+    /// The same finger gestures on a trackpad of its own below the fold (`attach(trackpad:)`), while there is one.
+    private var pad: Pad?
     /// When a finger going down stopped a glide. The tap that finishes that touch only stopped it: it is not a click.
     private var glideStoppedTime: TimeInterval = -.infinity
     private var clicks = ClickSequence()
@@ -222,6 +229,63 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         canvas.addInteraction(UIPointerInteraction(delegate: self))
     }
 
+    /// The recognizers on a trackpad below the fold.
+    private struct Pad {
+        weak var view: UIView?
+        let touchDown: UILongPressGestureRecognizer
+        let longPress: UILongPressGestureRecognizer
+        let fingerDrag: UIPanGestureRecognizer
+        let twoFingerPan: UIPanGestureRecognizer
+        let threeFingerPan: UIPanGestureRecognizer
+        /// Those that are ended when the mode changes or three fingers take over (`touchRecognizers`).
+        let touchRecognizers: [UIGestureRecognizer]
+        var all: [UIGestureRecognizer] { touchRecognizers + [twoFingerPan, threeFingerPan] }
+    }
+
+    /// Fingers on `view` move this window's cursor, as on the canvas in trackpad mode (which must be the touch mode while it is
+    /// attached): the gestures and what they do are the canvas's, only the place they are made on is another.
+    func attach(trackpad view: UIView) {
+        guard pad?.view !== view else { return }
+        detachTrackpad()
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
+        let twoFingerTap = UITapGestureRecognizer(target: self, action: #selector(twoFingerTapped(_:)))
+        twoFingerTap.numberOfTouchesRequired = 2
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(longPressed(_:)))
+        longPress.minimumPressDuration = longPressDuration
+        tap.require(toFail: longPress)
+        let fingerDrag = UIPanGestureRecognizer(target: self, action: #selector(dragged(_:)))
+        fingerDrag.maximumNumberOfTouches = 1
+        let touchDown = UILongPressGestureRecognizer(target: self, action: #selector(touchedDown(_:)))
+        touchDown.minimumPressDuration = 0
+        touchDown.allowableMovement = .greatestFiniteMagnitude
+        touchDown.cancelsTouchesInView = false
+        let twoFingerPan = UIPanGestureRecognizer(target: self, action: #selector(padScrolled(_:)))
+        twoFingerPan.minimumNumberOfTouches = 2
+        twoFingerPan.maximumNumberOfTouches = 2
+        let threeFingerPan = UIPanGestureRecognizer(target: self, action: #selector(threeFingersPanned(_:)))
+        threeFingerPan.minimumNumberOfTouches = 3
+        threeFingerPan.maximumNumberOfTouches = 3
+        let pad = Pad(view: view, touchDown: touchDown, longPress: longPress, fingerDrag: fingerDrag, twoFingerPan: twoFingerPan,
+                      threeFingerPan: threeFingerPan, touchRecognizers: [tap, twoFingerTap, longPress, fingerDrag, touchDown])
+        for recognizer in pad.all {
+            recognizer.allowedTouchTypes = Self.directTouches
+            recognizer.delegate = self
+            view.addGestureRecognizer(recognizer)
+        }
+        self.pad = pad
+    }
+
+    /// The trackpad goes (the panel changed, the stage is unfolded, another window is shown): what it was doing ends.
+    func detachTrackpad() {
+        guard let pad else { return }
+        cancelTouchInteraction()
+        isWaitingForFingersUp = false
+        pad.all.forEach { $0.view?.removeGestureRecognizer($0) }
+        self.pad = nil
+    }
+
+    @objc private func padScrolled(_ recognizer: UIPanGestureRecognizer) { scroll(recognizer, isTouch: true) }
+
     /// Three fingers came down: the one-, two-finger and pinch gestures end once (a scroll gets its end), and nothing goes to
     /// the remote window until every finger is up. An upward swipe shows the widgets.
     @objc private func threeFingersPanned(_ recognizer: UIPanGestureRecognizer) {
@@ -263,7 +327,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
 
     /// Cancel using the old mode, so every held button/scroll receives its matching end before the new mode starts.
     private func cancelTouchInteraction() {
-        for recognizer in touchRecognizers + [twoFingerPan].compactMap({ $0 }) where recognizer.isEnabled {
+        for recognizer in touchRecognizers + (pad?.touchRecognizers ?? []) + [twoFingerPan, pad?.twoFingerPan].compactMap({ $0 }) where recognizer.isEnabled {
             recognizer.isEnabled = false
             recognizer.isEnabled = true
         }
@@ -1092,7 +1156,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
 
     /// Modifier keys held on a hardware keyboard during the gesture (shift-click and the like).
     private func modifiers(_ recognizer: UIGestureRecognizer) -> UInt64 {
-        HIDKeyMap.modifierFlags(fromUIKit: recognizer.modifierFlags.rawValue)
+        HIDKeyMap.modifierFlags(fromUIKit: recognizer.modifierFlags.rawValue) | (softModifiers?() ?? 0)
     }
 
     /// A dialog came over this window or went: the cursor resting where it is is drawn on the dialog now under it, or
@@ -1142,13 +1206,13 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     // MARK: UIGestureRecognizerDelegate
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        if gestureRecognizer === touchDown || gestureRecognizer === threeFingerPan { return true }
-        if isWaitingForFingersUp, touchRecognizers.contains(where: { $0 === gestureRecognizer }) { return false }
+        if isTouchDown(gestureRecognizer) || isThreeFingerPan(gestureRecognizer) { return true }
+        if isWaitingForFingersUp, (touchRecognizers + (pad?.touchRecognizers ?? [])).contains(where: { $0 === gestureRecognizer }) { return false }
         // Clicks and drags where the finger or pointer is start on the video only: around a window that did not grow
         // to fill the stage they reached the window's edge, and Windows put them on what is next to it (the taskbar).
         let isPointer = gestureRecognizer.allowedTouchTypes == Self.pointerTouches
         let isFinger = gestureRecognizer.allowedTouchTypes == Self.directTouches
-        if isPointer || isFinger, isOverNavigator?(gestureRecognizer.location(in: gestureRecognizer.view)) == true { return false }
+        if isPointer || isFinger, isOverNavigator?(gestureRecognizer.location(in: canvas)) == true { return false }
         let isDirectFinger = isFinger && touchMode != .trackpad
         guard isPointer || isDirectFinger else { return true }
         let location = gestureRecognizer.location(in: videoView)
@@ -1159,14 +1223,22 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                            shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         if gestureRecognizer is UIHoverGestureRecognizer || otherGestureRecognizer is UIHoverGestureRecognizer { return true }
-        if gestureRecognizer === touchDown || otherGestureRecognizer === touchDown { return true }
+        if isTouchDown(gestureRecognizer) || isTouchDown(otherGestureRecognizer) { return true }
         // Three fingers may come while one or two are already doing something: they take over (`threeFingersPanned`).
-        if gestureRecognizer === threeFingerPan || otherGestureRecognizer === threeFingerPan { return true }
+        if isThreeFingerPan(gestureRecognizer) || isThreeFingerPan(otherGestureRecognizer) { return true }
         // Trackpad mode: a second finger may arrive while the first is moving the cursor, and the two-finger scroll takes
         // over. In touch mode one finger scrolls and two fingers move the view, which never run together.
         guard touchMode == .trackpad else { return false }
         let pair = [gestureRecognizer, otherGestureRecognizer]
-        return pair.contains { $0 === fingerDrag } && pair.contains { $0 === twoFingerPan }
+        return pair.contains { $0 === fingerDrag || $0 === pad?.fingerDrag } && pair.contains { $0 === twoFingerPan || $0 === pad?.twoFingerPan }
+    }
+
+    private func isTouchDown(_ recognizer: UIGestureRecognizer) -> Bool {
+        recognizer === touchDown || recognizer === pad?.touchDown
+    }
+
+    private func isThreeFingerPan(_ recognizer: UIGestureRecognizer) -> Bool {
+        recognizer === threeFingerPan || recognizer === pad?.threeFingerPan
     }
 
     // MARK: UIPointerInteractionDelegate

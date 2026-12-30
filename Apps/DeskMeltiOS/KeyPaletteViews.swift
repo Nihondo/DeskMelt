@@ -28,6 +28,8 @@ struct KeyPaletteKeys: View {
 /// and the editor.
 struct KeyPalettePresetMenu: View {
     let keyPalette: KeyPaletteController
+    /// Not below the fold, where the palette has its place.
+    var canFloat = true
     let setFloating: (Bool) -> Void
     let appSettings: () -> Void
     let editPresets: () -> Void
@@ -43,8 +45,10 @@ struct KeyPalettePresetMenu: View {
             }
             .pickerStyle(.inline)
             Divider()
-            Toggle(isOn: Binding(get: { keyPalette.isFloating }, set: setFloating)) {
-                Label(L10n.text("Float Key Palette"), systemImage: "rectangle.on.rectangle")
+            if canFloat {
+                Toggle(isOn: Binding(get: { keyPalette.isFloating }, set: setFloating)) {
+                    Label(L10n.text("Float Key Palette"), systemImage: "rectangle.on.rectangle")
+                }
             }
             Button(L10n.text("App Controls…"), systemImage: "slider.horizontal.3", action: appSettings)
             Button(L10n.text("Manage Presets…"), systemImage: "list.bullet.rectangle", action: editPresets)

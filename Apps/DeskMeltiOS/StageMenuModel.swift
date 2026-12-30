@@ -252,7 +252,17 @@ final class StageMenuModel {
     }
 
     func entries(in snapshot: Snapshot) -> [StageMenuEntry] {
-        StageMenuLayout.items(context(in: snapshot)).map { entry($0, in: snapshot) }
+        let entries = StageMenuLayout.items(context(in: snapshot)).map { entry($0, in: snapshot) }
+        // Below the fold the buttons and the key palette have their place: there is nothing to hide or to float.
+        return stage.isDeckShown ? entries.compactMap(Self.withoutDeckRows) : entries
+    }
+
+    private static func withoutDeckRows(_ entry: StageMenuEntry) -> StageMenuEntry? {
+        if entry.id == StageMenuLayout.Row.toolbar.rawValue || entry.id == StageMenuLayout.Row.floatKeyPalette.rawValue { return nil }
+        guard let children = entry.children else { return entry }
+        var entry = entry
+        entry.children = children.compactMap(withoutDeckRows)
+        return entry
     }
 
     private func entry(_ item: StageMenuLayout.Item, in snapshot: Snapshot) -> StageMenuEntry {
