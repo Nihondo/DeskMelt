@@ -20,8 +20,13 @@ final class ScreenKeyboard {
     func down(_ key: OnScreenKeyboardLayout.Key, usage: Int, kind: OnScreenKeyboardLayout.Kind) {
         guard !keepsKeysOnDevice() else { return }
         keyboardType = kind.keyboardType
+        // Only a Japanese keyboard has 半角/全角 where the others have the grave accent.
+        input.router.keyboardLayout = { kind == .jis ? .jis : .ansi }
         handle(input.down(key, usage: usage))
-        guard case .modifier = key.role else { return }
+        switch key.role {
+        case .modifier, .windowsKey: break
+        default: return
+        }
         holdTask?.cancel()
         holdTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(OnScreenKeyboardInput.holdTime))
@@ -81,13 +86,13 @@ final class ScreenKeyboard {
 /// `ScreenKeyboardView` with the state of the modifiers that were tapped (they are the key palette's).
 struct ScreenKeyboardPanel: UIViewRepresentable {
     let keyboard: ScreenKeyboard
-    let kind: OnScreenKeyboardLayout.Kind
+    let layout: OnScreenKeyboardLayout
     let latch: ModifierLatch
 
-    func makeUIView(context: Context) -> ScreenKeyboardView { ScreenKeyboardView(keyboard: keyboard, kind: kind) }
+    func makeUIView(context: Context) -> ScreenKeyboardView { ScreenKeyboardView(keyboard: keyboard, layout: layout) }
 
     func updateUIView(_ view: ScreenKeyboardView, context: Context) {
-        view.kind = kind
+        view.layout = layout
         view.latch = latch
     }
 
@@ -99,7 +104,6 @@ struct ScreenKeyboardPanel: UIViewRepresentable {
 /// when it is tapped.
 final class ScreenKeyboardView: UIView {
     private let keyboard: ScreenKeyboard
-    private var layout: OnScreenKeyboardLayout
     private var caps: [KeyCapView] = []
     /// The key and the usage it was sent as, by finger.
     private var pressed: [ObjectIdentifier: (key: OnScreenKeyboardLayout.Key, usage: Int)] = [:]
@@ -109,11 +113,10 @@ final class ScreenKeyboardView: UIView {
     private var isFunctionLatched = false
     private let feedback = UIImpactFeedbackGenerator(style: .light)
 
-    var kind: OnScreenKeyboardLayout.Kind {
+    var layout: OnScreenKeyboardLayout {
         didSet {
-            guard kind != oldValue else { return }
+            guard layout != oldValue else { return }
             releaseAll()
-            layout = OnScreenKeyboardLayout(kind)
             makeCaps()
         }
     }
@@ -121,10 +124,9 @@ final class ScreenKeyboardView: UIView {
         didSet { updateCaps() }
     }
 
-    init(keyboard: ScreenKeyboard, kind: OnScreenKeyboardLayout.Kind) {
+    init(keyboard: ScreenKeyboard, layout: OnScreenKeyboardLayout) {
         self.keyboard = keyboard
-        self.kind = kind
-        layout = OnScreenKeyboardLayout(kind)
+        self.layout = layout
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
         accessibilityIdentifier = "ScreenKeyboard"
@@ -176,7 +178,8 @@ final class ScreenKeyboardView: UIView {
             let state: ModifierLatch.State = switch cap.key.role {
             case .modifier(let modifier): latch.state(of: modifier)
             case .function: isFunctionLatched ? .once : .off
-            case .character, .special: .off
+            case .capsLock: keyboard.input.isCapsLockOn ? .locked : .off
+            case .character, .special, .windowsKey: .off
             }
             cap.look = KeyCapView.Look(isPressed: down.contains(cap.key.usage), state: state, isShifted: isShifted, isFunctionOn: isFunctionOn)
         }
@@ -190,7 +193,7 @@ final class ScreenKeyboardView: UIView {
             return key.usage
         }
         let usage = isFunctionOn ? key.functionUsage ?? key.usage : key.usage
-        keyboard.down(key, usage: usage, kind: kind)
+        keyboard.down(key, usage: usage, kind: layout.kind)
         if key.role == .character || key.role == .special {
             isFunctionUsed = true
             isFunctionLatched = false
@@ -331,11 +334,21 @@ private final class KeyCapView: UIView {
         return traitCollection.userInterfaceStyle == .dark ? .systemGray3 : .systemBackground
     }
 
+    private static func string(_ text: String, size: CGFloat, color: UIColor) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: size, weight: .medium), .foregroundColor: color])
+    }
+
     private func draw(_ text: String, size: CGFloat, color: UIColor, at center: CGPoint) {
         // These arrows are drawn as emoji unless told otherwise.
         let text = ["↩", "↖", "↘"].contains(text) ? text + "\u{FE0E}" : text
-        let string = NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: max(size, 8), weight: .medium), .foregroundColor: color])
-        let bounds = string.size()
+        var string = Self.string(text, size: max(size, 8), color: color)
+        var bounds = string.size()
+        // A word on a narrow key gets smaller.
+        let room = (rects.last?.width ?? 0) - 10
+        if room > 0, bounds.width > room {
+            string = Self.string(text, size: max(size, 8) * room / bounds.width, color: color)
+            bounds = string.size()
+        }
         string.draw(at: CGPoint(x: center.x - bounds.width / 2, y: center.y - bounds.height / 2))
     }
 }

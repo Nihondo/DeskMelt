@@ -1,5 +1,6 @@
 import CoreMotion
 import DMClient
+import DMClientUI
 import DMInput
 import DMLocalization
 import Observation
@@ -72,7 +73,7 @@ struct StageDeck: Equatable {
 struct DeckKeyboardPanel: View {
     let stage: WindowStage
     let surface: RemoteSurface
-    let kind: OnScreenKeyboardLayout.Kind
+    let layout: OnScreenKeyboardLayout
 
     var body: some View {
         GeometryReader { geometry in
@@ -80,7 +81,7 @@ struct DeckKeyboardPanel: View {
             // Square keys while they leave the trackpad about two fifths of the height.
             let keyboardHeight = min(area.width / OnScreenKeyboardLayout.unitsWide * CGFloat(OnScreenKeyboardLayout.rowCount), area.height * 0.6)
             VStack(spacing: 8) {
-                ScreenKeyboardPanel(keyboard: stage.screenKeyboard, kind: kind, latch: stage.keyPalette.latch)
+                ScreenKeyboardPanel(keyboard: stage.screenKeyboard, layout: layout, latch: stage.keyPalette.latch)
                     .frame(height: keyboardHeight)
                 // The buttons under the thumbs, so that one hand holds one down while the other moves the cursor.
                 HStack(spacing: 8) {
@@ -99,21 +100,21 @@ struct DeckKeyboardPanel: View {
     }
 }
 
-/// The three panels, side by side.
+/// The three panels, side by side. The keyboard's button chooses the kind of keyboard while that is shown.
 struct DeckPanelPicker: View {
     let stage: WindowStage
+    let settings: ClientSettings
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(DeckPanel.allCases, id: \.self) { panel in
                 let isShown = stage.deckPanel == panel
-                Button { stage.deckPanel = panel } label: {
-                    Label(panel.title, systemImage: panel.image)
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(isShown ? Color.white : Color.accentColor)
-                        .frame(width: 44, height: 36)
-                        .background { if isShown { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
-                        .contentShape(Rectangle())
+                Group {
+                    if panel == .keyboard, isShown {
+                        Menu { ScreenKeyboardPickers(settings: settings) } label: { label(panel, isShown: true, hasMenu: true) }
+                    } else {
+                        Button { stage.deckPanel = panel } label: { label(panel, isShown: isShown, hasMenu: false) }
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(panel.identifier)
@@ -121,6 +122,19 @@ struct DeckPanelPicker: View {
             }
         }
         .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemFill)))
+    }
+
+    private func label(_ panel: DeckPanel, isShown: Bool, hasMenu: Bool) -> some View {
+        HStack(spacing: 3) {
+            Label(panel.title, systemImage: panel.image)
+                .labelStyle(.iconOnly)
+                .font(.system(size: 17, weight: .medium))
+            if hasMenu { Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).accessibilityHidden(true) }
+        }
+        .foregroundStyle(isShown ? Color.white : Color.accentColor)
+        .frame(width: hasMenu ? 52 : 44, height: 36)
+        .background { if isShown { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
+        .contentShape(Rectangle())
     }
 }
 

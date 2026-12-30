@@ -24,6 +24,8 @@ public final class OnScreenKeyboardInput {
     }
     /// The modifiers under a finger, by usage.
     private var held: [Int: HeldModifier] = [:]
+    /// Caps Lock as this keyboard left it; it stays on in the remote machine whichever window has the keys.
+    public private(set) var isCapsLockOn = false
 
     public init() {
         // There is no system on this keyboard that could want ⌘Tab for itself; only DeskMelt's own ⌃⌥⌘ stays here.
@@ -37,6 +39,11 @@ public final class OnScreenKeyboardInput {
             return HardwareKeyRouter.Outcome(handled: true)
         }
         let engaged = engageHeldModifiers()
+        if key.role == .capsLock { isCapsLockOn.toggle() }
+        defer {
+            // Down at once, since a tap means something too, and then held as a modifier.
+            if key.role == .windowsKey { held[usage] = HeldModifier(modifier: .command, sentUsage: usage) }
+        }
         var outcome = router.handle(HardwareKeyInput(phase: .began, usage: usage, modifierFlags: engagedFlags))
         outcome.events = engaged + outcome.events
         return outcome
@@ -94,6 +101,6 @@ public final class OnScreenKeyboardInput {
 
     /// What is down on the remote machine, in the bits of `UIKeyModifierFlags` (the same as the wire's).
     private var engagedFlags: Int {
-        Int(held.values.filter { $0.sentUsage != nil }.reduce(UInt64(0)) { $0 | $1.modifier.mask })
+        Int(held.values.filter { $0.sentUsage != nil }.reduce(isCapsLockOn ? ModifierKey.capsLockMask : 0) { $0 | $1.modifier.mask })
     }
 }

@@ -64,9 +64,15 @@ import Testing
 }
 
 @Suite struct OnScreenKeyboardLayoutTests {
-    @Test(arguments: OnScreenKeyboardLayout.Kind.allCases)
-    func theKeysFillTheirRowsWithoutOverlapping(_ kind: OnScreenKeyboardLayout.Kind) {
-        let keys = OnScreenKeyboardLayout(kind).keys
+    private static let all = OnScreenKeyboardLayout.Kind.allCases.flatMap { kind in
+        OnScreenKeyboardLayout.Style.allCases.flatMap { style in
+            [false, true].map { OnScreenKeyboardLayout(kind, style: style, isWindowsServer: $0) }
+        }
+    }
+
+    @Test(arguments: all)
+    func theKeysFillTheirRowsWithoutOverlapping(_ layout: OnScreenKeyboardLayout) {
+        let keys = layout.keys
         #expect(Set(keys.map(\.usage)).count == keys.count)
         for (index, key) in keys.enumerated() {
             for other in keys[(index + 1)...] {
@@ -86,9 +92,9 @@ import Testing
         }
     }
 
-    @Test(arguments: OnScreenKeyboardLayout.Kind.allCases)
-    func everyKeyHasACodeToSend(_ kind: OnScreenKeyboardLayout.Kind) {
-        for key in OnScreenKeyboardLayout(kind).keys where key.role != .function {
+    @Test(arguments: all)
+    func everyKeyHasACodeToSend(_ layout: OnScreenKeyboardLayout) {
+        for key in layout.keys where key.role != .function {
             #expect(HIDKeyMap.macKeyCode(forHIDUsage: key.usage) != nil, "\(key.label)")
             if let usage = key.functionUsage { #expect(HIDKeyMap.macKeyCode(forHIDUsage: usage) != nil, "\(key.label)") }
         }
@@ -111,6 +117,22 @@ import Testing
         #expect(try code("^") == 0x18)
     }
 
+    @Test func theKeyOnlyAnISOKeyboardHasIsWhereItsMakerPutsIt() throws {
+        func usage(leftOf1 isLeftOf1: Bool, _ layout: OnScreenKeyboardLayout) throws -> Int {
+            try #require(layout.key(at: isLeftOf1 ? CGPoint(x: 1.5, y: 0.5) : CGPoint(x: 1.75, y: 3.5))).usage
+        }
+        let mac = OnScreenKeyboardLayout(.iso)
+        #expect(mac.keys.first { $0.usage == 0x64 }?.label == "§")
+        #expect(try usage(leftOf1: true, mac) == 0x64)
+        #expect(try usage(leftOf1: false, mac) == 0x35)
+        for layout in [OnScreenKeyboardLayout(.iso, style: .windows), OnScreenKeyboardLayout(.iso, isWindowsServer: true)] {
+            #expect(try usage(leftOf1: true, layout) == 0x35)
+            #expect(try usage(leftOf1: false, layout) == 0x64)
+        }
+        #expect(OnScreenKeyboardLayout(.iso, isWindowsServer: true).keys.first { $0.usage == 0x64 }?.label == "\\")
+        #expect(OnScreenKeyboardLayout.Kind.iso.keyboardType == 41)
+    }
+
     @Test func aTouchBetweenKeysPressesTheNearest() {
         let layout = OnScreenKeyboardLayout(.jis)
         #expect(layout.key(at: CGPoint(x: 14.5, y: 2.5))?.label == "↩")
@@ -122,6 +144,8 @@ import Testing
         #expect(OnScreenKeyboardLayout.Kind(setting: .jis, identified: 40, isJapanese: false) == .jis)
         #expect(OnScreenKeyboardLayout.Kind(setting: .ansi, identified: 42, isJapanese: true) == .ansi)
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: 42, isJapanese: false) == .jis)
+        #expect(OnScreenKeyboardLayout.Kind(setting: .iso, identified: 42, isJapanese: true) == .iso)
+        #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: 41, isJapanese: true) == .iso)
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: nil, isJapanese: true) == .jis)
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: nil, isJapanese: false) == .ansi)
     }
@@ -192,6 +216,38 @@ import Testing
         #expect(try release("⌘").isEmpty)
         #expect(taps == 0)
         #expect(input.modifiersForPointer() == 0)
+    }
+
+    @Test func theWindowsKeyIsAKeyOfItsOwnOnAWindowsServer() throws {
+        var taps = 0
+        input.onModifierTap = { _ in taps += 1 }
+        let command = ModifierKey.commandMask
+        let win = try #require(OnScreenKeyboardLayout(.ansi, style: .windows, isWindowsServer: true).keys.first { $0.label == "Win" })
+        // A tap opens the Start menu, so it is sent.
+        #expect(input.down(win, usage: win.usage).events == [.flagsChanged(keyCode: 0x36, modifiers: command)])
+        #expect(try press("E") == [.key(keyCode: 0x0E, isDown: true, isRepeat: false, modifiers: command)])
+        #expect(try release("E") == [.key(keyCode: 0x0E, isDown: false, isRepeat: false, modifiers: command)])
+        #expect(input.up(usage: win.usage).events == [.flagsChanged(keyCode: 0x36, modifiers: 0)])
+        #expect(taps == 0)
+        #expect(!input.isHoldingModifier)
+    }
+
+    @Test func capsLockStaysOnUntilItIsPressedAgain() throws {
+        let caps = try #require(OnScreenKeyboardLayout(.jis, style: .windows).keys.first { $0.role == .capsLock })
+        let mask = ModifierKey.capsLockMask
+        #expect(input.down(caps, usage: caps.usage).events == [.flagsChanged(keyCode: 0x39, modifiers: mask)])
+        #expect(input.up(usage: caps.usage).events.isEmpty)
+        #expect(input.isCapsLockOn)
+        #expect(try press("A") == [.key(keyCode: 0x00, isDown: true, isRepeat: false, modifiers: mask)])
+        _ = try release("A")
+        #expect(input.down(caps, usage: caps.usage).events == [.flagsChanged(keyCode: 0x39, modifiers: 0)])
+    }
+
+    @Test func theKeyLeftOf1TurnsTheInputMethodOnAndOffOnAJapanesePC() throws {
+        let key = try #require(OnScreenKeyboardLayout(.jis, style: .windows).keys.first { $0.usage == 0x35 })
+        input.router.keyboardLayout = { .jis }
+        #expect(input.down(key, usage: key.usage).events
+            == [.key(keyCode: JISKeyCode.inputMethodToggle, isDown: true, isRepeat: false, modifiers: 0)])
     }
 
     @Test func everythingHeldIsLetGo() throws {

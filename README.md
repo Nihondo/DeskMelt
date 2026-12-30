@@ -58,7 +58,7 @@ A client that cannot decode HEVC receives H.264. **Settings › About** on a Win
 - **Remote Notifications**: Notifications that arrive on the remote Mac or Windows PC appear as notifications on your device; click or tap one to open the app.
 - **Game Controllers**: Use a controller connected to your device with remote apps. Its buttons can send keys, and Windows games can receive it as a virtual Xbox 360 controller. On iPad, iPhone and Android you can also use the on-screen game pad.
 - **Made for iPad, iPhone and Android**: Pair by scanning a QR code, choose between two touch modes (Touch and Trackpad), and use key palettes chosen per app.
-- **Half-Folded iPhone Duo**: Fold it like a laptop (iOS 27.1 or later). The upper half shows only the remote window; the lower half has the buttons, the key palette and a keyboard (JIS or US) with a trackpad, mouse buttons and a wheel, the on-screen game pad, or this device's own keyboard. To try it on an iPad, choose a layout for **When iPad Lies Flat in Portrait** in Settings › Touch, then lay the iPad flat in portrait.
+- **Half-Folded iPhone Duo**: Fold it like a laptop (iOS 27.1 or later). The upper half shows only the remote window; the lower half has the buttons, the key palette and a keyboard (JIS, US or ISO, with a Mac's keys or a PC's; tap its button to choose) with a trackpad, mouse buttons and a wheel, the on-screen game pad, or this device's own keyboard. To try it on an iPad, choose a layout for **When iPad Lies Flat in Portrait** in Settings › Touch, then lay the iPad flat in portrait.
 
 ---
 

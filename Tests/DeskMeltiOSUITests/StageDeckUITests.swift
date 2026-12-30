@@ -86,6 +86,28 @@ final class StageDeckUITests: XCTestCase {
     }
 
     @MainActor
+    func testTheKeyboardsKindIsChosenOnItsButton() throws {
+        try launch(["-DMFolded", "-screenKeyboardStyle", "windows"])
+        assertHalves()
+        // 半角/全角 and 変換, keys of a Japanese PC.
+        element("ScreenKey.35").tap()
+        XCTAssertTrue(waitForLog("key 258 down"), log)
+        element("ScreenKey.8A").tap()
+        XCTAssertTrue(waitForLog("key 256 down"), log)
+        element("DeckKeyboard").tap()
+        app.buttons["ISO (International)"].firstMatch.tap()
+        // The key only an ISO keyboard has.
+        XCTAssertTrue(element("ScreenKey.64").waitForExistence(timeout: 3))
+        XCTAssertFalse(element("ScreenKey.8A").exists)
+        element("ScreenKey.64").tap()
+        XCTAssertTrue(waitForLog("key 10 down"), log)
+        XCTAssertTrue(element("ScreenKey.39").exists)
+        element("DeckKeyboard").tap()
+        app.buttons["Mac Style"].firstMatch.tap()
+        XCTAssertTrue(element("ScreenKey.39").waitForNonExistence(timeout: 3))
+    }
+
+    @MainActor
     func testMouseButtonsAndWheelBelowTheFold() throws {
         try launch(["-DMFolded"])
         assertHalves()

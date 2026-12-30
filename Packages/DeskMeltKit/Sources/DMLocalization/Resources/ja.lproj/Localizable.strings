@@ -697,3 +697,8 @@
 "Left Mouse Button" = "マウスの左ボタン";
 "Right Mouse Button" = "マウスの右ボタン";
 "Mouse Wheel" = "マウスホイール";
+"Key Arrangement" = "キーの並び";
+"Mac Style" = "Mac式";
+"Windows Style" = "Windows式";
+"On-Screen Keyboard" = "画面上のキーボード";
+"The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "画面の下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。Windows式にはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバーのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。";

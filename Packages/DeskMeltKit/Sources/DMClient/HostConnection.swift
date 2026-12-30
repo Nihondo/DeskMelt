@@ -652,7 +652,7 @@ public final class HostConnection: Identifiable {
             keyboardTypeSync.helloSent(platform.keyboardType)
             send(.hello(Hello(appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?",
                               deviceName: platform.deviceName, pairingCode: pairingCode, keyboardType: platform.keyboardType,
-                              rightCommandIsWindowsKey: settings.rightCommandIsWindowsKey ? true : nil,
+                              rightCommandIsWindowsKey: settings.sendsRightCommandAsWindowsKey ? true : nil,
                               acceptsVideoCanvas: platform.acceptsVideoCanvas ? true : nil)))
         case .message(.control(let message)):
             lastHeard = HostClock.now()

@@ -217,6 +217,27 @@ private struct GeneralSettings: View {
     }
 }
 
+#if os(iOS)
+/// The kind of the keyboard drawn below the fold: its layout and whose keys it has. In the settings and in the stage's menu.
+public struct ScreenKeyboardPickers: View {
+    let settings: ClientSettings
+
+    public init(settings: ClientSettings) { self.settings = settings }
+
+    public var body: some View {
+        Picker(L10n.text("Keyboard Layout"), selection: Binding(get: { settings.screenKeyboardLayout }, set: { settings.screenKeyboardLayout = $0 })) {
+            ForEach(KeyboardLayout.allCases, id: \.self) { Text($0.displayName).tag($0) }
+        }
+        .accessibilityIdentifier("ScreenKeyboardLayout")
+        Picker(L10n.text("Key Arrangement"), selection: Binding(get: { settings.screenKeyboardStyle }, set: { settings.screenKeyboardStyle = $0 })) {
+            Text(L10n.text("Mac Style")).tag(OnScreenKeyboardLayout.Style.mac)
+            Text(L10n.text("Windows Style")).tag(OnScreenKeyboardLayout.Style.windows)
+        }
+        .accessibilityIdentifier("ScreenKeyboardStyle")
+    }
+}
+#endif
+
 /// The right ⌘ as the Windows key on Windows servers (Mac and iPad keyboards).
 private struct RightCommandToggle: View {
     let settings: ClientSettings
@@ -528,6 +549,13 @@ private struct TouchSettings: View {
                     .accessibilityIdentifier("LaidFlatLayout")
                 } footer: {
                     Text(L10n.text("As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen."))
+                }
+                Section {
+                    ScreenKeyboardPickers(settings: settings)
+                } header: {
+                    Text(L10n.text("On-Screen Keyboard"))
+                } footer: {
+                    Text(L10n.text("The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘."))
                 }
             }
             Section {

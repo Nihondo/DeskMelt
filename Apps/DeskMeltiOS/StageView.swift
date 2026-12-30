@@ -178,7 +178,7 @@ struct StageView: View {
                     optionsButton
                 }
                 .font(.title3)
-                DeckPanelPicker(stage: stage)
+                DeckPanelPicker(stage: stage, settings: manager.settings)
                     .padding(.trailing, 6)
                 KeyPalettePresetMenu(keyPalette: stage.keyPalette, canFloat: false, setFloating: { _ in }, appSettings: { menuModel.showAppSettings() }) {
                     menuModel.sheet = .presets
@@ -195,7 +195,7 @@ struct StageView: View {
             .padding(.top, 4)
             switch stage.deckPanel {
             case .keyboard:
-                DeckKeyboardPanel(stage: stage, surface: surface, kind: screenKeyboardKind)
+                DeckKeyboardPanel(stage: stage, surface: surface, layout: screenKeyboardLayout(isWindowsServer: surface.serverPlatform == .windows))
             case .gamepad:
                 VirtualGamepadOverlay(stage: stage, hasOwnArea: true)
             case .text:
@@ -210,9 +210,12 @@ struct StageView: View {
         .accessibilityIdentifier("StageDeck")
     }
 
-    private var screenKeyboardKind: OnScreenKeyboardLayout.Kind {
-        OnScreenKeyboardLayout.Kind(setting: manager.settings.keyboardLayout, identified: manager.settings.identifiedKeyboard?.keyboardType,
-                                    isJapanese: Locale.preferredLanguages.first?.hasPrefix("ja") == true)
+    private func screenKeyboardLayout(isWindowsServer: Bool) -> OnScreenKeyboardLayout {
+        let settings = manager.settings
+        let kind = OnScreenKeyboardLayout.Kind(
+            setting: settings.screenKeyboardLayout == .automatic ? settings.keyboardLayout : settings.screenKeyboardLayout,
+            identified: settings.identifiedKeyboard?.keyboardType, isJapanese: Locale.preferredLanguages.first?.hasPrefix("ja") == true)
+        return OnScreenKeyboardLayout(kind, style: settings.screenKeyboardStyle, isWindowsServer: isWindowsServer)
     }
 
     private func textInputBar(showsPalette: Bool = true) -> TextInputBar {

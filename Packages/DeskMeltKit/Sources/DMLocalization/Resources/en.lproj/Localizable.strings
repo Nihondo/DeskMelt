@@ -697,3 +697,8 @@
 "Left Mouse Button" = "Left Mouse Button";
 "Right Mouse Button" = "Right Mouse Button";
 "Mouse Wheel" = "Mouse Wheel";
+"Key Arrangement" = "Key Arrangement";
+"Mac Style" = "Mac Style";
+"Windows Style" = "Windows Style";
+"On-Screen Keyboard" = "On-Screen Keyboard";
+"The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.";
