@@ -58,7 +58,7 @@ fn check_peer(pipe: &Pipe, session: u32) -> Result<u32, (u32, String)> {
     if peer_session != session {
         return Err(refuse(format!("it is in session {peer_session}")));
     }
-    identity::check_process(process_id, identity::registered().as_ref()).map_err(|error| refuse(error.to_string()))?;
+    identity::check_process(process_id, identity::registered().as_deref()).map_err(|error| refuse(error.to_string()))?;
     Ok(process_id)
 }
 

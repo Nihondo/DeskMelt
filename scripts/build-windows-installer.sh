@@ -8,7 +8,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 product=${1:-} files=${2:-} output=${3:-}
 case $product in
-    server) name="DeskMelt Server" executables=(deskmelt-server.exe) ;;
+    server) name="DeskMelt Server" executables=(deskmelt-server.exe deskmelt-input-service.exe) ;;
     client) name="DeskMelt" executables=(deskmelt.exe deskmelt-mcp.exe) ;;
     *) echo "usage: $0 server|client FOLDER_OF_EXECUTABLES OUTPUT.exe" >&2; exit 2 ;;
 esac
@@ -41,6 +41,9 @@ for executable in "${executables[@]}"; do cp "$files/$executable" "$work/files/"
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Apps/DeskMeltRust/Cargo.toml" | head -n 1)
 version=${DESKMELT_INSTALLER_VERSION:-$version}
 options=("-DNAME=$name" "-DEXE=${executables[0]}" "-DVERSION=$version" "-DFILES=$work/files" "-DROOT=$root" "-DOUTPUT=$output")
-[[ $product == client ]] && options+=("-DMCP=deskmelt-mcp.exe")
+case $product in
+    server) options+=("-DSERVICE=deskmelt-input-service.exe") ;;
+    client) options+=("-DMCP=deskmelt-mcp.exe") ;;
+esac
 makensis -V2 -WX "${options[@]}" "$root/packaging/windows/deskmelt.nsi"
 echo "Built $output"

@@ -40,7 +40,7 @@ jobs:
           CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc
         run: |
           mkdir -p ../../executables
-          for product in "deskmelt-server-win deskmelt-server" "deskmelt-client-win deskmelt" "deskmelt-mcp deskmelt-mcp"; do
+          for product in "deskmelt-server-win deskmelt-server" "deskmelt-client-win deskmelt" "deskmelt-mcp deskmelt-mcp" "deskmelt-input-service deskmelt-input-service"; do
             read -r package binary <<< "$product"
             python3 ../../scripts/build-paths.py rust -- cargo build --locked --release --target x86_64-pc-windows-gnu -p "$package" --bin "$binary"
             python3 ../../scripts/build-paths.py check "target/x86_64-pc-windows-gnu/release/$binary.exe"

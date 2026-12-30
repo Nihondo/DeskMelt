@@ -39,5 +39,6 @@ pub mod thumbnail;
 pub mod tracker;
 pub mod tray;
 pub mod tray_panel;
+pub mod update_approval;
 pub mod vigem;
 pub mod window;

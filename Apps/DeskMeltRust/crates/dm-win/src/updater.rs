@@ -72,7 +72,8 @@ struct Updater {
 static UPDATER: OnceLock<Updater> = OnceLock::new();
 
 /// Sets the updates up when WinSparkle is beside the app. `quit` is called on another thread once the installer has been
-/// started: it asks the app's own thread to quit, and the installer waits for that.
+/// started: it asks the app's own thread to quit, and the installer waits for that. (The server on a PC with the input service
+/// quits later: `deskmelt-server-win`, `win::update_approval`.)
 pub fn start(app: &App, quit: fn()) {
     let Some(api) = load() else { return };
     let text = |value: &str| CString::new(value).expect("no NUL in the update settings");
@@ -152,7 +153,7 @@ fn checks_are_on(api: &Api) -> bool {
 }
 
 extern "C" fn shutdown_requested() {
-    crate::log!("quitting for an update");
+    crate::log!("the installer of an update was started");
     if let Some(updater) = UPDATER.get() {
         (updater.quit)();
     }

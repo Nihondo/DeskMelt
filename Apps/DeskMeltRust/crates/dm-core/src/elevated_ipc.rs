@@ -4,7 +4,7 @@
 //!
 //! The helper runs as SYSTEM and does what it is told, so it reads as little as possible: one request at a time, bounded in
 //! size (`MAX_FRAME`, `Request::is_acceptable`), and only from the server that was registered when the service was installed
-//! (`is_registered_server`). Both sides are built together; a different `VERSION` ends the connection.
+//! (`is_registered_path`). Both sides are built together; a different `VERSION` ends the connection.
 
 use std::time::Duration;
 
@@ -153,15 +153,6 @@ pub fn pipe_security(user_sid: &str) -> Option<String> {
     is_sid.then(|| format!("O:SYG:SYD:P(A;;FA;;;SY)(A;;{PIPE_CLIENT_ACCESS:#x};;;{user_sid})S:(ML;;NW;;;ME)"))
 }
 
-/// The server exe that may use the helper, as registered by the administrator who installed the service.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RegisteredServer {
-    /// Its full path, as Windows resolves it.
-    pub path: String,
-    /// The SHA-256 of the file, in hexadecimal.
-    pub sha256: String,
-}
-
 /// A path without the prefix that `GetFinalPathNameByHandle` gives and `QueryFullProcessImageName` does not, if it is on a
 /// drive letter. None for a network share, a device or a relative path.
 pub fn drive_path(path: &str) -> Option<&str> {
@@ -170,25 +161,21 @@ pub fn drive_path(path: &str) -> Option<&str> {
     (bytes.len() > 3 && bytes[0].is_ascii_alphabetic() && &bytes[1..3] == br":\").then_some(path)
 }
 
-/// Whether a process that Windows says runs `path` can be the registered server at all. Asked before the helper, which is
-/// SYSTEM, opens anything: it must not open a path that the other side chose, such as a network share, to which Windows would
-/// sign in with the PC's own account.
-pub fn is_registered_path(registered: &RegisteredServer, path: &str) -> bool {
-    match (drive_path(&registered.path), drive_path(path)) {
+/// Whether the exe of a connecting process is the registered server. By its path alone: only an exe that administrators can
+/// change is registered (`is_inside`). Windows does not tell upper from lower case.
+pub fn is_registered_path(registered: &str, path: &str) -> bool {
+    match (drive_path(registered), drive_path(path)) {
         (Some(registered), Some(path)) => registered.to_lowercase() == path.to_lowercase(),
         _ => false,
     }
 }
 
-/// Whether the exe of a connecting process is the registered server: the same file by path (Windows does not tell upper from
-/// lower case) and by content, so that a program put in its place is refused. Nothing registered: nobody is let in.
-pub fn is_registered_server(registered: Option<&RegisteredServer>, path: &str, sha256: &str) -> bool {
-    registered.is_some_and(|server| {
-        !server.path.is_empty()
-            && server.sha256.len() == 64
-            && server.path.to_lowercase() == path.to_lowercase()
-            && server.sha256.eq_ignore_ascii_case(sha256)
-    })
+/// Whether a path without links is below `folder` (Program Files).
+pub fn is_inside(folder: &str, path: &str) -> bool {
+    let (Some(folder), Some(path)) = (drive_path(folder), drive_path(path)) else { return false };
+    let is_plain = !path.split('\\').any(|part| part == "..");
+    let folder = format!("{}\\", folder.trim_end_matches('\\').to_lowercase());
+    is_plain && path.to_lowercase().strip_prefix(&folder).is_some_and(|rest| !rest.is_empty())
 }
 
 #[cfg(test)]
@@ -273,38 +260,44 @@ mod tests {
     }
 
     #[test]
-    fn only_the_registered_path_is_opened() {
-        let server = |path: &str| RegisteredServer { path: path.into(), sha256: "ab".repeat(32) };
-        let registered = server(r"\\?\C:\Apps\deskmelt-server.exe");
-        assert!(is_registered_path(&registered, r"c:\apps\DeskMelt-Server.exe"));
-        assert!(is_registered_path(&registered, r"\\?\C:\Apps\deskmelt-server.exe"));
+    fn only_the_registered_server_is_let_in() {
+        let registered = r"\\?\C:\Program Files\DeskMelt\Server\deskmelt-server.exe";
+        assert!(is_registered_path(registered, r"c:\program files\deskmelt\server\DeskMelt-Server.exe"));
+        assert!(is_registered_path(registered, registered));
         for other in [
             r"C:\Temp\deskmelt-server.exe",
             r"\\host\share\deskmelt-server.exe",
             r"\\?\UNC\host\share\deskmelt-server.exe",
-            r"\\.\C:\Apps\deskmelt-server.exe",
+            r"\\.\C:\Program Files\DeskMelt\Server\deskmelt-server.exe",
             r"\Device\Mup\host\share\deskmelt-server.exe",
-            r"Apps\deskmelt-server.exe",
+            r"Server\deskmelt-server.exe",
             "",
         ] {
-            assert!(!is_registered_path(&registered, other), "{other}");
+            assert!(!is_registered_path(registered, other), "{other}");
         }
         // Not even when such a path was registered.
         for network in [r"\\?\UNC\host\share\deskmelt-server.exe", ""] {
-            assert!(!is_registered_path(&server(network), network));
+            assert!(!is_registered_path(network, network));
         }
     }
 
     #[test]
-    fn only_the_registered_server_is_let_in() {
-        let (path, hash) = (r"\\?\C:\Apps\deskmelt-server.exe", "ab".repeat(32));
-        let server = RegisteredServer { path: path.into(), sha256: hash.clone() };
-        assert!(is_registered_server(Some(&server), r"\\?\c:\apps\DeskMelt-Server.exe", &hash.to_uppercase()));
-        assert!(!is_registered_server(Some(&server), path, &"cd".repeat(32)), "another file at its path");
-        assert!(!is_registered_server(Some(&server), r"\\?\C:\Temp\deskmelt-server.exe", &hash), "a copy elsewhere");
-        assert!(!is_registered_server(None, path, &hash));
-        // A registration that was not written completely lets nobody in.
-        let empty = RegisteredServer { path: String::new(), sha256: String::new() };
-        assert!(!is_registered_server(Some(&empty), "", ""));
+    fn a_server_outside_program_files_is_not_registered() {
+        let folder = r"C:\Program Files";
+        assert!(is_inside(folder, r"\\?\C:\Program Files\DeskMelt\Server\deskmelt-server.exe"));
+        assert!(is_inside(r"C:\Program Files\", r"c:\PROGRAM FILES\a.exe"));
+        for path in [
+            r"C:\Users\a\AppData\Local\Programs\DeskMelt Server\deskmelt-server.exe",
+            r"C:\Program Files (x86)\DeskMelt\deskmelt-server.exe",
+            r"C:\Program Files\..\Users\a\deskmelt-server.exe",
+            r"C:\Program Files",
+            r"C:\Program Files\",
+            r"D:\Program Files\deskmelt-server.exe",
+            r"\\?\UNC\host\c\Program Files\deskmelt-server.exe",
+            "",
+        ] {
+            assert!(!is_inside(folder, path), "{path}");
+        }
+        assert!(!is_inside("", r"C:\a.exe"));
     }
 }

@@ -4,7 +4,7 @@
 //! works at once; the server asks to offer it and to choose the way for its input.
 
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Registry::{
@@ -20,12 +20,23 @@ pub const SERVER_PATH_VALUE: PCWSTR = w!("ServerPath");
 const ALLOWED_VALUE: PCWSTR = w!("Allowed");
 pub const SERVICE_EXE: &str = "deskmelt-input-service.exe";
 
-/// `…\Program Files\DeskMelt\InputService`, asked from Windows: environment variables are the caller's.
+/// `…\Program Files\DeskMelt\InputService`.
 pub fn service_folder() -> io::Result<PathBuf> {
+    Ok(program_files()?.join("DeskMelt").join("InputService"))
+}
+
+/// `…\Program Files\DeskMelt\Server`: where the installer puts the server of a PC with the service, so that the user's
+/// other programs cannot change what the helper lets in.
+pub fn server_folder() -> io::Result<PathBuf> {
+    Ok(program_files()?.join("DeskMelt").join("Server"))
+}
+
+/// Asked from Windows: environment variables are the caller's.
+pub fn program_files() -> io::Result<PathBuf> {
     let path = unsafe { SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KNOWN_FOLDER_FLAG(0), None) }?;
     let text = unsafe { path.to_string() };
     unsafe { CoTaskMemFree(Some(path.0.cast())) };
-    Ok(Path::new(&text.map_err(io::Error::other)?).join("DeskMelt").join("InputService"))
+    Ok(PathBuf::from(text.map_err(io::Error::other)?))
 }
 
 pub fn is_installed() -> bool {

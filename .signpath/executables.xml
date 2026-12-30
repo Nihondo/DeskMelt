@@ -9,6 +9,9 @@
     <pe-file path="deskmelt-server.exe" product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>
+    <pe-file path="deskmelt-input-service.exe" product-name="DeskMelt" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
     <pe-file path="deskmelt.exe" product-name="DeskMelt" product-version="${version}">
       <authenticode-sign/>
     </pe-file>

@@ -1,12 +1,13 @@
 //! Installing and removing the service, by an elevated process (the installer, W-136 Phase 3). The exe that runs as SYSTEM and
 //! its log are in Program Files, where only administrators can write.
 
+use std::fs::OpenOptions;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
-use dm_win::elevated_permission::{SERVICE_EXE as EXE, service_folder as folder};
+use dm_win::elevated_permission::{SERVICE_EXE as EXE, server_folder, service_folder as folder};
 use dm_win::log;
 use windows::Win32::Foundation::{ERROR_SERVICE_ALREADY_RUNNING, ERROR_SERVICE_DOES_NOT_EXIST, ERROR_SERVICE_NOT_ACTIVE};
 use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
@@ -21,6 +22,8 @@ use windows::core::{HSTRING, PCWSTR, PWSTR};
 
 use crate::{identity, service};
 
+/// What the installer puts into the server's folder (`packaging/windows/deskmelt.nsi`).
+const SERVER_FILES: [&str; 2] = ["deskmelt-server.exe", "WinSparkle.dll"];
 const LOG: &str = "input-service.log";
 const LARGEST_LOG: u64 = 1024 * 1024;
 const DISPLAY_NAME: &str = "DeskMelt Input Service";
@@ -90,11 +93,12 @@ fn stop(service: &Handle) -> io::Result<()> {
     }
 }
 
-/// Installs the service or brings an installed one up to date, for the server exe at `server`.
+/// Installs the service or brings an installed one up to date, for the server exe at `server`. An update keeps the permission
+/// (`dm_win::elevated_permission`).
 pub fn install(server: &Path) -> io::Result<()> {
     require_elevation()?;
-    // Read first: with a wrong path nothing is changed.
-    let server = identity::describe_server(server)?;
+    // Read first: with a wrong path the service stays as it is.
+    let server = identity::server_path(server)?;
     let manager = manager()?;
     let existing = installed(&manager)?;
     if let Some(service) = &existing {
@@ -150,7 +154,7 @@ pub fn install(server: &Path) -> io::Result<()> {
         _ => {}
     }
     wait_for(&service, SERVICE_RUNNING)?;
-    log!("input service: installed for {}", server.path);
+    log!("input service: installed for {server}");
     Ok(())
 }
 
@@ -187,25 +191,59 @@ fn copy_self(target: &Path) -> io::Result<()> {
     }
 }
 
-/// Removes everything `install` made; no error when nothing is installed.
+/// Removes everything `install` made, and the server that the installer put into Program Files for it; no error when nothing
+/// is installed. The server must have ended.
 pub fn uninstall() -> io::Result<()> {
     require_elevation()?;
+    // Before anything is changed: it may also run in the session of another user.
+    wait_until_ended(&server_folder()?.join(SERVER_FILES[0]))?;
     let manager = manager()?;
     if let Some(service) = installed(&manager)? {
         stop(&service)?;
         unsafe { DeleteService(service.0) }?;
     }
     identity::unregister()?;
-    remove_files(&folder()?);
+    let server_folder = server_folder()?;
+    remove_files(&server_folder, SERVER_FILES.map(|name| server_folder.join(name)).to_vec());
+    let folder = folder()?;
+    let mut files = vec![folder.join(LOG), folder.join(LOG).with_extension("old.log"), folder.join(EXE)];
+    files.extend(move_self_away(&folder));
+    remove_files(&folder, files);
     log!("input service: removed");
     Ok(())
 }
 
-/// The files of the service by name. What cannot go now (this exe, when it runs from there) goes at the next start of Windows.
-fn remove_files(folder: &Path) {
-    let old_log = Path::new(LOG).with_extension("old.log");
-    let files = [EXE.as_ref(), LOG.as_ref(), old_log.as_path()].map(|name| folder.join(name));
-    // The exe can stay locked for a moment after the service ended.
+/// Fails when the program is still running after a moment: Windows opens its file for reading only.
+fn wait_until_ended(exe: &Path) -> io::Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        match OpenOptions::new().append(true).open(exe) {
+            Ok(_) => return Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(error) if Instant::now() >= deadline => {
+                return Err(io::Error::other(format!("{} is running ({error})", exe.display())));
+            }
+            Err(_) => thread::sleep(Duration::from_millis(200)),
+        }
+    }
+}
+
+/// The new path of this exe, when it runs as the installed one: Windows cannot delete a running program, but can rename it.
+/// Under a name of its own it can wait for the next start of Windows without taking a service installed again before that along.
+fn move_self_away(folder: &Path) -> Option<PathBuf> {
+    let own = std::env::current_exe().ok()?.canonicalize().ok()?;
+    if own != folder.join(EXE).canonicalize().ok()? {
+        return None;
+    }
+    let since_1970 = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap_or_default();
+    let away = folder.join(format!("{EXE}.{}.old", since_1970.as_millis()));
+    std::fs::rename(own, &away).ok()?;
+    Some(away)
+}
+
+/// `files` of `folder`, by name, and the folder once it is empty. What cannot go now goes at the next start of Windows.
+fn remove_files(folder: &Path, files: Vec<PathBuf>) {
+    // An exe can stay locked for a moment after its process ended.
     let deadline = Instant::now() + Duration::from_secs(3);
     for path in files.iter().filter(|path| path.exists()) {
         while std::fs::remove_file(path).is_err() {

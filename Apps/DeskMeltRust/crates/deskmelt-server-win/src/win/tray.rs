@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{Result, w};
 
-use super::{pairing_qr, pairing_short_code, settings_window, setup_window, tray_panel};
+use super::{pairing_qr, pairing_short_code, settings_window, setup_window, tray_panel, update_approval};
 use crate::app_icon;
 use crate::log;
 use crate::server::Server;
@@ -176,10 +176,12 @@ pub fn run(server: Arc<Server>, opens_setup: bool) -> Result<()> {
     show_icon(window, NIM_ADD);
     // A named instance runs beside the installed server for tests: it is not the one to replace.
     if SERVER.get().is_some_and(|server| server.arguments.instance.is_none()) {
-        dm_win::updater::start(&UPDATES, || {
-            let window = HWND(TRAY_WINDOW.load(Ordering::Relaxed) as *mut _);
-            let _ = unsafe { PostMessageW(Some(window), WM_QUIT_FOR_UPDATE, WPARAM(0), LPARAM(0)) };
-        });
+        if update_approval::is_needed() {
+            update_approval::watch(quit_for_update);
+            dm_win::updater::start(&UPDATES, || log!("the server stays until an administrator approves the update"));
+        } else {
+            dm_win::updater::start(&UPDATES, quit_for_update);
+        }
     }
     if opens_setup {
         unsafe { SetTimer(Some(window), FIRST_RUN_SETUP_TIMER, 600, None) };
@@ -202,6 +204,11 @@ pub fn run(server: Arc<Server>, opens_setup: bool) -> Result<()> {
     let _ = unsafe { Shell_NotifyIconW(NIM_DELETE, &icon_data(window)) };
     let _ = unsafe { DestroyIcon(HICON(ICON.swap(0, Ordering::Relaxed) as *mut _)) };
     Ok(())
+}
+
+fn quit_for_update() {
+    let window = HWND(TRAY_WINDOW.load(Ordering::Relaxed) as *mut _);
+    let _ = unsafe { PostMessageW(Some(window), WM_QUIT_FOR_UPDATE, WPARAM(0), LPARAM(0)) };
 }
 
 unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
