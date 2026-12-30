@@ -32,6 +32,9 @@
     "name": "android-handheld",
     "adb_serial": "HANDHELD_SERIAL"
   },
+  "android-emulator": {
+    "storage": "/Volumes/SSD/DeskMeltAndroid"
+  },
   "comet": {
     "ssh": "operator@comet.example"
   },
