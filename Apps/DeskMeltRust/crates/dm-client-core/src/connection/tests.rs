@@ -2675,8 +2675,17 @@ fn administrator_windows_and_prompts_ask_for_the_users_consent_which_ends_with_t
     assert_eq!(c.controls_elevated_windows(), Some(false));
     c.set_elevated_input(true);
     c.message(ack(Uuid::from_u128(1)));
+    // What the last connection's server allowed does not count for this one until it says so.
+    assert_eq!(c.controls_elevated_windows(), None);
+    c.take_outputs();
+    c.set_elevated_input(true);
+    assert!(c.take_outputs().is_empty());
+    c.message(ControlMessage::StreamStarted { value: blocked(5, 10) });
+    c.take_outputs();
     c.message(ControlMessage::SessionState { value: allowed });
     assert_eq!(c.controls_elevated_windows(), Some(false));
+    // Not Now was for that connection too.
+    assert_eq!(commands(&c.take_outputs(), key), [&shown(Some(WindowStatus::ElevatedWindowConsent), false)]);
 }
 
 #[test]

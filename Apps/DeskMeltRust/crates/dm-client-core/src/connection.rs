@@ -374,6 +374,8 @@ struct WindowRecord {
     is_input_blocked: bool,
     /// The user dismissed the message that says so; kept while the window stays open, across reconnects.
     is_notice_dismissed: bool,
+    /// The question for the consent (W-136) got Not Now: until the connection ends, as the consent itself.
+    is_consent_postponed: bool,
 }
 
 pub struct HostConnection {
@@ -2004,7 +2006,14 @@ impl HostConnection {
         self.connection_generation += 1;
         self.state = State::Connected;
         self.has_connected = true;
+        // Every connection asks anew, and only where its own first session state says that the PC allows it.
         self.has_elevated_consent = false;
+        for record in self.records.values_mut() {
+            record.is_consent_postponed = false;
+        }
+        if let Some(state) = &mut self.session_state {
+            state.is_elevated_input_allowed = None;
+        }
         self.outputs.push(Output::CancelTimer(Timer::ReconnectAttempt));
         self.outputs.push(Output::CancelTimer(Timer::Reconnect));
         let is_restarted =
@@ -2116,6 +2125,7 @@ impl HostConnection {
                 activity: StreamActivity::Active,
                 is_input_blocked: started.window.is_input_blocked == Some(true),
                 is_notice_dismissed: false,
+                is_consent_postponed: false,
             },
         );
         self.streams.insert(stream_id, key);
@@ -2396,15 +2406,15 @@ impl HostConnection {
         crate::window_status::status(
             self.session_status(record.filter(|record| record.is_display).map(|record| record.window_id)),
             record.is_some_and(|record| record.is_input_blocked),
-            record.is_some_and(|record| record.is_notice_dismissed),
+            record.is_some_and(|record| record.is_notice_dismissed || record.is_consent_postponed),
             self.elevated_input(),
         )
     }
 
     /// The user pressed the button of the message over a window. OK: the message that the server cannot send the
-    /// window input stays away while the window is open. Open Entire Screen: the entire screen that shows a system
-    /// dialog (M-21) or the lock screen (M-20) opens, or comes forward when it is open. Unlock… has its own path
-    /// (`unlock`).
+    /// window input stays away while the window is open. Not Now: the question for the consent (W-136) stays away until
+    /// the connection ends. Open Entire Screen: the entire screen that shows a system dialog (M-21) or the lock screen
+    /// (M-20) opens, or comes forward when it is open. Unlock… has its own path (`unlock`).
     pub fn status_action(&mut self, key: WindowKey) {
         match self.window_status(key) {
             status @ Some(WindowStatus::SystemDialog | WindowStatus::Locked | WindowStatus::ElevatedPromptOnDisplay) => {
@@ -2415,9 +2425,13 @@ impl HostConnection {
                     self.open_window_id_with_options(display_window_id, false, includes_own_apps);
                 }
             }
-            Some(WindowStatus::InputBlocked | WindowStatus::ElevatedWindowConsent) => {
+            Some(status @ (WindowStatus::InputBlocked | WindowStatus::ElevatedWindowConsent)) => {
                 let Some(record) = self.records.get_mut(&key) else { return };
-                record.is_notice_dismissed = true;
+                if status == WindowStatus::InputBlocked {
+                    record.is_notice_dismissed = true;
+                } else {
+                    record.is_consent_postponed = true;
+                }
                 self.show_status(key);
             }
             _ => {}

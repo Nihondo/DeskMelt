@@ -125,8 +125,6 @@ pub struct ServerView {
     pub is_saved: bool,
     /// A pairing code is saved for it, so that Connect has one to use. Set when published.
     pub has_saved_code: bool,
-    /// Whether administrator windows of this PC are controlled (W-136); `None` where the PC does not allow it.
-    pub controls_elevated_windows: Option<bool>,
     /// The server offers its desktop widgets (G-102 / W-127): what is chosen of them. `None` for a server without them.
     pub widgets: Option<WidgetSummary>,
 }
@@ -530,6 +528,12 @@ pub fn disconnect_server(id: u32) {
             handle.call(|connection| connection.disconnect());
         }
     });
+}
+
+/// Whether a server's menu offers to control its administrator windows, and whether that is on (W-136). Asked of the
+/// connection each time: the consent changes on this side, which no message of the server announces.
+pub fn controls_elevated_windows(id: u32) -> Option<bool> {
+    handle_of(id)?.query(|connection| connection.controls_elevated_windows()).flatten()
 }
 
 /// Agrees to control administrator windows and User Account Control prompts of a server, or takes it back (W-136).
@@ -1277,7 +1281,6 @@ impl App {
                 lock: None,
                 can_unlock: false,
                 is_saved: false,
-                controls_elevated_windows: None,
                 has_saved_code: false,
                 widgets: None,
             },
@@ -1426,7 +1429,6 @@ impl App {
         else {
             return;
         };
-        let controls_elevated_windows = handle.query(|connection| connection.controls_elevated_windows()).flatten();
         let widgets = handle.query(|connection| {
             connection.supports_widgets().then(|| WidgetSummary {
                 has_chosen: !connection.widget_keys().is_empty(),
@@ -1451,7 +1453,6 @@ impl App {
             view.is_loading_windows = is_loading_windows;
             view.lock = lock;
             view.can_unlock = can_unlock;
-            view.controls_elevated_windows = controls_elevated_windows;
             WIDGET_SERVERS.with(|servers| {
                 let mut servers = servers.borrow_mut();
                 if widgets.is_some() { servers.insert(id) } else { servers.remove(&id) }

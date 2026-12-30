@@ -120,6 +120,8 @@ public final class HostConnection: Identifiable {
     /// user dismissed, by window ID: kept while the window is open, across reconnects.
     @ObservationIgnored private var inputBlockedWindows: Set<UInt32> = []
     @ObservationIgnored private var dismissedInputNotices: Set<UInt32> = []
+    /// Windows whose question for the consent (W-136) got Not Now: until the connection ends, as the consent itself.
+    @ObservationIgnored private var postponedConsents: Set<UInt32> = []
     /// Open windows that are entire screens: a system dialog (M-21) is not announced over them.
     @ObservationIgnored private var displayWindows: Set<UInt32> = []
     /// Encoding of each stream, for the overlay.
@@ -765,6 +767,7 @@ public final class HostConnection: Identifiable {
         forgetAllStreams()
         inputBlockedWindows.removeAll()
         dismissedInputNotices.removeAll()
+        postponedConsents.removeAll()
         displayWindows.removeAll()
         let sessions = Array(windowSessions.values) + Array(pendingReattach.values)
         pendingReattach.removeAll()
@@ -805,7 +808,10 @@ public final class HostConnection: Identifiable {
             connectionGeneration += 1
             state = .connected
             hasConnected = true
+            // Every connection asks anew, and only where its own first session state says that the PC allows it.
             hasElevatedConsent = false
+            postponedConsents.removeAll()
+            sessionState?.isElevatedInputAllowed = nil
             reconnectTask?.cancel()
             let isRestarted = serverInstanceID != nil && ack.serverInstanceID != nil && serverInstanceID != ack.serverInstanceID
             serverPlatform = ack.platform
@@ -1354,7 +1360,7 @@ public final class HostConnection: Identifiable {
     /// What one window shows over its video (P-window-status).
     private func status(for session: any RemoteWindowSession) -> WindowStatus? {
         WindowStatusRule.status(connection: sessionStatus(displayWindowID: displayWindows.contains(session.windowID) ? session.windowID : nil), isInputBlocked: inputBlockedWindows.contains(session.windowID),
-                                isDismissed: dismissedInputNotices.contains(session.windowID),
+                                isDismissed: dismissedInputNotices.contains(session.windowID) || postponedConsents.contains(session.windowID),
                                 elevated: elevatedInput)
     }
 
@@ -1375,6 +1381,7 @@ public final class HostConnection: Identifiable {
     private func forgetStatusFacts(of windowID: UInt32) {
         inputBlockedWindows.remove(windowID)
         dismissedInputNotices.remove(windowID)
+        postponedConsents.remove(windowID)
         displayWindows.remove(windowID)
     }
 
@@ -1393,15 +1400,19 @@ public final class HostConnection: Identifiable {
     }
 
     /// The user pressed the button of the message over a window. OK: the message that the server cannot send the window
-    /// input stays away while the window is open. Open Entire Screen: the entire screen that shows a system dialog (M-21)
-    /// or the lock screen (M-20) opens, or comes forward when it is open. Unlock… has its own path (`unlock(password:)`).
+    /// input stays away while the window is open. Not Now: the question for the consent (W-136) stays away until the
+    /// connection ends. Open Entire Screen: the entire screen that shows a system dialog (M-21) or the lock screen (M-20)
+    /// opens, or comes forward when it is open. Unlock… has its own path (`unlock(password:)`).
     func statusAction(of session: any RemoteWindowSession) {
         let status = status(for: session)
         switch status {
         case .systemDialog, .locked, .elevatedPromptOnDisplay:
             if let displayWindowID = displayToOpen(status: status) { open(windowID: displayWindowID) }
-        case .inputBlocked, .elevatedWindowConsent:
+        case .inputBlocked:
             dismissedInputNotices.insert(session.windowID)
+            showStatus(of: session)
+        case .elevatedWindowConsent:
+            postponedConsents.insert(session.windowID)
             showStatus(of: session)
         default:
             break

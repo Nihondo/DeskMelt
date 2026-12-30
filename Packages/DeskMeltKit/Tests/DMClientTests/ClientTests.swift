@@ -649,9 +649,19 @@ private func started(streamID: UInt32, windowID: UInt32, parent: UInt32? = nil, 
         connection.handle(.sessionState(allowed))
         #expect(connection.controlsElevatedWindows == false)
         connection.setElevatedInput(true)
+        #expect(window.status == nil)
         connection.handle(ack)
+        // What the last connection's server allowed does not count for this one until it says so.
+        #expect(connection.controlsElevatedWindows == nil)
+        connection.setElevatedInput(true)
+        #expect(connection.controlsElevatedWindows == nil)
+        blocked.streamID = 5
+        connection.handle(.streamStarted(blocked))
         connection.handle(.sessionState(allowed))
         #expect(connection.controlsElevatedWindows == false)
+        // Not Now was for that connection too.
+        #expect(platform.windows.count == 2)
+        #expect(window.status == .elevatedWindowConsent)
     }
 
     /// M-20: the lock screen is on the entire screen, so the lock is not shown over it, and the windows' Locked message
