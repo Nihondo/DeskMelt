@@ -366,14 +366,16 @@ To remove a Windows app, quit it and uninstall it in Windows **Settings › Apps
 Windows keeps ordinary apps, DeskMelt Server included, from controlling apps that run as administrator and from answering User Account Control prompts. An optional part of DeskMelt Server makes both possible from your devices. It is not installed unless you choose it.
 
 > **Before you turn it on**: a connected device that is allowed can approve changes to the whole PC. Turn it on only on a PC that you alone use, and keep the pairing code to yourself.
+>
+> While it is on, a malicious program that is already running on the PC could misuse it to get administrator rights without your approval. Turn it on only while you need it, and do not use it on a PC where you run programs you do not trust.
 
-1. **Install the optional part.** Run the DeskMelt Server installer, also when the server is installed already, and select **Control of administrator windows**. An administrator has to approve it. The server is then installed in Program Files.
+1. **Install the optional part.** Run the DeskMelt Server installer, also when the server is installed already, and select **Control of administrator windows**. An administrator has to approve it. The installer is not code-signed yet, so Windows shows its publisher as unknown and cannot tell you whether the file is genuine: use only an installer from the [latest release](https://github.com/Nihondo/DeskMelt/releases/latest). The server is then installed in Program Files.
 2. **Turn it on at the PC.** Disconnect all devices, sit at the PC, open **Settings… › Permissions** in DeskMelt Server and turn on **Control Administrator Windows Remotely**. Windows asks for an administrator's approval, and then for Windows Hello (face, fingerprint or PIN) or your password.
 3. **Allow it on your device.** Open an administrator's window: DeskMelt asks whether this device may control administrator windows and User Account Control prompts on that PC. Choose **Allow**. This lasts until the connection ends; the next connection asks again.
 
 - **User Account Control prompts**: while one is open, your windows say so. Choose **Allow** if you have not yet, then **Open Entire Screen**: the prompt appears there and you can answer it.
 - **Turning it off**: to stop it for the current connection, open the server's menu in the server list (right-click, or touch and hold) and turn off **Control Administrator Windows**. To stop it for every device, turn off the switch at the PC, which needs no approval. To remove the part, run the installer again and clear it, or uninstall the server.
-- **Connecting from the PC itself**: while the switch is on, the server refuses connections from its own PC, so that a program there cannot approve its own changes.
+- **Connecting from the PC itself**: while the switch is on, the server refuses connections from its own PC, so that a program there cannot simply connect and approve its own changes. This does not stop every malicious program (see the note above).
 - **AI tools**: the MCP server can neither control administrator windows nor answer User Account Control prompts, even while this is on.
 - **What still does not work**: the lock screen and the sign-in screen, Ctrl+Alt+Del, and, for administrator windows, resizing from your device, their menus in DeskMelt's menu bar, and dropping files on them.
 
