@@ -208,6 +208,12 @@
 "The remote computer is locked. Unlock it at the computer." = "リモートのコンピュータはロックされています。そのコンピュータでロックを解除してください。";
 "This window runs as administrator on the remote PC, so DeskMelt cannot send it keys or clicks, and the close button in its picture does not work. To close it, use Close on Remote Machine in the window list." = "この窓はリモートの PC で管理者として実行されているため、DeskMelt からキーやクリックを送れず、映像の中の閉じるボタンも効きません。閉じるには、ウィンドウ一覧の「リモートマシンで閉じる」を使ってください。";
 "A security prompt (such as User Account Control) is open on the remote computer. Answer it at the computer." = "リモートのコンピュータでセキュリティの確認（ユーザー アカウント制御など）が表示されています。そのコンピュータで応答してください。";
+"This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?" = "このウィンドウは、リモートの PC で管理者として実行されています。接続が切れるまで、管理者のウィンドウとユーザー アカウント制御の確認を、この端末から操作できるようにしますか？";
+"A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?" = "リモートの PC でセキュリティの確認（ユーザー アカウント制御など）が表示されています。接続が切れるまで、このような確認への応答と管理者のウィンドウの操作を、この端末からできるようにしますか？";
+"A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it." = "リモートの PC でセキュリティの確認（ユーザー アカウント制御など）が表示されています。応答するには、画面全体を開いてください。";
+"Allow" = "許可";
+"Not Now" = "今はしない";
+"Control Administrator Windows" = "管理者のウィンドウを操作";
 "A system dialog is open on the remote Mac. Open the entire screen to answer it." = "リモートの Mac でシステムのダイアログが開いています。画面全体を開いて応答してください。";
 "Open Entire Screen" = "画面全体を開く";
 "OK" = "OK";

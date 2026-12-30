@@ -520,7 +520,8 @@ private struct SurfaceStack: View {
         switch status {
         case .reconnecting: .reconnecting
         case .locked, .lockedAtServer: .locked
-        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog: .other
+        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog, .elevatedWindowConsent, .elevatedPromptConsent,
+             .elevatedPromptOnDisplay: .other
         }
     }
 
@@ -528,15 +529,20 @@ private struct SurfaceStack: View {
         switch status {
         case .locked: (L10n.text("Unlock…"), { requestUnlock(surface) })
         case .inputBlocked: (L10n.text("OK"), { surface.onStatusAction?() })
+        case .elevatedWindowConsent, .elevatedPromptConsent: (L10n.text("Allow"), { surface.onElevatedConsent?() })
         case .systemDialog: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        case .elevatedPromptOnDisplay where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
         default: nil
         }
     }
 
-    /// Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20).
+    /// Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20), Not Now beside Allow (W-136).
     private func secondaryAction(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
-        guard status == .locked, surface.canOpenDisplay else { return nil }
-        return (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        switch status {
+        case .locked where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        case .elevatedWindowConsent: (L10n.text("Not Now"), { surface.onStatusAction?() })
+        default: nil
+        }
     }
 
     /// The window's close, minimize and zoom buttons where the remote ones are: macOS covers those of captured windows

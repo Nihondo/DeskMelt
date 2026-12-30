@@ -109,8 +109,11 @@ public protocol RemoteWindowSession: AnyObject {
     /// The user entered the remote Mac's password from this window's lock message.
     var onUnlock: ((String) -> Void)? { get set }
     /// The user pressed the button of the message over this window (the OK of `WindowStatus.inputBlocked`, the Open
-    /// Entire Screen of `WindowStatus.systemDialog`).
+    /// Entire Screen of `WindowStatus.systemDialog`, the Not Now of `WindowStatus.elevatedWindowConsent`).
     var onStatusAction: (() -> Void)? { get set }
+    /// The user pressed Allow in the message that asks to control administrator windows and User Account Control prompts
+    /// (`WindowStatus.asksForConsent`, W-136).
+    var onElevatedConsent: (() -> Void)? { get set }
     /// The software keyboard started (true) or stopped covering part of the window; meanwhile the server reports the
     /// remote caret (`showCaret`).
     var onCaretTracking: ((Bool) -> Void)? { get set }
@@ -194,6 +197,11 @@ extension RemoteWindowSession {
         set {}
     }
 
+    public var onElevatedConsent: (() -> Void)? {
+        get { nil }
+        set {}
+    }
+
     public func showStatus(_ status: WindowStatus?, canOpenDisplay: Bool) {
         showStatus(status)
     }
@@ -264,12 +272,23 @@ public enum WindowStatus: Sendable, Equatable {
     /// The server cannot send this window input (it runs as administrator on a Windows server that does not; W-45).
     /// The user can dismiss it.
     case inputBlocked
+    /// The same, on a PC that lets clients control such windows (W-136): asks for the user's consent, which holds until
+    /// the connection ends. The user can dismiss it.
+    case elevatedWindowConsent
     /// Windows shows a secure desktop (a User Account Control prompt, W-104): no input reaches any window until the
     /// prompt is answered at the PC.
     case secureDesktopAtServer
+    /// The same, on a PC that lets clients answer the prompt (W-136): asks for the user's consent.
+    case elevatedPromptConsent
+    /// The user agreed, and the prompt can be answered on the entire screen, which the button opens. Never shown over an
+    /// entire screen.
+    case elevatedPromptOnDisplay
     /// A system dialog of another process that no window shows is on the remote Mac's screen (M-21): the button opens
     /// the entire screen that shows it. Never shown over an entire screen.
     case systemDialog
+
+    /// The message has an Allow button (`onElevatedConsent`).
+    public var asksForConsent: Bool { self == .elevatedWindowConsent || self == .elevatedPromptConsent }
 
     public var message: String {
         switch self {
@@ -280,6 +299,9 @@ public enum WindowStatus: Sendable, Equatable {
         case .inputBlocked: L10n.text("This window runs as administrator on the remote PC, so DeskMelt cannot send it keys or clicks, and the close button in its picture does not work. To close it, use Close on Remote Machine in the window list.")
         case .systemDialog: L10n.text("A system dialog is open on the remote Mac. Open the entire screen to answer it.")
         case .secureDesktopAtServer: L10n.text("A security prompt (such as User Account Control) is open on the remote computer. Answer it at the computer.")
+        case .elevatedWindowConsent: L10n.text("This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?")
+        case .elevatedPromptConsent: L10n.text("A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?")
+        case .elevatedPromptOnDisplay: L10n.text("A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it.")
         }
     }
 }

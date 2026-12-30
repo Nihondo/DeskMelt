@@ -1,5 +1,5 @@
 {
-  "description": "P-session-status: the status a window of a connection shows for the server's session state (RemoteSessionState), whether the server can unlock its screen (capability screenUnlock) and which entire screen the window shows (displayWindowID, absent for a window; a system dialog, M-21, is not announced over the entire screen it is on, but is over the entire screen of another display, P3-3; a Mac server's lock is not shown over an entire screen while the locked session is on the console, M-20, since the lock screen is on it). displayCases: the entire screen a status's button opens (M-21: the screen with the system dialog; M-20: the main display while the locked session is on the console and the list offers it), none for no button. Run by DMClientTests/SessionStatusRuleTests.swift and dm-client-core/src/session_status.rs.",
+  "description": "P-session-status: the status a window of a connection shows for the server's session state (RemoteSessionState), whether the server can unlock its screen (capability screenUnlock) and which entire screen the window shows (displayWindowID, absent for a window; a system dialog, M-21, is not announced over the entire screen it is on, but is over the entire screen of another display, P3-3; a Mac server's lock is not shown over an entire screen while the locked session is on the console, M-20, since the lock screen is on it). While a Windows PC lets clients control administrator windows and User Account Control prompts (isElevatedInputAllowed, W-136), a secure desktop asks for the user's consent (hasConsent, absent for none) and with it is answered on an entire screen. displayCases: the entire screen a status's button opens (M-21: the screen with the system dialog; M-20: the main display while the locked session is on the console and the list offers it; W-136: the main display with the prompt), none for no button. Run by DMClientTests/SessionStatusRuleTests.swift and dm-client-core/src/session_status.rs.",
   "cases": [
     {
       "name": "no state yet",
@@ -335,6 +335,134 @@
       "supportsUnlock": true,
       "displayWindowID": 4294967295,
       "status": "systemDialog"
+    },
+    {
+      "name": "elevated input allowed, no prompt, no consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "status": null
+    },
+    {
+      "name": "elevated input allowed, no prompt, consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "hasConsent": true,
+      "status": null
+    },
+    {
+      "name": "prompt, elevated input allowed, no consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "status": "elevatedPromptConsent"
+    },
+    {
+      "name": "prompt, elevated input allowed, no consent, over the entire screen",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967295,
+      "status": "elevatedPromptConsent"
+    },
+    {
+      "name": "prompt, elevated input allowed, consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "hasConsent": true,
+      "status": "elevatedPromptOnDisplay"
+    },
+    {
+      "name": "prompt, elevated input allowed, consent, over the entire screen",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967295,
+      "hasConsent": true,
+      "status": null
+    },
+    {
+      "name": "prompt, elevated input allowed, consent, over the entire screen of another display",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967294,
+      "hasConsent": true,
+      "status": null
+    },
+    {
+      "name": "prompt, elevated input turned off at the PC after the consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true
+      },
+      "supportsUnlock": false,
+      "hasConsent": true,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "prompt, elevated input reported false, consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": false
+      },
+      "supportsUnlock": false,
+      "displayWindowID": 4294967295,
+      "hasConsent": true,
+      "status": "secureDesktopAtServer"
+    },
+    {
+      "name": "locked, elevated input allowed, consent",
+      "state": {
+        "isScreenLocked": true,
+        "isOnConsole": true,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "hasConsent": true,
+      "status": "lockedAtServer"
+    },
+    {
+      "name": "another session, elevated input allowed, consent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": false,
+        "isElevatedInputAllowed": true
+      },
+      "supportsUnlock": false,
+      "hasConsent": true,
+      "status": "sessionInactive"
     }
   ],
   "displayCases": [
@@ -433,6 +561,47 @@
       "name": "locked with no state",
       "status": "locked",
       "state": null,
+      "offered": [
+        4294967295
+      ],
+      "opens": null
+    },
+    {
+      "name": "a prompt to answer opens the main display",
+      "status": "elevatedPromptOnDisplay",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "offered": [
+        4294967295,
+        4294967294
+      ],
+      "opens": 4294967295
+    },
+    {
+      "name": "a prompt to answer, no main display in the list",
+      "status": "elevatedPromptOnDisplay",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
+      "offered": [],
+      "opens": null
+    },
+    {
+      "name": "a prompt that waits for the consent opens nothing",
+      "status": "elevatedPromptConsent",
+      "state": {
+        "isScreenLocked": false,
+        "isOnConsole": true,
+        "isSecureDesktopActive": true,
+        "isElevatedInputAllowed": true
+      },
       "offered": [
         4294967295
       ],

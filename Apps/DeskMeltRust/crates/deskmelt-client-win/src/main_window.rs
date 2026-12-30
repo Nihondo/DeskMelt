@@ -2747,10 +2747,15 @@ fn show_app_sort_menu() {
 
 /// A server in the sidebar: connect or disconnect it, or forget it.
 fn show_server_menu(window: HWND, id: u32, lparam: LPARAM) {
-    let Some((state, is_saved)) = view_of(id, |view| (view.state.clone(), view.is_saved)) else { return };
-    match pop_up(window, lparam, &main_view::server_menu(&state, is_saved, language())) {
+    let Some((state, is_saved, controls_elevated)) = view_of(id, |view| (view.state.clone(), view.is_saved, view.controls_elevated_windows)) else { return };
+    let entries = main_view::server_menu(&state, is_saved, controls_elevated, language());
+    let checked = (controls_elevated == Some(true))
+        .then(|| entries.iter().filter(|entry| matches!(entry, MenuEntry::Item(..))).position(|entry| matches!(entry, MenuEntry::Item(ServerCommand::ControlElevatedWindows, _))))
+        .flatten();
+    match pop_up_checked(window, lparam, &entries, checked) {
         Some(ServerCommand::Connect) => app::connect_server(id),
         Some(ServerCommand::Disconnect) => app::disconnect_server(id),
+        Some(ServerCommand::ControlElevatedWindows) => app::set_elevated_input(id, controls_elevated != Some(true)),
         Some(ServerCommand::Forget) => app::forget(id),
         None => {}
     }
@@ -3141,7 +3146,7 @@ mod tests {
                 LaunchableApp { bundle_id: "editor".into(), name: "Editor".into(), is_running: false, is_in_dock: true, modified_at: None },
                 LaunchableApp { bundle_id: "notes".into(), name: "メモ".into(), is_running: false, is_in_dock: true, modified_at: None },
             ], icons: HashMap::new(), open: BTreeSet::new(), launching: BTreeSet::new(), error: None, is_loading_windows: false, lock: None,
-            can_unlock: false, is_saved: false, has_saved_code: true, widgets: None,
+            can_unlock: false, is_saved: false, has_saved_code: true, controls_elevated_windows: None, widgets: None,
         }
     }
 

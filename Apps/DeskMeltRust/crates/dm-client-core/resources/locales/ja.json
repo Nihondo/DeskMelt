@@ -394,5 +394,11 @@
   "Never": "未確認",
   "Check for Updates…": "アップデートを確認…",
   "Check for Updates Automatically": "アップデートを自動的に確認",
-  "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together.": "クライアントとサーバのバージョンが違うと、接続できないことがあります。使っているすべての機器の DeskMelt をまとめてアップデートしてください。"
+  "Clients and servers of different versions may be unable to connect. Update DeskMelt on all your devices together.": "クライアントとサーバのバージョンが違うと、接続できないことがあります。使っているすべての機器の DeskMelt をまとめてアップデートしてください。",
+  "This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?": "このウィンドウは、リモートの PC で管理者として実行されています。接続が切れるまで、管理者のウィンドウとユーザー アカウント制御の確認を、この端末から操作できるようにしますか？",
+  "A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?": "リモートの PC でセキュリティの確認（ユーザー アカウント制御など）が表示されています。接続が切れるまで、このような確認への応答と管理者のウィンドウの操作を、この端末からできるようにしますか？",
+  "A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it.": "リモートの PC でセキュリティの確認（ユーザー アカウント制御など）が表示されています。応答するには、画面全体を開いてください。",
+  "Allow": "許可",
+  "Not Now": "今はしない",
+  "Control Administrator Windows": "管理者のウィンドウを操作"
 }

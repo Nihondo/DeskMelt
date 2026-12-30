@@ -28,6 +28,7 @@ private final class FakeWindow: RemoteWindowSession {
     var onDisplayScaleChange: ((Double) -> Void)?
     var onUnlock: ((String) -> Void)?
     var onStatusAction: (() -> Void)?
+    var onElevatedConsent: (() -> Void)?
     var status: WindowStatus?
     var canOpenDisplay = false
     var overlay: OverlayContent?
@@ -589,6 +590,68 @@ private func started(streamID: UInt32, windowID: UInt32, parent: UInt32? = nil, 
         #expect(screen.status == nil)
         connection.handle(.sessionState(RemoteSessionState(isScreenLocked: false, isOnConsole: true)))
         #expect(window.status == nil)
+    }
+
+    /// W-136: the consent to control administrator windows and User Account Control prompts, for one connection (the Rust twin
+    /// `administrator_windows_and_prompts_ask_for_the_users_consent_which_ends_with_the_connection` checks what is sent).
+    @Test func administratorWindowsAndPromptsAskForConsentWhichEndsWithTheConnection() throws {
+        let platform = FakePlatform()
+        let connection = HostConnection(host: "localhost", port: 1, pairingCode: "X", platform: platform,
+                                        settings: ClientSettings(defaults: temporaryDefaults()),
+                                        servers: SavedServerStore(defaults: temporaryDefaults()))
+        defer { connection.disconnect() }
+        let instance = UUID()
+        let ack = ControlMessage.helloAck(HelloAck(serverID: UUID(), serverName: "PC", defaultEncoding: started(streamID: 1, windowID: 1).encoding,
+                                                   supportedCodecs: [.h264], serverPlatform: .windows, capabilities: [], serverInstanceID: instance))
+        connection.handle(ack)
+        var blocked = started(streamID: 1, windowID: 10)
+        blocked.window.isInputBlocked = true
+        connection.handle(.streamStarted(blocked))
+        var display = started(streamID: 2, windowID: WindowInfo.displayWindowID(index: 0))
+        display.window.displayID = 1
+        connection.handle(.streamStarted(display))
+        let window = try #require(platform.windows.first { $0.windowID == 10 })
+        let screen = try #require(platform.windows.first { $0.windowID == WindowInfo.displayWindowID(index: 0) })
+
+        // The PC does not allow it: nothing to agree to.
+        #expect(window.status == .inputBlocked)
+        #expect(connection.controlsElevatedWindows == nil)
+        window.onElevatedConsent?()
+        #expect(connection.controlsElevatedWindows == nil)
+
+        let allowed = RemoteSessionState(isScreenLocked: false, isOnConsole: true, isElevatedInputAllowed: true)
+        let prompt = RemoteSessionState(isScreenLocked: false, isOnConsole: true, isSecureDesktopActive: true, isElevatedInputAllowed: true)
+        connection.handle(.sessionState(allowed))
+        #expect(window.status == .elevatedWindowConsent)
+        #expect(screen.status == nil)
+        connection.handle(.sessionState(prompt))
+        #expect(window.status == .elevatedPromptConsent)
+        #expect(screen.status == .elevatedPromptConsent)
+
+        window.onElevatedConsent?()
+        #expect(connection.controlsElevatedWindows == true)
+        #expect(window.status == .elevatedPromptOnDisplay)
+        #expect(window.canOpenDisplay)
+        #expect(screen.status == nil)
+        connection.handle(.sessionState(allowed))
+        #expect(window.status == nil)
+
+        // Taken back in the server's menu, it asks again until Not Now.
+        connection.setElevatedInput(false)
+        #expect(window.status == .elevatedWindowConsent)
+        window.onStatusAction?()
+        #expect(window.status == nil)
+
+        // Turned off at the PC and on again, and a new connection: agreed to anew each time.
+        connection.setElevatedInput(true)
+        connection.handle(.sessionState(RemoteSessionState(isScreenLocked: false, isOnConsole: true)))
+        #expect(connection.controlsElevatedWindows == nil)
+        connection.handle(.sessionState(allowed))
+        #expect(connection.controlsElevatedWindows == false)
+        connection.setElevatedInput(true)
+        connection.handle(ack)
+        connection.handle(.sessionState(allowed))
+        #expect(connection.controlsElevatedWindows == false)
     }
 
     /// M-20: the lock screen is on the entire screen, so the lock is not shown over it, and the windows' Locked message

@@ -226,7 +226,7 @@ fn receive(
                         sender.send(ControlMessage::Cursor { value: cursor });
                     }
                     let gamepad = streams.gamepad.as_ref().map(Gamepad::sender);
-                    watch_session_state(sender.clone(), streams.watching.clone(), gamepad);
+                    watch_session_state(sender.clone(), streams.watching.clone(), gamepad, dm_core::address::is_own(peer.ip()));
                 }
                 Err(text) => {
                     log!("{peer}: refused: {text}");
@@ -684,23 +684,27 @@ fn hello_ack(server: &Server, has_virtual_gamepad: bool, is_short_code: bool) ->
 
 /// `sessionState` right away and then whenever it changes, checked once a second while the connection lasts. The
 /// virtual pad is told too: it holds nothing while the screen is locked, the session is not on the console or a
-/// secure desktop is shown (`dm_core::gamepad::is_blocked`).
+/// secure desktop is shown (`dm_core::gamepad::is_blocked`). The state also says whether this PC lets clients control
+/// administrator windows and User Account Control prompts (W-136), never to a connection of its own (`is_own_pc`).
 fn watch_session_state(
     sender: Outbox,
     watching: Arc<std::sync::atomic::AtomicBool>,
     gamepad: Option<Sender<gamepad::Message>>,
+    is_own_pc: bool,
 ) {
     let _ = thread::Builder::new().name("session state".into()).spawn(move || {
         let mut last: Option<RemoteSessionState> = None;
         while watching.load(Ordering::Relaxed) {
-            let state = session_state::current();
+            let mut state = session_state::current();
+            state.is_elevated_input_allowed = (!is_own_pc && dm_win::elevated_permission::is_allowed()).then_some(true);
             if last.as_ref() != Some(&state) {
                 if last.is_some() {
                     log!(
-                        "session state: locked {}, connected {}, secure desktop {}",
+                        "session state: locked {}, connected {}, secure desktop {}, elevated input allowed {}",
                         state.is_screen_locked,
                         state.is_on_console,
-                        state.is_secure_desktop_active == Some(true)
+                        state.is_secure_desktop_active == Some(true),
+                        state.is_elevated_input_allowed == Some(true)
                     );
                 }
                 sender.send(ControlMessage::SessionState { value: state.clone() });

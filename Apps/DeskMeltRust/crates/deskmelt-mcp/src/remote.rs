@@ -1098,14 +1098,16 @@ impl Remote {
              injected keys and clicks although they were sent).",
         );
         let secure_desktop = guard.session_state.as_ref().is_some_and(|state| state.is_secure_desktop_active == Some(true)).then_some(
-            "A secure desktop (such as a User Account Control prompt) is up on the Windows server: injected input is \
-             refused until it is answered at the PC.",
+            "A secure desktop (such as a User Account Control prompt) is up on the Windows server: this helper's \
+             input is refused until a person answers it, at the PC or in a DeskMelt client that the PC lets control such \
+             prompts. The helper itself is never allowed to: ask the user.",
         );
         let window = guard.open_windows.get(&window_id).map(|entry| &entry.window)
             .or_else(|| guard.windows.iter().find(|window| window.window_id == window_id));
         let input_blocked = window.is_some_and(|window| window.is_input_blocked == Some(true)).then_some(
-            "The window runs as administrator on the Windows server and the server does not: Windows drops injected \
-             keys and clicks for it (UIPI), although they were sent.",
+            "The window runs as administrator on the Windows server and the server does not: Windows drops this \
+             helper's keys and clicks for it (UIPI), although they were sent. A DeskMelt client may control such windows \
+             with a person's consent; this helper never does: ask the user.",
         );
         // A system dialog that no window shows (M-21) is announced for the other windows, an entire screen of another display
         // too (P3-3); the entire screen it is on shows it.

@@ -78,6 +78,7 @@ final class RemoteWindowController: NSWindowController, NSWindowDelegate, Remote
     var onDisplayScaleChange: ((Double) -> Void)?
     var onUnlock: ((String) -> Void)?
     var onStatusAction: (() -> Void)?
+    var onElevatedConsent: (() -> Void)?
     var onCloseRemote: (() -> Void)?
     /// Files dropped on the video, with where (protocol 16).
     var onFileDrop: (([URL], NormalizedPoint) -> Void)? {
@@ -225,6 +226,7 @@ final class RemoteWindowController: NSWindowController, NSWindowDelegate, Remote
         }
         contentView.onUnlockRequest = { [weak self] in self?.presentUnlockSheet() }
         contentView.onStatusAction = { [weak self] in self?.onStatusAction?() }
+        contentView.onElevatedConsent = { [weak self] in self?.onElevatedConsent?() }
         applyDefaultOptions()
     }
 

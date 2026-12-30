@@ -93,7 +93,7 @@ Get up and running in three simple steps.
   3. Quit and reopen `DeskMeltServer.app`.
   4. To add a client, click **Pair with Code…** in the guide or the server panel: it shows a six-digit code that changes every minute and works once. You can also note the **Pairing Code** or click the **QR Code** button. You can open the guide again at any time with **Setup Guide…** in the menu bar panel.
 - **On a Windows PC:**
-  1. On your Windows 11 PC, signed in with the user account whose windows you want to share, run the DeskMelt Server installer (`DeskMelt-Server-<version>-windows-x64-setup.exe`). It installs for that account only and needs no administrator. Start **DeskMelt Server** from its last page or from the Start menu.
+  1. On your Windows 11 PC, signed in with the user account whose windows you want to share, run the DeskMelt Server installer (`DeskMelt-Server-<version>-windows-x64-setup.exe`). It installs for that account only and needs no administrator, unless you add **Control of administrator windows** (see [Control Administrator Windows on a Windows PC](#control-administrator-windows-on-a-windows-pc)). Start **DeskMelt Server** from its last page or from the Start menu.
   2. When prompted by Windows Defender Firewall, allow communication.
   3. On the first start, the **Set Up DeskMelt Server** guide opens. It shows whether screen capture is available, the **Pairing Code** with **Pair with Code…** and **Show QR Code** buttons, and **Launch at Login**. Later, click the DeskMelt icon in the taskbar notification area (system tray) to open the server's panel, which also shows the **Pairing Code** with **Pair with Code** and **QR Code** buttons. You can open the guide again at any time with **Setup Guide…** in the panel.
 
@@ -231,7 +231,7 @@ DeskMelt supports Japanese JIS keyboards, and both the remote and the local inpu
     - **Key Palette**: A scrolling row of essential keys not found on mobile keyboards: Escape, Tab, arrow keys, function keys, and modifier keys (⌃ ⌥ ⌘ ⇧). Tap a modifier once for the next key, or double-tap to lock it on. Choose or customize presets (Standard, Terminal, Novel Game, Code Editor) in **Settings › Touch › Key Palette**.
     - **Floating Key Palette**: Turn on **Float Key Palette** (in **Key Palette** of the window options: ⋯, or ⋮ on Android) to place the palette anywhere on the screen and use shortcuts and mouse actions without the keyboard.
     - **Hardware Keyboards**: External hardware keyboards are transmitted directly; choose **Automatic**, **JIS**, **ANSI** or **ISO** in **Settings › Keyboard › Keyboard Layout**. **Automatic** recognizes a Japanese keyboard by a key only it has, and otherwise uses the result of **Identify Keyboard…**.
-- **Connecting to a Windows Server**: When connecting to a Windows server from any client, the server's **General › Command Key (⌘)** setting controls whether local ⌘ keys map to Control (Ctrl+C, Ctrl+V), the Windows key, or split left/right. Windows running with elevated administrator privileges (UAC) can be viewed but cannot receive synthetic input; when you open one, DeskMelt says so in the middle of the window (press **OK** to hide the message). While Windows shows a User Account Control prompt, it cannot be seen or answered from DeskMelt: every window says so until someone answers the prompt at the PC.
+- **Connecting to a Windows Server**: When connecting to a Windows server from any client, the server's **General › Command Key (⌘)** setting controls whether local ⌘ keys map to Control (Ctrl+C, Ctrl+V), the Windows key, or split left/right. Windows of apps that run as administrator can be seen but not controlled; when you open one, DeskMelt says so in the middle of the window (press **OK** to hide the message). While Windows shows a User Account Control prompt, every window says so until someone answers it at the PC. To control these windows and answer the prompts from your device, see [Control Administrator Windows on a Windows PC](#control-administrator-windows-on-a-windows-pc).
 
 ### 5. Mouse, Touch & Game Controller
 
@@ -307,6 +307,7 @@ DeskMelt is designed with security and privacy at its core.
 - **Six-Digit Codes**: A six-digit code works only while **Pair with Code** is open on the server, changes every minute, lets one device in once, and stops after five wrong tries or five minutes. The server hands that device its pairing code, so later connections use the pairing code.
 - **Remote Lock Detection & Remote Unlock**: If a remote Mac locks (due to screensaver, display sleep, or user lock), DeskMelt displays “The remote machine is locked”. Click **Unlock…** to enter your password and unlock the remote session directly from your client. **Open Entire Screen** beside it shows the remote Mac's lock screen itself: you can click and type there, for example to unlock it or to switch users. The entire screen shows the lock screen without the message over it.
 - **System Dialogs on a Remote Mac**: Some macOS dialogs belong to no app window, such as a keychain access prompt or the warning shown the first time a downloaded app opens. While one is open, every remote window except an entire screen says so; click **Open Entire Screen** to see and answer it there.
+- **Administrator Windows on a Windows PC**: Off unless you install the optional part and turn it on at the PC. Each connection then has to be allowed on the device too. See [Control Administrator Windows on a Windows PC](#control-administrator-windows-on-a-windows-pc).
 - **Keep Screen Unlocked**: Connected servers automatically keep the remote system and display awake. Enable **Keep Screen Unlocked** in server settings to maintain this protection even when no clients are currently connected.
 - **System Permissions**:
   - **Mac Server**: Requires **Screen Recording** (to capture windows) and **Accessibility** (to inject input).
@@ -340,7 +341,7 @@ DeskMelt and DeskMelt Server support both English and Japanese, automatically ma
 - **Security**: Pairing code management (copy, QR code, six-digit code, regeneration), **Allow Other Tailscale Users**, **Allow File Transfer** with custom **Save Folder**, and **Forward Notifications**.
 - **Video**: Codec selection (**Automatic / HEVC / H.264**), maximum resolution (**Automatic / Retina / 1x**, Mac server only), and maximum frame rate (60 / 30 fps). On Windows, Automatic prefers HEVC when the server's hardware encoder is available and tries H.264 if starting HEVC fails. Explicit HEVC reports a failure instead. A client's H.264 request is respected. Changes apply to newly opened streams; existing windows keep their codec, and child windows inherit it. Windows shows the reason when its HEVC encoder is unavailable; installing a decoder extension does not establish encoder support.
 - **Network**: Listening port configuration (1–65535, default: 47800; servers launched with `--port` show the active port and lock editing).
-- **Permissions**: On a Mac, verification of Screen Recording and Accessibility authorizations and links to system privacy settings. On Windows, whether screen capture is available and a **Windows Firewall…** shortcut.
+- **Permissions**: On a Mac, verification of Screen Recording and Accessibility authorizations and links to system privacy settings. On Windows, whether screen capture is available, a **Windows Firewall…** shortcut and, with the optional part installed, **Control Administrator Windows Remotely** ([details](#control-administrator-windows-on-a-windows-pc)).
 - **Updates**: the same as in the client.
 - **About**: The version and system information. On Windows, it also shows the state of the hardware encoders and the virtual controller (ViGEmBus).
 
@@ -356,8 +357,25 @@ DeskMelt and DeskMelt Server for the Mac and Windows look for a new version once
 - Installing an update restarts the app: updating the server disconnects its clients for a moment.
 - If an AI tool uses DeskMelt's MCP server, restart that tool after updating the client.
 - On Windows, the **Updates** page appears only in the apps installed with the installer.
+- With **Control of administrator windows** installed, every update of the Windows server asks for an administrator's approval.
 
 To remove a Windows app, quit it and uninstall it in Windows **Settings › Apps › Installed apps**. Your settings and saved servers stay on the PC.
+
+### Control Administrator Windows on a Windows PC
+
+Windows keeps ordinary apps, DeskMelt Server included, from controlling apps that run as administrator and from answering User Account Control prompts. An optional part of DeskMelt Server makes both possible from your devices. It is not installed unless you choose it.
+
+> **Before you turn it on**: a connected device that is allowed can approve changes to the whole PC. Turn it on only on a PC that you alone use, and keep the pairing code to yourself.
+
+1. **Install the optional part.** Run the DeskMelt Server installer, also when the server is installed already, and select **Control of administrator windows**. An administrator has to approve it. The server is then installed in Program Files.
+2. **Turn it on at the PC.** Disconnect all devices, sit at the PC, open **Settings… › Permissions** in DeskMelt Server and turn on **Control Administrator Windows Remotely**. Windows asks for an administrator's approval, and then for Windows Hello (face, fingerprint or PIN) or your password.
+3. **Allow it on your device.** Open an administrator's window: DeskMelt asks whether this device may control administrator windows and User Account Control prompts on that PC. Choose **Allow**. This lasts until the connection ends; the next connection asks again.
+
+- **User Account Control prompts**: while one is open, your windows say so. Choose **Allow** if you have not yet, then **Open Entire Screen**: the prompt appears there and you can answer it.
+- **Turning it off**: to stop it for the current connection, open the server's menu in the server list (right-click, or touch and hold) and turn off **Control Administrator Windows**. To stop it for every device, turn off the switch at the PC, which needs no approval. To remove the part, run the installer again and clear it, or uninstall the server.
+- **Connecting from the PC itself**: while the switch is on, the server refuses connections from its own PC, so that a program there cannot approve its own changes.
+- **AI tools**: the MCP server can neither control administrator windows nor answer User Account Control prompts, even while this is on.
+- **What still does not work**: the lock screen and the sign-in screen, Ctrl+Alt+Del, and, for administrator windows, resizing from your device, their menus in DeskMelt's menu bar, and dropping files on them.
 
 ### Running a Second Server on a Single Mac
 
@@ -450,7 +468,7 @@ On macOS 27.3 or later, **Accessibility** below means [**System & App Protection
 
 - **No window of a Mac server can be controlled**: On the server Mac, allow **Accessibility** for DeskMelt Server.
 - **Kana, Eisu or shortcuts do not arrive from the Mac client**: On your local Mac, allow **Accessibility** for DeskMelt.
-- **Only some windows of a Windows server cannot be controlled**: Apps that run as administrator can be seen but not controlled. While a User Account Control prompt is open, answer it at the PC.
+- **Only some windows of a Windows server cannot be controlled**: Apps that run as administrator can be seen but not controlled, and a User Account Control prompt has to be answered at the PC, unless you set up [control of administrator windows](#control-administrator-windows-on-a-windows-pc).
 - **The remote machine is locked**: A Mac can be unlocked from your device with **Unlock…**. Unlock a Windows PC at the PC itself.
 - **Symbols come out as other characters** (all clients but the Mac): Choose the layout of your keyboard in **Settings › Keyboard › Keyboard Layout**.
 

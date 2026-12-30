@@ -1,5 +1,5 @@
 {
-  "description": "P-window-status: the status shown over one remote window. The connection's status (reconnecting, locked, another session) comes first; otherwise a window the server cannot send input to (WindowInfo.isInputBlocked, W-45) shows inputBlocked until the user dismisses it. Run by DMClientTests/WindowStatusRuleTests.swift and dm-client-core/src/window_status.rs.",
+  "description": "P-window-status: the status shown over one remote window. The connection's status (reconnecting, locked, another session) comes first; otherwise a window the server cannot send input to (WindowInfo.isInputBlocked, W-45) shows inputBlocked until the user dismisses it. Where the PC lets clients control such windows (elevatedInput, absent for no, W-136) it asks for the user's consent instead, and shows nothing once the user agreed. Run by DMClientTests/WindowStatusRuleTests.swift and dm-client-core/src/window_status.rs.",
   "cases": [
     {
       "name": "no connection status, input reaches, not dismissed",
@@ -140,6 +140,70 @@
       "isInputBlocked": true,
       "isDismissed": true,
       "status": "sessionInactive"
+    },
+    {
+      "name": "no connection status, input reaches, not dismissed, elevated input needs consent",
+      "connection": null,
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "elevatedInput": "needsConsent",
+      "status": null
+    },
+    {
+      "name": "no connection status, input blocked, not dismissed, elevated input needs consent",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "elevatedInput": "needsConsent",
+      "status": "elevatedWindowConsent"
+    },
+    {
+      "name": "no connection status, input blocked, dismissed, elevated input needs consent",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "elevatedInput": "needsConsent",
+      "status": null
+    },
+    {
+      "name": "locked, input blocked, not dismissed, elevated input needs consent",
+      "connection": "locked",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "elevatedInput": "needsConsent",
+      "status": "locked"
+    },
+    {
+      "name": "no connection status, input reaches, not dismissed, elevated input allowed",
+      "connection": null,
+      "isInputBlocked": false,
+      "isDismissed": false,
+      "elevatedInput": "allowed",
+      "status": null
+    },
+    {
+      "name": "no connection status, input blocked, not dismissed, elevated input allowed",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "elevatedInput": "allowed",
+      "status": null
+    },
+    {
+      "name": "no connection status, input blocked, dismissed, elevated input allowed",
+      "connection": null,
+      "isInputBlocked": true,
+      "isDismissed": true,
+      "elevatedInput": "allowed",
+      "status": null
+    },
+    {
+      "name": "locked, input blocked, not dismissed, elevated input allowed",
+      "connection": "locked",
+      "isInputBlocked": true,
+      "isDismissed": false,
+      "elevatedInput": "allowed",
+      "status": "locked"
     }
   ]
 }

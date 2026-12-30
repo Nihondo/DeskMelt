@@ -298,6 +298,9 @@
     <string name="files_not_sent">The files could not be read.</string>
     <string name="ok">OK</string>
     <string name="open_entire_screen">Open Entire Screen</string>
+    <string name="allow">Allow</string>
+    <string name="not_now">Not Now</string>
+    <string name="control_elevated_windows">Control Administrator Windows</string>
     <string name="transfer_files">Transfer Files</string>
     <string name="transfer_files_footer">Choose Send Files… in a window’s options to send files to the remote machine. If the app there takes none, they are saved in its Downloads folder. Files are copied to this device’s cache while they are sent.</string>
     <string name="transfer_waiting">Waiting to send %1$s</string>

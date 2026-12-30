@@ -11,6 +11,8 @@ import Testing
             var connection: String?
             var isInputBlocked: Bool
             var isDismissed: Bool
+            /// `ElevatedInput` (W-136), absent for unavailable.
+            var elevatedInput: String?
             var status: String?
         }
         var cases: [Case]
@@ -23,6 +25,7 @@ import Testing
         case "lockedAtServer": .lockedAtServer
         case "sessionInactive": .sessionInactive
         case "inputBlocked": .inputBlocked
+        case "elevatedWindowConsent": .elevatedWindowConsent
         default: nil
         }
     }
@@ -32,10 +35,16 @@ import Testing
             .deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Fixtures/client/window-status.json")
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
-        #expect(fixture.cases.count >= 20)
+        #expect(fixture.cases.count >= 28)
         for item in fixture.cases {
+            let elevated: ElevatedInput = switch item.elevatedInput {
+            case "needsConsent": .needsConsent
+            case "allowed": .allowed
+            default: .unavailable
+            }
             let result = WindowStatusRule.status(connection: Self.status(named: item.connection),
-                                                 isInputBlocked: item.isInputBlocked, isDismissed: item.isDismissed)
+                                                 isInputBlocked: item.isInputBlocked, isDismissed: item.isDismissed,
+                                                 elevated: elevated)
             #expect(result == Self.status(named: item.status), "\(item.name)")
         }
     }

@@ -435,6 +435,7 @@ fn spawn_fake_server(
                                 is_on_console: true,
                                 is_secure_input_active: secure_input.then_some(true),
                                 is_secure_desktop_active: secure_desktop.then_some(true),
+                                is_elevated_input_allowed: None,
                                 system_dialog: system_dialog.then(|| RemoteSystemDialog {
                                     bundle_id: "com.apple.SecurityAgent".into(),
                                     app_name: "SecurityAgent".into(),
@@ -841,6 +842,7 @@ fn spawn_fake_server(
                             is_secure_input_active: None,
                             is_secure_desktop_active: None,
                             system_dialog: None,
+                            is_elevated_input_allowed: None,
                         },
                     });
                 }

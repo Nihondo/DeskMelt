@@ -2082,6 +2082,13 @@ class ClientViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) { current.statusAction(windowId) }
     }
 
+    /** The user agrees to control administrator windows and User Account Control prompts of the server in use, or of
+     *  [serverId], until the connection ends, or takes it back (W-136). */
+    fun setElevatedInput(isEnabled: Boolean, serverId: String? = null) {
+        val target = (if (serverId == null) session else connections[serverId]?.session) ?: return
+        viewModelScope.launch(Dispatchers.IO) { target.setElevatedInput(isEnabled) }
+    }
+
     /** The stage's surface, and the session that draws on it (the stage's: another server's takes it over with the stage). */
     private var stageSurface: android.view.Surface? = null
     private var surfaceJob: kotlinx.coroutines.Job? = null

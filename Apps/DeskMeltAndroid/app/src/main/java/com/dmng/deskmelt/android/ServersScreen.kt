@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.DropdownMenu
@@ -159,6 +160,13 @@ fun ServersScreen(model: ClientViewModel, onAdd: () -> Unit, onConnect: (SavedSe
                                     text = { Text(stringResource(R.string.disconnect)) },
                                     onClick = { isMenuOpen = false; model.disconnect(server.id) },
                                 )
+                                model.connections[server.id]?.snapshot?.controlsElevatedWindows?.let { isOn ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.control_elevated_windows)) },
+                                        trailingIcon = if (isOn) { { Icon(Icons.Filled.Check, contentDescription = null) } } else null,
+                                        onClick = { isMenuOpen = false; model.setElevatedInput(!isOn, server.id) },
+                                    )
+                                }
                             } else {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.connect)) },

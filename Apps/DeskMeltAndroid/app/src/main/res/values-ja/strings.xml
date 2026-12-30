@@ -298,6 +298,9 @@
     <string name="files_not_sent">ファイルを読み込めませんでした。</string>
     <string name="ok">OK</string>
     <string name="open_entire_screen">画面全体を開く</string>
+    <string name="allow">許可</string>
+    <string name="not_now">今はしない</string>
+    <string name="control_elevated_windows">管理者のウィンドウを操作</string>
     <string name="transfer_files">ファイルを転送</string>
     <string name="transfer_files_footer">ウィンドウのオプションの「ファイルを送信…」で、リモートマシンへファイルを送ります。そこのアプリが受け取らないときは、ダウンロードフォルダに保存します。送信中、ファイルはこの端末のキャッシュにコピーされます。</string>
     <string name="transfer_waiting">%1$sの送信待ち</string>

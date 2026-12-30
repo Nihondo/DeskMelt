@@ -85,6 +85,9 @@ public final class HostConnection: Identifiable {
     public private(set) var lastError: String?
     /// Whether the server's screen is locked; input does not reach its apps meanwhile.
     public private(set) var sessionState: RemoteSessionState?
+    /// The user agreed to control administrator windows and User Account Control prompts of this PC (W-136). For one
+    /// connection only: asked again after a reconnect, and when the PC took its permission back in between.
+    private var hasElevatedConsent = false
     /// Remote window IDs that are open here (for marking them in the window list).
     public private(set) var openWindowIDs: Set<UInt32> = []
 
@@ -802,6 +805,7 @@ public final class HostConnection: Identifiable {
             connectionGeneration += 1
             state = .connected
             hasConnected = true
+            hasElevatedConsent = false
             reconnectTask?.cancel()
             let isRestarted = serverInstanceID != nil && ack.serverInstanceID != nil && serverInstanceID != ack.serverInstanceID
             serverPlatform = ack.platform
@@ -974,6 +978,7 @@ public final class HostConnection: Identifiable {
         case .sessionState(let state):
             if sessionState?.acceptsInput == false, state.acceptsInput { lastError = nil }
             sessionState = state
+            if state.isElevatedInputAllowed != true { hasElevatedConsent = false }
             windowSessions.values.forEach { showStatus(of: $0) }
         case .audioEnded(let reason):
             audioPlayer.stop()
@@ -1180,6 +1185,7 @@ public final class HostConnection: Identifiable {
             guard let self, let session else { return }
             self.statusAction(of: session)
         }
+        session.onElevatedConsent = { [weak self] in self?.setElevatedInput(true) }
         let stagingOwner: (any RemoteWindowSession)? = session.parentStreamID.flatMap { windowSessions[$0] }
         // A server without the capability gets no closure, so a client can tell that dropping or sending files cannot work here.
         session.onFileDrop = !supports(.fileDrop) ? nil : { [weak self, weak session, weak stagingOwner] urls, position in
@@ -1348,7 +1354,8 @@ public final class HostConnection: Identifiable {
     /// What one window shows over its video (P-window-status).
     private func status(for session: any RemoteWindowSession) -> WindowStatus? {
         WindowStatusRule.status(connection: sessionStatus(displayWindowID: displayWindows.contains(session.windowID) ? session.windowID : nil), isInputBlocked: inputBlockedWindows.contains(session.windowID),
-                                isDismissed: dismissedInputNotices.contains(session.windowID))
+                                isDismissed: dismissedInputNotices.contains(session.windowID),
+                                elevated: elevatedInput)
     }
 
     /// Keeps what decides an open window's status: whether the server can send it input and whether it is an entire screen.
@@ -1391,9 +1398,9 @@ public final class HostConnection: Identifiable {
     func statusAction(of session: any RemoteWindowSession) {
         let status = status(for: session)
         switch status {
-        case .systemDialog, .locked:
+        case .systemDialog, .locked, .elevatedPromptOnDisplay:
             if let displayWindowID = displayToOpen(status: status) { open(windowID: displayWindowID) }
-        case .inputBlocked:
+        case .inputBlocked, .elevatedWindowConsent:
             dismissedInputNotices.insert(session.windowID)
             showStatus(of: session)
         default:
@@ -1403,7 +1410,27 @@ public final class HostConnection: Identifiable {
 
     /// What the server's session state shows over a window, an entire screen or not (P-session-status).
     private func sessionStatus(displayWindowID: UInt32?) -> WindowStatus? {
-        SessionStatusRule.status(state: sessionState, supportsUnlock: supports(.screenUnlock), displayWindowID: displayWindowID)
+        SessionStatusRule.status(state: sessionState, supportsUnlock: supports(.screenUnlock), displayWindowID: displayWindowID,
+                                 hasConsent: hasElevatedConsent)
+    }
+
+    // MARK: Administrator windows and prompts (W-136)
+
+    private var elevatedInput: ElevatedInput { ElevatedInput(state: sessionState, hasConsent: hasElevatedConsent) }
+
+    /// Whether the server's menu offers to control administrator windows, and whether that is on; nil where the PC does not
+    /// allow it.
+    public var controlsElevatedWindows: Bool? {
+        state == .connected && elevatedInput != .unavailable ? elevatedInput == .allowed : nil
+    }
+
+    /// The user agrees to control administrator windows and User Account Control prompts of this PC until the connection
+    /// ends, or takes it back.
+    public func setElevatedInput(_ isEnabled: Bool) {
+        guard let isOn = controlsElevatedWindows, isOn != isEnabled else { return }
+        hasElevatedConsent = isEnabled
+        send(.setElevatedInput(isEnabled: isEnabled))
+        windowSessions.values.forEach { showStatus(of: $0) }
     }
 
     // MARK: Overlay

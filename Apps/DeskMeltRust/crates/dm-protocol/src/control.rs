@@ -321,7 +321,7 @@ pub enum ControlMessage {
     },
     /// The client's user agrees that this connection controls windows of apps that run as administrator and User Account
     /// Control prompts, or takes it back (W-136). Off at the start of every connection; without it the server drops that input.
-    /// Only for servers that offer it: the capability and the clients' part come with the next protocol version.
+    /// Only for a server that says `RemoteSessionState::is_elevated_input_allowed`.
     SetElevatedInput {
         is_enabled: bool,
     },
@@ -808,13 +808,18 @@ pub struct RemoteSessionState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_secure_input_active: Option<bool>,
     /// True while Windows shows a secure desktop (a User Account Control prompt, W-104) in the unlocked session: no
-    /// injected input reaches it and captures stop until it is answered at the PC. `None` from the Mac server.
+    /// injected input reaches it, unless `is_elevated_input_allowed`, and it is answered at the PC. `None` from the Mac server.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_secure_desktop_active: Option<bool>,
     /// A system dialog of another process that no window of the list shows (M-21: a Mac's SecurityAgent or
     /// CoreServicesUIAgent): it can be answered only on the entire screen. `None` from the Windows server.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub system_dialog: Option<RemoteSystemDialog>,
+    /// True while a Windows PC lets clients control administrator windows and User Account Control prompts (W-136): once
+    /// this connection's user agreed (`SetElevatedInput`), that input arrives. `None` from every other server; optional,
+    /// so the protocol version stays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_elevated_input_allowed: Option<bool>,
 }
 
 /// A system dialog on the server's screen that no window of the list shows (M-21).

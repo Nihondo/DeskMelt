@@ -13,6 +13,8 @@ import Testing
             var supportsUnlock: Bool
             /// The entire screen the window shows, absent for a window.
             var displayWindowID: UInt32?
+            /// The user agreed to control administrator windows and prompts (W-136), absent for no.
+            var hasConsent: Bool?
             var status: String?
         }
         struct DisplayCase: Decodable {
@@ -40,22 +42,25 @@ import Testing
         case "sessionInactive": .sessionInactive
         case "secureDesktopAtServer": .secureDesktopAtServer
         case "systemDialog": .systemDialog
+        case "elevatedPromptConsent": .elevatedPromptConsent
+        case "elevatedPromptOnDisplay": .elevatedPromptOnDisplay
         default: nil
         }
     }
 
     @Test func theCasesSharedWithRustGiveTheSameAnswer() throws {
         let fixture = try Self.fixture()
-        #expect(fixture.cases.count >= 30)
+        #expect(fixture.cases.count >= 40)
         for item in fixture.cases {
-            #expect(SessionStatusRule.status(state: item.state, supportsUnlock: item.supportsUnlock, displayWindowID: item.displayWindowID) == Self.status(named: item.status),
+            #expect(SessionStatusRule.status(state: item.state, supportsUnlock: item.supportsUnlock, displayWindowID: item.displayWindowID,
+                                             hasConsent: item.hasConsent ?? false) == Self.status(named: item.status),
                     "\(item.name)")
         }
     }
 
     @Test func theDisplayCasesSharedWithRustOpenTheSameScreen() throws {
         let fixture = try Self.fixture()
-        #expect(fixture.displayCases.count >= 8)
+        #expect(fixture.displayCases.count >= 10)
         for item in fixture.displayCases {
             let opens = SessionStatusRule.displayToOpen(status: Self.status(named: item.status), state: item.state,
                                                         offeredWindowIDs: Set(item.offered))

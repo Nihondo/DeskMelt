@@ -184,6 +184,8 @@ enum ProtocolSamples {
                                                                        isSecureInputActive: true))),
         ("sessionState-secure-desktop", .sessionState(RemoteSessionState(isScreenLocked: false, isOnConsole: true,
                                                                          isSecureDesktopActive: true))),
+        ("sessionState-elevated-input", .sessionState(RemoteSessionState(isScreenLocked: false, isOnConsole: true,
+                                                                           isElevatedInputAllowed: true))),
         ("sessionState-system-dialog", .sessionState(RemoteSessionState(
             isScreenLocked: false, isOnConsole: true, isSecureInputActive: true,
             systemDialog: RemoteSystemDialog(bundleID: "com.apple.SecurityAgent", appName: "SecurityAgent",

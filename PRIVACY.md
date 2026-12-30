@@ -4,7 +4,7 @@
 
 This policy covers the DeskMelt apps for Mac, Windows, iPad, iPhone and Android, and DeskMelt Server for Mac and Windows. DeskMelt is developed by [Nihondo](https://github.com/Nihondo).
 
-Last updated: December 28, 2026
+Last updated: December 30, 2026
 
 ## In short
 
@@ -16,7 +16,8 @@ DeskMelt shows the windows of your own computer on another device of yours. To d
 
 - the pictures and sound of the windows, and the names of the windows and apps,
 - your key presses, pointer movements and touches,
-- the clipboard, notifications and files, when you use those features.
+- the clipboard, notifications and files, when you use those features,
+- the User Account Control prompts of a Windows PC and your answers to them, if you turned on control of administrator windows on that PC and allowed it on your device.
 
 They go directly between your devices or through Tailscale's relay servers, over your own Tailscale network. Tailscale encrypts them from one device to the other. Neither the developer nor Tailscale can read them.
 
@@ -25,6 +26,7 @@ They go directly between your devices or through Tailscale's relay servers, over
 - The names and addresses of the servers you added, and your settings.
 - Their pairing codes, in the system's credential store (Keychain, Android Keystore or Windows Credential Manager).
 - Files you received and temporary copies of files and pictures you sent.
+- Whether control of administrator windows is on (Windows PC). Turning it on asks for Windows Hello or your Windows password. Windows checks it; DeskMelt does not save it or send it anywhere.
 - Logs for finding problems. DeskMelt does not send them. You decide whether to attach them to a report.
 
 The camera (iPad, iPhone and Android) is used only to read a pairing QR code. Its picture is processed on the device and is not saved.

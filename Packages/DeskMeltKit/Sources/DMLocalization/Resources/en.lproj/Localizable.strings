@@ -208,6 +208,12 @@
 "The remote computer is locked. Unlock it at the computer." = "The remote computer is locked. Unlock it at the computer.";
 "This window runs as administrator on the remote PC, so DeskMelt cannot send it keys or clicks, and the close button in its picture does not work. To close it, use Close on Remote Machine in the window list." = "This window runs as administrator on the remote PC, so DeskMelt cannot send it keys or clicks, and the close button in its picture does not work. To close it, use Close on Remote Machine in the window list.";
 "A security prompt (such as User Account Control) is open on the remote computer. Answer it at the computer." = "A security prompt (such as User Account Control) is open on the remote computer. Answer it at the computer.";
+"This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?" = "This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?";
+"A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?" = "A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?";
+"A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it." = "A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it.";
+"Allow" = "Allow";
+"Not Now" = "Not Now";
+"Control Administrator Windows" = "Control Administrator Windows";
 "A system dialog is open on the remote Mac. Open the entire screen to answer it." = "A system dialog is open on the remote Mac. Open the entire screen to answer it.";
 "Open Entire Screen" = "Open Entire Screen";
 "OK" = "OK";

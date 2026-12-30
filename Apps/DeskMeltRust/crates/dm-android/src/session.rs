@@ -128,6 +128,9 @@ pub struct WindowState {
     pub can_unlock: bool,
     /// The message can be dismissed with OK (`status_action`): the server cannot send the window input (W-45).
     pub can_dismiss: bool,
+    /// The message asks for the user's consent to control administrator windows and prompts (W-136): an Allow button
+    /// (`set_elevated_input`), with Not Now beside it (`status_action`) when it can be dismissed.
+    pub can_allow: bool,
     /// The message has an Open Entire Screen button (`status_action`): a system dialog is open on the remote Mac (M-21),
     /// or it is locked with the lock screen on its main display (M-20).
     pub can_open_display: bool,
@@ -308,6 +311,8 @@ pub struct Snapshot {
     pub can_take_pictures: bool,
     /// The server offers its desktop widgets (G-102).
     pub supports_widgets: bool,
+    /// Whether administrator windows of this PC are controlled (W-136); none where the PC does not allow it.
+    pub controls_elevated_windows: Option<bool>,
     /// Its widgets and the chosen ones, with each picture's revision (`widget_picture`).
     pub widgets: crate::widgets::WidgetSnapshot,
     /// The dialogs of the windows being viewed, in the order they opened (the last is in front), placed relative to their
@@ -1187,7 +1192,8 @@ impl Session {
                     window_id,
                     message: status.message(language).to_string(),
                     can_unlock: status == WindowStatus::Locked,
-                    can_dismiss: status == WindowStatus::InputBlocked,
+                    can_dismiss: matches!(status, WindowStatus::InputBlocked | WindowStatus::ElevatedWindowConsent),
+                    can_allow: status.asks_for_consent(),
                     can_open_display: connection.status_display(Some(status)).is_some(),
                 }).collect();
                 // In the order of the cards and tiles; what was opened last comes from the saved history.
@@ -1296,6 +1302,7 @@ impl Session {
                 accepts_file_drops: connection.accepts_file_drops(),
                 can_take_pictures: connection.supports(ServerCapability::Screenshot),
                 supports_widgets: connection.supports_widgets(),
+                controls_elevated_windows: connection.controls_elevated_windows(),
                 widgets: crate::widgets::snapshot(connection),
                 overlays,
                 window_statuses,
@@ -1840,6 +1847,12 @@ impl Session {
         self.window_event(window_id, WindowEvent::StatusAction);
     }
 
+    /// The user agrees to control administrator windows and User Account Control prompts of this PC until the connection
+    /// ends, or takes it back (W-136).
+    pub fn set_elevated_input(&self, is_enabled: bool) {
+        self.handle.call(move |connection| connection.set_elevated_input(is_enabled));
+    }
+
     /// Connects again at once (the app came back to the foreground).
     pub fn reconnect_now(&self) {
         self.handle.call(|connection| connection.reconnect_now());
@@ -2151,6 +2164,7 @@ fn closed_snapshot() -> Snapshot {
         accepts_file_drops: false,
         can_take_pictures: false,
         supports_widgets: false,
+        controls_elevated_windows: None,
         widgets: crate::widgets::WidgetSnapshot::default(),
         dialogs: Vec::new(),
         cursor_revision: 0,
@@ -2328,7 +2342,7 @@ mod tests {
         send(ControlMessage::WindowList { value: vec![window.clone()] });
         send(ControlMessage::StreamStarted { value: StreamStarted { stream_id: 1, window, encoding, parent_stream_id: None, video_canvas_size: None } });
         for (locked, on_console, expected) in [(true, true, Some(true)), (false, true, None), (false, false, Some(false))] {
-            send(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: locked, is_on_console: on_console, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+            send(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: locked, is_on_console: on_console, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
             let deadline = Instant::now() + Duration::from_secs(3);
             loop {
                 let snapshot = session.snapshot();

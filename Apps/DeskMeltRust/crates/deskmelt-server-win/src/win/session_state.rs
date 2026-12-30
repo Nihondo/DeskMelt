@@ -13,6 +13,7 @@ pub fn current() -> RemoteSessionState {
         is_secure_input_active: None,
         is_secure_desktop_active: None,
         system_dialog: None,
+        is_elevated_input_allowed: None,
     })
 }
 
@@ -29,5 +30,6 @@ pub fn query() -> Option<RemoteSessionState> {
         // The lock screen is on the secure desktop too: asked only in an unlocked session.
         is_secure_desktop_active: (!info.is_locked && info.is_connected && is_secure_desktop_shown()).then_some(true),
         system_dialog: None,
+        is_elevated_input_allowed: None,
     })
 }

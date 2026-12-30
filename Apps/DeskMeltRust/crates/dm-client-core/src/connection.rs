@@ -22,6 +22,7 @@ use dm_protocol::{
 use dm_protocol::{ControlMessage, HelloAck, ServerBuild, WidgetInfo, WidgetList, WidgetPictureRequest};
 use uuid::Uuid;
 
+use crate::session_status::ElevatedInput;
 use crate::app_icon_cache::CachedIcon;
 use crate::clock::ClockOffsetEstimator;
 use crate::overlay::{self, Language, OverlayContent, StreamStats};
@@ -84,15 +85,28 @@ pub enum WindowStatus {
     /// The server cannot send this window input (it runs as administrator on a Windows server that does not; W-45).
     /// The user can dismiss it (`HostConnection::status_action`).
     InputBlocked,
+    /// The same, on a PC that lets clients control such windows (W-136): asks for the user's consent
+    /// (`HostConnection::set_elevated_input`), which holds until the connection ends. The user can dismiss it.
+    ElevatedWindowConsent,
     /// Windows shows a secure desktop (a User Account Control prompt, W-104): no input reaches any window until the
     /// prompt is answered at the PC.
     SecureDesktopAtServer,
+    /// The same, on a PC that lets clients answer the prompt (W-136): asks for the user's consent.
+    ElevatedPromptConsent,
+    /// The user agreed, and the prompt can be answered on the entire screen, which the button opens
+    /// (`HostConnection::status_action`). Never shown over an entire screen.
+    ElevatedPromptOnDisplay,
     /// A system dialog of another process that no window shows is on the server's screen (M-21): the window's button
     /// opens the entire screen that shows it (`HostConnection::status_action`). Never shown over an entire screen.
     SystemDialog,
 }
 
 impl WindowStatus {
+    /// The message has an Allow button (`WindowEvent::ElevatedConsent`).
+    pub fn asks_for_consent(self) -> bool {
+        matches!(self, Self::ElevatedWindowConsent | Self::ElevatedPromptConsent)
+    }
+
     pub fn message(self, language: Language) -> &'static str {
         match self {
             Self::Reconnecting => crate::localized::tr(language, "Reconnecting…"),
@@ -101,6 +115,9 @@ impl WindowStatus {
             Self::SessionInactive => crate::localized::tr(language, "The remote machine's session is not active (another user is on its display)."),
             Self::InputBlocked => crate::localized::tr(language, "This window runs as administrator on the remote PC, so DeskMelt cannot send it keys or clicks, and the close button in its picture does not work. To close it, use Close on Remote Machine in the window list."),
             Self::SecureDesktopAtServer => crate::localized::tr(language, "A security prompt (such as User Account Control) is open on the remote computer. Answer it at the computer."),
+            Self::ElevatedWindowConsent => crate::localized::tr(language, "This window runs as administrator on the remote PC. Allow this device to control administrator windows and User Account Control prompts on that PC until it disconnects?"),
+            Self::ElevatedPromptConsent => crate::localized::tr(language, "A security prompt (such as User Account Control) is open on the remote PC. Allow this device to answer such prompts and control administrator windows on that PC until it disconnects?"),
+            Self::ElevatedPromptOnDisplay => crate::localized::tr(language, "A security prompt (such as User Account Control) is open on the remote PC. Open the entire screen to answer it."),
             Self::SystemDialog => crate::localized::tr(language, "A system dialog is open on the remote Mac. Open the entire screen to answer it."),
         }
     }
@@ -331,8 +348,11 @@ pub enum WindowEvent {
     EndDragOut(u32),
     Unlock(String),
     /// The button of the message over the window (`HostConnection::status_action`): the OK of
-    /// `WindowStatus::InputBlocked`, the Open Entire Screen of `WindowStatus::SystemDialog`.
+    /// `WindowStatus::InputBlocked`, the Open Entire Screen of `WindowStatus::SystemDialog`, the Not Now of
+    /// `WindowStatus::ElevatedWindowConsent`.
     StatusAction,
+    /// The Allow of a message that asks for consent (`WindowStatus::asks_for_consent`, W-136).
+    ElevatedConsent,
 }
 
 #[derive(Clone, Debug)]
@@ -411,6 +431,9 @@ pub struct HostConnection {
     pending_notification_open: Option<(u32, Option<String>)>,
     last_error: Option<String>,
     session_state: Option<RemoteSessionState>,
+    /// The user agreed to control administrator windows and User Account Control prompts of this PC (W-136). For one
+    /// connection only: asked again after a reconnect, and when the PC took its permission back in between.
+    has_elevated_consent: bool,
 
     next_key: WindowKey,
     records: HashMap<WindowKey, WindowRecord>,
@@ -532,6 +555,7 @@ impl HostConnection {
             pending_notification_open: None,
             last_error: None,
             session_state: None,
+            has_elevated_consent: false,
             next_key: 1,
             records: HashMap::new(),
             streams: HashMap::new(),
@@ -1638,6 +1662,7 @@ impl HostConnection {
             }
             WindowEvent::Unlock(password) => self.unlock(password),
             WindowEvent::StatusAction => self.status_action(key),
+            WindowEvent::ElevatedConsent => self.set_elevated_input(true),
             WindowEvent::Input(_) => unreachable!("handled above"),
         }
     }
@@ -1813,6 +1838,7 @@ impl HostConnection {
                 if self.session_state.as_ref().is_some_and(|state| !state.accepts_input()) && value.accepts_input() {
                     self.last_error = None;
                 }
+                self.has_elevated_consent &= value.is_elevated_input_allowed == Some(true);
                 self.session_state = Some(value);
                 let keys: Vec<WindowKey> = self.streams.values().copied().collect();
                 for key in keys {
@@ -1978,6 +2004,7 @@ impl HostConnection {
         self.connection_generation += 1;
         self.state = State::Connected;
         self.has_connected = true;
+        self.has_elevated_consent = false;
         self.outputs.push(Output::CancelTimer(Timer::ReconnectAttempt));
         self.outputs.push(Output::CancelTimer(Timer::Reconnect));
         let is_restarted =
@@ -2370,6 +2397,7 @@ impl HostConnection {
             self.session_status(record.filter(|record| record.is_display).map(|record| record.window_id)),
             record.is_some_and(|record| record.is_input_blocked),
             record.is_some_and(|record| record.is_notice_dismissed),
+            self.elevated_input(),
         )
     }
 
@@ -2379,7 +2407,7 @@ impl HostConnection {
     /// (`unlock`).
     pub fn status_action(&mut self, key: WindowKey) {
         match self.window_status(key) {
-            status @ Some(WindowStatus::SystemDialog | WindowStatus::Locked) => {
+            status @ Some(WindowStatus::SystemDialog | WindowStatus::Locked | WindowStatus::ElevatedPromptOnDisplay) => {
                 if let Some(display_window_id) = self.status_display(status) {
                     // An open entire screen comes forward as it is (opened with other options it would be reopened).
                     let options = self.records.values().find(|record| record.window_id == display_window_id && record.stream_id.is_some());
@@ -2387,7 +2415,7 @@ impl HostConnection {
                     self.open_window_id_with_options(display_window_id, false, includes_own_apps);
                 }
             }
-            Some(WindowStatus::InputBlocked) => {
+            Some(WindowStatus::InputBlocked | WindowStatus::ElevatedWindowConsent) => {
                 let Some(record) = self.records.get_mut(&key) else { return };
                 record.is_notice_dismissed = true;
                 self.show_status(key);
@@ -2424,7 +2452,32 @@ impl HostConnection {
 
     /// What the server's session state shows over a window, an entire screen or not (P-session-status).
     fn session_status(&self, display_window_id: Option<u32>) -> Option<WindowStatus> {
-        crate::session_status::status(self.session_state.as_ref(), self.supports(ServerCapability::ScreenUnlock), display_window_id)
+        crate::session_status::status(self.session_state.as_ref(), self.supports(ServerCapability::ScreenUnlock), display_window_id, self.has_elevated_consent)
+    }
+
+    fn elevated_input(&self) -> ElevatedInput {
+        ElevatedInput::new(self.session_state.as_ref(), self.has_elevated_consent)
+    }
+
+    /// Whether the server's menu offers to control administrator windows (W-136), and whether that is on; `None` where the
+    /// PC does not allow it.
+    pub fn controls_elevated_windows(&self) -> Option<bool> {
+        let elevated = self.elevated_input();
+        (self.state == State::Connected && elevated != ElevatedInput::Unavailable).then_some(elevated == ElevatedInput::Allowed)
+    }
+
+    /// The user agrees to control administrator windows and User Account Control prompts of this PC until the connection
+    /// ends, or takes it back. The MCP helper never calls it: automation must not answer such a prompt.
+    pub fn set_elevated_input(&mut self, is_enabled: bool) {
+        if self.controls_elevated_windows() != Some(!is_enabled) {
+            return;
+        }
+        self.has_elevated_consent = is_enabled;
+        self.send(ControlMessage::SetElevatedInput { is_enabled });
+        let keys: Vec<WindowKey> = self.streams.values().copied().collect();
+        for key in keys {
+            self.show_status(key);
+        }
     }
 
     fn update_overlay(&mut self, stream_id: u32, change: impl FnOnce(&mut OverlayContent)) {

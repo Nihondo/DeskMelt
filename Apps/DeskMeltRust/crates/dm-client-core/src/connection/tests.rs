@@ -741,7 +741,7 @@ fn a_window_list_updates_the_open_entire_screen_of_a_lock_shown_already() {
     let outputs = c.take_outputs();
     let [open] = opened(&outputs)[..] else { panic!("one window") };
     let key = open.key;
-    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None };
+    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
     c.message(ControlMessage::SessionState { value: locked });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: Some(WindowStatus::Locked), can_open_display: true }]);
 
@@ -781,11 +781,11 @@ fn windows_follow_streams_and_the_lock_state() {
     assert!(messages(&outputs).contains(&&ControlMessage::RequestKeyFrame { stream_id: 1 }));
     assert_eq!(c.open_window_ids(), BTreeSet::from([10]));
 
-    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: Some(WindowStatus::Locked), can_open_display: true }]);
-    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: None, can_open_display: false }]);
-    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: false, is_on_console: false, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: false, is_on_console: false, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: Some(WindowStatus::SessionInactive), can_open_display: false }]);
 
     // The diagnostics line only shows when enabled.
@@ -1001,14 +1001,14 @@ fn a_shown_window_says_nothing_after_a_reconnect() {
 #[test]
 fn a_window_opened_while_the_screen_is_locked_starts_with_that_status() {
     let mut c = connected();
-    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     c.take_outputs();
     c.message(ControlMessage::StreamStarted { value: started(1, 10) });
     assert_eq!(opened(&c.take_outputs())[0].status, Some(WindowStatus::Locked));
     // A server that cannot be unlocked from here says so.
     let mut windows = connection();
     windows.message(ack_for(Uuid::from_u128(1), ServerPlatform::Windows, Some(vec![])));
-    windows.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    windows.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     windows.take_outputs();
     windows.message(ControlMessage::StreamStarted { value: started(1, 10) });
     assert_eq!(opened(&windows.take_outputs())[0].status, Some(WindowStatus::LockedAtServer));
@@ -1104,7 +1104,7 @@ fn a_minimized_window_is_restored_instead_of_opened_twice() {
     assert_eq!(messages(&outputs), [&ControlMessage::SetWindowMinimized { stream_id: 1, is_minimized: false }]);
     assert_eq!(commands(&outputs, key), [&WindowCommand::Present]);
     // Not while the session cannot take input.
-    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None } });
+    c.message(ControlMessage::SessionState { value: RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None } });
     c.take_outputs();
     c.open_window_id(10, true);
     assert!(c.take_outputs().is_empty());
@@ -2524,7 +2524,7 @@ fn a_window_the_server_cannot_send_input_to_says_so_until_dismissed() {
     assert_eq!(other.status, None);
 
     // The lock comes first; when it lifts, the message is back.
-    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None };
+    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
     let unlocked = RemoteSessionState { is_screen_locked: false, ..locked.clone() };
     c.message(ControlMessage::SessionState { value: locked.clone() });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: Some(WindowStatus::Locked), can_open_display: true }]);
@@ -2580,7 +2580,7 @@ fn a_secure_desktop_on_the_server_shows_over_every_window_until_it_goes() {
     let (key, other_key) = (open.key, other.key);
 
     // Every window shows it, ahead of the message that the server cannot send one window input.
-    let plain = RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None };
+    let plain = RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
     let secure = RemoteSessionState { is_secure_desktop_active: Some(true), ..plain.clone() };
     c.message(ControlMessage::SessionState { value: secure.clone() });
     let outputs = c.take_outputs();
@@ -2602,6 +2602,84 @@ fn a_secure_desktop_on_the_server_shows_over_every_window_until_it_goes() {
 }
 
 #[test]
+fn administrator_windows_and_prompts_ask_for_the_users_consent_which_ends_with_the_connection() {
+    let mut c = connected();
+    let blocked = |stream_id, window_id| StreamStarted {
+        window: WindowInfo { is_input_blocked: Some(true), ..window_info(window_id, None) },
+        ..started(stream_id, window_id)
+    };
+    let plain = RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
+    let allowed = RemoteSessionState { is_elevated_input_allowed: Some(true), ..plain.clone() };
+    let prompt = RemoteSessionState { is_secure_desktop_active: Some(true), ..allowed.clone() };
+    let shown = |status, can_open_display| WindowCommand::ShowStatus { status, can_open_display };
+    c.message(ControlMessage::StreamStarted { value: blocked(1, 10) });
+    c.message(ControlMessage::StreamStarted { value: started(2, 20) });
+    let mut display_started = started(3, u32::MAX);
+    display_started.window.display_id = Some(1);
+    c.message(ControlMessage::StreamStarted { value: display_started });
+    let outputs = c.take_outputs();
+    let [window, other, display] = opened(&outputs)[..] else { panic!("three windows") };
+    let (key, other_key, display_key) = (window.key, other.key, display.key);
+
+    // The PC does not allow it: nothing to agree to, and nothing is sent.
+    assert_eq!(c.controls_elevated_windows(), None);
+    c.window_event(key, WindowEvent::ElevatedConsent);
+    assert!(c.take_outputs().is_empty());
+
+    c.message(ControlMessage::SessionState { value: allowed.clone() });
+    let outputs = c.take_outputs();
+    assert_eq!(commands(&outputs, key), [&shown(Some(WindowStatus::ElevatedWindowConsent), false)]);
+    assert_eq!(commands(&outputs, other_key), [&shown(None, false)]);
+    assert_eq!(c.controls_elevated_windows(), Some(false));
+
+    // A prompt asks over every window, the entire screen too, and has no Not Now.
+    c.message(ControlMessage::SessionState { value: prompt.clone() });
+    let outputs = c.take_outputs();
+    for key in [key, other_key, display_key] {
+        assert_eq!(commands(&outputs, key), [&shown(Some(WindowStatus::ElevatedPromptConsent), false)]);
+    }
+    c.status_action(other_key);
+    assert!(c.take_outputs().is_empty());
+
+    // Allow: told to the server once; the windows offer the entire screen, which shows the prompt.
+    c.window_event(other_key, WindowEvent::ElevatedConsent);
+    let outputs = c.take_outputs();
+    assert_eq!(messages(&outputs), [&ControlMessage::SetElevatedInput { is_enabled: true }]);
+    assert_eq!(commands(&outputs, key), [&shown(Some(WindowStatus::ElevatedPromptOnDisplay), true)]);
+    assert_eq!(commands(&outputs, display_key), [&shown(None, false)]);
+    c.window_event(other_key, WindowEvent::ElevatedConsent);
+    assert!(c.take_outputs().is_empty());
+    c.status_action(key);
+    assert_eq!(commands(&c.take_outputs(), display_key), [&WindowCommand::Present]);
+
+    // Answered: the administrator window takes input.
+    c.message(ControlMessage::SessionState { value: allowed.clone() });
+    assert_eq!(commands(&c.take_outputs(), key), [&shown(None, false)]);
+    assert_eq!(c.controls_elevated_windows(), Some(true));
+
+    // Taken back in the server's menu, it asks again; Not Now keeps the message away from that window only.
+    c.set_elevated_input(false);
+    let outputs = c.take_outputs();
+    assert_eq!(messages(&outputs), [&ControlMessage::SetElevatedInput { is_enabled: false }]);
+    assert_eq!(commands(&outputs, key), [&shown(Some(WindowStatus::ElevatedWindowConsent), false)]);
+    c.status_action(key);
+    assert_eq!(commands(&c.take_outputs(), key), [&shown(None, false)]);
+    c.message(ControlMessage::StreamStarted { value: blocked(4, 40) });
+    assert_eq!(opened(&c.take_outputs())[0].status, Some(WindowStatus::ElevatedWindowConsent));
+
+    // Turned off at the PC and on again, and a new connection: agreed to anew each time.
+    c.set_elevated_input(true);
+    c.message(ControlMessage::SessionState { value: plain });
+    assert_eq!(c.controls_elevated_windows(), None);
+    c.message(ControlMessage::SessionState { value: allowed.clone() });
+    assert_eq!(c.controls_elevated_windows(), Some(false));
+    c.set_elevated_input(true);
+    c.message(ack(Uuid::from_u128(1)));
+    c.message(ControlMessage::SessionState { value: allowed });
+    assert_eq!(c.controls_elevated_windows(), Some(false));
+}
+
+#[test]
 fn a_system_dialog_shows_over_windows_but_not_entire_screens_and_its_button_opens_the_screen() {
     let mut c = connected();
     c.message(ControlMessage::StreamStarted { value: started(1, 10) });
@@ -2612,7 +2690,7 @@ fn a_system_dialog_shows_over_windows_but_not_entire_screens_and_its_button_open
     let [window, display] = opened(&outputs)[..] else { panic!("two windows") };
     let (key, display_key) = (window.key, display.key);
 
-    let plain = RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None };
+    let plain = RemoteSessionState { is_screen_locked: false, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
     let dialog = dm_protocol::RemoteSystemDialog { bundle_id: "com.apple.SecurityAgent".into(), app_name: "SecurityAgent".into(), display_window_id: u32::MAX };
     let with_dialog = RemoteSessionState { system_dialog: Some(dialog), ..plain.clone() };
     c.message(ControlMessage::SessionState { value: with_dialog.clone() });
@@ -2650,7 +2728,7 @@ fn a_lock_shows_over_windows_with_a_button_that_opens_the_main_display() {
     let key = opened(&outputs)[0].key;
 
     // M-20: while the locked session is on the console the Locked message offers the main display.
-    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None };
+    let locked = RemoteSessionState { is_screen_locked: true, is_on_console: true, is_secure_input_active: None, is_secure_desktop_active: None, system_dialog: None, is_elevated_input_allowed: None };
     c.message(ControlMessage::SessionState { value: locked.clone() });
     assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::ShowStatus { status: Some(WindowStatus::Locked), can_open_display: true }]);
     assert_eq!(c.status_display_window(), Some(u32::MAX));

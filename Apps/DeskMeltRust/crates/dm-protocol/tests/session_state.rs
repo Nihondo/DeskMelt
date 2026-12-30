@@ -17,6 +17,7 @@ fn shared_cases() {
             is_secure_input_active: item["isSecureInputActive"].as_bool(),
             is_secure_desktop_active: None,
             system_dialog: None,
+            is_elevated_input_allowed: None,
         };
         assert_eq!(state.accepts_input(), item["acceptsInput"].as_bool().unwrap(), "{item}");
     }

@@ -143,6 +143,8 @@ final class RemoteContentView: NSView {
     var onUnlockRequest: (() -> Void)?
     /// The button of a message (the OK of `WindowStatus.inputBlocked`, the Open Entire Screen of `.systemDialog`).
     var onStatusAction: (() -> Void)?
+    /// The Allow of a message that asks for consent (`WindowStatus.asksForConsent`).
+    var onElevatedConsent: (() -> Void)?
     private var overlayContent = OverlayContent()
     /// Statistics never take the mouse, which keeps going to the remote window.
     private let overlayView = PassthroughHostingView(rootView: StatisticsOverlay(content: OverlayContent()))
@@ -239,16 +241,22 @@ final class RemoteContentView: NSView {
         let kind: StatusOverlay.Kind = switch status {
         case .reconnecting: .reconnecting
         case .locked, .lockedAtServer: .locked
-        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog: .other
+        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog, .elevatedWindowConsent, .elevatedPromptConsent,
+             .elevatedPromptOnDisplay: .other
         }
         let action: (title: String, perform: () -> Void)? = switch status {
         case .locked: (L10n.text("Unlock…"), { [weak self] in self?.onUnlockRequest?() })
         case .inputBlocked: (L10n.text("OK"), { [weak self] in self?.onStatusAction?() })
+        case .elevatedWindowConsent, .elevatedPromptConsent: (L10n.text("Allow"), { [weak self] in self?.onElevatedConsent?() })
         case .systemDialog: (L10n.text("Open Entire Screen"), { [weak self] in self?.onStatusAction?() })
+        case .elevatedPromptOnDisplay where canOpenDisplay: (L10n.text("Open Entire Screen"), { [weak self] in self?.onStatusAction?() })
         default: nil
         }
-        let secondaryAction: (title: String, perform: () -> Void)? = status == .locked && canOpenDisplay
-            ? (L10n.text("Open Entire Screen"), { [weak self] in self?.onStatusAction?() }) : nil
+        let secondaryAction: (title: String, perform: () -> Void)? = switch status {
+        case .locked where canOpenDisplay: (L10n.text("Open Entire Screen"), { [weak self] in self?.onStatusAction?() })
+        case .elevatedWindowConsent: (L10n.text("Not Now"), { [weak self] in self?.onStatusAction?() })
+        default: nil
+        }
         statusView.rootView = AnyView(StatusOverlay(text: status.message, kind: kind, action: action, secondaryAction: secondaryAction)
             .padding(24))
         let size = statusView.fittingSize

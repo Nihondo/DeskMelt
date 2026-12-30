@@ -445,6 +445,7 @@ mod tests {
             is_secure_input_active: None,
             is_secure_desktop_active: None,
             system_dialog: None,
+            is_elevated_input_allowed: None,
         };
         assert!(!super::is_blocked(&open));
         assert!(!super::is_blocked(&RemoteSessionState { is_secure_desktop_active: Some(false), ..open.clone() }));

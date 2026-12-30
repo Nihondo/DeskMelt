@@ -143,8 +143,7 @@ public enum ControlMessage: Codable, Sendable, Equatable {
     case widgetPictures(WidgetPictures)
     /// The user agrees that this connection controls windows of apps that run as administrator and User Account Control prompts
     /// of a Windows server, or takes it back (client → server, W-136). Off at the start of every connection; without it the
-    /// server drops that input. Only for servers that offer it: the capability and the clients' part come with the next
-    /// protocol version.
+    /// server drops that input. Only for a server that says `RemoteSessionState.isElevatedInputAllowed`.
     case setElevatedInput(isEnabled: Bool)
     case ping(clientTime: UInt64)
     case pong(clientTime: UInt64, serverTime: UInt64)
@@ -583,19 +582,24 @@ public struct RemoteSessionState: Codable, Sendable, Equatable {
     /// report it (Windows); optional, so the protocol version stays.
     public var isSecureInputActive: Bool?
     /// True while Windows shows a secure desktop (a User Account Control prompt, W-104) in the unlocked session: no
-    /// injected input reaches it and captures stop until it is answered at the PC. Nil from the Mac server.
+    /// injected input reaches it, unless `isElevatedInputAllowed`, and it is answered at the PC. Nil from the Mac server.
     public var isSecureDesktopActive: Bool?
     /// A system dialog of another process that no window of the list shows (M-21: a Mac's SecurityAgent or
     /// CoreServicesUIAgent): it can be answered only on the entire screen. Nil from the Windows server.
     public var systemDialog: RemoteSystemDialog?
+    /// True while a Windows PC lets clients control administrator windows and User Account Control prompts (W-136): once
+    /// this connection's user agreed (`setElevatedInput`), that input arrives. Nil from every other server; optional, so
+    /// the protocol version stays.
+    public var isElevatedInputAllowed: Bool?
 
     public init(isScreenLocked: Bool, isOnConsole: Bool, isSecureInputActive: Bool? = nil, isSecureDesktopActive: Bool? = nil,
-                systemDialog: RemoteSystemDialog? = nil) {
+                systemDialog: RemoteSystemDialog? = nil, isElevatedInputAllowed: Bool? = nil) {
         self.isScreenLocked = isScreenLocked
         self.isOnConsole = isOnConsole
         self.isSecureInputActive = isSecureInputActive
         self.isSecureDesktopActive = isSecureDesktopActive
         self.systemDialog = systemDialog
+        self.isElevatedInputAllowed = isElevatedInputAllowed
     }
 
     /// Injected keys and clicks reach apps only in an unlocked session on the display.

@@ -268,6 +268,9 @@ private struct ServerSidebar: View {
         // A connection that failed or closed is offered "Connect", as on Windows (G-58): there is nothing to disconnect.
         if let connection = entry.connection, !ConnectionManager.isDown(connection.state) {
             Button(L10n.text("Disconnect")) { manager.remove(connection) }
+            if let isOn = connection.controlsElevatedWindows {
+                Toggle(L10n.text("Control Administrator Windows"), isOn: Binding(get: { isOn }, set: { connection.setElevatedInput($0) }))
+            }
         } else {
             Button(L10n.text("Connect")) { manager.connect(host: entry.host, port: entry.port) }
         }

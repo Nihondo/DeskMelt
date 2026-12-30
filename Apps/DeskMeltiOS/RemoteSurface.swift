@@ -87,6 +87,7 @@ final class RemoteSurface: RemoteWindowSession {
     @ObservationIgnored var onDisplayScaleChange: ((Double) -> Void)?
     @ObservationIgnored var onUnlock: ((String) -> Void)?
     @ObservationIgnored var onStatusAction: (() -> Void)?
+    @ObservationIgnored var onElevatedConsent: (() -> Void)?
     /// Bound again after a reconnect: a keyboard that is still up asks for the caret on the new stream.
     @ObservationIgnored var onCaretTracking: ((Bool) -> Void)? {
         didSet { if canvas.obscuredBottom > 0 { onCaretTracking?(true) } }

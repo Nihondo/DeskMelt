@@ -884,14 +884,24 @@ impl Viewer {
         let action_label = match state.status {
             Some(WindowStatus::Locked) => Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::UNLOCK_BUTTON)),
             Some(WindowStatus::InputBlocked) => Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::OK)),
+            Some(status) if status.asks_for_consent() => Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::ALLOW)),
             Some(WindowStatus::SystemDialog) => {
+                Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::OPEN_ENTIRE_SCREEN))
+            }
+            Some(WindowStatus::ElevatedPromptOnDisplay) if state.can_open_display => {
                 Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::OPEN_ENTIRE_SCREEN))
             }
             _ => None,
         };
-        // M-20: Locked keeps Unlock… as its button and offers the entire screen with the lock screen beside it.
-        let secondary_label = (state.status == Some(WindowStatus::Locked) && state.can_open_display)
-            .then(|| dm_client_core::main_view::pick(self.language, dm_client_core::main_view::OPEN_ENTIRE_SCREEN));
+        // M-20: Locked keeps Unlock… as its button and offers the entire screen with the lock screen beside it. W-136: Not Now
+        // beside Allow.
+        let secondary_label = match state.status {
+            Some(WindowStatus::Locked) if state.can_open_display => {
+                Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::OPEN_ENTIRE_SCREEN))
+            }
+            Some(WindowStatus::ElevatedWindowConsent) => Some(dm_client_core::main_view::pick(self.language, dm_client_core::main_view::NOT_NOW)),
+            _ => None,
+        };
         let composing = state.composition.as_ref().map(|composition| {
             let pixels_per_point = {
                 let video = state.geometry.content_rect(state.client);
@@ -1775,14 +1785,15 @@ impl Viewer {
             return;
         }
         if bit == 1 && self.scene.borrow().as_ref().is_some_and(|scene| scene.overlay.secondary_action_at(x, y)) {
-            // Open Entire Screen beside Unlock… (M-20).
+            // Open Entire Screen beside Unlock… (M-20), Not Now beside Allow (W-136).
             self.event(WindowEvent::StatusAction);
             return;
         }
         if bit == 1 && self.scene.borrow().as_ref().is_some_and(|scene| scene.overlay.action_at(x, y)) {
             let status = self.state.borrow().status;
             match status {
-                Some(WindowStatus::InputBlocked | WindowStatus::SystemDialog) => self.event(WindowEvent::StatusAction),
+                Some(WindowStatus::InputBlocked | WindowStatus::SystemDialog | WindowStatus::ElevatedPromptOnDisplay) => self.event(WindowEvent::StatusAction),
+                Some(status) if status.asks_for_consent() => self.event(WindowEvent::ElevatedConsent),
                 _ => crate::app::open_unlock(self.connection),
             }
             return;

@@ -118,7 +118,8 @@ private fun BoxScope.RemoteCloseButtonArea(
 
 /** Blocks remote gestures while a stream is reconnecting, locked, or in another user's session, tells that the server
  *  cannot send a window input (W-45) until OK is pressed, and offers the entire screen while a system dialog that no window
- *  shows is open on the remote Mac (M-21) or while it is locked, beside Unlock… (M-20). */
+ *  shows is open on the remote Mac (M-21) or while it is locked, beside Unlock… (M-20). On a PC that lets clients control
+ *  administrator windows and prompts (W-136) it asks for the user's consent with Allow. */
 @Composable
 fun BoxScope.StageStatus(model: ClientViewModel, windowId: UInt) {
     val status = model.snapshot?.windowStatuses?.firstOrNull { it.windowId == windowId } ?: return
@@ -145,7 +146,13 @@ fun BoxScope.StageStatus(model: ClientViewModel, windowId: UInt) {
                     Text(stringResource(R.string.open_entire_screen))
                 }
             }
-            if (status.canDismiss) BrandButton(onClick = { model.statusAction(windowId) }) { Text(stringResource(R.string.ok)) }
+            if (status.canAllow) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BrandButton(onClick = { model.setElevatedInput(true) }) { Text(stringResource(R.string.allow)) }
+                    if (status.canDismiss) OutlinedButton(onClick = { model.statusAction(windowId) }) { Text(stringResource(R.string.not_now)) }
+                }
+            } else if (status.canDismiss) BrandButton(onClick = { model.statusAction(windowId) }) { Text(stringResource(R.string.ok)) }
         }
     }
     if (unlocking) UnlockDialog(model.snapshot?.serverName.orEmpty(), onUnlock = { model.unlock(it) }, onDismiss = { unlocking = false })

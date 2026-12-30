@@ -61,6 +61,9 @@ pub const OK: Text = Text("OK");
 pub const UNLOCK_BUTTON: Text = Text("Unlock…");
 /// The button of the message that a system dialog is open on the remote Mac (M-21).
 pub const OPEN_ENTIRE_SCREEN: Text = Text("Open Entire Screen");
+/// The buttons of the message that asks to control administrator windows and prompts (W-136).
+pub const ALLOW: Text = Text("Allow");
+pub const NOT_NOW: Text = Text("Not Now");
 pub const SETTINGS: Text = Text("Settings…");
 pub const TAILNET: Text = Text("Tailnet");
 pub const LOOK_FOR_PEERS: Text = Text("Look for Macs and Windows PCs on your tailnet");
@@ -298,6 +301,8 @@ pub enum MenuEntry<C> {
 pub enum ServerCommand {
     Connect,
     Disconnect,
+    /// Turns the control of administrator windows and User Account Control prompts on or off (W-136).
+    ControlElevatedWindows,
     Forget,
 }
 
@@ -327,9 +332,13 @@ fn quit_item<C>(command: C, language: Language, app: &str) -> MenuEntry<C> {
 }
 
 /// The menu of a server in the sidebar: Disconnect while there is a connection to cancel, else Connect; a server that is
-/// saved can also be forgotten.
-pub fn server_menu(state: &State, is_saved: bool, language: Language) -> Vec<MenuEntry<ServerCommand>> {
+/// saved can also be forgotten. `controls_elevated`: `HostConnection::controls_elevated_windows`; the caller checks that line
+/// while it is on.
+pub fn server_menu(state: &State, is_saved: bool, controls_elevated: Option<bool>, language: Language) -> Vec<MenuEntry<ServerCommand>> {
     let mut entries = vec![if is_live(state) { item(ServerCommand::Disconnect, language, DISCONNECT) } else { item(ServerCommand::Connect, language, CONNECT) }];
+    if is_live(state) && controls_elevated.is_some() {
+        entries.push(item(ServerCommand::ControlElevatedWindows, language, Text("Control Administrator Windows")));
+    }
     if is_saved {
         entries.push(MenuEntry::Separator);
         entries.push(item(ServerCommand::Forget, language, Text("Forget Server")));
@@ -568,10 +577,15 @@ mod tests {
             (State::Failed("x".into()), "接続"),
             (State::Closed, "接続"),
         ] {
-            assert_eq!(labels(&server_menu(&state, false, Language::Japanese)), [expected], "{state:?}");
+            assert_eq!(labels(&server_menu(&state, false, None, Language::Japanese)), [expected], "{state:?}");
         }
-        assert_eq!(labels(&server_menu(&State::Closed, true, Language::English)), ["Connect", "-", "Forget Server"]);
-        assert_eq!(labels(&server_menu(&State::Connected, true, Language::Japanese)), ["接続を解除", "-", "サーバの登録を削除"]);
+        assert_eq!(labels(&server_menu(&State::Closed, true, None, Language::English)), ["Connect", "-", "Forget Server"]);
+        assert_eq!(labels(&server_menu(&State::Connected, true, None, Language::Japanese)), ["接続を解除", "-", "サーバの登録を削除"]);
+        // A PC that lets clients control administrator windows (W-136), on or off.
+        for is_on in [false, true] {
+            assert_eq!(labels(&server_menu(&State::Connected, true, Some(is_on), Language::English)),
+                ["Disconnect", "Control Administrator Windows", "-", "Forget Server"]);
+        }
     }
 
     #[test]
@@ -623,7 +637,7 @@ mod tests {
         for text in [
             SERVERS, APPS, REFRESH, DISCONNECT, CONNECT, CONNECT_TIP, ADD_SERVER, ADD_SERVER_ELLIPSIS, NO_SERVER_SELECTED, NO_SERVER_HINT, NO_WINDOWS, LOADING_WINDOWS,
             NO_WINDOWS_HINT, SEARCH_PROMPT, NO_SEARCH_RESULTS, NO_SEARCH_RESULTS_HINT, CLEAR_SEARCH, HIDE_SIDEBAR, SHOW_SIDEBAR, TAILNET, LOOK_FOR_PEERS, ON_TAILNET, CHOOSE_PEER,
-            CONNECT_ELLIPSIS, PEER_AVAILABLE_HINT, PEER_UNAVAILABLE_HINT, MINIMIZED, OPEN_BADGE, STOP_VIEWING, DISMISS, OK, UNLOCK_BUTTON, OPEN_ENTIRE_SCREEN, SETTINGS, HOST, HOST_PROMPT, PORT, PAIRING_CODE, CODE_PROMPT,
+            CONNECT_ELLIPSIS, PEER_AVAILABLE_HINT, PEER_UNAVAILABLE_HINT, MINIMIZED, OPEN_BADGE, STOP_VIEWING, DISMISS, OK, UNLOCK_BUTTON, OPEN_ENTIRE_SCREEN, ALLOW, NOT_NOW, SETTINGS, HOST, HOST_PROMPT, PORT, PAIRING_CODE, CODE_PROMPT,
             CODE_SAVED, CANCEL, ADD_SERVER_HINT, PAIRING_LINK_HINT, PASSWORD, UNLOCK, UNLOCK_NOTE, CODE, SIX_DIGIT_CODE, USE_PAIRING_CODE,
             USE_SIX_DIGIT_CODE, SAVED_CODE_NOTE,
         ] {

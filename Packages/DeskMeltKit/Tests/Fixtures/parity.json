@@ -210,7 +210,7 @@
     },
     {
       "id": "P-window-status",
-      "title": "Client: the status shown over one remote window (connection status first, then the dismissible message that the server cannot send the window input, W-45)",
+      "title": "Client: the status shown over one remote window (connection status first, then the dismissible message that the server cannot send the window input, W-45, or the question whether this device may, W-136)",
       "status": "fixture",
       "fixtures": [
         "client/window-status.json"
@@ -250,7 +250,7 @@
     },
     {
       "id": "P-session-status",
-      "title": "Client: the status every window of a connection shows for the server's session state (locked, another session, a Windows secure desktop, W-104; no lock over an entire screen with the lock screen, M-20) and the entire screen a status button opens (M-21, M-20)",
+      "title": "Client: the status every window of a connection shows for the server's session state (locked, another session, a Windows secure desktop, W-104, and what this device can do about its prompt, W-136; no lock over an entire screen with the lock screen, M-20) and the entire screen a status button opens (M-21, M-20)",
       "status": "fixture",
       "fixtures": [
         "client/session-status.json"
