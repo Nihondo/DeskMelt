@@ -104,7 +104,7 @@ fn stop(service: &Handle) -> io::Result<()> {
 pub fn install(server: &Path) -> io::Result<()> {
     require_elevation()?;
     // Read first: with a wrong path nothing is changed.
-    let server = identity::describe(server)?;
+    let server = identity::describe_server(server)?;
     let manager = manager()?;
     let existing = installed(&manager)?;
     if let Some(service) = &existing {

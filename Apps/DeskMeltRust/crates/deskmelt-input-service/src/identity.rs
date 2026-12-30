@@ -11,11 +11,13 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::Path;
 
-use dm_core::elevated_ipc::RegisteredServer;
+use dm_core::elevated_ipc::{RegisteredServer, drive_path, is_registered_path, is_registered_server};
 use dm_win::pipe::Owned;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, HANDLE};
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
-use windows::Win32::Storage::FileSystem::{FILE_SHARE_READ, GETFINALPATHNAMEBYHANDLE_FLAGS, GetFinalPathNameByHandleW};
+use windows::Win32::Storage::FileSystem::{
+    FILE_SHARE_READ, GETFINALPATHNAMEBYHANDLE_FLAGS, GetDriveTypeW, GetFinalPathNameByHandleW,
+};
 use windows::Win32::System::Registry::{
     HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RRF_RT_REG_SZ, RegCloseKey, RegDeleteKeyW, RegDeleteTreeW, RegGetValueW,
     RegOpenKeyExW, RegQueryInfoKeyW, RegSetKeyValueW,
@@ -23,7 +25,7 @@ use windows::Win32::System::Registry::{
 use windows::Win32::System::Threading::{
     OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
-use windows::core::{PCWSTR, PWSTR, w};
+use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
 /// Writable by administrators only, like the exe in Program Files.
 const KEY: PCWSTR = w!(r"SOFTWARE\DeskMelt\InputService");
@@ -32,6 +34,8 @@ const PATH_VALUE: PCWSTR = w!("ServerPath");
 const HASH_VALUE: PCWSTR = w!("ServerSha256");
 /// Far above the server's size; a file that is larger is not read.
 const LARGEST_EXE: u64 = 256 * 1024 * 1024;
+/// `DRIVE_FIXED` of `GetDriveTypeW`, which the `windows` crate has in another feature.
+const FIXED_DRIVE: u32 = 3;
 
 /// The path and content of an exe. Nobody can write to the file or replace it while it is read: both are of the same file.
 pub fn describe(path: &Path) -> io::Result<RegisteredServer> {
@@ -57,13 +61,30 @@ fn final_path(file: &File) -> io::Result<String> {
     Ok(String::from_utf16_lossy(&buffer[..length]))
 }
 
-/// The exe a process runs.
-pub fn process_exe(process_id: u32) -> io::Result<RegisteredServer> {
+/// The server to register: only one on a drive of this PC, since SYSTEM opens it at every connection.
+pub fn describe_server(path: &Path) -> io::Result<RegisteredServer> {
+    let server = describe(path)?;
+    let is_local = drive_path(&server.path)
+        .is_some_and(|path| unsafe { GetDriveTypeW(&HSTRING::from(&path[..3])) } == FIXED_DRIVE);
+    if is_local { Ok(server) } else { Err(io::Error::other("the server is not on a fixed drive of this PC")) }
+}
+
+/// Fails unless the process runs the registered server. The path that Windows gives for the process is compared before anything
+/// is opened, and what is opened then is the registered path.
+pub fn check_process(process_id: u32, registered: Option<&RegisteredServer>) -> io::Result<()> {
+    let path = process_path(process_id)?;
+    let refused = || io::Error::other(format!("{path} is not the registered server"));
+    let server = registered.filter(|server| is_registered_path(server, &path)).ok_or_else(refused)?;
+    let exe = describe(Path::new(&server.path))?;
+    if is_registered_server(Some(server), &exe.path, &exe.sha256) { Ok(()) } else { Err(refused()) }
+}
+
+fn process_path(process_id: u32) -> io::Result<String> {
     let process = Owned(unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id) }?);
     let mut buffer = vec![0u16; 32 * 1024];
     let mut length = buffer.len() as u32;
     unsafe { QueryFullProcessImageNameW(process.0, PROCESS_NAME_WIN32, PWSTR(buffer.as_mut_ptr()), &mut length) }?;
-    describe(Path::new(&String::from_utf16_lossy(&buffer[..length as usize])))
+    Ok(String::from_utf16_lossy(&buffer[..length as usize]))
 }
 
 /// Read at every connection, so that a new registration is used at once.
@@ -122,7 +143,6 @@ pub fn unregister() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dm_core::elevated_ipc::is_registered_server;
 
     #[test]
     fn the_hash_is_sha_256() {
@@ -141,8 +161,15 @@ mod tests {
 
     #[test]
     fn a_process_is_known_by_its_exe() {
-        let own = describe(&std::env::current_exe().unwrap()).unwrap();
-        assert_eq!(process_exe(std::process::id()).unwrap(), own);
-        assert!(process_exe(0).is_err());
+        let own = describe_server(&std::env::current_exe().unwrap()).unwrap();
+        let id = std::process::id();
+        check_process(id, Some(&own)).unwrap();
+        assert!(check_process(id, None).is_err());
+        assert!(check_process(0, Some(&own)).is_err());
+        let changed = RegisteredServer { sha256: "ab".repeat(32), ..own.clone() };
+        assert!(check_process(id, Some(&changed)).is_err());
+        // Refused by its path: the registered file is not even there to be opened.
+        let elsewhere = RegisteredServer { path: r"\\?\C:\none\deskmelt-server.exe".into(), ..own };
+        assert!(check_process(id, Some(&elsewhere)).unwrap_err().to_string().contains("is not the registered server"));
     }
 }

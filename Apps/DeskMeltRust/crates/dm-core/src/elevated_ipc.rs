@@ -122,6 +122,24 @@ pub struct RegisteredServer {
     pub sha256: String,
 }
 
+/// A path without the prefix that `GetFinalPathNameByHandle` gives and `QueryFullProcessImageName` does not, if it is on a
+/// drive letter. None for a network share, a device or a relative path.
+pub fn drive_path(path: &str) -> Option<&str> {
+    let path = path.strip_prefix(r"\\?\").unwrap_or(path);
+    let bytes = path.as_bytes();
+    (bytes.len() > 3 && bytes[0].is_ascii_alphabetic() && &bytes[1..3] == br":\").then_some(path)
+}
+
+/// Whether a process that Windows says runs `path` can be the registered server at all. Asked before the helper, which is
+/// SYSTEM, opens anything: it must not open a path that the other side chose, such as a network share, to which Windows would
+/// sign in with the PC's own account.
+pub fn is_registered_path(registered: &RegisteredServer, path: &str) -> bool {
+    match (drive_path(&registered.path), drive_path(path)) {
+        (Some(registered), Some(path)) => registered.to_lowercase() == path.to_lowercase(),
+        _ => false,
+    }
+}
+
 /// Whether the exe of a connecting process is the registered server: the same file by path (Windows does not tell upper from
 /// lower case) and by content, so that a program put in its place is refused. Nothing registered: nobody is let in.
 pub fn is_registered_server(registered: Option<&RegisteredServer>, path: &str, sha256: &str) -> bool {
@@ -195,6 +213,29 @@ mod tests {
             assert_eq!(pipe_security(text), None, "{text}");
         }
         assert_eq!(pipe_name(5), r"\\.\pipe\DeskMelt.ElevatedInput.5");
+    }
+
+    #[test]
+    fn only_the_registered_path_is_opened() {
+        let server = |path: &str| RegisteredServer { path: path.into(), sha256: "ab".repeat(32) };
+        let registered = server(r"\\?\C:\Apps\deskmelt-server.exe");
+        assert!(is_registered_path(&registered, r"c:\apps\DeskMelt-Server.exe"));
+        assert!(is_registered_path(&registered, r"\\?\C:\Apps\deskmelt-server.exe"));
+        for other in [
+            r"C:\Temp\deskmelt-server.exe",
+            r"\\host\share\deskmelt-server.exe",
+            r"\\?\UNC\host\share\deskmelt-server.exe",
+            r"\\.\C:\Apps\deskmelt-server.exe",
+            r"\Device\Mup\host\share\deskmelt-server.exe",
+            r"Apps\deskmelt-server.exe",
+            "",
+        ] {
+            assert!(!is_registered_path(&registered, other), "{other}");
+        }
+        // Not even when such a path was registered.
+        for network in [r"\\?\UNC\host\share\deskmelt-server.exe", ""] {
+            assert!(!is_registered_path(&server(network), network));
+        }
     }
 
     #[test]

@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread;
 use std::time::Duration;
 
-use dm_core::elevated_ipc::{self, Request, Response, SYSTEM_SID, VERSION, is_registered_server};
+use dm_core::elevated_ipc::{self, Request, Response, SYSTEM_SID, VERSION};
 use dm_win::elevated_input::{current_session, from_wire};
 use dm_win::input;
 use dm_win::log;
@@ -56,10 +56,7 @@ fn check_peer(pipe: &Pipe, session: u32) -> Result<u32, (u32, String)> {
     if peer_session != session {
         return Err(refuse(format!("it is in session {peer_session}")));
     }
-    let exe = identity::process_exe(process_id).map_err(|error| refuse(error.to_string()))?;
-    if !is_registered_server(identity::registered().as_ref(), &exe.path, &exe.sha256) {
-        return Err(refuse(format!("{} is not the registered server", exe.path)));
-    }
+    identity::check_process(process_id, identity::registered().as_ref()).map_err(|error| refuse(error.to_string()))?;
     Ok(process_id)
 }
 
