@@ -339,35 +339,3 @@ private final class KeyCapView: UIView {
         string.draw(at: CGPoint(x: center.x - bounds.width / 2, y: center.y - bounds.height / 2))
     }
 }
-
-/// The trackpad below the fold: fingers on it move the cursor of the window above (`RemotePointerInput.attach(trackpad:)`).
-struct DeckTrackpad: UIViewRepresentable {
-    let canvas: RemoteCanvasView
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isMultipleTouchEnabled = true
-        view.backgroundColor = .secondarySystemFill
-        view.layer.cornerRadius = 14
-        view.layer.cornerCurve = .continuous
-        view.isAccessibilityElement = true
-        view.accessibilityLabel = L10n.text("Trackpad")
-        view.accessibilityIdentifier = "DeckTrackpad"
-        view.accessibilityTraits = .allowsDirectInteraction
-        return view
-    }
-
-    func updateUIView(_ view: UIView, context: Context) {
-        if context.coordinator.canvas !== canvas { context.coordinator.canvas?.detachTrackpad() }
-        context.coordinator.canvas = canvas
-        canvas.attach(trackpad: view)
-    }
-
-    static func dismantleUIView(_ view: UIView, coordinator: Coordinator) { coordinator.canvas?.detachTrackpad() }
-
-    @MainActor final class Coordinator {
-        weak var canvas: RemoteCanvasView?
-    }
-}

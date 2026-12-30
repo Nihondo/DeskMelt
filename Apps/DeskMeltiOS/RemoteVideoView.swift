@@ -140,6 +140,10 @@ final class RemoteCanvasView: UIView, UIGestureRecognizerDelegate {
     /// The trackpad below the fold moves this canvas's cursor.
     func attach(trackpad view: UIView) { pointerInput.attach(trackpad: view) }
     func detachTrackpad() { pointerInput.detachTrackpad() }
+    /// The mouse buttons and the wheel beside that trackpad, at the cursor.
+    func pressPadButton(_ button: MouseButton) { pointerInput.pressPadButton(button) }
+    func releasePadButton(_ button: MouseButton) { pointerInput.releasePadButton(button) }
+    func turnPadWheel(notches: Int) { pointerInput.turnPadWheel(notches: notches) }
     /// Modifiers held on the keyboard below the fold, for what the fingers do here.
     var softModifiers: (() -> UInt64)? {
         didSet { pointerInput.softModifiers = softModifiers }

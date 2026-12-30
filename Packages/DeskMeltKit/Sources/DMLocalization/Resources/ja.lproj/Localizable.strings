@@ -694,3 +694,6 @@
 "Two Halves, iPhone Duo Size" = "上下2段（iPhone Duoの実寸）";
 "Two Halves, Full Screen" = "上下2段（画面全体）";
 "As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen." = "半分に折ったiPhone Duoと同じ配置です。上段はリモートのウィンドウだけを表示し、下段にボタン、キーパレット、キーボードとトラックパッド（またはゲームパッド）を置きます。iPadを起こすと元の表示に戻ります。";
+"Left Mouse Button" = "マウスの左ボタン";
+"Right Mouse Button" = "マウスの右ボタン";
+"Mouse Wheel" = "マウスホイール";

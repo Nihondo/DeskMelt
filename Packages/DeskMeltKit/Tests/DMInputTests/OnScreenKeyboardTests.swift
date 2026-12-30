@@ -50,6 +50,19 @@ import Testing
     }
 }
 
+@Suite struct WheelDragTests {
+    @Test func theWheelTurnsByWholeNotches() {
+        var drag = WheelDrag(start: 100)
+        #expect(drag.moved(to: 104) == 0)
+        #expect(drag.isTap)
+        #expect(drag.moved(to: 113) == -1)
+        #expect(drag.moved(to: 137) == -2)
+        #expect(drag.moved(to: 100) == 3)
+        #expect(drag.moved(to: 76) == 2)
+        #expect(!drag.isTap)
+    }
+}
+
 @Suite struct OnScreenKeyboardLayoutTests {
     @Test(arguments: OnScreenKeyboardLayout.Kind.allCases)
     func theKeysFillTheirRowsWithoutOverlapping(_ kind: OnScreenKeyboardLayout.Kind) {

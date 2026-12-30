@@ -229,6 +229,48 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         canvas.addInteraction(UIPointerInteraction(delegate: self))
     }
 
+    /// The mouse button held beside the trackpad below the fold: a finger that moves the cursor meanwhile drags with it.
+    private var padButton: MouseButton?
+    private var padClickCount = 1
+    /// A button beside the trackpad was held during this long press: the finger only moves the cursor until it lifts, also once
+    /// the button is let go.
+    private var longPressOnlyMoves = false
+
+    /// The button the cursor drags with, if any.
+    private var draggingButton: MouseButton? { padButton ?? (isHoldingButton ? .left : nil) }
+
+    /// A button beside the trackpad went down, for as long as a finger is on it; one at a time, as the trackpad's own drags.
+    func pressPadButton(_ button: MouseButton) {
+        guard pad != nil, padButton == nil, !isHoldingButton else { return }
+        touched()
+        lastTapTime = -.infinity
+        if button == .left, isClickTaken(at: cursor.position) { return }
+        padButton = button
+        if longPressCanvasStart != nil {
+            longPressOnlyMoves = true
+            lastTranslation = .zero
+        }
+        padClickCount = button == .left
+            ? clicks.click(at: videoView.point(for: cursor.position), time: ProcessInfo.processInfo.systemUptime) : 1
+        lastPosition = cursor.position
+        send(.mouseMove(position: cursor.position, modifiers: softModifiers?() ?? 0))
+        send(.mouseDown(button: button, position: cursor.position, clickCount: padClickCount, modifiers: softModifiers?() ?? 0))
+    }
+
+    func releasePadButton(_ button: MouseButton) {
+        guard padButton == button else { return }
+        padButton = nil
+        send(.mouseUp(button: button, position: cursor.position, clickCount: padClickCount, modifiers: softModifiers?() ?? 0))
+    }
+
+    /// The wheel beside the trackpad turned by whole notches (positive is up).
+    func turnPadWheel(notches: Int) {
+        guard pad != nil, notches != 0 else { return }
+        touched()
+        let action: KeyPaletteMouseAction = notches > 0 ? .wheelUp : .wheelDown
+        for _ in 0..<abs(notches) { action.events(at: cursor.position, modifiers: softModifiers?() ?? 0).forEach(send) }
+    }
+
     /// The recognizers on a trackpad below the fold.
     private struct Pad {
         weak var view: UIView?
@@ -331,6 +373,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             recognizer.isEnabled = false
             recognizer.isEnabled = true
         }
+        if let padButton { releasePadButton(padButton) }
         if isHoldingButton || isLongPressDragging {
             releaseButton(at: lastPosition ?? NormalizedPoint(x: 0.5, y: 0.5), modifiers: modifiers(fingerDrag))
         }
@@ -667,7 +710,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     }
 
     @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
-        if isGlideStopTap { return }
+        if isGlideStopTap || padButton != nil { return }
         touched()
         let position = touchMode == .trackpad ? cursor.position : videoView.position(recognizer.location(in: videoView))
         lastTapTime = ProcessInfo.processInfo.systemUptime
@@ -676,7 +719,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     }
 
     @objc private func twoFingerTapped(_ recognizer: UITapGestureRecognizer) {
-        if isGlideStopTap { return }
+        if isGlideStopTap || padButton != nil { return }
         touched()
         let position = touchMode == .trackpad ? cursor.position : videoView.position(recognizer.location(in: videoView))
         click(.right, at: position, modifiers: modifiers(recognizer))
@@ -732,11 +775,20 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             touched()
             longPressCanvasStart = location
             isLongPressDragging = false
+            longPressOnlyMoves = padButton != nil
+            if longPressOnlyMoves {
+                lastTranslation = .zero
+                return
+            }
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             feedback?.markArmed(at: cursorCanvasPoint)
         case .changed:
             guard let start = longPressCanvasStart else { return }
             let translation = CGPoint(x: location.x - start.x, y: location.y - start.y)
+            if longPressOnlyMoves {
+                moveCursor(byTranslation: translation, modifiers: modifiers)
+                return
+            }
             if !isLongPressDragging {
                 guard hypot(translation.x, translation.y) >= Self.longPressDragDistance else { return }
                 isLongPressDragging = true
@@ -752,12 +804,13 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             if isLongPressDragging {
                 send(.mouseUp(button: .left, position: cursor.position, clickCount: 1, modifiers: modifiers))
                 isHoldingButton = false
-            } else if recognizer.state == .ended {
+            } else if recognizer.state == .ended, !longPressOnlyMoves {
                 click(.right, at: cursor.position, modifiers: modifiers)
             }
             feedback?.finish()
             longPressCanvasStart = nil
             isLongPressDragging = false
+            longPressOnlyMoves = false
         }
     }
 
@@ -779,7 +832,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             // The finger went down after the tap (when it did not, as in the probes, it is going down now).
             let now = ProcessInfo.processInfo.systemUptime
             let fingerDownTime = lastTouchDownTime > lastTapTime ? lastTouchDownTime : now
-            isHoldingButton = fingerDownTime - lastTapTime < Self.tapDragInterval
+            isHoldingButton = padButton == nil && fingerDownTime - lastTapTime < Self.tapDragInterval
             if isHoldingButton {
                 send(.mouseDown(button: .left, position: cursor.position, clickCount: 1, modifiers: modifiers))
                 feedback?.markDragging(at: cursorCanvasPoint)
@@ -812,8 +865,8 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             cursor.translate(dx: clamped.x - cursor.position.x, dy: clamped.y - cursor.position.y)
         }
         lastPosition = cursor.position
-        send(isHoldingButton ? .mouseDrag(button: .left, position: cursor.position, modifiers: modifiers)
-            : .mouseMove(position: cursor.position, modifiers: modifiers))
+        send(draggingButton.map { .mouseDrag(button: $0, position: cursor.position, modifiers: modifiers) }
+            ?? .mouseMove(position: cursor.position, modifiers: modifiers))
         updateCursor()
         updateEdgeScroll(modifiers: modifiers)
     }
@@ -858,8 +911,8 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         updateCursorAreas()
         cursor.translate(dx: shift.dx, dy: shift.dy)
         lastPosition = cursor.position
-        send(isHoldingButton ? .mouseDrag(button: .left, position: cursor.position, modifiers: edgeScrollModifiers)
-            : .mouseMove(position: cursor.position, modifiers: edgeScrollModifiers))
+        send(draggingButton.map { .mouseDrag(button: $0, position: cursor.position, modifiers: edgeScrollModifiers) }
+            ?? .mouseMove(position: cursor.position, modifiers: edgeScrollModifiers))
         updateCursor()
     }
 

@@ -82,8 +82,13 @@ struct DeckKeyboardPanel: View {
             VStack(spacing: 8) {
                 ScreenKeyboardPanel(keyboard: stage.screenKeyboard, kind: kind, latch: stage.keyPalette.latch)
                     .frame(height: keyboardHeight)
-                DeckTrackpad(canvas: surface.canvas)
-                    .frame(width: area.width * 0.7)
+                // The buttons under the thumbs, so that one hand holds one down while the other moves the cursor.
+                HStack(spacing: 8) {
+                    DeckMouseControl(kind: .button(.left), canvas: surface.canvas).frame(width: area.width * 0.14)
+                    DeckTrackpad(canvas: surface.canvas)
+                    DeckMouseControl(kind: .wheel, canvas: surface.canvas).frame(width: max(area.width * 0.08, 44))
+                    DeckMouseControl(kind: .button(.right), canvas: surface.canvas).frame(width: area.width * 0.14)
+                }
             }
             .frame(width: area.width, height: area.height)
         }

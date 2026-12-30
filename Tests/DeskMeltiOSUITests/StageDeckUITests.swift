@@ -86,6 +86,26 @@ final class StageDeckUITests: XCTestCase {
     }
 
     @MainActor
+    func testMouseButtonsAndWheelBelowTheFold() throws {
+        try launch(["-DMFolded"])
+        assertHalves()
+        element("DeckLeftButton").tap()
+        XCTAssertTrue(waitForLog("move, down left 1, up left 1"), log)
+        element("DeckRightButton").tap()
+        XCTAssertTrue(waitForLog("down right 1, up right 1"), log)
+        let wheel = element("DeckWheel")
+        wheel.tap()
+        XCTAssertTrue(waitForLog("down other 1, up other 1"), log)
+        let top = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let bottom = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        top.press(forDuration: 0.05, thenDragTo: bottom)
+        XCTAssertTrue(waitForLog("wheel -1 0"), log)
+        XCTAssertFalse(log.contains("wheel 1 0"), log)
+        bottom.press(forDuration: 0.05, thenDragTo: top)
+        XCTAssertTrue(waitForLog("wheel 1 0"), log)
+    }
+
+    @MainActor
     func testGamePadAndTextBarBelowTheFold() throws {
         try launch(["-DMFolded"])
         assertHalves()
