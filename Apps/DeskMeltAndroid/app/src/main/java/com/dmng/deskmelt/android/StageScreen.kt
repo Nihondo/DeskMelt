@@ -352,6 +352,20 @@ fun StageScreen(model: ClientViewModel) {
     // The server's widgets cover the stage: the software keyboard, which would type behind them, goes (A-67).
     val areWidgetsShown = model.widgetOverlayServerId != null
     LaunchedEffect(areWidgetsShown) { if (areWidgetsShown) hideKeyboard() }
+    // A message over the window whose buttons the keyboard would cover (W-136): the keyboard goes, and comes back after it,
+    // also when it was asked for meanwhile. The docked bar stays, as on the iPad (`StageView.isInputStopped`).
+    val isInputStopped = model.snapshot?.windowStatuses?.any { it.windowId == windowId && it.stopsInput } == true
+    var bringsKeyboardBack by remember { mutableStateOf(false) }
+    LaunchedEffect(isInputStopped) {
+        if (isInputStopped) {
+            if (isKeyboardShown) bringsKeyboardBack = true
+            hideKeyboard()
+        } else if (bringsKeyboardBack) {
+            bringsKeyboardBack = false
+            textInput?.showKeyboard()
+        }
+    }
+    val showKeyboard = { if (isInputStopped) bringsKeyboardBack = true else textInput?.showKeyboard() }
     val isWideScreen = LocalConfiguration.current.screenWidthDp >= 600
     val manageKeyPalette = {
         if (isWideScreen) {
@@ -374,11 +388,12 @@ fun StageScreen(model: ClientViewModel) {
             onToggleKeyboard = {
                 if (isPaletteDocked) {
                     isPaletteDocked = false
+                    bringsKeyboardBack = false
                     hideKeyboard()
                     if (!model.paletteIsFloating) model.releaseKeys()
                 } else {
                     isPaletteDocked = true
-                    textInput?.showKeyboard()
+                    showKeyboard()
                 }
             },
             onHide = { isBarHidden = true },
@@ -623,7 +638,7 @@ fun StageScreen(model: ClientViewModel) {
             keyboardDp = keyboardPx / density.density,
             isKeyboardShown = isKeyboardShown,
             showsKeys = !model.paletteIsFloating,
-            onKeyboard = { if (isKeyboardShown) hideKeyboard() else textInput?.showKeyboard() },
+            onKeyboard = { if (isKeyboardShown) hideKeyboard() else showKeyboard() },
             onManage = manageKeyPalette,
         )
     }

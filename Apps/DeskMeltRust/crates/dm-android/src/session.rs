@@ -134,6 +134,9 @@ pub struct WindowState {
     /// The message has an Open Entire Screen button (`status_action`): a system dialog is open on the remote Mac (M-21),
     /// or it is locked with the lock screen on its main display (M-20).
     pub can_open_display: bool,
+    /// The window takes no input while the message is shown: the software keyboard goes, since it covered the message's
+    /// buttons (W-136). Not while reconnecting, which is short and has no button (the iPad's `StageView.isInputStopped`).
+    pub stops_input: bool,
 }
 
 /// How the server encodes by default, for the line under the server's name ("HEVC · Low latency · Retina").
@@ -1195,6 +1198,7 @@ impl Session {
                     can_dismiss: matches!(status, WindowStatus::InputBlocked | WindowStatus::ElevatedWindowConsent),
                     can_allow: status.asks_for_consent(),
                     can_open_display: connection.status_display(Some(status)).is_some(),
+                    stops_input: status != WindowStatus::Reconnecting,
                 }).collect();
                 // In the order of the cards and tiles; what was opened last comes from the saved history.
                 let (windows, apps) = match data.lock() {
