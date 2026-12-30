@@ -21,6 +21,7 @@ xcodebuild -project DeskMelt.xcodeproj -scheme DeskMeltiOS -destination 'generic
 scripts/build-windows.sh release server   # deskmelt-server.exe into dist/ (needs MinGW-w64)
 scripts/build-windows.sh release client   # deskmelt.exe
 scripts/build-windows.sh release mcp      # deskmelt-mcp.exe, which the client's installer includes
+scripts/build-windows.sh release input-service   # deskmelt-input-service.exe, which the server's installer includes
 scripts/build-windows-installer.sh server dist dist/DeskMelt-Server-setup.exe
 scripts/build-windows-installer.sh client dist dist/DeskMelt-setup.exe
 scripts/build-android.sh debug            # prints the path of the APK
@@ -32,7 +33,7 @@ scripts/build-android.sh debug            # prints the path of the APK
 
 Keep build output outside any folder that a sync service watches (for example `--scratch-path ~/Library/Caches/DeskMelt/DeskMeltKit-build` for SwiftPM and `CARGO_TARGET_DIR=~/Library/Caches/DeskMelt/cargo` for Cargo).
 
-The Rust workspace is in `Apps/DeskMeltRust`. It contains shared crates and the cross-platform `deskmelt-mcp`, alongside the Windows-only `deskmelt-client-win` and `deskmelt-server-win` packages. Their executable names are `deskmelt.exe` and `deskmelt-server.exe`.
+The Rust workspace is in `Apps/DeskMeltRust`. It contains shared crates and the cross-platform `deskmelt-mcp`, alongside the Windows-only `deskmelt-client-win`, `deskmelt-server-win` and `deskmelt-input-service` packages. The executables of the first two are `deskmelt.exe` and `deskmelt-server.exe`; the third is the optional service that lets the server control administrator windows.
 
 ## Tests
 
