@@ -643,6 +643,56 @@ final class InputUITests: XCTestCase {
         XCTAssertTrue(waitForLogSuffix("text x"), log)
     }
 
+    /// In text mode the bar stays when the software keyboard is put away, and nobody had the keys: the first keys of a hardware
+    /// keyboard were lost (Escape on a UAC prompt, seen on an iPad 2026-12-30, W-136). The first key counts, and is sent once.
+    @MainActor
+    func testTextModeTakesTheFirstHardwareKeyWithTheSoftwareKeyboardPutAway() {
+        launchWithTheKeyboardPutAway()
+        app.typeKey(XCUIKeyboardKey.leftArrow, modifierFlags: [])
+        XCTAssertTrue(waitForLogSuffix("key 123 down, key 123 up"), log)
+        XCTAssertEqual(log.components(separatedBy: ", ").filter { $0 == "key 123 down" }.count, 1, log)
+        app.typeKey("c", modifierFlags: [])
+        XCTAssertTrue(waitForLogSuffix("text c"), log)
+        XCTAssertEqual(log.components(separatedBy: ", ").filter { $0 == "text c" }.count, 1, log)
+    }
+
+    @MainActor
+    func testTextModeTypesTheFirstLetterWithTheSoftwareKeyboardPutAway() {
+        launchWithTheKeyboardPutAway()
+        app.typeKey("c", modifierFlags: [])
+        XCTAssertTrue(waitForLogSuffix("text c"), log)
+        app.typeKey("b", modifierFlags: .command)
+        XCTAssertTrue(waitForLogSuffix("text c, key 11 down ⌘, key 11 up ⌘"), log)
+    }
+
+    @MainActor
+    func testTextModeSendsTheFirstTabWithTheSoftwareKeyboardPutAway() {
+        launchWithTheKeyboardPutAway()
+        app.typeKey(XCUIKeyboardKey.tab, modifierFlags: [])
+        XCTAssertTrue(waitForLogSuffix("key 48 down, key 48 up"), log)
+        XCTAssertEqual(log.components(separatedBy: ", ").filter { $0 == "key 48 down" }.count, 1, log)
+        app.typeKey(XCUIKeyboardKey.tab, modifierFlags: [])
+        XCTAssertTrue(waitForLogSuffix("key 48 down, key 48 up, key 48 down, key 48 up"), log)
+    }
+
+    @MainActor
+    func testTextModeSendsTheFirstShortcutWithTheSoftwareKeyboardPutAway() {
+        launchWithTheKeyboardPutAway()
+        // Not ⌘B: the demo app's menu has it, and UIKit then performs the menu item before any press comes.
+        app.typeKey("k", modifierFlags: .command)
+        XCTAssertTrue(waitForLogSuffix("key 40 down ⌘, key 40 up ⌘"), log)
+    }
+
+    /// Text mode with the bar on the screen and nobody holding the keys.
+    @MainActor
+    private func launchWithTheKeyboardPutAway() {
+        launch(touchMode: "oneFingerScroll", arguments: ["-DMUITestEnglishKeyboard", "-DMDemoKeyboardAway"])
+        app.buttons["Type with This Device's Keyboard"].tap()
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLogSuffix("keyboard away"), log)
+    }
+
     /// I-44: in text mode DeskMelt's own ⌃⌥⌘ shortcuts (the stage's previous and next window) stay on the device. The empty
     /// field sends a plain cursor key to the remote window, and it used to send ⌃⌥⌘→ / ⌃⌥⌘← as well (no window changed, and the
     /// remote machine was left with ⌃⌥⌘ held; measured on an iPad 2026-11-26).

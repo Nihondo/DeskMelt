@@ -337,6 +337,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// (`RemoteMenuBar.validate`), which keeps the grey right.
 final class StageWindow: UIWindow {
     weak var stage: WindowStage?
+    /// The field of the text bar, while the stage is in text mode.
+    weak var remoteTextField: RemoteTextField?
+    /// The keys whose press the field got from this window (`handsToTextField`), for their release.
+    private var keysHandedToTextField: Set<UIKeyboardHIDUsage> = []
 
     /// Whether this window sends the hardware keys to `video`: the stage shows a window in keys mode, nothing is presented
     /// over it and `video` holds the keys.
@@ -367,8 +371,32 @@ final class StageWindow: UIWindow {
             #endif
             if !began.isEmpty { _ = video.keyboard.pressesBegan(began) }
             if !finished.isEmpty { _ = video.keyboard.pressesEnded(finished) }
+        } else if let pressesEvent = event as? UIPressesEvent, handsToTextField(pressesEvent) {
+            return
         }
         super.sendEvent(event)
+    }
+
+    /// In text mode the first hardware key can find the field without the keys (`RemoteTextField.takeKeysForHardwareKey`). UIKit has
+    /// chosen the responder of that press by then (and of a key pressed with a modifier that is still down), so a press meant for
+    /// another responder, and its release, go to the field from here. Returns whether the event was only that.
+    private func handsToTextField(_ event: UIPressesEvent) -> Bool {
+        guard let field = remoteTextField else { return false }
+        let presses = event.allPresses.filter { $0.key != nil }
+        let began = presses.filter { $0.phase == .began }
+        let strays = began.filter { $0.responder !== field && field.canBeHanded($0) }
+        if !strays.isEmpty, field.takeKeysForHardwareKey() {
+            keysHandedToTextField.formUnion(strays.compactMap { $0.key?.keyCode })
+            field.pressesBegan(strays, with: event)
+            return strays.count == began.count
+        }
+        let finished = presses.filter { press in
+            (press.phase == .ended || press.phase == .cancelled) && press.key.map { keysHandedToTextField.contains($0.keyCode) } == true
+        }
+        guard !finished.isEmpty else { return false }
+        keysHandedToTextField.subtract(finished.compactMap { $0.key?.keyCode })
+        field.pressesEnded(finished, with: event)
+        return finished.count == event.allPresses.filter { $0.phase == .ended || $0.phase == .cancelled }.count
     }
 
     #if DEBUG

@@ -175,6 +175,22 @@ enum DemoWindow {
                 MainActor.assumeIsolated { surface.showStatus(.elevatedWindowConsent) }
             }
         }
+        // The software keyboard's own key that puts it away, which a simulator with a hardware keyboard does not show (W-136).
+        if ProcessInfo.processInfo.arguments.contains("-DMDemoKeyboardAway") {
+            var isDone = false
+            NotificationCenter.default.addObserver(forName: UITextField.textDidBeginEditingNotification, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated {
+                    guard !isDone else { return }
+                    isDone = true
+                    Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { _ in
+                        MainActor.assumeIsolated {
+                            _ = UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                            DemoInputLog.shared.note("keyboard away")
+                        }
+                    }
+                }
+            }
+        }
         // Statistics change every second, as with a server.
         var tick = 0
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in

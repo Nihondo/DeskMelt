@@ -69,6 +69,7 @@ private struct RemoteTextFieldView: UIViewRepresentable {
         field.wireCode = wireCode
         field.send = { [weak keyPalette] event in keyPalette?.send?(event) }
         keyPalette.flushComposedText = { [weak field] in field?.flushComposedText() }
+        field.wantsKeys = { isActive && isTextMode() }
         // After the view is in its window; becoming first responder before that does nothing.
         // `isActive` was read when the view was updated; the stage may have left text mode since (the bar is still on
         // screen during its exit transition): the mode is asked again here, or the field took the keys back from the
@@ -121,6 +122,8 @@ final class RemoteTextField: UITextField, UITextFieldDelegate {
     var remapRules: () -> [KeyRemapRule] = { [] }
     var wireCode: (Int) -> UInt16? = { HIDKeyMap.macKeyCode(forHIDUsage: $0) }
     private var remapper = KeyRemapper()
+    /// Whether the bar's place on the stage gives this field the keys (`RemoteTextFieldView.isActive`, in text mode).
+    var wantsKeys: () -> Bool = { false }
     /// Keys whose press went to the remote window, so that their release does too.
     private var forwardedKeyCodes: Set<UInt16> = []
     private let remoteUndoManager = RemoteUndoManager()
@@ -153,6 +156,27 @@ final class RemoteTextField: UITextField, UITextFieldDelegate {
     /// text field, sends nothing, and what it holds is let go (review 09b174a..aab214b, agy R3). Its releases still go.
     private var keepsKeysOnDevice: Bool {
         (window as? StageWindow)?.isSomethingPresented == true
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        (window as? StageWindow)?.remoteTextField = self
+    }
+
+    /// A hardware key goes down in text mode while the field does not have the keys. The bar stays when the software keyboard is
+    /// put away (I-52), and nobody had them then: the first Escape on a UAC prompt was lost, until Tab moved the focus to the
+    /// video (seen on an iPad 2026-12-30 with a Bluetooth keyboard that connected later, W-136). With a hardware keyboard the
+    /// software keyboard does not come back for this. Returns whether the field has the keys now.
+    func takeKeysForHardwareKey() -> Bool {
+        guard wantsKeys(), !keepsKeysOnDevice else { return false }
+        return isFirstResponder || becomeFirstResponder()
+    }
+
+    /// Whether `StageWindow` may give the field a press that UIKit meant for another responder: not a modifier key, which the field
+    /// does nothing with, and not DeskMelt's own ⌃⌥⌘ shortcuts, which are UIKit's key commands.
+    func canBeHanded(_ press: UIPress) -> Bool {
+        guard let key = press.key, let keyCode = HIDKeyMap.macKeyCode(forHIDUsage: key.keyCode.rawValue) else { return false }
+        return ModifierKey.mask(forKeyCode: keyCode) == nil && !Self.isDeskMeltShortcut(key)
     }
 
     /// The field gives the keys up (the stage left text mode, a sheet came up): the keys it sent as down are let go here, since
