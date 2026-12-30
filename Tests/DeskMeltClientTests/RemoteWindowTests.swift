@@ -3,6 +3,7 @@ import AVFoundation
 import DMClient
 import DMInput
 import DMProtocol
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -44,6 +45,24 @@ final class RemoteWindowTests: XCTestCase {
         dialog.onActivityChange = { told.append($0) }
         dialog.windowDidChangeOcclusionState(Notification(name: NSWindow.didChangeOcclusionStateNotification))
         XCTAssertTrue(told.isEmpty)
+    }
+
+    /// The message over a window narrower than its card was cut off on both sides (W-136 check, 2026-12-30).
+    func testTheStatusCardFitsANarrowWindow() throws {
+        let view = RemoteContentView(frame: CGRect(x: 0, y: 0, width: 406, height: 292))
+        view.showStatus(.elevatedWindowConsent)
+        let card = try XCTUnwrap(view.subviews.first { $0 is NSHostingView<AnyView> && !$0.isHidden })
+        XCTAssertLessThanOrEqual(card.frame.width, 406)
+        XCTAssertGreaterThanOrEqual(card.frame.minX, 0)
+        let narrowHeight = card.frame.height
+        // It follows the window: the full card in a wide one, centred, with fewer lines.
+        view.setFrameSize(CGSize(width: 900, height: 600))
+        XCTAssertGreaterThan(card.frame.width, 406)
+        XCTAssertLessThan(card.frame.height, narrowHeight)
+        XCTAssertEqual(card.frame.midX, 450, accuracy: 1)
+        view.setFrameSize(CGSize(width: 300, height: 292))
+        XCTAssertLessThanOrEqual(card.frame.width, 300)
+        XCTAssertGreaterThan(card.frame.height, narrowHeight, "the text wraps instead of being cut")
     }
 
     func testMarkedSelectionAndCommit() {

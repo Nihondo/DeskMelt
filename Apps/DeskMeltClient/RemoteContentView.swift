@@ -150,6 +150,7 @@ final class RemoteContentView: NSView {
     private let overlayView = PassthroughHostingView(rootView: StatisticsOverlay(content: OverlayContent()))
     /// A message in the middle (reconnecting, locked); its button takes clicks while it is shown.
     private let statusView = NSHostingView(rootView: AnyView(EmptyView()))
+    private var statusContent: StatusOverlay?
     private let borderView = BorderView()
     /// Progress of the file transfers, bottom centre, one row each; the view is as big as its rows (nothing when there
     /// are none), so it takes clicks only where a row is.
@@ -205,6 +206,7 @@ final class RemoteContentView: NSView {
         super.setFrameSize(newSize)
         if markedText != nil { positionMarkedText() }
         if videoCanvasSize != nil { updateVideoLayer() }
+        placeStatus()
     }
 
     override func setBoundsSize(_ newSize: NSSize) {
@@ -234,6 +236,7 @@ final class RemoteContentView: NSView {
     /// `canOpenDisplay`: Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20).
     func showStatus(_ status: WindowStatus?, canOpenDisplay: Bool = false) {
         guard let status else {
+            statusContent = nil
             statusView.isHidden = true
             statusView.rootView = AnyView(EmptyView())
             return
@@ -257,12 +260,22 @@ final class RemoteContentView: NSView {
         case .elevatedWindowConsent: (L10n.text("Not Now"), { [weak self] in self?.onStatusAction?() })
         default: nil
         }
-        statusView.rootView = AnyView(StatusOverlay(text: status.message, kind: kind, action: action, secondaryAction: secondaryAction)
-            .padding(24))
-        let size = statusView.fittingSize
+        statusContent = StatusOverlay(text: status.message, kind: kind, action: action, secondaryAction: secondaryAction)
+        placeStatus()
+        statusView.isHidden = false
+    }
+
+    /// Centres the message; in a window narrower than the card the card gets the window's width and its text wraps.
+    private func placeStatus() {
+        guard let statusContent else { return }
+        statusView.rootView = AnyView(statusContent.padding(24))
+        var size = statusView.fittingSize
+        if size.width > bounds.width {
+            statusView.rootView = AnyView(statusContent.padding(24).frame(width: bounds.width))
+            size = statusView.fittingSize
+        }
         statusView.frame = CGRect(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2,
                                   width: size.width, height: size.height)
-        statusView.isHidden = false
     }
 
     @available(*, unavailable)
