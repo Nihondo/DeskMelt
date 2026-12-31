@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,6 +78,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -86,6 +88,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -709,7 +713,7 @@ fun StageScreen(model: ClientViewModel) {
                         }
                     }
                     Row(
-                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = 4.dp),
+                        modifier = Modifier.weight(1f).paletteScroll().padding(start = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) { PaletteKeys(model) }
@@ -921,6 +925,17 @@ private fun androidx.compose.foundation.layout.BoxScope.StageMap(
 }
 
 /**
+ * The scroll of a row of palette keys. The row reaches the side of the screen, where a drag is the system's Back gesture and
+ * closed the stage while the keys were scrolled (A-77, 2026-12-31): the gesture is off on the row, over the margin beside it too.
+ */
+@Composable
+internal fun Modifier.paletteScroll(): Modifier {
+    val margin = with(LocalDensity.current) { 16.dp.toPx() }
+    return systemGestureExclusion { Rect(-margin, 0f, it.size.width + margin, it.size.height.toFloat()) }
+        .horizontalScroll(rememberScrollState())
+}
+
+/**
  * The key palette (A-11): the row of keys a software keyboard lacks — Escape, Tab, the modifiers, the arrows, shortcuts —
  * on top of the keyboard. A modifier tapped once applies to the next key; tapped twice quickly it stays down (shown as
  * locked). Keys that repeat (arrows, delete) go on while held. The first cap puts the keyboard away or brings it back (the
@@ -947,7 +962,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PaletteBar(
             // scroll and the caps look for a consumed change on the final pass and give up the drag or the tap (review of
             // f1bbcef..f1c51b2, 2026-12-04).
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
-            .horizontalScroll(rememberScrollState())
+            .paletteScroll()
             .padding(horizontal = 6.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1167,7 +1182,7 @@ private fun androidx.compose.foundation.layout.BoxScope.FloatingPalette(
                 }
                 // The keys at their own width while they fit, else a row that scrolls.
                 Row(
-                    modifier = Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f, fill = false).paletteScroll(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { PaletteKeys(model) }
@@ -1224,6 +1239,21 @@ private fun Modifier.dragOrTap(
     }
 }
 
+/** Whether the finger of [down] lifts where it went down: false once it moves past the touch slop or its touch is taken. */
+private suspend fun AwaitPointerEventScope.awaitTap(down: PointerInputChange): Boolean {
+    var moved = Offset.Zero
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return false
+        if (change.isConsumed) return false
+        moved += change.position - change.previousPosition
+        if (moved.getDistance() > viewConfiguration.touchSlop) return false
+        if (!change.pressed) {
+            change.consume()
+            return true
+        }
+    }
+}
+
 @Composable
 private fun PaletteCap(
     title: String,
@@ -1243,31 +1273,17 @@ private fun PaletteCap(
             .pointerInput(repeats) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    if (!repeats) {
-                        // A key that does not repeat is pressed when the finger lifts, so that a finger that starts a swipe along
-                        // the row (past the touch slop) scrolls it instead of pressing the key it began on.
-                        var moved = Offset.Zero
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-                            if (change.isConsumed) return@awaitEachGesture
-                            moved += change.position - change.previousPosition
-                            if (moved.getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
-                            if (!change.pressed) {
-                                change.consume()
-                                currentPress()
-                                return@awaitEachGesture
-                            }
-                        }
-                    }
-                    down.consume()
+                    // Pressed when the finger lifts, so that a finger that starts a swipe along the row (past the touch slop)
+                    // scrolls it instead of pressing the key it began on. A key that repeats starts to once it is held still
+                    // (the iPad's `buttonRepeatBehavior`); until then the row can take the swipe from it too.
+                    val isTap = if (repeats) withTimeoutOrNull(REPEAT_DELAY_MILLIS) { awaitTap(down) } else awaitTap(down)
+                    if (isTap == false) return@awaitEachGesture
                     currentPress()
-                    var isFirst = true
+                    if (isTap == true) return@awaitEachGesture
                     while (true) {
-                        val event = withTimeoutOrNull(if (isFirst) REPEAT_DELAY_MILLIS else REPEAT_INTERVAL_MILLIS) { awaitPointerEvent() }
+                        val event = withTimeoutOrNull(REPEAT_INTERVAL_MILLIS) { awaitPointerEvent() }
                         if (event == null) {
                             // Still held: the key repeats.
-                            isFirst = false
                             currentPress()
                             continue
                         }
