@@ -366,7 +366,8 @@ private fun StageToggle(icon: ImageVector, label: String, isOn: Boolean, onToggl
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
+            // Not a circle: it would cut the corners of the filled shape below.
+            .clip(BrandShapes.Medium)
             .toggleable(value = isOn, role = Role.Button, onValueChange = { onToggle() })
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
