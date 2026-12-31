@@ -23,12 +23,15 @@ struct DeckTrackpad: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        if context.coordinator.canvas !== canvas { context.coordinator.canvas?.detachTrackpad() }
+        // Once for each window: an update of a trackpad that is on its way out does not take the window back from the new one.
+        guard context.coordinator.canvas !== canvas else { return }
+        context.coordinator.canvas?.detach(trackpad: view)
         context.coordinator.canvas = canvas
         canvas.attach(trackpad: view)
     }
 
-    static func dismantleUIView(_ view: UIView, coordinator: Coordinator) { coordinator.canvas?.detachTrackpad() }
+    /// Another panel's trackpad may be attached already: SwiftUI makes the new view before it takes the old one down.
+    static func dismantleUIView(_ view: UIView, coordinator: Coordinator) { coordinator.canvas?.detach(trackpad: view) }
 
     @MainActor final class Coordinator {
         weak var canvas: RemoteCanvasView?

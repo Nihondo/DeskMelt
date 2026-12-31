@@ -326,8 +326,14 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         self.pad = pad
     }
 
-    /// The trackpad goes (the panel changed, the stage is unfolded, another window is shown): what it was doing ends.
-    func detachTrackpad() {
+    /// `view` goes (the panel changed, the stage is unfolded, another window is shown). Nothing happens when another trackpad has
+    /// taken its place.
+    func detach(trackpad view: UIView) {
+        if pad?.view === view { detachTrackpad() }
+    }
+
+    /// What the trackpad was doing ends.
+    private func detachTrackpad() {
         guard let pad else { return }
         cancelTouchInteraction()
         isWaitingForFingersUp = false

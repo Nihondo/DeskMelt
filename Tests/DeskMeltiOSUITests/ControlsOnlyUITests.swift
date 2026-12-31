@@ -145,4 +145,50 @@ final class ControlsOnlyUITests: XCTestCase {
         element("DeckLeftButton").tap()
         XCTAssertTrue(waitForLog("down left 1, up left 1"), log)
     }
+
+    /// Another panel, or a turn of the device, brings another trackpad: it works as the one before it did.
+    @MainActor
+    func testTheTrackpadWorksAfterThePanelChanges() {
+        continueAfterFailure = true
+        launch()
+        showServer()
+        element("ControlsOnlyButton").tap()
+        XCTAssertTrue(waitForTarget("Screen 1"), log)
+        assertTrackpadWorks("at first")
+        element("DeckText").tap()
+        XCTAssertTrue(app.textFields["TextInput"].waitForExistence(timeout: 3))
+        assertTrackpadWorks("beside the text field")
+        element("DeckKeyboard").tap()
+        XCTAssertTrue(app.textFields["TextInput"].waitForNonExistence(timeout: 3))
+        assertTrackpadWorks("after the text field")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(element("ScreenKey.04").waitForExistence(timeout: 5))
+        assertTrackpadWorks("on its side")
+        XCUIDevice.shared.orientation = .portrait
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertTrue(element("ScreenKey.04").waitForNonExistence(timeout: 5))
+        }
+        assertTrackpadWorks("upright again")
+    }
+
+    /// A finger moves the cursor, and the button beside the trackpad clicks there. The log then ends with the click, which tells
+    /// the next moves from these (the same entry twice in a row is written once).
+    @MainActor
+    private func assertTrackpadWorks(_ message: String, line: UInt = #line) {
+        let pad = element("DeckTrackpad")
+        XCTAssertTrue(pad.waitForExistence(timeout: 3), message, line: line)
+        sleep(1)
+        XCTAssertFalse(log.hasSuffix("move"), message, line: line)
+        pad.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4))
+            .press(forDuration: 0.05, thenDragTo: pad.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.6)))
+        XCTAssertTrue(waitForLogEnd("move"), "\(message): \(log)", line: line)
+        element("DeckLeftButton").tap()
+        XCTAssertTrue(waitForLogEnd("move, down left 1, up left 1"), "\(message): \(log)", line: line)
+    }
+
+    @MainActor
+    private func waitForLogEnd(_ text: String) -> Bool {
+        let predicate = NSPredicate(format: "label ENDSWITH %@", text)
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: app.staticTexts["InputLog"])], timeout: 4) == .completed
+    }
 }
