@@ -112,15 +112,14 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 !endif
 
-; The copy in Program Files is every user's. A user whose own copy is registered keeps to that one: another account installed
-; the component, and removing or updating this user's app must not touch it.
+; The copy in Program Files is every user's. It is this user's only when their registration says so: another account may have
+; installed the component, and removing or updating this user's app must not touch it, also when their own exe is gone.
 !macro FindTheApp
   StrCpy $AppFolder $INSTDIR
 !ifdef SERVICE
   ${If} ${FileExists} "${PROTECTED}\${EXE}"
     ReadRegStr $R0 HKCU "${UNINSTALL_KEY}" "DisplayIcon"
-    ${IfNot} ${FileExists} "$INSTDIR\${EXE}"
-    ${OrIf} $R0 != "$INSTDIR\${EXE}"
+    ${If} $R0 == "${PROTECTED}\${EXE}"
       StrCpy $AppFolder "${PROTECTED}"
     ${EndIf}
   ${EndIf}
@@ -134,7 +133,21 @@ FunctionEnd
 Function .onInit
   !insertmacro FindTheApp
   ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  ${If} ${Errors}
+    StrCpy $IsUpdate 0
+  ${Else}
+    StrCpy $IsUpdate 1
+    SetAutoClose true
+  ${EndIf}
 !ifdef SERVICE
+  ; Without a copy of their own, the server that asked for the update is the one in Program Files.
+  ${If} $IsUpdate = 1
+  ${AndIfNot} ${FileExists} "$INSTDIR\${EXE}"
+  ${AndIf} ${FileExists} "${PROTECTED}\${EXE}"
+    StrCpy $AppFolder "${PROTECTED}"
+  ${EndIf}
   ClearErrors
   ${GetOptions} $R0 "/ELEVATED=" $Elevated
   ${If} ${Errors}
@@ -145,14 +158,6 @@ Function .onInit
     !insertmacro SelectSection ${SEC_SERVICE}
   ${EndIf}
 !endif
-  ClearErrors
-  ${GetOptions} $R0 "/UPDATE" $R1
-  ${If} ${Errors}
-    StrCpy $IsUpdate 0
-  ${Else}
-    StrCpy $IsUpdate 1
-    SetAutoClose true
-  ${EndIf}
 FunctionEnd
 
 Function SkipInUpdate
