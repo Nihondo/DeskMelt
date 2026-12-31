@@ -227,7 +227,11 @@ impl Injector {
                                     operations.note(&streams, stream_id, kind);
                                 }
                             };
+                            let moves_pointer = event_position(&event).is_some();
                             state.inject(target, focus, stream_id, event, &mut note);
+                            if moves_pointer {
+                                operations.server.controls.note_moved();
+                            }
                             if moves_caret {
                                 state.schedule_caret_check(stream_id);
                             }

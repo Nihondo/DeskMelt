@@ -22,6 +22,8 @@ use crate::log;
 /// picture (it only has to know where to go on from).
 const DISPLAY_INTERVAL: Duration = Duration::from_millis(16);
 const CONTROLLER_INTERVAL: Duration = Duration::from_millis(100);
+/// The least time between two reads for a client that draws it, however fast another one moves it.
+const LEAST_DISPLAY_INTERVAL: Duration = Duration::from_millis(8);
 /// How long a connection the rule says nothing to waits at most: a change wakes it.
 const IDLE_INTERVAL: Duration = Duration::from_secs(1);
 
@@ -30,6 +32,10 @@ const IDLE_INTERVAL: Duration = Duration::from_secs(1);
 pub struct Controls {
     rule: Mutex<ControlTarget<u64>>,
     changed: Condvar,
+    /// How many times a client's input moved the pointer. It wakes the threads that tell where it is: on their own they would
+    /// look every 31 to 50 ms, not every 16 (measured; apparently Windows' coarse clock for a program without a window).
+    moves: Mutex<u64>,
+    moved: Condvar,
 }
 
 impl Controls {
@@ -41,6 +47,12 @@ impl Controls {
     /// Whose operation an input of `session` on the window counts as (`ControlTarget::operated_view`).
     pub fn operated_view(&self, session: u64, window_id: u32) -> Option<Viewed<u64>> {
         self.rule.lock().unwrap().operated_view(session, window_id)
+    }
+
+    /// An input that moves the pointer went in.
+    pub fn note_moved(&self) {
+        *self.moves.lock().unwrap() += 1;
+        self.moved.notify_all();
     }
 
     fn note_pointer(&self, session: u64) {
@@ -188,6 +200,8 @@ struct Teller {
 impl Teller {
     fn run(mut self, stop: &AtomicBool) {
         while !stop.load(Ordering::Relaxed) {
+            let started = Instant::now();
+            let moves = *self.server.controls.moves.lock().unwrap();
             let (role, is_controls_only, target) = {
                 let rule = self.server.controls.rule.lock().unwrap();
                 (rule.pointer_role(self.session), rule.is_controls_only(self.session), rule.target())
@@ -196,12 +210,18 @@ impl Teller {
             let role = if self.draws_pointer { role } else { PointerRole::None };
             self.tell_pointer(role);
             match role {
-                // Not the condition's timeout, which counts in the clock's ticks of up to 16 ms.
-                PointerRole::Display => thread::sleep(DISPLAY_INTERVAL),
+                PointerRole::Display => self.wait_for_move(moves, started),
                 PointerRole::Controller => self.wait(CONTROLLER_INTERVAL, (role, target)),
                 PointerRole::None => self.wait(IDLE_INTERVAL, (role, target)),
             }
         }
+    }
+
+    /// Waits for a move after the `moves` first ones, or for as long as something else may have moved the pointer unseen.
+    fn wait_for_move(&self, moves: u64, started: Instant) {
+        let controls = &self.server.controls;
+        let is_early = |count: &mut u64| *count == moves || started.elapsed() < LEAST_DISPLAY_INTERVAL;
+        let _ = controls.moved.wait_timeout_while(controls.moves.lock().unwrap(), DISPLAY_INTERVAL, is_early);
     }
 
     /// Waits for a change, unless there was one since `seen` was read.
