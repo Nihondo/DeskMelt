@@ -375,7 +375,7 @@
     <string name="gesture_servers_action">サーバの一覧に戻る</string>
     <string name="gesture_windows_action">表示するウィンドウを切り替える</string>
     <string name="gesture_menus_action">リモートアプリのメニューを開く</string>
-    <string name="gesture_keyboard_action">タップでこの端末のキーボードでの入力を始める・やめる。長押しで、それか「上下2段」（幅の広い画面のみ）を選ぶ</string>
+    <string name="gesture_keyboard_action">タップでこの端末のキーボードでの入力を始める・やめる。長押しで、それ、「上下2段」（幅の広い画面のみ）、「操作だけ」から選ぶ</string>
     <string name="gesture_paste_action">この端末でコピーした内容を、リモートのウィンドウに貼り付ける</string>
     <string name="gesture_touch_action">タップでタッチ操作とトラックパッドを切り替える。長押しで、このアプリに使う方法を選ぶ</string>
     <string name="gesture_options_action">ウィンドウのコマンド、設定、この一覧</string>

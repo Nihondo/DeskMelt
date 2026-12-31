@@ -581,7 +581,7 @@
 "Switch to another window" = "Switch to another window";
 "Open the remote app's menus" = "Open the remote app's menus";
 "Paste what this device copied into the remote window" = "Paste what this device copied into the remote window";
-"Tap to type with this device's keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen" = "Tap to type with this device's keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen";
+"Tap to type with this device's keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only" = "Tap to type with this device's keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only";
 "Two Halves" = "Two Halves";
 "Controls Only" = "Controls Only";
 "Leave Controls Only" = "Leave Controls Only";
