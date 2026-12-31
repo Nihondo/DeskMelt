@@ -871,7 +871,7 @@ impl HostConnection {
             keyboard_type: self.identity.keyboard_type,
             // The Windows key is the right ⌘ to a Windows server whose ⌘ is Ctrl (`keys::ModifierScheme`), when the setting says
             // so (the Mac and iPad send it as `true` or leave it out, as here).
-            right_command_is_windows_key: self.settings.right_command_is_windows_key.then_some(true),
+            right_command_is_windows_key: self.settings.sends_right_command_as_windows_key().then_some(true),
             accepts_video_canvas: self.identity.accepts_video_canvas.then_some(true),
             max_video_width: self.identity.max_video_size.map(|limit| limit.width),
             max_video_height: self.identity.max_video_size.map(|limit| limit.height),

@@ -1457,6 +1457,87 @@
           "symbol": "WidgetRefresh"
         }
       ]
+    },
+    {
+      "id": "P-stage-split",
+      "title": "Stage: the two halves the user splits it into, the window above and the controls below, and the grip's share (I-71 / A-75; the folds of an iPhone Duo are Swift only)",
+      "status": "fixture",
+      "fixtures": [
+        "stage/stage-split.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/FoldLayout.swift",
+          "symbol": "FoldLayout"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/fold_layout.rs",
+          "symbol": "FoldLayout"
+        }
+      ]
+    },
+    {
+      "id": "P-on-screen-keyboard-layout",
+      "title": "The keyboard drawn below the window: its keys for JIS, US and ISO, a Mac's or a PC's (Swift writes the table)",
+      "status": "fixture",
+      "fixtures": [
+        "input/on-screen-keyboard-layout.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/OnScreenKeyboardLayout.swift",
+          "symbol": "OnScreenKeyboardLayout"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/on_screen_keyboard_layout.rs",
+          "symbol": "OnScreenKeyboardLayout"
+        }
+      ],
+      "generatedBy": "swift"
+    },
+    {
+      "id": "P-on-screen-keyboard-input",
+      "title": "What the keys of the drawn keyboard send: modifiers held or tapped, Caps Lock, the Win key, repeats",
+      "status": "fixture",
+      "fixtures": [
+        "input/on-screen-keyboard-input.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/OnScreenKeyboardInput.swift",
+          "symbol": "OnScreenKeyboardInput"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/on_screen_keyboard_input.rs",
+          "symbol": "OnScreenKeyboardInput"
+        }
+      ]
+    },
+    {
+      "id": "P-wheel-drag",
+      "title": "The wheel drawn below the window: a finger's notches and taps",
+      "status": "fixture",
+      "fixtures": [
+        "input/wheel-drag.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/WheelDrag.swift",
+          "symbol": "WheelDrag"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/wheel_drag.rs",
+          "symbol": "WheelDrag"
+        }
+      ]
     }
   ]
 }

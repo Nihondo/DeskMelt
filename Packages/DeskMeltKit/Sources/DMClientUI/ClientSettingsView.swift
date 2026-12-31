@@ -218,7 +218,7 @@ private struct GeneralSettings: View {
 }
 
 #if os(iOS)
-/// The kind of the keyboard drawn below the fold: its layout and whose keys it has. In the settings and in the stage's menu.
+/// The kind of the keyboard drawn below the window: its layout and whose keys it has. In the settings and in the stage's menu.
 public struct ScreenKeyboardPickers: View {
     let settings: ClientSettings
 
@@ -230,8 +230,9 @@ public struct ScreenKeyboardPickers: View {
         }
         .accessibilityIdentifier("ScreenKeyboardLayout")
         Picker(L10n.text("Key Arrangement"), selection: Binding(get: { settings.screenKeyboardStyle }, set: { settings.screenKeyboardStyle = $0 })) {
-            Text(L10n.text("Mac Style")).tag(OnScreenKeyboardLayout.Style.mac)
-            Text(L10n.text("Windows Style")).tag(OnScreenKeyboardLayout.Style.windows)
+            // Names of products, not looked up: "Windows" is the word for windows in the catalogs.
+            Text(verbatim: "Mac").tag(OnScreenKeyboardLayout.Style.mac)
+            Text(verbatim: "Windows").tag(OnScreenKeyboardLayout.Style.windows)
         }
         .accessibilityIdentifier("ScreenKeyboardStyle")
     }
@@ -540,22 +541,11 @@ private struct TouchSettings: View {
             }
             if UIDevice.current.userInterfaceIdiom == .pad {
                 Section {
-                    Picker(L10n.text("When iPad Lies Flat in Portrait"),
-                           selection: Binding(get: { settings.laidFlatLayout }, set: { settings.laidFlatLayout = $0 })) {
-                        Text(L10n.text("Off")).tag(LaidFlatLayout.off)
-                        Text(L10n.text("Two Halves, iPhone Duo Size")).tag(LaidFlatLayout.duoSize)
-                        Text(L10n.text("Two Halves, Full Screen")).tag(LaidFlatLayout.fullScreen)
-                    }
-                    .accessibilityIdentifier("LaidFlatLayout")
-                } footer: {
-                    Text(L10n.text("As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen."))
-                }
-                Section {
                     ScreenKeyboardPickers(settings: settings)
                 } header: {
                     Text(L10n.text("On-Screen Keyboard"))
                 } footer: {
-                    Text(L10n.text("The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘."))
+                    Text(L10n.text("The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘."))
                 }
             }
             Section {

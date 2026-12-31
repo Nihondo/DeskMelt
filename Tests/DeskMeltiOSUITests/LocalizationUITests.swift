@@ -3,7 +3,10 @@ import XCTest
 extension XCUIApplication {
     /// Existing interaction tests use English labels regardless of the simulator's language.
     @MainActor
-    func launchInEnglish() {
+    /// `keepsSplitSettings`: with what an earlier launch stored for the two halves; otherwise as they are at first, whatever a
+    /// test left behind (a word given as an argument does not count as a value and hides the stored one).
+    func launchInEnglish(keepsSplitSettings: Bool = false) {
+        if !keepsSplitSettings { launchArguments += ["-keyboardButtonOpensSplit", "default", "-stageSplitShare", "default"] }
         launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-DMNoAutoKeyboardIdentification", "-DMNoWelcome"]
         launch()
     }
@@ -23,7 +26,8 @@ final class LocalizationUITests: XCTestCase {
     @MainActor
     func testJapaneseChromeKeepsRemoteMenusUnchanged() {
         let app = XCUIApplication()
-        app.launchArguments = ["-DMDemoWindow", "-windowSizeMode", "fit", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launchArguments = ["-DMDemoWindow", "-windowSizeMode", "fit", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP",
+                               "-keyboardButtonOpensSplit", "default", "-stageSplitShare", "default"]
         app.launch()
         XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
         app.buttons["メニュー"].tap()

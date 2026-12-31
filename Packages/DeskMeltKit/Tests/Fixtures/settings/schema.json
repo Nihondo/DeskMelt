@@ -96,6 +96,18 @@
    "android": false,
    "reason": "Intended (decided 2026-11-30): a PC keyboard's right Windows key stays the Windows key on a Windows server; a Mac or tablet keyboard's right command key is left alone. The Windows client has no setting for it."
   },
+  "stageSplitShare": {
+   "all": 0.5
+  },
+  "keyboardButtonOpensSplit": {
+   "all": false
+  },
+  "screenKeyboardLayout": {
+   "all": "automatic"
+  },
+  "screenKeyboardStyle": {
+   "all": "mac"
+  },
   "showWelcomeOnLaunch": {
    "all": true
   },

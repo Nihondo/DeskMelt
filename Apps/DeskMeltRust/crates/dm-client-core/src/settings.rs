@@ -171,6 +171,13 @@ pub struct ClientSettings {
     pub trackpad_edge_scroll: bool,
     /// Phone and tablet clients: how long a finger rests before it is a long press, in seconds (I-36).
     pub long_press_duration: f64,
+    /// Phone and tablet clients: the upper half's share of a stage in two halves (`fold_layout`).
+    pub stage_split_share: f64,
+    /// Phone and tablet clients: what a tap on the keyboard button opens, the two halves or this device's keyboard.
+    pub keyboard_button_opens_split: bool,
+    /// Phone and tablet clients: the keyboard drawn below the window, its layout and whose keys it has.
+    pub screen_keyboard_layout: KeyboardLayout,
+    pub screen_keyboard_style: crate::on_screen_keyboard_layout::Style,
     /// The welcome tutorial opens at launch until "Don't show this again" is checked (G-76).
     #[serde(rename = "showWelcomeOnLaunch")]
     pub shows_welcome_on_launch: bool,
@@ -210,6 +217,10 @@ impl Default for ClientSettings {
             touch_mode: crate::touch::TouchMode::default(),
             trackpad_edge_scroll: true,
             long_press_duration: DEFAULT_LONG_PRESS_DURATION,
+            stage_split_share: crate::fold_layout::DEFAULT_SHARE,
+            keyboard_button_opens_split: false,
+            screen_keyboard_layout: KeyboardLayout::default(),
+            screen_keyboard_style: crate::on_screen_keyboard_layout::Style::default(),
             shows_welcome_on_launch: true,
             seen_hints: Vec::new(),
         }
@@ -270,6 +281,11 @@ impl ClientSettings {
         ((value * 10.0).round() / 10.0).clamp(LONG_PRESS_DURATION_RANGE.0, LONG_PRESS_DURATION_RANGE.1)
     }
 
+    /// What the hello says about the right ⌘ (`sendsRightCommandAsWindowsKey`): the drawn keyboard's Win key is sent as it too.
+    pub fn sends_right_command_as_windows_key(&self) -> bool {
+        self.right_command_is_windows_key || self.screen_keyboard_style == crate::on_screen_keyboard_layout::Style::Windows
+    }
+
     /// `long_press_duration` in milliseconds, for the gesture code.
     pub fn long_press_millis(&self) -> u64 {
         (Self::clamped_long_press_duration(self.long_press_duration) * 1000.0).round() as u64
@@ -309,6 +325,11 @@ impl ClientSettings {
         take(&object, "touchMode", &mut settings.touch_mode);
         take(&object, "trackpadEdgeScroll", &mut settings.trackpad_edge_scroll);
         take(&object, "longPressDuration", &mut settings.long_press_duration);
+        take(&object, "stageSplitShare", &mut settings.stage_split_share);
+        settings.stage_split_share = crate::fold_layout::clamped_share(settings.stage_split_share);
+        take(&object, "keyboardButtonOpensSplit", &mut settings.keyboard_button_opens_split);
+        take(&object, "screenKeyboardLayout", &mut settings.screen_keyboard_layout);
+        take(&object, "screenKeyboardStyle", &mut settings.screen_keyboard_style);
         take(&object, "showWelcomeOnLaunch", &mut settings.shows_welcome_on_launch);
         take(&object, "seenHints", &mut settings.seen_hints);
         settings.long_press_duration = Self::clamped_long_press_duration(settings.long_press_duration);

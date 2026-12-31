@@ -1,6 +1,16 @@
 import CoreGraphics
 import DMInput
+import DMProtocol
+import Foundation
 import Testing
+
+private let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Fixtures")
+
+/// A list of a fixture that the Rust side reads too.
+private func sharedFixture(_ path: String, key: String) throws -> [[String: Any]] {
+    let object = try JSONSerialization.jsonObject(with: Data(contentsOf: fixtures.appending(path: path))) as? [String: Any]
+    return try #require(object?[key] as? [[String: Any]])
+}
 
 /// The stage in two halves and its keyboard.
 @Suite struct FoldLayoutTests {
@@ -23,6 +33,23 @@ import Testing
         #expect(layout.lower.minY - layout.upper.maxY == FoldLayout.duoFoldHeight)
     }
 
+    @Test func theHalvesTheUserSplitAreThoseOfTheSharedFixture() throws {
+        for entry in try sharedFixture("stage/stage-split.json", key: "layouts") {
+            let size = CGSize(width: try #require(entry["width"] as? CGFloat), height: try #require(entry["height"] as? CGFloat))
+            let layout = FoldLayout(size: size, upperShare: try #require(entry["share"] as? CGFloat))
+            #expect(FoldLayout.canSplit(size) == (layout != nil), "\(entry)")
+            #expect(layout?.upper.height == entry["upperHeight"] as? CGFloat, "\(entry)")
+            #expect(layout?.lower.minY == entry["lowerY"] as? CGFloat, "\(entry)")
+            #expect(layout?.lower.height == entry["lowerHeight"] as? CGFloat, "\(entry)")
+            if let layout { #expect(layout.upper.width == size.width && layout.lower.width == size.width) }
+        }
+        for entry in try sharedFixture("stage/stage-split.json", key: "grips") {
+            let share = FoldLayout.share(gripAt: try #require(entry["y"] as? CGFloat), height: try #require(entry["height"] as? CGFloat))
+            #expect(abs(share - (try #require(entry["share"] as? CGFloat))) < 1e-9, "\(entry): \(share)")
+        }
+        #expect(FoldLayout.clampedShare(.nan) == FoldLayout.defaultShare)
+    }
+
     @Test func theDuoIsShownAtItsRealSizeWhereItFits() {
         // An 11-inch iPad has 132 points per inch, an iPad mini 163.
         let regular = FoldLayout.duoScale(in: CGSize(width: 820, height: 1140), pointsPerInch: 132)
@@ -32,34 +59,15 @@ import Testing
     }
 }
 
-@Suite struct LaidFlatDetectorTests {
-    @Test func aFewReadingsThatAgreeDecide() {
-        var detector = LaidFlatDetector()
-        for _ in 0..<2 { detector.update(gravityZ: -0.99) }
-        #expect(!detector.isFlat)
-        detector.update(gravityZ: -0.7)
-        for _ in 0..<2 { detector.update(gravityZ: -0.99) }
-        #expect(!detector.isFlat)
-        detector.update(gravityZ: -0.99)
-        #expect(detector.isFlat)
-        // Tilted a little on something: still flat.
-        for _ in 0..<5 { detector.update(gravityZ: -0.88) }
-        #expect(detector.isFlat)
-        for _ in 0..<3 { detector.update(gravityZ: -0.5) }
-        #expect(!detector.isFlat)
-    }
-}
-
 @Suite struct WheelDragTests {
-    @Test func theWheelTurnsByWholeNotches() {
-        var drag = WheelDrag(start: 100)
-        #expect(drag.moved(to: 104) == 0)
-        #expect(drag.isTap)
-        #expect(drag.moved(to: 113) == -1)
-        #expect(drag.moved(to: 137) == -2)
-        #expect(drag.moved(to: 100) == 3)
-        #expect(drag.moved(to: 76) == 2)
-        #expect(!drag.isTap)
+    @Test func everyWalkOfTheSharedFixture() throws {
+        for walk in try sharedFixture("input/wheel-drag.json", key: "walks") {
+            var drag = WheelDrag(start: try #require(walk["start"] as? CGFloat))
+            for step in try #require(walk["steps"] as? [[String: Any]]) {
+                #expect(drag.moved(to: try #require(step["y"] as? CGFloat)) == step["notches"] as? Int, "\(walk["name"] ?? "") \(step)")
+                #expect(drag.isTap == step["isTap"] as? Bool, "\(walk["name"] ?? "") \(step)")
+            }
+        }
     }
 }
 
@@ -148,6 +156,138 @@ import Testing
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: 41, isJapanese: true) == .iso)
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: nil, isJapanese: true) == .jis)
         #expect(OnScreenKeyboardLayout.Kind(setting: .automatic, identified: nil, isJapanese: false) == .ansi)
+    }
+}
+
+/// The table that the Rust side reads (P-on-screen-keyboard-layout), with the touches and the choice of the layout:
+/// `DM_UPDATE_FIXTURES=1` writes it, otherwise it must still match.
+@Suite struct OnScreenKeyboardTableTests {
+    private typealias Layout = OnScreenKeyboardLayout
+
+    private static func role(_ role: Layout.Key.Role) -> String {
+        switch role {
+        case .character: "character"
+        case .special: "special"
+        case .modifier(let modifier): modifier.rawValue
+        case .windowsKey: "windowsKey"
+        case .capsLock: "capsLock"
+        case .function: "function"
+        }
+    }
+
+    private static func json(_ key: Layout.Key) -> [String: Any] {
+        var object: [String: Any] = ["usage": key.usage, "role": role(key.role), "label": key.label,
+                                     "rects": key.rects.map { [$0.minX, $0.minY, $0.width, $0.height] }]
+        func code(_ usage: Int?) -> Int? {
+            usage.flatMap { HIDKeyMap.macKeyCode(forHIDUsage: $0) }.map(Int.init)
+        }
+        object["shiftedLabel"] = key.shiftedLabel
+        object["functionUsage"] = key.functionUsage
+        object["functionLabel"] = key.functionLabel
+        object["keyCode"] = code(key.usage)
+        object["functionKeyCode"] = code(key.functionUsage)
+        return object
+    }
+
+    @Test func theTableSharedWithRustIsUnchanged() throws {
+        var layouts: [String: Any] = [:]
+        var touches: [[String: Any]] = []
+        for kind in Layout.Kind.allCases {
+            for style in Layout.Style.allCases {
+                for isWindowsServer in [false, true] {
+                    let name = "\(kind.rawValue)-\(style.rawValue)-\(isWindowsServer ? "windowsServer" : "macServer")"
+                    let layout = Layout(kind, style: style, isWindowsServer: isWindowsServer)
+                    layouts[name] = layout.keys.map(Self.json)
+                    guard !isWindowsServer else { continue }
+                    for point in [CGPoint(x: 14.5, y: 2.5), CGPoint(x: -0.2, y: 0.5), CGPoint(x: 7, y: 6), CGPoint(x: 1.6, y: 3.4),
+                                  CGPoint(x: 13.2, y: 4.2), CGPoint(x: 13.2, y: 4.8), CGPoint(x: 15.6, y: 1.5), CGPoint(x: 7.4, y: 5.3)] {
+                        let usage: Any = layout.key(at: point).map(\.usage) ?? NSNull()
+                        touches.append(["layout": name, "x": point.x, "y": point.y, "usage": usage])
+                    }
+                }
+            }
+        }
+        var kinds: [[String: Any]] = []
+        for setting in [KeyboardLayout.automatic, .jis, .ansi, .iso] {
+            for identified: UInt32? in [nil, 40, 41, 42] {
+                for isJapanese in [false, true] {
+                    kinds.append(["setting": setting.rawValue, "identified": identified.map { Int($0) as Any } ?? NSNull(), "isJapanese": isJapanese,
+                                  "kind": Layout.Kind(setting: setting, identified: identified, isJapanese: isJapanese).rawValue])
+                }
+            }
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["layouts": layouts, "touches": touches, "kinds": kinds], options: [.sortedKeys, .prettyPrinted])
+        let url = fixtures.appending(path: "input/on-screen-keyboard-layout.json")
+        if ProcessInfo.processInfo.environment["DM_UPDATE_FIXTURES"] == "1" { try (data + Data("\n".utf8)).write(to: url) }
+        let stored = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? NSDictionary
+        #expect(stored == (try JSONSerialization.jsonObject(with: data) as? NSDictionary), "run with DM_UPDATE_FIXTURES=1 after changing the layout")
+    }
+}
+
+/// The scenarios that the Rust side walks too (P-on-screen-keyboard-input).
+@MainActor
+@Suite struct OnScreenKeyboardScenarioTests {
+    private static func short(_ event: InputEvent) -> [AnyHashable] {
+        switch event {
+        case .flagsChanged(let keyCode, let modifiers): ["flags", Int(keyCode), Int(modifiers)]
+        case .key(let keyCode, let isDown, let isRepeat, let modifiers):
+            [!isDown ? "up" : isRepeat ? "repeat" : "down", Int(keyCode), Int(modifiers)]
+        default: ["\(event)"]
+        }
+    }
+
+    @Test func everyScenarioOfTheSharedFixture() throws {
+        for scenario in try sharedFixture("input/on-screen-keyboard-input.json", key: "scenarios") {
+            let name = scenario["name"] as? String ?? ""
+            let kind = try #require((scenario["kind"] as? String).flatMap(OnScreenKeyboardLayout.Kind.init(rawValue:)))
+            let layout = OnScreenKeyboardLayout(kind, style: try #require((scenario["style"] as? String).flatMap(OnScreenKeyboardLayout.Style.init(rawValue:))),
+                                                isWindowsServer: scenario["isWindowsServer"] as? Bool ?? false)
+            let input = OnScreenKeyboardInput()
+            input.router.keyboardLayout = { kind == .jis ? .jis : .ansi }
+            if let rules = scenario["rules"] {
+                let data = try JSONSerialization.data(withJSONObject: ["macServer": rules])
+                let set = KeyRemapSet(json: String(decoding: data, as: UTF8.self))
+                input.router.remapRules = { set.macServer }
+            }
+            var tapped: KeyPaletteModifier?
+            input.onModifierTap = { tapped = $0 }
+            var isRepeating = false
+            func events(_ outcome: HardwareKeyRouter.Outcome) -> [InputEvent] {
+                switch outcome.repeatChange {
+                case .start: isRepeating = true
+                case .stop: isRepeating = false
+                case .none: break
+                }
+                return outcome.events
+            }
+            for (index, step) in try #require(scenario["steps"] as? [[String: Any]]).enumerated() {
+                let usage = step["usage"] as? Int ?? 0
+                let palette = UInt64(step["palette"] as? Int ?? 0)
+                input.router.paletteModifiersForPress = { palette }
+                input.router.heldPaletteModifiers = { palette }
+                tapped = nil
+                var sent: [InputEvent] = []
+                switch step["do"] as? String {
+                case "down":
+                    let key = try #require(layout.keys.first { $0.usage == usage || $0.functionUsage == usage })
+                    sent = events(input.down(key, usage: usage))
+                case "up": sent = events(input.up(usage: usage))
+                case "cancel": sent = events(input.up(usage: usage, isCancelled: true))
+                case "hold": sent = input.engageHeldModifiers()
+                case "repeat": sent = input.router.repeatTick().map { [$0] } ?? []
+                case "pointer": #expect(Int(input.modifiersForPointer()) == step["modifiers"] as? Int, "\(name) \(index)")
+                case "releaseAll":
+                    sent = input.releaseAll()
+                    isRepeating = false
+                default: Issue.record("\(step)")
+                }
+                let expected = step["events"] as? [[AnyHashable]] ?? []
+                #expect(sent.map(Self.short) == expected, "\(name) \(index)")
+                #expect(tapped?.rawValue == step["tapped"] as? String, "\(name) \(index)")
+                if let repeats = step["repeats"] as? Bool { #expect(isRepeating == repeats, "\(name) \(index)") }
+                if let isOn = step["capsLock"] as? Bool { #expect(input.isCapsLockOn == isOn, "\(name) \(index)") }
+            }
+        }
     }
 }
 

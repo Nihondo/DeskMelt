@@ -1,9 +1,7 @@
-import CoreMotion
 import DMClient
 import DMClientUI
 import DMInput
 import DMLocalization
-import Observation
 import SwiftUI
 import UIKit
 
@@ -43,29 +41,99 @@ enum DeckPanel: CaseIterable {
 
 /// The stage in two halves: its parts, in a frame of `size` points that is drawn at `scale`.
 struct StageDeck: Equatable {
+    /// Why the stage is in two halves, which decides what is between them and whether the user can leave them.
+    enum Origin {
+        /// The screen is folded there (iPhone Duo): the fold decides, and nothing is drawn on it.
+        case fold
+        /// The user asked for them: the grip between them moves.
+        case split
+        /// As `split`, at the real size of a half folded iPhone Duo (`-DMDuoSize`, tests only).
+        case duoTrial
+    }
     var layout: FoldLayout
     var size: CGSize
     var scale: CGFloat = 1
+    var origin: Origin
 
-    /// The halves of a stage of `area`: at its fold, or, on an iPad that lies flat in portrait, as the setting says.
-    init?(area: CGSize, folds: [CGRect], isLaidFlat: Bool, laidFlatLayout: LaidFlatLayout, pointsPerInch: CGFloat) {
+    /// The halves of a stage of `area`: at its fold, or, where the user asked for them, as the grip was left.
+    @MainActor
+    init?(area: CGSize, folds: [CGRect], isSplit: Bool, upperShare: CGFloat) {
         if let layout = FoldLayout(size: area, folds: folds) {
             self.layout = layout
             size = area
+            origin = .fold
             return
         }
-        guard isLaidFlat, area.height > area.width else { return nil }
-        switch laidFlatLayout {
-        case .off:
-            return nil
-        case .fullScreen:
-            size = area
-        case .duoSize:
+        guard isSplit else { return nil }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-DMDuoSize"), let layout = FoldLayout(withoutFoldIn: FoldLayout.duoSize) {
+            self.layout = layout
             size = FoldLayout.duoSize
-            scale = FoldLayout.duoScale(in: area, pointsPerInch: pointsPerInch)
+            scale = FoldLayout.duoScale(in: area, pointsPerInch: ScreenScale.current)
+            origin = .duoTrial
+            return
         }
-        guard let layout = FoldLayout(withoutFoldIn: size) else { return nil }
+        #endif
+        guard let layout = FoldLayout(size: area, upperShare: upperShare) else { return nil }
         self.layout = layout
+        size = area
+        origin = .split
+    }
+}
+
+/// The grip between the halves: dragged it changes their share, tapped twice it makes them equal again.
+struct DeckGrip: View {
+    /// The coordinate space of the stage, which does not move with the grip.
+    static let stageSpace = "StageDeck.stage"
+    let share: CGFloat
+    let height: CGFloat
+    /// The share while the grip is dragged.
+    let onDrag: (CGFloat) -> Void
+    /// The share the halves keep.
+    let onEnd: (CGFloat) -> Void
+    /// Where the grip's middle was when the drag began.
+    @State private var start: CGFloat?
+
+    var body: some View {
+        Capsule()
+            .fill(Color(.tertiaryLabel))
+            .frame(width: 56, height: 5)
+            .frame(maxWidth: .infinity)
+            .frame(height: FoldLayout.gripHeight)
+            .background(Color(.secondarySystemBackground).ignoresSafeArea(edges: .horizontal))
+            // Taller than it is drawn, mostly over the lower half's margin: the remote window's lower edge stays reachable.
+            .contentShape(GripArea())
+            .gesture(
+                DragGesture(minimumDistance: 2, coordinateSpace: .named(Self.stageSpace))
+                    .onChanged { value in onDrag(share(at: value)) }
+                    .onEnded { value in
+                        onEnd(share(at: value))
+                        start = nil
+                    }
+            )
+            .onTapGesture(count: 2) { onEnd(FoldLayout.defaultShare) }
+            .hoverEffect(.highlight)
+            .accessibilityElement()
+            .accessibilityLabel(L10n.text("Divider Between the Halves"))
+            .accessibilityValue(Double(share).formatted(.percent.precision(.fractionLength(0))))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: onEnd(FoldLayout.clampedShare(share + 0.05))
+                case .decrement: onEnd(FoldLayout.clampedShare(share - 0.05))
+                @unknown default: break
+                }
+            }
+            .accessibilityIdentifier("StageSplitGrip")
+    }
+
+    private func share(at value: DragGesture.Value) -> CGFloat {
+        let from = start ?? (height - FoldLayout.gripHeight) * share + FoldLayout.gripHeight / 2
+        if start == nil { start = from }
+        return FoldLayout.share(gripAt: from + value.translation.height, height: height)
+    }
+
+    private struct GripArea: Shape {
+        func path(in rect: CGRect) -> Path { Path(CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: rect.height + 12)) }
     }
 }
 
@@ -138,44 +206,6 @@ struct DeckPanelPicker: View {
     }
 }
 
-/// Whether the iPad lies flat (`LaidFlatDetector`). Read from the motion sensors, since the device orientation says nothing
-/// while its rotation is locked. They run only while the stage is shown and the setting asks for it.
-@MainActor @Observable
-final class LaidFlatObserver {
-    private(set) var isFlat = LaidFlatObserver.isForced
-    @ObservationIgnored private var detector = LaidFlatDetector()
-    @ObservationIgnored private let motion = CMMotionManager()
-
-    /// UI tests and screenshots in the simulator, which does not move.
-    private static var isForced: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-DMLaidFlat")
-        #else
-        false
-        #endif
-    }
-
-    func setRunning(_ isRunning: Bool) {
-        guard motion.isDeviceMotionAvailable, isRunning != motion.isDeviceMotionActive else { return }
-        guard isRunning else {
-            motion.stopDeviceMotionUpdates()
-            detector = LaidFlatDetector()
-            isFlat = Self.isForced
-            return
-        }
-        motion.deviceMotionUpdateInterval = 0.2
-        motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
-            guard let z = data?.gravity.z else { return }
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.detector.update(gravityZ: z)
-                let isFlat = self.detector.isFlat || Self.isForced
-                if self.isFlat != isFlat { self.isFlat = isFlat }
-            }
-        }
-    }
-}
-
 /// Tells the size of the stage and where it is folded, in its own coordinates, whatever the software keyboard covers.
 struct StageAreaReader: View {
     struct Area: Equatable {
@@ -209,7 +239,8 @@ struct StageAreaReader: View {
     }
 }
 
-/// How large a point is on this screen.
+#if DEBUG
+/// How large a point is on this screen, for the iPhone Duo at its real size (`-DMDuoSize`).
 @MainActor
 enum ScreenScale {
     /// The iPads mini have 326 pixels per inch, every other iPad 264. By the width in pixels where only a mini has it, else by
@@ -233,3 +264,4 @@ enum ScreenScale {
         return withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }()
 }
+#endif

@@ -1,11 +1,14 @@
 import Foundation
 
+// parity: P-on-screen-keyboard-input
 /// What the keys drawn on the screen send. They go through a `HardwareKeyRouter` of their own, so that the key mapping,
 /// the JIS keys and the repeats are those of a hardware keyboard, and what they are says nothing about a keyboard that is attached.
 ///
 /// A modifier works in both ways a finger may use it: held while another key is pressed (or for `holdTime`) it is down on the
 /// remote machine as on a real keyboard; tapped by itself it applies to the next key and, tapped twice, stays down, like the key
 /// palette's (`onModifierTap`). A tap by itself sends nothing: a lone ⌘ would open the Start menu of a Windows machine.
+///
+/// The Rust side is `dm_client_core::on_screen_keyboard_input`; both walk `Tests/Fixtures/input/on-screen-keyboard-input.json`.
 @MainActor
 public final class OnScreenKeyboardInput {
     /// A modifier held for this long is down on the remote machine even with no other key.

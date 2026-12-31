@@ -73,7 +73,7 @@ public struct ShortcutSheetSection: Identifiable, Sendable {
          ("macwindow.on.rectangle", L10n.text("Windows"), L10n.text("Switch to another window")),
          ("filemenu.and.selection", L10n.text("Menus"), L10n.text("Open the remote app's menus")),
          ("doc.on.clipboard", L10n.text("Paste"), L10n.text("Paste what this device copied into the remote window")),
-         ("keyboard", L10n.text("Keyboard"), L10n.text("Switch between sending keys as they are and typing with this device's on-screen keyboard and input method")),
+         ("keyboard", L10n.text("Keyboard"), L10n.text("Tap to type with this device's keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen")),
          ("hand.point.up.left", L10n.text("Touch"), L10n.text("Tap to switch between Touch and Trackpad; touch and hold to choose one for this app")),
          ("ellipsis.circle", L10n.text("Window Options"), L10n.text("The window's commands, settings and this list")),
          ("chevron.compact.down", L10n.text("Handle at the top edge"), L10n.text("Bring back the hidden toolbar"))]

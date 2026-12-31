@@ -1,0 +1,22 @@
+{
+  "about": "A stage in two halves that the user split (P-stage-split): layouts gives the halves of a stage of width x height for a share of the upper half (null where it has no room: narrower than 600, or a half would be lower than 240 beside the grip of 20); grips gives the share with the grip's middle at y. The share is 0.3 to 0.7. Read by DMInputTests/OnScreenKeyboardTests.swift and dm-client-core/src/fold_layout.rs.",
+  "layouts": [
+    {"width": 820, "height": 1140, "share": 0.5, "upperHeight": 560, "lowerY": 580, "lowerHeight": 560},
+    {"width": 1180, "height": 780, "share": 0.5, "upperHeight": 380, "lowerY": 400, "lowerHeight": 380},
+    {"width": 820, "height": 1140, "share": 0.7, "upperHeight": 784, "lowerY": 804, "lowerHeight": 336},
+    {"width": 820, "height": 1140, "share": 0.95, "upperHeight": 784, "lowerY": 804, "lowerHeight": 336},
+    {"width": 820, "height": 1140, "share": 0.1, "upperHeight": 336, "lowerY": 356, "lowerHeight": 784},
+    {"width": 1180, "height": 620, "share": 0.7, "upperHeight": 360, "lowerY": 380, "lowerHeight": 240},
+    {"width": 1180, "height": 620, "share": 0.3, "upperHeight": 240, "lowerY": 260, "lowerHeight": 360},
+    {"width": 600, "height": 500, "share": 0.3, "upperHeight": 240, "lowerY": 260, "lowerHeight": 240},
+    {"width": 600, "height": 499, "share": 0.5, "upperHeight": null, "lowerY": null, "lowerHeight": null},
+    {"width": 599, "height": 1140, "share": 0.5, "upperHeight": null, "lowerY": null, "lowerHeight": null}
+  ],
+  "grips": [
+    {"y": 570, "height": 1140, "share": 0.5},
+    {"y": 458, "height": 1140, "share": 0.4},
+    {"y": 0, "height": 1140, "share": 0.3},
+    {"y": 1140, "height": 1140, "share": 0.7},
+    {"y": 5, "height": 10, "share": 0.5}
+  ]
+}

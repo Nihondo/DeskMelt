@@ -40,6 +40,8 @@ fn context(value: &Value) -> Context {
         can_send_as_controller: flag(value, "canSendAsController"),
         sends_as_controller: flag(value, "sendsAsController"),
         profiles: choices(&value["profiles"]),
+        can_split_stage: flag(value, "canSplitStage"),
+        is_stage_split: flag(value, "isStageSplit"),
         has_widgets: flag(value, "hasWidgets"),
         has_chosen_widgets: flag(value, "hasChosenWidgets"),
     }

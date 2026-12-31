@@ -1,9 +1,12 @@
 import CoreGraphics
 import Foundation
 
-/// The keyboard drawn below the fold: five rows of keys, `unitsWide` key widths wide, each with the HID usage that a
+// parity: P-on-screen-keyboard-layout
+/// The keyboard drawn below the window: five rows of keys, `unitsWide` key widths wide, each with the HID usage that a
 /// hardware keyboard would report, so that `HardwareKeyRouter` sends them like one. The layouts follow Apple's laptops (JIS: 英数
 /// and かな beside the space bar, Control left of A) or a PC's (`Style`). fn turns the number row into F1 … F12.
+/// The tests write the table to `Tests/Fixtures/input/on-screen-keyboard-layout.json`, which the Rust side
+/// (`dm_client_core::on_screen_keyboard_layout`) reads.
 public struct OnScreenKeyboardLayout: Equatable, Sendable {
     public struct Key: Equatable, Sendable, Identifiable {
         public enum Role: Equatable, Sendable {

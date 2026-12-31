@@ -1,0 +1,107 @@
+{
+  "about": "What the keys drawn on the screen send (P-on-screen-keyboard-input). kind / style / isWindowsServer name the layout, rules are key mapping rules for a Mac server. Steps: down / up / cancel a key by its HID usage (0xE1 left shift = 225, 0xE5 right shift = 229, 0xE0 control = 224, 0xE2 option = 226, 0xE3 command = 227, 0xE7 the Win key of a Windows server = 231, a = 4, e = 8, Tab = 43, Caps Lock = 57, the key left of 1 = 53, eisu = 145, F1 = 58); hold: the modifiers were held for the hold time; repeat: one tick of the repeat; pointer: the modifiers a click takes; releaseAll. palette: the modifiers the key palette adds to a key (all that apply on down, the locked ones on up). events: [flags|down|repeat|up, key code, modifiers]; tapped: a modifier tapped by itself, which applies to the next key; repeats: a key is repeating afterwards. Modifiers: caps lock 65536, shift 131072, control 262144, option 524288, command 1048576. Read by DMInputTests/OnScreenKeyboardTests.swift and dm-client-core/src/on_screen_keyboard_input.rs.",
+  "scenarios": [
+    {"name": "a tapped modifier sends nothing and is reported", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 227},
+      {"do": "up", "usage": 227, "tapped": "command"},
+      {"do": "down", "usage": 224},
+      {"do": "cancel", "usage": 224}
+    ]},
+    {"name": "a held modifier is down around the key", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 227},
+      {"do": "down", "usage": 43, "events": [["flags", 55, 1048576], ["down", 48, 1048576]], "repeats": true},
+      {"do": "up", "usage": 43, "events": [["up", 48, 1048576]], "repeats": false},
+      {"do": "up", "usage": 227, "events": [["flags", 55, 0]]}
+    ]},
+    {"name": "a modifier held by itself goes down", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 225},
+      {"do": "hold", "events": [["flags", 56, 131072]]},
+      {"do": "hold"},
+      {"do": "up", "usage": 225, "events": [["flags", 56, 0]]}
+    ]},
+    {"name": "both keys of a pair are one modifier", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 225},
+      {"do": "down", "usage": 229},
+      {"do": "hold", "events": [["flags", 56, 131072]]},
+      {"do": "up", "usage": 225},
+      {"do": "down", "usage": 4, "events": [["down", 0, 131072]]},
+      {"do": "up", "usage": 4, "events": [["up", 0, 131072]]},
+      {"do": "up", "usage": 229, "events": [["flags", 56, 0]]}
+    ]},
+    {"name": "a modifier used for a click is not a tap", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 227},
+      {"do": "pointer", "modifiers": 1048576},
+      {"do": "up", "usage": 227},
+      {"do": "pointer", "modifiers": 0}
+    ]},
+    {"name": "the Windows key is a key of its own on a Windows server", "kind": "ansi", "style": "windows", "isWindowsServer": true, "steps": [
+      {"do": "down", "usage": 231, "events": [["flags", 54, 1048576]], "repeats": false},
+      {"do": "down", "usage": 8, "events": [["down", 14, 1048576]]},
+      {"do": "up", "usage": 8, "events": [["up", 14, 1048576]]},
+      {"do": "up", "usage": 231, "events": [["flags", 54, 0]]}
+    ]},
+    {"name": "Caps Lock stays on until it is pressed again", "kind": "jis", "style": "windows", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 57, "events": [["flags", 57, 65536]], "capsLock": true, "repeats": false},
+      {"do": "up", "usage": 57},
+      {"do": "down", "usage": 4, "events": [["down", 0, 65536]]},
+      {"do": "up", "usage": 4, "events": [["up", 0, 65536]]},
+      {"do": "releaseAll", "capsLock": true},
+      {"do": "down", "usage": 57, "events": [["flags", 57, 0]], "capsLock": false}
+    ]},
+    {"name": "the key left of 1 of a Japanese PC keyboard turns the input method on and off, once per press", "kind": "jis", "style": "windows", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 53, "events": [["down", 258, 0]], "repeats": false},
+      {"do": "repeat"},
+      {"do": "up", "usage": 53, "events": [["up", 258, 0]]}
+    ]},
+    {"name": "the key left of 1 of a US keyboard is the grave accent", "kind": "ansi", "style": "windows", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 53, "events": [["down", 50, 0]], "repeats": true},
+      {"do": "up", "usage": 53, "events": [["up", 50, 0]]}
+    ]},
+    {"name": "a held key repeats with what its press carried and the modifiers of now", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 4, "palette": 262144, "events": [["down", 0, 262144]], "repeats": true},
+      {"do": "repeat", "events": [["repeat", 0, 262144]]},
+      {"do": "down", "usage": 225},
+      {"do": "hold", "events": [["flags", 56, 131072]], "repeats": true},
+      {"do": "repeat", "events": [["repeat", 0, 393216]]},
+      {"do": "up", "usage": 4, "events": [["up", 0, 131072]], "repeats": false},
+      {"do": "repeat"}
+    ]},
+    {"name": "the key pressed last is the one that repeats", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 4, "events": [["down", 0, 0]]},
+      {"do": "down", "usage": 8, "events": [["down", 14, 0]]},
+      {"do": "up", "usage": 4, "events": [["up", 0, 0]], "repeats": true},
+      {"do": "repeat", "events": [["repeat", 14, 0]]},
+      {"do": "up", "usage": 8, "events": [["up", 14, 0]], "repeats": false}
+    ]},
+    {"name": "what the palette holds down stays on a release", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 4, "palette": 1048576, "events": [["down", 0, 1048576]]},
+      {"do": "up", "usage": 4, "palette": 1048576, "events": [["up", 0, 1048576]]}
+    ]},
+    {"name": "a control option command chord stays on this device", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 224},
+      {"do": "down", "usage": 226},
+      {"do": "down", "usage": 227},
+      {"do": "down", "usage": 4, "events": [["flags", 59, 262144], ["flags", 58, 786432], ["flags", 55, 1835008]], "repeats": false},
+      {"do": "up", "usage": 4},
+      {"do": "releaseAll", "events": [["flags", 59, 1572864], ["flags", 58, 1048576], ["flags", 55, 0]]}
+    ]},
+    {"name": "everything held is let go", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 225},
+      {"do": "down", "usage": 4, "events": [["flags", 56, 131072], ["down", 0, 131072]]},
+      {"do": "down", "usage": 227},
+      {"do": "releaseAll", "events": [["up", 0, 0], ["flags", 56, 0]], "repeats": false},
+      {"do": "releaseAll"},
+      {"do": "up", "usage": 4}
+    ]},
+    {"name": "fn makes the number row the function keys", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 58, "events": [["down", 122, 0]]},
+      {"do": "up", "usage": 58, "events": [["up", 122, 0]]}
+    ]},
+    {"name": "a key mapping rule applies", "kind": "jis", "style": "mac", "isWindowsServer": false,
+     "rules": [{"from": 102, "to": {"keyCode": 53, "modifiers": []}}], "steps": [
+      {"do": "down", "usage": 145, "events": [["down", 53, 0]], "repeats": true},
+      {"do": "repeat", "events": [["repeat", 53, 0]]},
+      {"do": "up", "usage": 145, "events": [["up", 53, 0]], "repeats": false}
+    ]}
+  ]
+}

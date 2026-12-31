@@ -16,7 +16,7 @@ enum StageMenuAction: Hashable {
 
     static let stopViewing = row(.stopViewing), picture = row(.picture), sendFiles = row(.sendFiles), keepSize = row(.keepSize)
     static let showWholeWindow = row(.showWholeWindow), minimizeRemote = row(.minimizeRemote), closeRemote = row(.closeRemote)
-    static let toolbar = row(.toolbar), touchOneFinger = row(.touchOneFinger), touchTrackpad = row(.touchTrackpad)
+    static let toolbar = row(.toolbar), splitStage = row(.splitStage), touchOneFinger = row(.touchOneFinger), touchTrackpad = row(.touchTrackpad)
     static let touchDefault = row(.touchDefault), localInput = row(.localInput), servers = row(.servers), settings = row(.settings)
     static let shortcuts = row(.shortcuts), tutorial = row(.tutorial), widgets = row(.widgets), chooseWidgets = row(.chooseWidgets)
 
@@ -225,6 +225,8 @@ final class StageMenuModel {
         context.isModalOpen = sheet != nil || isFilePickerPresented
         context.hasWindow = isValid(snapshot)
         context.usesLocalInputMethod = stage.keyInputMode == .text
+        context.canSplitStage = stage.canSplit
+        context.isStageSplit = stage.isDeckShown
         if let surface = snapshot.surface {
             context.isDisplay = surface.remoteWindow.isDisplay
             context.isChild = surface.parentStreamID != nil
@@ -299,6 +301,7 @@ final class StageMenuModel {
                 return (platform.map { L10n.text("Close on Remote \($0)") } ?? L10n.text("Close on Remote Machine"), "xmark.square")
             case .toolbar:
                 return stage.isBarHidden ? (L10n.text("Show Toolbar"), "chevron.down") : (L10n.text("Hide Toolbar"), "chevron.up")
+            case .splitStage: return (L10n.text("Two Halves"), "rectangle.split.1x2")
             case .touch:
                 let mode = snapshot.appKey.map { library.touchMode(forApp: $0, default: settings.touchMode) } ?? settings.touchMode
                 return (L10n.text("Touch"), Self.touchImage(mode))
@@ -360,6 +363,7 @@ final class StageMenuModel {
         case .localInput: stage.keyInputMode = stage.keyInputMode == .keys ? .text : .keys
         case .showWholeWindow: surface.canvas.resetZoom()
         case .toolbar: stage.isBarHidden.toggle()
+        case .splitStage: stage.isSplitRequested.toggle()
         case .appSettings:
             guard let key = snapshot.appKey, key == stage.keyPalette.appKey else { return }
             sheet = .app(key, snapshot.appName)

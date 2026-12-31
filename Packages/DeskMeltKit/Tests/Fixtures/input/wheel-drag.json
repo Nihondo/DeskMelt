@@ -1,0 +1,19 @@
+{
+  "about": "A finger on the wheel drawn below the window (P-wheel-drag): the notches of each move, 12 points each, and whether it is still a tap (within 6 points of where it began, ever). Down is negative. Read by DMInputTests/OnScreenKeyboardTests.swift and dm-client-core/src/wheel_drag.rs.",
+  "walks": [
+    {"name": "down and back up past the start", "start": 100, "steps": [
+      {"y": 104, "notches": 0, "isTap": true},
+      {"y": 113, "notches": -1, "isTap": false},
+      {"y": 137, "notches": -2, "isTap": false},
+      {"y": 100, "notches": 3, "isTap": false},
+      {"y": 76, "notches": 2, "isTap": false}
+    ]},
+    {"name": "a finger that came back did not tap", "start": 0, "steps": [
+      {"y": -7, "notches": 0, "isTap": false},
+      {"y": 0, "notches": 0, "isTap": false}
+    ]},
+    {"name": "a fast drag gives several notches at once", "start": 50, "steps": [
+      {"y": -71, "notches": 10, "isTap": false}
+    ]}
+  ]
+}

@@ -47,6 +47,9 @@ pub struct Context {
     pub can_send_as_controller: bool,
     pub sends_as_controller: bool,
     pub profiles: Vec<Choice>,
+    /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
+    pub can_split_stage: bool,
+    pub is_stage_split: bool,
     /// The window's server offers its desktop widgets (G-102).
     pub has_widgets: bool,
     /// Some of that server's widgets are chosen: the row shows them; otherwise it asks to choose.
@@ -140,13 +143,18 @@ pub fn items(context: &Context) -> Vec<Item> {
         Item::row("stopViewing", enabled),
         Item::submenu("windowActions", enabled, window),
         Item::row("toolbar", enabled),
+    ];
+    if context.can_split_stage {
+        rows.push(Item::checked("splitStage", enabled, context.is_stage_split));
+    }
+    rows.extend([
         Item::separator("topics"),
         Item::submenu("keyboard", enabled, vec![Item::checked("localInput", enabled, context.uses_local_input_method)]),
         Item::submenu("touch", enabled, touch),
         Item::submenu("keyPalette", enabled, palette),
         Item::submenu("gameController", enabled, gamepad),
         Item::separator("navigation"),
-    ];
+    ]);
     if context.has_widgets {
         rows.push(Item::row(if context.has_chosen_widgets { "widgets" } else { "chooseWidgets" }, enabled));
     }

@@ -94,6 +94,7 @@ enum DemoWindow {
         surface.setStatisticsVisible(settings.showsStatistics)
         surface.setStatisticsCorner(settings.statisticsCorner)
         if ProcessInfo.processInfo.arguments.contains("-DMTextMode") { stage.keyInputMode = .text }
+        if ProcessInfo.processInfo.arguments.contains("-DMSplitStage") { stage.isSplitRequested = true }
         // The on-screen game pad over the demo app (I-34).
         if ProcessInfo.processInfo.arguments.contains("-DMVirtualGamepad") {
             settings.keyPaletteLibrary.setShowsVirtualGamepad(true, forApp: "com.apple.TextEdit", appName: "TextEdit")

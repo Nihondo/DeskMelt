@@ -22,18 +22,19 @@ struct StageView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// The size of the stage and its fold.
     @State private var area = StageAreaReader.Area()
-    @State private var laidFlat = LaidFlatObserver()
+    /// The upper half's share while the grip is dragged; the setting has it afterwards.
+    @State private var draggedShare: CGFloat?
+    /// How much of the stage's bottom the software keyboard covers.
+    @State private var keyboardHeight: CGFloat = 0
 
-    /// The stage in two halves: folded in the middle, or an iPad lying flat; nil while it is in one piece.
+    /// The stage in two halves: folded in the middle, or as the user asked; nil while it is in one piece.
     private var deck: StageDeck? {
         guard area.size.width > 0 else { return nil }
-        return StageDeck(area: area.size, folds: area.folds, isLaidFlat: isPad && laidFlat.isFlat,
-                         laidFlatLayout: manager.settings.laidFlatLayout, pointsPerInch: ScreenScale.current)
+        return StageDeck(area: area.size, folds: area.folds, isSplit: stage.isSplitRequested, upperShare: upperShare)
     }
 
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    /// The motion sensors are read only for the setting that needs them.
-    private var watchesLaidFlat: Bool { isPad && manager.settings.laidFlatLayout != .off }
+    private var upperShare: CGFloat { draggedShare ?? FoldLayout.clampedShare(manager.settings.stageSplitShare) }
+    private var canSplit: Bool { FoldLayout.canSplit(area.size) && FoldLayout(size: area.size, folds: area.folds) == nil }
 
     var body: some View {
         let deck = deck
@@ -69,8 +70,17 @@ struct StageView: View {
                         // Above the fold only the window; the same view as in one piece, so that its canvas stays where it is.
                         .frame(height: deck?.layout.upper.height)
                     if let deck {
-                        Color.black.frame(height: deck.layout.lower.minY - deck.layout.upper.maxY)
-                        lowerHalf(surface).frame(height: deck.layout.lower.height)
+                        let lift = lift(of: deck)
+                        between(deck)
+                            .frame(height: deck.layout.lower.minY - deck.layout.upper.maxY)
+                            .onGeometryChange(for: CGFloat?.self) { lift > 0 ? $0.frame(in: .global).minY : nil } action: { stage.textBarTop = $0 }
+                            .onDisappear { stage.textBarTop = nil }
+                            .offset(y: -lift)
+                            .zIndex(2)
+                        lowerHalf(surface, canLeave: deck.origin != .fold)
+                            .frame(height: deck.layout.lower.height)
+                            .offset(y: -lift)
+                            .zIndex(1)
                     }
                 }
                 // Text mode keeps the text bar's room under the window (I-52), keyboard or not: with the keyboard put away the
@@ -100,19 +110,21 @@ struct StageView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        // An iPhone Duo at its real size in the middle of an iPad; otherwise the whole stage, as it is.
+        // An iPhone Duo at its real size in the middle of an iPad (tests); otherwise the whole stage, as it is.
+        .coordinateSpace(name: DeckGrip.stageSpace)
         .frame(width: trialSize(deck)?.width, height: trialSize(deck)?.height)
         .scaleEffect(deck?.scale ?? 1)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Never as large as what is in it: the halves are as high as measured here, and would grow with every measurement.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea(deck == nil ? [] : .keyboard, edges: .bottom)
         .background { StageAreaReader { area = $0 } }
-        .animation(DeskMeltTheme.animation, value: deck)
+        // As large as what the software keyboard leaves of the stage.
+        .background { Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { keyboardHeight = max(area.size.height - $0, 0) } }
+        // The halves follow the finger at once.
+        .animation(draggedShare == nil ? DeskMeltTheme.animation : nil, value: deck)
         .onChange(of: deck != nil, initial: true) { _, isShown in stage.isDeckShown = isShown }
-        .onChange(of: watchesLaidFlat, initial: true) { _, isWatching in laidFlat.setRunning(isWatching) }
-        .onDisappear {
-            laidFlat.setRunning(false)
-            stage.isDeckShown = false
-        }
+        .onChange(of: canSplit, initial: true) { _, canSplit in stage.canSplit = canSplit }
+        .onDisappear { stage.isDeckShown = false }
         .animation(DeskMeltTheme.animation, value: stage.keyInputMode)
         .animation(DeskMeltTheme.animation, value: stage.isBarHidden)
         .animation(DeskMeltTheme.animation, value: stage.keyPalette.isFloating)
@@ -160,13 +172,36 @@ struct StageView: View {
         deck.flatMap { $0.size == area.size ? nil : $0.size }
     }
 
+    /// The room of the lower half's buttons and its text field.
+    private static let textPanelHeight: CGFloat = 112
+
+    /// How far the lower half goes up over the window so that the software keyboard leaves its buttons and its text field in
+    /// sight: the window keeps its size, and its video moves up as it does for the text bar of one screen.
+    private func lift(of deck: StageDeck) -> CGFloat {
+        guard stage.deckPanel == .text, keyboardHeight > 0 else { return 0 }
+        let needed = Self.textPanelHeight - (deck.layout.lower.height - keyboardHeight / deck.scale)
+        return min(max(needed, 0), deck.layout.upper.height)
+    }
+
     /// The trackpad below the fold needs the cursor, whatever the app's touch mode is.
     private func touchMode(isInDeck: Bool) -> TouchMode {
         isInDeck && stage.deckPanel == .keyboard ? .trackpad : stage.keyPalette.touchMode
     }
 
-    /// The stage's buttons with the key palette, and the panel.
-    private func lowerHalf(_ surface: RemoteSurface) -> some View {
+    /// Nothing on a fold; the grip where the user split the stage.
+    @ViewBuilder private func between(_ deck: StageDeck) -> some View {
+        if deck.origin == .split {
+            DeckGrip(share: upperShare, height: deck.size.height) { draggedShare = $0 } onEnd: {
+                manager.settings.stageSplitShare = Double($0)
+                draggedShare = nil
+            }
+        } else {
+            Color.black
+        }
+    }
+
+    /// The stage's buttons with the key palette, and the panel. `canLeave`: no fold holds the stage in two halves.
+    private func lowerHalf(_ surface: RemoteSurface, canLeave: Bool) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 2) {
                 Group {
@@ -179,7 +214,13 @@ struct StageView: View {
                 }
                 .font(.title3)
                 DeckPanelPicker(stage: stage, settings: manager.settings)
-                    .padding(.trailing, 6)
+                if canLeave {
+                    Button { stage.isSplitRequested = false } label: {
+                        Label(L10n.text("Back to One Screen"), systemImage: "rectangle.expand.vertical").frame(minWidth: 44, minHeight: 44)
+                    }
+                    .font(.title3)
+                    .accessibilityIdentifier("DeckClose")
+                }
                 KeyPalettePresetMenu(keyPalette: stage.keyPalette, canFloat: false, setFloating: { _ in }, appSettings: { menuModel.showAppSettings() }) {
                     menuModel.sheet = .presets
                 }
@@ -388,16 +429,35 @@ struct StageView: View {
         .frame(width: 44, height: 44)
     }
 
-    /// Keys: hardware keys go to the remote input method. Text: this device's input method composes.
+    /// A tap opens the way to type that was chosen last, and closes the text bar while it is up; a long press chooses: this
+    /// device's keyboard, whose input method composes, or two halves with a keyboard below. Without either, hardware keys go to
+    /// the remote input method.
     private var keyInputModeButton: some View {
-        Button {
-            stage.keyInputMode = stage.keyInputMode == .keys ? .text : .keys
+        let isTyping = stage.keyInputMode == .text
+        let opensSplit = !isTyping && stage.canSplit && manager.settings.keyboardButtonOpensSplit
+        return Menu {
+            Button { chooseKeyboard(split: false) } label: {
+                Label(DeckPanel.text.title, systemImage: isTyping ? "checkmark" : DeckPanel.text.image)
+            }
+            .accessibilityIdentifier("StageKeyboard.text")
+            if stage.canSplit {
+                Button { chooseKeyboard(split: true) } label: { Label(L10n.text("Two Halves"), systemImage: "rectangle.split.1x2") }
+                    .accessibilityIdentifier("StageKeyboard.split")
+            }
         } label: {
-            Label(stage.keyInputMode == .keys ? L10n.text("Type with This Device's Keyboard") : L10n.text("Send Keys to the Remote Machine"),
-                  systemImage: stage.keyInputMode == .keys ? "keyboard" : "keyboard.fill")
+            Label(isTyping ? L10n.text("Send Keys to the Remote Machine") : opensSplit ? L10n.text("Two Halves") : DeckPanel.text.title,
+                  systemImage: isTyping ? "keyboard.fill" : "keyboard")
                 .frame(minWidth: 44, minHeight: 44)
+        } primaryAction: {
+            if isTyping { stage.keyInputMode = .keys } else if opensSplit { stage.isSplitRequested = true } else { stage.keyInputMode = .text }
         }
+        .menuOrder(.fixed)
         .accessibilityIdentifier("StageKeyboard")
+    }
+
+    private func chooseKeyboard(split: Bool) {
+        manager.settings.keyboardButtonOpensSplit = split
+        if split { stage.isSplitRequested = true } else { stage.keyInputMode = .text }
     }
 
     private func switcherButton(isCompact: Bool) -> some View {

@@ -79,6 +79,13 @@ final class WindowStage {
         }
     }
     @ObservationIgnored private var returnsToTextMode = false
+    /// The user asked for the two halves (the keyboard button's menu, "Two Halves"). They stay when another window comes, and go
+    /// when the app starts again; a stage that got too small for them shows them again when it has the room.
+    var isSplitRequested = false
+    /// The stage has room for two halves and no fold that decides about them; told by `StageView`.
+    var canSplit = false {
+        didSet { if canSplit != oldValue { onClientMenusChanged?() } }
+    }
     /// The keyboard drawn below the fold.
     @ObservationIgnored let screenKeyboard = ScreenKeyboard()
 

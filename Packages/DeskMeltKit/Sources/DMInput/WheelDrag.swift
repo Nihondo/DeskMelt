@@ -1,7 +1,8 @@
 import CoreGraphics
 
-/// A finger that turns the wheel drawn below the fold: how many notches it has turned it. Down, toward the user, is negative and
-/// scrolls down, as on a mouse.
+// parity: P-wheel-drag
+/// A finger that turns the wheel drawn below the window: how many notches it has turned it. Down, toward the user, is negative
+/// and scrolls down, as on a mouse. The Rust side is `dm_client_core::wheel_drag`; both walk `Tests/Fixtures/input/wheel-drag.json`.
 public struct WheelDrag: Equatable, Sendable {
     /// How far the finger moves for one notch, in points.
     public static let notchLength: CGFloat = 12

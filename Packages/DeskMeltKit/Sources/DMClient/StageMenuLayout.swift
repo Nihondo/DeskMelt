@@ -46,6 +46,9 @@ public enum StageMenuLayout {
         public var canSendAsController = false
         public var sendsAsController = false
         public var profiles: [Choice] = []
+        /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
+        public var canSplitStage = false
+        public var isStageSplit = false
         /// The window's server offers its desktop widgets (G-102).
         public var hasWidgets = false
         /// Some of that server's widgets are chosen: the row shows them; otherwise it asks to choose.
@@ -84,7 +87,7 @@ public enum StageMenuLayout {
     /// The rows' ids.
     public enum Row: String, CaseIterable, Sendable {
         case stopViewing, windowActions, picture, sendFiles, keepSize, showWholeWindow, minimizeRemote, closeRemote
-        case toolbar, touch, touchOneFinger, touchTrackpad, touchDefault
+        case toolbar, splitStage, touch, touchOneFinger, touchTrackpad, touchDefault
         case keyPalette, floatKeyPalette, managePresets
         case gameController, showOnScreenGamepad, sendAsController
         case keyboard, localInput, widgets, chooseWidgets, servers, settings, help, shortcuts, tutorial
@@ -127,8 +130,9 @@ public enum StageMenuLayout {
 
         return [row(.stopViewing, enabled),
                 submenu(.windowActions, enabled, window),
-                row(.toolbar, enabled),
-                .separator("topics"),
+                row(.toolbar, enabled)]
+            + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : [])
+            + [.separator("topics"),
                 submenu(.keyboard, enabled, [row(.localInput, enabled, checked: context.usesLocalInputMethod)]),
                 submenu(.touch, enabled, touch),
                 submenu(.keyPalette, enabled, palette),

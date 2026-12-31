@@ -466,13 +466,19 @@ impl HardwareKeyboard {
         }
     }
 
-    /// Releases everything held, e.g. when the window stops getting keys while a key is down.
-    pub fn release_all(&mut self) -> Vec<InputEvent> {
+    /// Releases every key held except the modifier keys.
+    pub(crate) fn release_keys(&mut self) -> Vec<InputEvent> {
         self.sent_as.clear();
         let mut events = self.remapper.release_all();
         let mut codes: Vec<u16> = self.pressed.drain().collect();
         codes.sort_unstable();
         events.extend(codes.into_iter().map(|key_code| InputEvent::Key { key_code, is_down: false, is_repeat: false, modifiers: 0 }));
+        events
+    }
+
+    /// Releases everything held, e.g. when the window stops getting keys while a key is down.
+    pub fn release_all(&mut self) -> Vec<InputEvent> {
+        let mut events = self.release_keys();
         // The modifier keys last, each with the modifiers still down after it, but never with its own flag, as in `handle`:
         // with the other key of its pair (both Shifts) held too, the server would take the flag for this key being down.
         let held: Vec<u16> = std::mem::take(&mut self.held_modifiers).into_iter().collect();

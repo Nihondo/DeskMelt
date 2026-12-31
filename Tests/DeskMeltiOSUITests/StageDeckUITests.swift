@@ -1,18 +1,21 @@
 import XCTest
 
-/// The stage in two halves, on the demo window: an iPad that lies flat in portrait (`-DMLaidFlat`, since the simulator
-/// does not move), and the fold of an iPhone Duo (`-DMFolded`).
+/// The stage in two halves, on the demo window: as the user asks for them, and at the fold of an iPhone Duo (`-DMFolded`).
 final class StageDeckUITests: XCTestCase {
     private var app: XCUIApplication!
     private var canvas: XCUIElement!
 
     @MainActor
-    private func launch(_ arguments: [String]) throws {
+    private func launch(_ arguments: [String] = [], keepsSplitSettings: Bool = false, orientation: UIDeviceOrientation = .portrait) throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "An iPhone's screen is too small for two halves")
-        XCUIDevice.shared.orientation = .portrait
+        XCUIDevice.shared.orientation = orientation
         app = XCUIApplication()
         app.launchArguments = ["-DMDemoWindow", "-windowSizeMode", "fit", "-touchMode", "oneFingerScroll", "-keyboardLayout", "jis"] + arguments
-        app.launchInEnglish()
+        // An earlier test may have saved another keyboard.
+        for (key, value) in [("-screenKeyboardLayout", "automatic"), ("-screenKeyboardStyle", "mac")] where !arguments.contains(key) {
+            app.launchArguments += [key, value]
+        }
+        app.launchInEnglish(keepsSplitSettings: keepsSplitSettings)
         canvas = app.otherElements["RemoteCanvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 5))
     }
@@ -40,19 +43,109 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertFalse(element("StageKeyboard").exists, file: file, line: line)
     }
 
+    /// Two halves from the menu of the keyboard button.
     @MainActor
-    func testAnIPadLyingFlatShowsAnIPhoneDuo() throws {
-        try launch(["-DMLaidFlat", "-laidFlatLayout", "duoSize"])
-        assertHalves()
-        // About 11 cm wide, not the whole screen.
-        XCTAssertLessThan(canvas.frame.width, app.frame.width - 100)
+    private func chooseHalves() {
+        let button = app.buttons["StageKeyboard"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.press(forDuration: 1)
+        let choice = app.buttons["Two Halves"].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 3))
+        choice.tap()
     }
 
     @MainActor
-    func testNothingChangesWhileTheSettingIsOff() throws {
-        try launch(["-DMLaidFlat", "-laidFlatLayout", "off"])
+    private func leaveHalves() {
+        element("DeckClose").tap()
+        XCTAssertTrue(app.buttons["StageKeyboard"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("DeckTrackpad").waitForNonExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testTheKeyboardButtonOpensWhatWasChosenLast() throws {
+        try launch()
+        chooseHalves()
+        assertHalves()
+        XCTAssertEqual(canvas.frame.width, app.frame.width, accuracy: 1)
+        leaveHalves()
+        // Now a tap is enough.
+        app.buttons["StageKeyboard"].tap()
+        assertHalves()
+        leaveHalves()
+        // This device's keyboard is chosen in the same menu, and a tap closes and opens it from then on.
+        let button = app.buttons["StageKeyboard"]
+        button.press(forDuration: 1)
+        app.buttons["Type with This Device's Keyboard"].firstMatch.tap()
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        button.tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+        button.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        XCTAssertFalse(element("DeckTrackpad").exists)
+    }
+
+    @MainActor
+    func testTheMenuRowOpensAndClosesTheHalves() throws {
+        try launch(orientation: .landscapeLeft)
+        defer { XCUIDevice.shared.orientation = .portrait }
+        element("WindowOptions").tap()
+        app.buttons["Two Halves"].firstMatch.tap()
+        assertHalves()
+        element("WindowOptions").tap()
+        XCTAssertFalse(app.buttons["Hide Toolbar"].exists)
+        app.buttons["Two Halves"].firstMatch.tap()
         XCTAssertTrue(app.buttons["StageKeyboard"].waitForExistence(timeout: 5))
         XCTAssertFalse(element("DeckTrackpad").exists)
+    }
+
+    @MainActor
+    func testTheGripMovesTheHalvesAndTheyStayThere() throws {
+        try launch()
+        chooseHalves()
+        assertHalves()
+        let grip = element("StageSplitGrip")
+        let before = canvas.frame.height
+        let middle = grip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        middle.press(forDuration: 0.1, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 120)))
+        sleep(1)
+        let after = canvas.frame.height
+        XCTAssertEqual(after - before, 120, accuracy: 12)
+        assertHalves()
+        app.terminate()
+
+        // The app starts in one piece; the share is remembered, and so is the keyboard button's choice.
+        try launch(keepsSplitSettings: true)
+        XCTAssertFalse(element("DeckTrackpad").exists)
+        app.buttons["StageKeyboard"].tap()
+        assertHalves()
+        XCTAssertEqual(canvas.frame.height, after, accuracy: 2)
+        grip.doubleTap()
+        sleep(1)
+        XCTAssertEqual(canvas.frame.height, before, accuracy: 2)
+        assertHalves()
+    }
+
+    @MainActor
+    func testAnIPhoneDuoAtItsRealSize() throws {
+        try launch(["-DMDuoSize"])
+        chooseHalves()
+        assertHalves()
+        // About 11 cm wide, not the whole screen.
+        XCTAssertLessThan(canvas.frame.width, app.frame.width - 100)
+        XCTAssertFalse(element("StageSplitGrip").exists)
+        leaveHalves()
+    }
+
+    @MainActor
+    func testAFoldDecidesByItself() throws {
+        try launch(["-DMFolded"])
+        assertHalves()
+        XCTAssertFalse(element("DeckClose").exists)
+        XCTAssertFalse(element("StageSplitGrip").exists)
+        element("WindowOptions").tap()
+        XCTAssertTrue(app.buttons["Stop Viewing Window"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Two Halves"].exists)
     }
 
     @MainActor
@@ -103,7 +196,7 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertTrue(waitForLog("key 10 down"), log)
         XCTAssertTrue(element("ScreenKey.39").exists)
         element("DeckKeyboard").tap()
-        app.buttons["Mac Style"].firstMatch.tap()
+        app.buttons["Mac"].firstMatch.tap()
         XCTAssertTrue(element("ScreenKey.39").waitForNonExistence(timeout: 3))
     }
 
@@ -144,5 +237,27 @@ final class StageDeckUITests: XCTestCase {
         element("DeckKeyboard").tap()
         XCTAssertTrue(element("DeckTrackpad").waitForExistence(timeout: 3))
         XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+    }
+
+    /// On its side the software keyboard is as tall as the lower half, which goes up over the window then.
+    @MainActor
+    func testTheKeyboardLeavesTheTextFieldInSight() throws {
+        try launch(["-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)"], orientation: .landscapeLeft)
+        defer { XCUIDevice.shared.orientation = .portrait }
+        chooseHalves()
+        assertHalves()
+        let height = canvas.frame.height
+        element("DeckText").tap()
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        let keyboard = app.keyboards.firstMatch
+        try XCTSkipUnless(keyboard.waitForExistence(timeout: 5), "The simulator has a hardware keyboard")
+        sleep(1)
+        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 1)
+        XCTAssertTrue(element("DeckKeyboard").isHittable)
+        XCTAssertEqual(canvas.frame.height, height, accuracy: 1, "\(canvas.frame) \(element("StageSplitGrip").frame) \(field.frame) \(keyboard.frame) \(app.frame)")
+        element("DeckKeyboard").tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        assertHalves()
     }
 }

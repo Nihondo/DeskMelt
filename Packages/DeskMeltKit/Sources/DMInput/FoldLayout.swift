@@ -1,8 +1,10 @@
 import CoreGraphics
 
-/// Where a stage that is folded in the middle puts its two halves (iPhone Duo half folded like a laptop): the remote
-/// window above the fold, everything that is touched below it. Also the stand-in for it on an iPad that lies flat in portrait,
-/// which has no fold. Rectangles only; the app reads the fold from the system and draws.
+// parity: P-stage-split
+/// Where a stage in two halves puts them: the remote window above, everything that is touched below. Either the screen is folded
+/// in the middle (iPhone Duo half folded like a laptop) and the fold says where, or the user split the stage and drags the
+/// grip between the halves. Rectangles only; the app reads the fold from the system and draws. The Rust side (Android) is
+/// `dm_client_core::fold_layout`, which knows no folds; both are checked against `Tests/Fixtures/stage/stage-split.json`.
 public struct FoldLayout: Equatable, Sendable {
     /// The remote window's part, above the fold.
     public var upper: CGRect
@@ -29,6 +31,41 @@ public struct FoldLayout: Equatable, Sendable {
         self.init(upper: upper, lower: lower)
     }
 
+    /// A stage narrower than this has keys too small to type on: it is not split by hand.
+    public static let minimumWidth: CGFloat = 600
+    /// The grip between the halves of a stage without a fold.
+    public static let gripHeight: CGFloat = 20
+    /// The upper half's share of what the grip leaves.
+    public static let shareRange: ClosedRange<CGFloat> = 0.3...0.7
+    public static let defaultShare: CGFloat = 0.5
+
+    /// Whether a stage of `size` has room for two halves.
+    public static func canSplit(_ size: CGSize) -> Bool {
+        size.width >= minimumWidth && size.height >= 2 * minimumHalfHeight + gripHeight
+    }
+
+    /// The share within what the setting takes; not a number is the default.
+    public static func clampedShare(_ share: CGFloat) -> CGFloat {
+        share.isFinite ? min(max(share, shareRange.lowerBound), shareRange.upperBound) : defaultShare
+    }
+
+    /// The share with the grip's middle at `y` in a stage of `height`.
+    public static func share(gripAt y: CGFloat, height: CGFloat) -> CGFloat {
+        let room = height - gripHeight
+        return room > 0 ? clampedShare((y - gripHeight / 2) / room) : defaultShare
+    }
+
+    /// The halves of a stage of `size` that the user split, or nil where it has no room for them. Neither half gets lower than
+    /// `minimumHalfHeight`, whatever the share.
+    public init?(size: CGSize, upperShare: CGFloat) {
+        guard Self.canSplit(size) else { return nil }
+        let room = size.height - Self.gripHeight
+        let wanted = (room * Self.clampedShare(upperShare)).rounded()
+        let upper = min(max(wanted, Self.minimumHalfHeight), room - Self.minimumHalfHeight)
+        self.init(upper: CGRect(x: 0, y: 0, width: size.width, height: upper),
+                  lower: CGRect(x: 0, y: upper + Self.gripHeight, width: size.width, height: room - upper))
+    }
+
     /// The inner display of an iPhone Duo in portrait, in points.
     public static let duoSize = CGSize(width: 669, height: 951)
     /// How many of its points an inch has: 1878 pixels at 430 per inch are the 669 points across.
@@ -45,41 +82,5 @@ public struct FoldLayout: Equatable, Sendable {
     public static func duoScale(in area: CGSize, pointsPerInch: CGFloat) -> CGFloat {
         guard pointsPerInch > 0, area.width > 0, area.height > 0 else { return 1 }
         return min(pointsPerInch / duoPointsPerInch, area.width / duoSize.width, area.height / duoSize.height)
-    }
-}
-
-/// What an iPad does while it lies flat in portrait.
-public enum LaidFlatLayout: String, Sendable, CaseIterable {
-    /// Nothing: the stage is the same as upright.
-    case off
-    /// The window above and the controls below, over the whole screen.
-    case fullScreen
-    /// The same as large as on an iPhone Duo, to try its keys and trackpad at their real size.
-    case duoSize
-}
-
-/// Whether a tablet lies flat with its screen up, from the gravity along the axis out of its screen (-1 lying on a table, 0
-/// standing up). It counts as flat up to about 20° and stops being so at about 35°, after a few readings that agree, so that a
-/// tap or a moment of tilting it does not change the stage.
-public struct LaidFlatDetector: Equatable, Sendable {
-    public private(set) var isFlat = false
-    private var agreeing = 0
-
-    private static let flat = -0.94
-    private static let raised = -0.82
-    /// At five readings a second, about half a second.
-    private static let readings = 3
-
-    public init() {}
-
-    public mutating func update(gravityZ: Double) {
-        guard isFlat ? gravityZ > Self.raised : gravityZ < Self.flat else {
-            agreeing = 0
-            return
-        }
-        agreeing += 1
-        guard agreeing >= Self.readings else { return }
-        isFlat.toggle()
-        agreeing = 0
     }
 }

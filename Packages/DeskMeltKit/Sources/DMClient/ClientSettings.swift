@@ -80,7 +80,8 @@ public final class ClientSettings {
         static let touchMode = "touchMode"
         static let trackpadEdgeScroll = "trackpadEdgeScroll"
         static let longPressDuration = "longPressDuration"
-        static let laidFlatLayout = "laidFlatLayout"
+        static let stageSplitShare = "stageSplitShare"
+        static let keyboardButtonOpensSplit = "keyboardButtonOpensSplit"
         static let screenKeyboardLayout = "screenKeyboardLayout"
         static let screenKeyboardStyle = "screenKeyboardStyle"
         static let keyboardLayout = "keyboardLayout"
@@ -204,12 +205,16 @@ public final class ClientSettings {
         return min(max(rounded, longPressDurationRange.lowerBound), longPressDurationRange.upperBound)
     }
 
-    /// What an iPad does while it lies flat in portrait: off, or the layout of a half folded iPhone Duo.
-    public var laidFlatLayout: LaidFlatLayout {
-        didSet { defaults.set(laidFlatLayout.rawValue, forKey: Key.laidFlatLayout) }
+    /// The upper half's share of a stage in two halves (`FoldLayout`), as the grip between them was left.
+    public var stageSplitShare: Double {
+        didSet { defaults.set(stageSplitShare, forKey: Key.stageSplitShare) }
+    }
+    /// What a tap on the keyboard button opens, as it was last chosen: the two halves, else this device's keyboard.
+    public var keyboardButtonOpensSplit: Bool {
+        didSet { defaults.set(keyboardButtonOpensSplit, forKey: Key.keyboardButtonOpensSplit) }
     }
 
-    /// The keyboard drawn below the fold: its layout (automatic: that of the attached keyboard, else by the device's language),
+    /// The keyboard drawn below the window: its layout (automatic: that of the attached keyboard, else by the device's language),
     /// and whether it has a Mac's keys or a PC's.
     public var screenKeyboardLayout: KeyboardLayout {
         didSet { defaults.set(screenKeyboardLayout.rawValue, forKey: Key.screenKeyboardLayout) }
@@ -414,7 +419,9 @@ public final class ClientSettings {
         scrollsAtEdgesInTrackpadMode = defaults.object(forKey: Key.trackpadEdgeScroll) as? Bool ?? true
         longPressDuration = Self.clampedLongPressDuration(
             defaults.object(forKey: Key.longPressDuration) as? Double ?? Self.defaultLongPressDuration)
-        laidFlatLayout = defaults.string(forKey: Key.laidFlatLayout).flatMap(LaidFlatLayout.init(rawValue:)) ?? .off
+        stageSplitShare = Double(FoldLayout.clampedShare(
+            CGFloat(defaults.object(forKey: Key.stageSplitShare) as? Double ?? Double(FoldLayout.defaultShare))))
+        keyboardButtonOpensSplit = defaults.object(forKey: Key.keyboardButtonOpensSplit) as? Bool ?? false
         screenKeyboardLayout = defaults.string(forKey: Key.screenKeyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
         screenKeyboardStyle = defaults.string(forKey: Key.screenKeyboardStyle).flatMap(OnScreenKeyboardLayout.Style.init(rawValue:)) ?? .mac
         keyboardLayout = defaults.string(forKey: Key.keyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
