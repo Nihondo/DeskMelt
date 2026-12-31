@@ -202,7 +202,7 @@ pub fn new_session() -> u64 {
 /// What the input thread needs to record a connection's operations.
 #[derive(Clone)]
 pub struct Recorder {
-    pub ledger: Arc<OperationLedger>,
+    pub server: Arc<Server>,
     pub session: u64,
 }
 
@@ -231,14 +231,20 @@ impl Recorder {
             let is_window = matches!(stream.source(), Source::Window(_));
             (is_window && stream.process_id != 0).then_some((stream.parent.unwrap_or(stream.id), stream.process_id))
         })??;
-        let generation = self.ledger.record_as(process_id, self.session, top_stream_id, kind, Instant::now(), is_unsettled);
+        // An operation of a client without a picture is one of the client that shows the window: what it brings up opens
+        // there (G-118).
+        let shown = table
+            .with(top_stream_id, |stream| stream.window_id)
+            .and_then(|window_id| self.server.controls.operated_view(self.session, window_id));
+        let (session, stream) = shown.map_or((self.session, top_stream_id), |viewed| (viewed.session, viewed.stream_id));
+        let generation = self.server.operations.record_as(process_id, session, stream, kind, Instant::now(), is_unsettled);
         Some(Noted { process_id, generation })
     }
 
     /// The operation noted with `note_unsettled` ran; it is taken back when it did not work.
     pub fn settle(&self, noted: Option<Noted>, did_work: bool) {
         if let Some(noted) = noted {
-            self.ledger.settle(noted.process_id, noted.generation, did_work);
+            self.server.operations.settle(noted.process_id, noted.generation, did_work);
         }
     }
 

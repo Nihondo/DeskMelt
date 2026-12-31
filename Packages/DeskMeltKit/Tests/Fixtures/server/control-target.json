@@ -1,0 +1,1654 @@
+{
+ "comment": "Controls Only (P-control-target): DMInput/ControlTarget.swift and dm-core/src/control_target.rs. Written by hand.",
+ "ownInputTime": 0.15,
+ "tolerance": 1.5,
+ "targets": [
+  {
+   "name": "nobody shows anything: no target",
+   "steps": [
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "roles": [
+      [
+       9,
+       "controller"
+      ],
+      [
+       1,
+       "none"
+      ]
+     ],
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "the window chosen last is the target, also of another client",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 2,
+     "window": 200,
+     "isOn": true,
+     "target": [
+      1,
+      2,
+      200
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 2,
+     "stream": 1,
+     "window": 300,
+     "isOn": true,
+     "target": [
+      2,
+      1,
+      300
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a window nobody watches is no target, until it is watched again",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 2,
+     "stream": 1,
+     "window": 300,
+     "isOn": true,
+     "target": [
+      2,
+      1,
+      300
+     ]
+    },
+    {
+     "action": "active",
+     "session": 2,
+     "stream": 1,
+     "isOn": false,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "active",
+     "session": 1,
+     "stream": 1,
+     "isOn": false,
+     "target": null
+    },
+    {
+     "action": "active",
+     "session": 2,
+     "stream": 1,
+     "isOn": true,
+     "target": [
+      2,
+      1,
+      300
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a window chosen while it is not watched waits",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": false,
+     "target": null
+    },
+    {
+     "action": "active",
+     "session": 1,
+     "stream": 1,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a controls-only client's own windows are no target",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 9,
+     "stream": 4,
+     "window": 400,
+     "isOn": true,
+     "target": [
+      9,
+      4,
+      400
+     ]
+    },
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "target": null
+    },
+    {
+     "action": "choose",
+     "session": 9,
+     "stream": 5,
+     "window": 100,
+     "isOn": true,
+     "operated": [
+      [
+       9,
+       100,
+       0,
+       0
+      ]
+     ],
+     "target": null
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "operated": [
+      [
+       9,
+       100,
+       1,
+       1
+      ],
+      [
+       9,
+       400,
+       0,
+       0
+      ],
+      [
+       1,
+       100,
+       0,
+       0
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": false,
+     "operated": [
+      [
+       9,
+       100,
+       0,
+       0
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "endStream",
+     "session": 1,
+     "stream": 1,
+     "target": [
+      9,
+      5,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an ended stream or connection gives way to the one before",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 2,
+     "window": 200,
+     "isOn": true,
+     "target": [
+      1,
+      2,
+      200
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 2,
+     "stream": 1,
+     "window": 300,
+     "isOn": true,
+     "target": [
+      2,
+      1,
+      300
+     ]
+    },
+    {
+     "action": "endSession",
+     "session": 2,
+     "target": [
+      1,
+      2,
+      200
+     ]
+    },
+    {
+     "action": "endStream",
+     "session": 1,
+     "stream": 2,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "endStream",
+     "session": 1,
+     "stream": 1,
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "a tab that took the window's place is what is operated",
+   "steps": [
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "target": null
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "operated": [
+      [
+       9,
+       100,
+       1,
+       1
+      ],
+      [
+       9,
+       101,
+       0,
+       0
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "follow",
+     "session": 1,
+     "stream": 1,
+     "window": 101,
+     "operated": [
+      [
+       9,
+       100,
+       0,
+       0
+      ],
+      [
+       9,
+       101,
+       1,
+       1
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      101
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two clients show the window: the one that chose it last gets what it brings up",
+   "steps": [
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "target": null
+    },
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "choose",
+     "session": 2,
+     "stream": 7,
+     "window": 100,
+     "isOn": true,
+     "operated": [
+      [
+       9,
+       100,
+       2,
+       7
+      ]
+     ],
+     "target": [
+      2,
+      7,
+      100
+     ]
+    },
+    {
+     "action": "active",
+     "session": 2,
+     "stream": 7,
+     "isOn": false,
+     "operated": [
+      [
+       9,
+       100,
+       1,
+       1
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the pointer is drawn while a controls-only client moved it last",
+   "steps": [
+    {
+     "action": "choose",
+     "session": 1,
+     "stream": 1,
+     "window": 100,
+     "isOn": true,
+     "roles": [
+      [
+       1,
+       "none"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "roles": [
+      [
+       1,
+       "none"
+      ],
+      [
+       9,
+       "controller"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "pointer",
+     "session": 9,
+     "roles": [
+      [
+       1,
+       "display"
+      ],
+      [
+       2,
+       "display"
+      ],
+      [
+       9,
+       "controller"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "pointer",
+     "session": 1,
+     "roles": [
+      [
+       1,
+       "none"
+      ],
+      [
+       2,
+       "none"
+      ],
+      [
+       9,
+       "controller"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "pointer",
+     "session": 9,
+     "roles": [
+      [
+       1,
+       "display"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    },
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": false,
+     "roles": [
+      [
+       1,
+       "none"
+      ],
+      [
+       9,
+       "none"
+      ]
+     ],
+     "target": [
+      1,
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the pointer goes with the controls-only client",
+   "steps": [
+    {
+     "action": "controlsOnly",
+     "session": 9,
+     "isOn": true,
+     "target": null
+    },
+    {
+     "action": "pointer",
+     "session": 9,
+     "roles": [
+      [
+       1,
+       "display"
+      ]
+     ],
+     "target": null
+    },
+    {
+     "action": "endSession",
+     "session": 9,
+     "roles": [
+      [
+       1,
+       "none"
+      ],
+      [
+       9,
+       "none"
+      ]
+     ],
+     "target": null
+    }
+   ]
+  }
+ ],
+ "pointers": [
+  {
+   "name": "a display is told the place once, then only when it changes, then that it is gone",
+   "steps": [
+    {
+     "role": "display",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": []
+    },
+    {
+     "role": "display",
+     "location": [
+      201,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.2525,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "none",
+     "location": [
+      201,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": null
+      }
+     ]
+    },
+    {
+     "role": "none",
+     "location": [
+      210,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "name": "outside every window: taken away once",
+   "steps": [
+    {
+     "role": "display",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      500,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": null
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      99,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": []
+    },
+    {
+     "role": "display",
+     "location": [
+      100,
+      100
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0,
+        "y": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "of two windows the one in use, else the one that is there",
+   "steps": [
+    {
+     "role": "display",
+     "location": [
+      400,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 2,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 2,
+       "position": {
+        "x": 0.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      400,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 2,
+       "position": null
+      },
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.75,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      600,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": null
+      },
+      {
+       "streamID": 2,
+       "position": {
+        "x": 0.75,
+        "y": 0.25
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a dialog lies over its window",
+   "steps": [
+    {
+     "role": "display",
+     "location": [
+      300,
+      275
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 3,
+       "frame": [
+        [
+         200,
+         250
+        ],
+        [
+         200,
+         100
+        ]
+       ],
+       "isDialog": true
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 3,
+       "position": {
+        "x": 0.5,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "display",
+     "location": [
+      300,
+      200
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 3,
+       "frame": [
+        [
+         200,
+         250
+        ],
+        [
+         200,
+         100
+        ]
+       ],
+       "isDialog": true
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 3,
+       "position": null
+      },
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.5,
+        "y": 0.5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a controls-only client is told where to start, also outside its window",
+   "steps": [
+    {
+     "role": "controller",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "controller",
+     "location": [
+      201,
+      151
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": []
+    },
+    {
+     "role": "controller",
+     "location": [
+      600,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 1.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "controller",
+     "location": [
+      600,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 2,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 2,
+       "position": {
+        "x": 0.75,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "controller",
+     "location": [
+      600,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      },
+      {
+       "streamID": 2,
+       "frame": [
+        [
+         300,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": null,
+     "sinceOwnInput": null,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "name": "a controls-only client's own move is not told back, a place it did not reach is",
+   "steps": [
+    {
+     "ownMove": {
+      "streamID": 1,
+      "position": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    },
+    {
+     "role": "controller",
+     "location": [
+      290,
+      190
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": 0.05,
+     "messages": []
+    },
+    {
+     "role": "controller",
+     "location": [
+      300,
+      200
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": 0.2,
+     "messages": []
+    },
+    {
+     "ownMove": {
+      "streamID": 1,
+      "position": {
+       "x": 0.5,
+       "y": 2
+      }
+     }
+    },
+    {
+     "role": "controller",
+     "location": [
+      300,
+      299
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": 0.149,
+     "messages": []
+    },
+    {
+     "role": "controller",
+     "location": [
+      300,
+      300
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": 0.15,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.5,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "role": "controller",
+     "location": [
+      300,
+      300
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": 1,
+     "messages": []
+    }
+   ]
+  },
+  {
+   "name": "a client that shows its windows again takes its own pointer away",
+   "steps": [
+    {
+     "role": "controller",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": {
+        "x": 0.25,
+        "y": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "role": "none",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         100,
+         100
+        ],
+        [
+         400,
+         200
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": [
+      {
+       "streamID": 1,
+       "position": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an empty frame has no place",
+   "steps": [
+    {
+     "role": "display",
+     "location": [
+      200,
+      150
+     ],
+     "places": [
+      {
+       "streamID": 1,
+       "frame": [
+        [
+         200,
+         150
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "isDialog": false
+      }
+     ],
+     "preferred": 1,
+     "sinceOwnInput": null,
+     "messages": []
+    }
+   ]
+  }
+ ]
+}

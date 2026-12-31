@@ -1331,6 +1331,7 @@ impl App {
             )),
             accepts_video_canvas: true,
             max_video_size: None,
+            draws_remote_pointer: false,
             main_display_scale: f64::from(unsafe { GetDpiForSystem() }) / 96.0,
             language: self.language,
             plays_audio: true,

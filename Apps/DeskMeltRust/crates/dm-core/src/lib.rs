@@ -8,6 +8,7 @@ pub mod buttons;
 pub mod canvas;
 pub mod capabilities;
 pub mod child_dialog;
+pub mod control_target;
 pub mod clipboard;
 pub mod caret;
 pub mod elements;

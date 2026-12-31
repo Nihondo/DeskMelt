@@ -422,6 +422,7 @@ fn spawn_fake_server(
                                 started_at: Some(1_700_000_100.0),
                             }),
                             pairing_code: None,
+                            supports_controls_only: None,
                         },
                     });
                     let (secure_input, secure_desktop, system_dialog) = {
@@ -1720,6 +1721,7 @@ fn menu_is_non_activating_and_refreshes_live_menu_bar_and_submenu_state() {
                             server_instance_id: Some(Uuid::from_u128(22)),
                             server_build: None,
                             pairing_code: None,
+                            supports_controls_only: None,
                         },
                     });
                     peer.send(ControlMessage::WindowList { value: vec![win.clone()] });
@@ -1890,6 +1892,7 @@ fn press_menu_refreshes_disabled_state_and_avoids_focus_window() {
                             server_instance_id: Some(Uuid::from_u128(22)),
                             server_build: None,
                             pairing_code: None,
+                            supports_controls_only: None,
                         },
                     });
                     peer.send(ControlMessage::WindowList { value: vec![win.clone()] });
@@ -2001,6 +2004,7 @@ fn windows_handles_empty_initial_and_repeated_identical_lists_fast() {
                                 server_instance_id: Some(Uuid::from_u128(22)),
                                 server_build: None,
                                 pairing_code: None,
+                                supports_controls_only: None,
                             },
                         });
                         peer.send(ControlMessage::AppList { value: vec![] });
@@ -2164,6 +2168,7 @@ fn wait_element_gone_does_not_succeed_on_truncated_snapshot() {
                             server_instance_id: Some(Uuid::from_u128(22)),
                             server_build: None,
                             pairing_code: None,
+                            supports_controls_only: None,
                         },
                     });
                     peer.send(ControlMessage::WindowList { value: vec![win.clone()] });

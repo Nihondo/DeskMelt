@@ -145,6 +145,16 @@ public enum ControlMessage: Codable, Sendable, Equatable {
     /// of a Windows server, or takes it back (client → server, W-136). Off at the start of every connection; without it the
     /// server drops that input. Only for a server that says `RemoteSessionState.isElevatedInputAllowed`.
     case setElevatedInput(isEnabled: Bool)
+    /// This client works the server without a picture, or shows its windows again (client → server, G-118). Off at the start
+    /// of every connection. Only for a server that says `HelloAck.supportsControlsOnly`; it answers with `controlTarget`.
+    case setControlsOnly(isEnabled: Bool)
+    /// The window or display another client shows, for a client that said `setControlsOnly`: at once and whenever it
+    /// changes (server → client, G-118). Nil when no other client shows any.
+    case controlTarget(window: WindowInfo?)
+    /// Where the server's pointer is in the stream's picture; nil takes it away (server → client, G-118). Only for a client
+    /// that said `Hello.drawsRemotePointer`: one that shows a window another client works on without a picture draws the
+    /// pointer there, and that other client goes on from there (the place can be outside 0…1 for it).
+    case remotePointer(streamID: UInt32, position: NormalizedPoint?)
     case ping(clientTime: UInt64)
     case pong(clientTime: UInt64, serverTime: UInt64)
 
@@ -239,10 +249,12 @@ public struct Hello: Codable, Sendable, Equatable {
     /// has no limit to report; servers that do not know it send the size the capture scale gives. Needs both to apply.
     public var maxVideoWidth: Int?
     public var maxVideoHeight: Int?
+    /// The client takes `remotePointer` (G-118). Nil from clients that would drop the connection at it.
+    public var drawsRemotePointer: Bool?
 
     public init(protocolVersion: UInt16 = ProtocolVersion.current, appVersion: String, deviceName: String, pairingCode: String,
                 keyboardType: UInt32? = nil, rightCommandIsWindowsKey: Bool? = nil, acceptsVideoCanvas: Bool? = nil,
-                maxVideoWidth: Int? = nil, maxVideoHeight: Int? = nil) {
+                maxVideoWidth: Int? = nil, maxVideoHeight: Int? = nil, drawsRemotePointer: Bool? = nil) {
         self.protocolVersion = protocolVersion
         self.appVersion = appVersion
         self.deviceName = deviceName
@@ -252,6 +264,7 @@ public struct Hello: Codable, Sendable, Equatable {
         self.acceptsVideoCanvas = acceptsVideoCanvas
         self.maxVideoWidth = maxVideoWidth
         self.maxVideoHeight = maxVideoHeight
+        self.drawsRemotePointer = drawsRemotePointer
     }
 }
 
@@ -274,11 +287,13 @@ public struct HelloAck: Codable, Sendable, Equatable {
     /// The server's pairing code, only for a client that was let in with the six-digit code the server shows (protocol 27,
     /// G-94): the client keeps this one for later connections and reconnects, since the six digits work only once.
     public var pairingCode: String?
+    /// The server takes `setControlsOnly` (G-118). Nil from servers that would drop the connection at it.
+    public var supportsControlsOnly: Bool?
 
     public init(protocolVersion: UInt16 = ProtocolVersion.current, serverID: UUID, serverName: String,
                 defaultEncoding: EncodingProfile, supportedCodecs: [VideoCodec], serverPlatform: ServerPlatform? = nil,
                 capabilities: [ServerCapability]? = nil, serverInstanceID: UUID? = nil, serverBuild: ServerBuild? = nil,
-                pairingCode: String? = nil) {
+                pairingCode: String? = nil, supportsControlsOnly: Bool? = nil) {
         self.protocolVersion = protocolVersion
         self.serverID = serverID
         self.serverName = serverName
@@ -289,6 +304,7 @@ public struct HelloAck: Codable, Sendable, Equatable {
         self.serverInstanceID = serverInstanceID
         self.serverBuild = serverBuild
         self.pairingCode = pairingCode
+        self.supportsControlsOnly = supportsControlsOnly
     }
 
     public var platform: ServerPlatform { serverPlatform ?? .macOS }

@@ -30,6 +30,16 @@ public enum InputEvent: Codable, Sendable, Equatable {
     case flagsChanged(keyCode: UInt16, modifiers: UInt64)
     /// Text composed with the client's input method (iPad, iPhone); the server types it as Unicode key events.
     case text(String)
+
+    /// Where the event puts the pointer; nil for keys and text.
+    public var pointerPosition: NormalizedPoint? {
+        switch self {
+        case .mouseMove(let position, _), .mouseDown(_, let position, _, _), .mouseUp(_, let position, _, _),
+             .mouseDrag(_, let position, _): position
+        case .scroll(let scroll): scroll.position
+        case .key, .flagsChanged, .text: nil
+        }
+    }
 }
 
 /// Text typed as Unicode key events (`CGEvent.keyboardSetUnicodeString`), which carry at most 20 UTF-16 units each.

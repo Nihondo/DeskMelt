@@ -93,10 +93,28 @@ final class ClientSession: @unchecked Sendable {
     /// The listing of the widgets under way (`listWidgets`), which the next one waits for. Confined to the connection queue.
     private var widgetListing: Task<Void, Never>?
 
-    init(connection: NWConnection, config: ServerInstanceConfig, onAuthenticated: @escaping @Sendable (UUID) -> Void = { _ in },
+    /// "Controls Only" (G-118): what this client and the others show and move.
+    private let controls: ControlTargetBook
+    /// The client takes `remotePointer` (`Hello.drawsRemotePointer`).
+    private var drawsRemotePointer = false
+    private var isControlsOnly = false
+    /// The last `controlTarget` sent; the outer nil means none was.
+    private var sentControlTarget: WindowInfo??
+    /// The top-level stream the client last brought to its front or worked on.
+    private var usedStreamID: UInt32?
+    private var pointerReport = PointerReport()
+    private var pointerTimer: DispatchSourceTimer?
+    private var pointerRole = PointerRole.none
+    /// One place at a time is on its way: while the connection is busy with video, older ones are left out.
+    private var isPointerOnItsWay = false
+    private var lastOwnPointerInput: TimeInterval?
+
+    init(connection: NWConnection, config: ServerInstanceConfig, controls: ControlTargetBook = .shared,
+         onAuthenticated: @escaping @Sendable (UUID) -> Void = { _ in },
          onClose: @escaping @Sendable (UUID) -> Void) {
         self.connection = MessageConnection(connection: connection, label: "DeskMelt.session")
         self.config = config
+        self.controls = controls
         self.onAuthenticated = onAuthenticated
         self.onClose = onClose
     }
@@ -175,6 +193,9 @@ final class ClientSession: @unchecked Sendable {
                 activeDragOut = nil
                 Task { @MainActor in DragCatcher.shared.cancel() }
             }
+            controls.leave(id)
+            pointerTimer?.cancel()
+            pointerTimer = nil
             pipelines.values.forEach { $0.stop() }
             pipelines.removeAll()
             streamActivities.removeAll()
@@ -312,7 +333,10 @@ final class ClientSession: @unchecked Sendable {
             pipelines[streamID]?.requestKeyFrame()
         case .frameAck(let streamID, let frameSequence):
             pipelines[streamID]?.acknowledge(frameSequence)
+        case .setControlsOnly(let isEnabled):
+            setControlsOnly(isEnabled)
         case .focusWindow(let streamID):
+            noteChosen(streamID)
             // A display has no window to bring to the front and no menus of its own.
             guard let target = inputTarget(streamID), target.displayFrame == nil, let injector else { return }
             injector.focus(target)
@@ -349,6 +373,7 @@ final class ClientSession: @unchecked Sendable {
             // Queued behind the input already sent, so the keys that follow are typed with the new layout (protocol 26).
             injector?.setKeyboardType(keyboardType)
         case .input(let streamID, let event):
+            if let position = event.pointerPosition { notePointerInput(streamID, position: position) }
             if let target = inputTarget(streamID) {
                 var beforePosting: (@Sendable () -> Void)?
                 if let kind = UserOpenedWindowRule.operationKind(of: event),
@@ -389,7 +414,7 @@ final class ClientSession: @unchecked Sendable {
              .remoteNotification, .notificationOpened, .windowOpenedByInput, .elementTree, .elementsFailed, .elementActionResult, .logs, .logsFailed,
              .widgetList, .widgetPictures,
              // Windows servers only.
-             .setElevatedInput:
+             .setElevatedInput, .controlTarget, .remotePointer:
             break
         }
     }
@@ -461,11 +486,14 @@ final class ClientSession: @unchecked Sendable {
                     connection.send(.control(.beginWindowDrag(streamID: streamID)))
                 }
                 fileEndpointBox.value = makeFileEndpoint()
+                drawsRemotePointer = hello.drawsRemotePointer == true
+                controls.join(id) { [weak self, connection] in connection.queue.async { self?.controlsChanged() } }
                 send(.helloAck(HelloAck(serverID: config.serverID, serverName: settings.serverName,
                                         defaultEncoding: settings.encoding, supportedCodecs: VideoCodec.allCases,
                                         serverPlatform: .macOS, capabilities: Self.capabilities(for: settings),
                                         serverInstanceID: Self.instanceID, serverBuild: Self.build,
-                                        pairingCode: isShortCode ? settings.pairingCode : nil)))
+                                        pairingCode: isShortCode ? settings.pairingCode : nil,
+                                        supportsControlsOnly: true)))
                 if isShortCode {
                     Self.logger.notice("\(hello.deviceName, privacy: .public) paired with the six-digit code")
                     OneTimePairing.finish(deviceName: hello.deviceName)
@@ -476,6 +504,84 @@ final class ClientSession: @unchecked Sendable {
                 queued.forEach(handle)
             }
         }
+    }
+
+    // MARK: Controls Only (G-118)
+
+    private func setControlsOnly(_ isEnabled: Bool) {
+        guard isEnabled != isControlsOnly else { return }
+        isControlsOnly = isEnabled
+        Self.logger.notice("controls only: \(isEnabled ? "on" : "off", privacy: .public)")
+        sentControlTarget = nil
+        lastOwnPointerInput = nil
+        if isEnabled { pointerReport.reset() }
+        controls.setControlsOnly(session: id, isEnabled: isEnabled)
+        controlsChanged()
+    }
+
+    /// The target or who moves the pointer changed: tells a client without a picture what the others show, and follows the
+    /// pointer for a client that draws or continues it.
+    private func controlsChanged() {
+        guard isAuthenticated, !isFinished else { return }
+        if isControlsOnly {
+            let window = controls.targetWindow
+            if sentControlTarget != .some(window) {
+                sentControlTarget = .some(window)
+                send(.controlTarget(window: window))
+            }
+        }
+        let role = drawsRemotePointer ? controls.pointerRole(of: id) : .none
+        guard role != pointerRole else { return }
+        pointerRole = role
+        pointerTimer?.cancel()
+        pointerTimer = nil
+        if role != .none {
+            // A display draws a moving pointer; a client without a picture only has to know where to go on from.
+            let interval = role == .display ? 1.0 / 60 : 0.1
+            let timer = DispatchSource.makeTimerSource(queue: connection.queue)
+            timer.schedule(deadline: .now(), repeating: interval, leeway: .milliseconds(2))
+            timer.setEventHandler { [weak self] in self?.reportPointer() }
+            pointerTimer = timer
+            timer.resume()
+        } else {
+            reportPointer()
+        }
+    }
+
+    private func reportPointer() {
+        guard isAuthenticated, !isPointerOnItsWay, let location = CGEvent(source: nil)?.location else { return }
+        let places = pipelines.values.filter { pointerRole == .controller || streamActivities[$0.streamID] == .active }
+            .sorted { $0.streamID < $1.streamID }
+            .map { PointerReport.Place(streamID: $0.streamID, frame: $0.window.frame, isDialog: $0.parentStreamID != nil) }
+        let sinceOwnInput = lastOwnPointerInput.map { ProcessInfo.processInfo.systemUptime - $0 }
+        let messages = pointerReport.messages(role: pointerRole, location: location, places: places, preferred: usedStreamID,
+                                              sinceOwnInput: sinceOwnInput)
+        guard let last = messages.last else { return }
+        for message in messages.dropLast() { send(.remotePointer(streamID: message.streamID, position: message.position)) }
+        isPointerOnItsWay = true
+        connection.send(.control(.remotePointer(streamID: last.streamID, position: last.position))) { [weak self, connection] _ in
+            connection.queue.async { self?.isPointerOnItsWay = false }
+        }
+    }
+
+    /// The client brought its window for the stream (or for the window of this dialog) to the front.
+    private func noteChosen(_ streamID: UInt32) {
+        guard let topID = pipelines[streamID].map({ $0.parentStreamID ?? streamID }), let top = pipelines[topID] else { return }
+        usedStreamID = topID
+        controls.choose(session: id, streamID: topID, window: top.window, isActive: streamActivities[topID] == .active)
+    }
+
+    private func notePointerInput(_ streamID: UInt32, position: NormalizedPoint) {
+        guard let pipeline = pipelines[streamID], let top = pipelines[pipeline.parentStreamID ?? streamID] else { return }
+        controls.notePointer(session: id)
+        usedStreamID = top.streamID
+        guard isControlsOnly else { return }
+        lastOwnPointerInput = ProcessInfo.processInfo.systemUptime
+        // A place in a dialog, in the window it belongs to: the client is told about that one only.
+        let point = CoordinateMapper.globalPoint(position, in: pipeline.window.frame), frame = top.window.frame
+        guard frame.width > 0, frame.height > 0 else { return }
+        pointerReport.noteOwnMove(streamID: top.streamID, position: NormalizedPoint(
+            x: (point.x - frame.minX) / frame.width, y: (point.y - frame.minY) / frame.height))
     }
 
     /// Everything this server does; file transfer only when it is turned on. Notifications are always listed: the
@@ -898,8 +1004,15 @@ final class ClientSession: @unchecked Sendable {
                                    target: InputInjector.Target, isUnsettled: Bool = false) -> (@Sendable () -> UInt64)? {
         guard target.displayFrame == nil, let pipeline = pipelines[streamID] else { return nil }
         let sessionID = id, processID = target.processID, topStreamID = pipeline.parentStreamID ?? streamID
-        return {
-            OperationLedger.shared.record(processID: processID, sessionID: sessionID, streamID: streamID,
+        let windowID = pipelines[topStreamID]?.window.windowID ?? target.windowID
+        return { [controls] in
+            // An operation of a client without a picture is one of the client that shows the window: what it brings up opens
+            // there (G-118).
+            if let shown = controls.operatedView(session: sessionID, windowID: windowID) {
+                return OperationLedger.shared.record(processID: processID, sessionID: shown.session, streamID: shown.streamID,
+                                                     topStreamID: shown.streamID, kind: kind, isUnsettled: isUnsettled)
+            }
+            return OperationLedger.shared.record(processID: processID, sessionID: sessionID, streamID: streamID,
                                           topStreamID: topStreamID, kind: kind, isUnsettled: isUnsettled)
         }
     }
@@ -913,6 +1026,9 @@ final class ClientSession: @unchecked Sendable {
         pipeline.stop()
         streamActivities.removeValue(forKey: streamID)
         OperationLedger.shared.forget(sessionID: id, streamID: streamID)
+        controls.endStream(session: id, streamID: streamID)
+        pointerReport.endStream(streamID)
+        if usedStreamID == streamID { usedStreamID = nil }
         let windowID = pipeline.window.windowID
         if let parentID = pipeline.parentStreamID, let parent = pipelines[parentID], !isStreamed(windowID) {
             parent.includeWindow(windowID)
@@ -935,6 +1051,10 @@ final class ClientSession: @unchecked Sendable {
                     clientScale: clientScale, priority: priority, videoLimit: videoLimit, includesOwnApps: includesOwnApps,
                     send: { message, completion in connection.send(message, completion: completion) },
                     onChildWindow: { [weak self] windowID, trigger in self?.appWindowEvent(windowID, trigger: trigger, fromStreamID: streamID) },
+                    onWindowSwitch: { [weak self] window in
+                        guard let self else { return }
+                        controls.follow(session: id, streamID: streamID, window: window)
+                    },
                     onEnded: { [weak self] reason in self?.streamEnded(streamID, reason: reason) })
                 // Register and inherit the latest parent state before capture starts. A concurrent activity message
                 // either precedes this registration or finds the child already registered.
@@ -990,6 +1110,7 @@ final class ClientSession: @unchecked Sendable {
         guard let pipeline = pipelines[streamID] else { return }
         streamActivities[streamID] = activity
         pipeline.setActivity(activity)
+        controls.setActive(session: id, streamID: streamID, isActive: activity == .active)
         for child in pipelines.values where child.parentStreamID == streamID {
             streamActivities[child.streamID] = activity
             child.setActivity(activity)

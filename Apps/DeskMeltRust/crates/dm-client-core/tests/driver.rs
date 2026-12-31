@@ -86,6 +86,7 @@ fn ack(instance: Uuid) -> ControlMessage {
             server_instance_id: Some(instance),
             server_build: None,
             pairing_code: None,
+            supports_controls_only: None,
         },
     }
 }
@@ -118,6 +119,7 @@ fn identity() -> ClientIdentity {
         keyboard_type: None,
         accepts_video_canvas: false,
         max_video_size: None,
+        draws_remote_pointer: false,
         main_display_scale: 1.0,
         language: Language::English,
         plays_audio: false,

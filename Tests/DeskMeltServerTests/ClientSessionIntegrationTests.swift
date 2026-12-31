@@ -128,6 +128,93 @@ final class ClientSessionIntegrationTests: XCTestCase {
         XCTAssertEqual(authenticated.withLock { $0 }, [ids[0]], "the wrong pairing code must not count as a client")
     }
 
+    /// G-118: a client without a picture is told what another client shows, at once and with every change; clients that do
+    /// not know the messages get none of them.
+    func testControlsOnlyClientFollowsWhatAnotherShows() async throws {
+        let original = ServerSettings.current.withLock { $0 }
+        defer { ServerSettings.current.withLock { $0 = original } }
+        ServerSettings.current.withLock { $0.pairingCode = "ABCD-EFGH" }
+        let config = ServerInstanceConfig(instanceName: "test-\(UUID().uuidString)", port: 0, serverID: UUID())
+        let listener = try NWListener(using: .deskMelt, on: .any)
+        let sessions = Mutex<[ClientSession]>([])
+        let controls = ControlTargetBook()
+        listener.newConnectionHandler = { connection in
+            let session = ClientSession(connection: connection, config: config, controls: controls, onClose: { _ in })
+            sessions.withLock { $0.append(session) }
+            session.start()
+        }
+        let port = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<UInt16, Error>) in
+            listener.stateUpdateHandler = { state in
+                switch state {
+                case .ready: continuation.resume(returning: listener.port!.rawValue)
+                case .failed(let error): continuation.resume(throwing: error)
+                default: break
+                }
+            }
+            listener.start(queue: DispatchQueue(label: "test.session.listener"))
+        }
+        defer {
+            listener.cancel()
+            sessions.withLock { $0.forEach { $0.cancel() } }
+        }
+        let targets = Mutex<[WindowInfo?]>([])
+        let strayMessages = Mutex(0)
+        let arrived = (0..<4).map { expectation(description: "target \($0)") }
+        let controller = MessageConnection(host: "127.0.0.1", port: port)
+        controller.start { event in
+            switch event {
+            case .ready:
+                controller.send(.control(.hello(Hello(appVersion: "test", deviceName: "remote control", pairingCode: "ABCD-EFGH",
+                                                      drawsRemotePointer: true))))
+            case .message(.control(.helloAck(let ack))):
+                XCTAssertEqual(ack.supportsControlsOnly, true)
+                controller.send(.control(.setControlsOnly(isEnabled: true)))
+            case .message(.control(.controlTarget(let window))):
+                let count = targets.withLock { $0.append(window); return $0.count }
+                if count <= arrived.count { arrived[count - 1].fulfill() }
+            default: break
+            }
+        }
+        // A client of an earlier version, connected all the while.
+        let oldReady = expectation(description: "the older client is in")
+        let oldAnswered = expectation(description: "the older client is still connected at the end")
+        let old = MessageConnection(host: "127.0.0.1", port: port)
+        old.start { event in
+            switch event {
+            case .ready: old.send(.control(.hello(Hello(appVersion: "test", deviceName: "old", pairingCode: "ABCD-EFGH"))))
+            case .message(.control(.helloAck)): oldReady.fulfill()
+            case .message(.control(.controlTarget)), .message(.control(.remotePointer)): strayMessages.withLock { $0 += 1 }
+            case .message(.control(.pong)): oldAnswered.fulfill()
+            default: break
+            }
+        }
+        await fulfillment(of: [arrived[0], oldReady], timeout: 5)
+        let shown = WindowInfo(windowID: 100, processID: 1, bundleID: "com.example", appName: "Example", title: "One",
+                               frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+        var tab = shown
+        tab.windowID = 101
+        // Another client shows a window, switches its tab and goes away.
+        let display = UUID()
+        controls.choose(session: display, streamID: 1, window: shown, isActive: true)
+        await fulfillment(of: [arrived[1]], timeout: 5)
+        controls.follow(session: display, streamID: 1, window: tab)
+        await fulfillment(of: [arrived[2]], timeout: 5)
+        let controllerID = try XCTUnwrap(sessions.withLock { $0.first { controls.pointerRole(of: $0.id) == .controller } }).id
+        XCTAssertEqual(controls.operatedView(session: controllerID, windowID: 101)?.session, display)
+        XCTAssertNil(controls.operatedView(session: controllerID, windowID: 100))
+        // The pointer role of the others follows who moved it last; the older client is told nothing.
+        controls.notePointer(session: controllerID)
+        XCTAssertEqual(controls.pointerRole(of: display), .display)
+        controls.leave(display)
+        await fulfillment(of: [arrived[3]], timeout: 5)
+        XCTAssertEqual(targets.withLock { $0 }, [nil, shown, tab, nil])
+        old.send(.control(.ping(clientTime: 1)))
+        await fulfillment(of: [oldAnswered], timeout: 5)
+        XCTAssertEqual(strayMessages.withLock { $0 }, 0)
+        controller.cancel()
+        old.cancel()
+    }
+
     private enum Answer: Equatable {
         case ack(pairingCode: String?)
         case refused(String?)

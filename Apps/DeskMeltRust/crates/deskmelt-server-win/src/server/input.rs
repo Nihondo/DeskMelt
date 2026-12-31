@@ -1302,9 +1302,9 @@ fn button_from(value: u8) -> MouseButton {
     }
 }
 
-/// A fraction of the window's visible frame, or of the display, in physical pixels of the desktop.
-fn point(source: Source, position: NormalizedPoint) -> (i32, i32) {
-    let frame = match source {
+/// The place of what a stream shows on the desktop, in physical pixels: a window's visible frame, or a display.
+pub(super) fn source_frame(source: Source) -> RECT {
+    match source {
         Source::Window(hwnd) => {
             let target = window::hwnd(hwnd);
             window::placed_frame(target).unwrap_or_else(|| window::frame(target))
@@ -1314,17 +1314,28 @@ fn point(source: Source, position: NormalizedPoint) -> (i32, i32) {
             .find(|display| display.monitor == monitor)
             .map(|display| display.frame)
             .unwrap_or_default(),
-    };
+    }
+}
+
+/// A fraction of the window's visible frame, or of the display, in physical pixels of the desktop. A client that works a
+/// display without a picture goes on to the display beside it: a place outside 0…1 that another display has is taken as it
+/// is (G-118).
+fn point(source: Source, position: NormalizedPoint) -> (i32, i32) {
+    let frame = source_frame(source);
     let width = f64::from(frame.right - frame.left - 1).max(0.0);
     let height = f64::from(frame.bottom - frame.top - 1).max(0.0);
-    (
-        frame.left + (position.x.clamp(0.0, 1.0) * width).round() as i32,
-        frame.top + (position.y.clamp(0.0, 1.0) * height).round() as i32,
-    )
+    let at = |x: f64, y: f64| (frame.left + (x * width).round() as i32, frame.top + (y * height).round() as i32);
+    if matches!(source, Source::Display(_)) {
+        let (x, y) = at(position.x, position.y);
+        if input::is_on_screen(x, y) {
+            return (x, y);
+        }
+    }
+    at(position.x.clamp(0.0, 1.0), position.y.clamp(0.0, 1.0))
 }
 
 /// The position of an event of the pointer.
-fn event_position(event: &InputEvent) -> Option<NormalizedPoint> {
+pub(super) fn event_position(event: &InputEvent) -> Option<NormalizedPoint> {
     match event {
         InputEvent::MouseMove { position, .. }
         | InputEvent::MouseDrag { position, .. }

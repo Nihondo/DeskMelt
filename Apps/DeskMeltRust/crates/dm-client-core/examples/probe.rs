@@ -117,6 +117,7 @@ fn run() -> Result<(), String> {
         max_video_size: arguments
             .max_video
             .and_then(|(width, height)| dm_core::video_limit::VideoSizeLimit::new(Some(width), Some(height))),
+        draws_remote_pointer: false,
         main_display_scale: 1.0,
         language: Language::English,
         plays_audio: false,

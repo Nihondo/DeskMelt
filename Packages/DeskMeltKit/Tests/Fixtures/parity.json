@@ -499,6 +499,34 @@
       "reason": "Partly intended: the rest of the rule is the OS's own (layer, subrole and minimize button on the Mac; extended styles and classes on Windows), and the Windows server's tolerance is 2 pixels because it compares frames in pixels."
     },
     {
+      "id": "P-control-target",
+      "title": "Server: Controls Only (G-118): the window another client shows (what a controls-only client works on), whose operation its input counts as, who draws the pointer, and the pointer's place told to each client",
+      "status": "fixture",
+      "fixtures": [
+        "server/control-target.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/ControlTarget.swift",
+          "symbol": "ControlTarget"
+        },
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/ControlTarget.swift",
+          "symbol": "PointerReport"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/control_target.rs",
+          "symbol": "ControlTarget"
+        },
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-core/src/control_target.rs",
+          "symbol": "PointerReport"
+        }
+      ]
+    },
+    {
       "id": "P-user-opened-window",
       "title": "Server: a new or newly focused window of a streamed app opens as a child (a dialog reaching outside, or one the client's operation brought up) or as a window of its own (G-99 / G-100)",
       "status": "fixture",

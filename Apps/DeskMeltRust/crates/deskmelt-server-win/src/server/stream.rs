@@ -204,6 +204,19 @@ impl StreamTable {
         removed
     }
 
+    /// The streams that have not ended with what they show and whether they are dialogs, by ID; only those the client watches with
+    /// `only_watched`.
+    pub fn sources(&self, only_watched: bool) -> Vec<(u32, Source, bool)> {
+        let list = self.list.lock().unwrap();
+        let mut sources: Vec<_> = list
+            .values()
+            .filter(|stream| !stream.is_ended() && (!only_watched || stream.is_watched()))
+            .map(|stream| (stream.id, stream.source, stream.parent.is_some()))
+            .collect();
+        sources.sort_by_key(|source| source.0);
+        sources
+    }
+
     /// Runs `body` with the stream and its children.
     pub fn with_family(&self, id: u32, body: impl Fn(&Stream)) {
         for stream in self.list.lock().unwrap().values() {
@@ -967,6 +980,11 @@ impl Stream {
 
     pub fn is_ended(&self) -> bool {
         self.shared.ended.load(Ordering::Relaxed)
+    }
+
+    /// Whether the client has the stream on its screen, by what it said last (`setStreamActivity`).
+    pub fn is_watched(&self) -> bool {
+        self.shared.state.lock().unwrap().requested_activity == StreamActivity::Active
     }
 
     /// Whether the client has been told of the stream (`streamStarted`).

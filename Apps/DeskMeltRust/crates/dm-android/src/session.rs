@@ -601,6 +601,7 @@ impl Session {
             keyboard_type: settings_store.as_ref().and_then(|store| store.keyboard_type()),
             accepts_video_canvas: false,
             max_video_size,
+            draws_remote_pointer: false,
             main_display_scale: display_scale,
             language,
             plays_audio: true,
@@ -2364,7 +2365,7 @@ mod tests {
                 protocol_version: PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
                 default_encoding: EncodingProfile { codec: VideoCodec::H264, low_latency: true, scale: Scale::Native, max_frame_rate: 60 },
                 supported_codecs: vec![VideoCodec::H264], server_platform: None, capabilities: Some(vec![]),
-                server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None,
+                server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
             } };
             peer.write_all(&dm_protocol::encode(&WireMessage::Control(ack)).unwrap()).unwrap();
             assert_eq!(read_audio_mode(&mut peer), if plays_audio { AudioMode::ViewedApps } else { AudioMode::Off });
@@ -2396,7 +2397,7 @@ mod tests {
         send(ControlMessage::HelloAck { value: HelloAck {
             protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
             default_encoding: encoding, supported_codecs: vec![VideoCodec::H264], server_platform: None,
-            capabilities: Some(vec![ServerCapability::ScreenUnlock]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None,
+            capabilities: Some(vec![ServerCapability::ScreenUnlock]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
         } });
         let window: dm_protocol::WindowInfo = serde_json::from_value(serde_json::json!({
             "windowID": 7, "processID": 1, "appName": "Test", "title": "test", "frame": [[0,0],[640,480]]
@@ -2434,7 +2435,7 @@ mod tests {
         send(ControlMessage::HelloAck { value: HelloAck {
             protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "Studio".into(),
             default_encoding: encoding, supported_codecs: vec![VideoCodec::H264], server_platform: None,
-            capabilities: Some(vec![ServerCapability::Notifications]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None,
+            capabilities: Some(vec![ServerCapability::Notifications]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
         } });
         let window: dm_protocol::WindowInfo = serde_json::from_value(serde_json::json!({
             "windowID": 7, "processID": 1, "appName": "Test", "title": "test", "frame": [[0,0],[640,480]]
@@ -2497,7 +2498,7 @@ mod tests {
         send(WireMessage::Control(ControlMessage::HelloAck { value: HelloAck {
             protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "Studio".into(),
             default_encoding: encoding, supported_codecs: vec![VideoCodec::H264], server_platform: None,
-            capabilities: Some(vec![ServerCapability::Screenshot, ServerCapability::FileDrop]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None,
+            capabilities: Some(vec![ServerCapability::Screenshot, ServerCapability::FileDrop]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
         } }));
         let window: dm_protocol::WindowInfo = serde_json::from_value(serde_json::json!({
             "windowID": 7, "processID": 1, "appName": "Test", "title": "test", "frame": [[0,0],[640,480]]
@@ -2571,7 +2572,7 @@ mod tests {
         send(ControlMessage::HelloAck { value: HelloAck {
             protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
             default_encoding: encoding, supported_codecs: vec![VideoCodec::H264], server_platform: None,
-            capabilities: Some(vec![]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None,
+            capabilities: Some(vec![]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
         } });
         let window = |id: u32, frame: serde_json::Value| -> dm_protocol::WindowInfo {
             serde_json::from_value(serde_json::json!({ "windowID": id, "processID": 1, "appName": "Test", "title": "t", "frame": frame })).unwrap()

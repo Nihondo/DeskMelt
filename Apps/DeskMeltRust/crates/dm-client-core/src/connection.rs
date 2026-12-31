@@ -162,6 +162,8 @@ pub struct ClientIdentity {
     /// The largest picture the decoder takes (G-59), told to the servers in the hello so that they fit the video into it;
     /// none when the decoder has no limit worth reporting.
     pub max_video_size: Option<dm_core::video_limit::VideoSizeLimit>,
+    /// The client draws the server's pointer where `RemotePointer` puts it (G-118).
+    pub draws_remote_pointer: bool,
     /// The scale of the main display; streams are never captured above it.
     pub main_display_scale: f64,
     pub language: Language,
@@ -875,6 +877,7 @@ impl HostConnection {
             accepts_video_canvas: self.identity.accepts_video_canvas.then_some(true),
             max_video_width: self.identity.max_video_size.map(|limit| limit.width),
             max_video_height: self.identity.max_video_size.map(|limit| limit.height),
+            draws_remote_pointer: self.identity.draws_remote_pointer.then_some(true),
         };
         self.send(ControlMessage::Hello { value: hello });
     }

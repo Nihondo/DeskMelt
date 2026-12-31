@@ -2,6 +2,7 @@
 
 mod audio;
 mod auto_open;
+mod control_target;
 mod gamepad;
 mod input;
 mod listener;
@@ -60,6 +61,8 @@ pub struct Server {
     pub registry: Mutex<Registry>,
     /// The latest operation of any client on each app, for opening the windows an operation brought up (W-126).
     pub operations: Arc<auto_open::OperationLedger>,
+    /// What the clients show and work on, for one that works this PC without a picture (G-118).
+    pub controls: control_target::Controls,
     clients: AtomicUsize,
     /// Only connections past authentication; TCP availability probes must not create power demand.
     authenticated_clients: AtomicUsize,
@@ -90,6 +93,7 @@ impl Server {
             authorizer: tailscale::Authorizer::default(),
             registry: Mutex::new(Registry::default()),
             operations: Arc::default(),
+            controls: Default::default(),
             clients: AtomicUsize::new(0),
             authenticated_clients: AtomicUsize::new(0),
             listeners: Mutex::new(HashMap::new()),
@@ -241,6 +245,7 @@ pub(crate) mod integration_tests {
             authorizer: tailscale::Authorizer::default(),
             registry: Mutex::new(Registry::default()),
             operations: Arc::default(),
+            controls: Default::default(),
             clients: AtomicUsize::new(0),
             authenticated_clients: AtomicUsize::new(0),
             listeners: Mutex::new(HashMap::new()),
@@ -282,6 +287,7 @@ pub(crate) mod integration_tests {
             accepts_video_canvas: None,
             max_video_width: None,
             max_video_height: None,
+            draws_remote_pointer: None,
         };
         client
             .write_all(&dm_protocol::encode(&WireMessage::Control(ControlMessage::Hello { value: hello })).unwrap())
@@ -301,6 +307,86 @@ pub(crate) mod integration_tests {
         worker.join().unwrap();
         assert_eq!(server.client_count(), 0);
         assert!(!server.has_authenticated_clients());
+    }
+
+    fn send(stream: &mut TcpStream, message: ControlMessage) {
+        stream.write_all(&dm_protocol::encode(&WireMessage::Control(message)).unwrap()).unwrap();
+    }
+
+    fn next_target(stream: &mut TcpStream) -> Option<dm_protocol::WindowInfo> {
+        loop {
+            if let WireMessage::Control(ControlMessage::ControlTarget { window }) = receive(stream) {
+                return window;
+            }
+        }
+    }
+
+    /// G-118: a client without a picture is told what another client shows, at once and with every change, and a client
+    /// that does not know the messages gets none of them.
+    #[test]
+    fn controls_only_client_follows_what_another_shows() {
+        let server = test_server();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let running = server.clone();
+        let sessions = thread::spawn(move || {
+            let sessions: Vec<_> = (0..2)
+                .map(|_| {
+                    let ((stream, peer), server) = (listener.accept().unwrap(), running.clone());
+                    thread::spawn(move || session::run(server, stream, peer))
+                })
+                .collect();
+            sessions.into_iter().for_each(|session| session.join().unwrap());
+        });
+        let connect = |draws_remote_pointer| {
+            let mut client = TcpStream::connect(address).unwrap();
+            client.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+            let hello = Hello {
+                protocol_version: PROTOCOL_VERSION,
+                app_version: "test".into(),
+                device_name: "test".into(),
+                pairing_code: "ABCDEFGH".into(),
+                keyboard_type: None,
+                right_command_is_windows_key: None,
+                accepts_video_canvas: None,
+                max_video_width: None,
+                max_video_height: None,
+                draws_remote_pointer,
+            };
+            send(&mut client, ControlMessage::Hello { value: hello });
+            match receive(&mut client) {
+                WireMessage::Control(ControlMessage::HelloAck { value }) => assert_eq!(value.supports_controls_only, Some(true)),
+                other => panic!("unexpected answer {other:?}"),
+            }
+            client
+        };
+        let (mut older, mut controller) = (connect(None), connect(Some(true)));
+        send(&mut controller, ControlMessage::SetControlsOnly { is_enabled: true });
+        assert!(next_target(&mut controller).is_none());
+        // Another client shows the main display (its ID is fixed), then goes away.
+        let display = server.registry.lock().unwrap().info(u32::MAX);
+        if display.is_some() {
+            server.controls.change(|rule| rule.choose(999, 1, u32::MAX, true));
+            assert_eq!(next_target(&mut controller).map(|window| window.window_id), Some(u32::MAX));
+            server.controls.change(|rule| rule.end_session(999));
+            assert!(next_target(&mut controller).is_none());
+        } else {
+            eprintln!("no display here: only the first message was checked");
+        }
+        send(&mut older, ControlMessage::Ping { client_time: 7 });
+        loop {
+            match receive(&mut older) {
+                WireMessage::Control(ControlMessage::Pong { client_time: 7, .. }) => break,
+                WireMessage::Control(ControlMessage::ControlTarget { .. } | ControlMessage::RemotePointer { .. }) => {
+                    panic!("an older client would drop the connection at this message")
+                }
+                _ => {}
+            }
+        }
+        for client in [older, controller] {
+            client.shutdown(Shutdown::Both).unwrap();
+        }
+        sessions.join().unwrap();
     }
 
     /// One connection's answer to a hello with `code`: the pairing code in `helloAck`, or the refusal.
@@ -324,6 +410,7 @@ pub(crate) mod integration_tests {
             accepts_video_canvas: None,
             max_video_width: None,
             max_video_height: None,
+            draws_remote_pointer: None,
         };
         client
             .write_all(&dm_protocol::encode(&WireMessage::Control(ControlMessage::Hello { value: hello })).unwrap())

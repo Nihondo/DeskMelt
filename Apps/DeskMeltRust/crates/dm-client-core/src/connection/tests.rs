@@ -13,6 +13,7 @@ fn identity() -> ClientIdentity {
         keyboard_type: Some(42),
         accepts_video_canvas: true,
         max_video_size: None,
+        draws_remote_pointer: false,
         main_display_scale: 1.5,
         language: Language::English,
         plays_audio: true,
@@ -77,6 +78,7 @@ fn ack_for(instance: Uuid, platform: ServerPlatform, capabilities: Option<Vec<Se
             server_instance_id: Some(instance),
             server_build: None,
             pairing_code: None,
+            supports_controls_only: None,
         },
     }
 }
@@ -319,6 +321,7 @@ fn the_hello_carries_the_decoders_size_limit_only_when_there_is_one() {
     assert_eq!(hello_of(identity()), (None, None));
     let limited = ClientIdentity {
         max_video_size: dm_core::video_limit::VideoSizeLimit::new(Some(1920), Some(1088)),
+        draws_remote_pointer: false,
         ..identity()
     };
     assert_eq!(hello_of(limited), (Some(1920), Some(1088)));

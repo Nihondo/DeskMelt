@@ -18,7 +18,7 @@ use dm_core::elevated_control::{Consent, HelperPresence};
 use dm_core::gamepad;
 use dm_protocol::{
     ControlMessage, FilePurpose, FrameError, HEADER_SIZE, Hello, HelloAck, PROTOCOL_VERSION, RemoteSessionState,
-    ServerPlatform, WindowInfo, WireMessage,
+    ServerPlatform, StreamActivity, WindowInfo, WireMessage,
 };
 use socket2::{SockRef, TcpKeepalive};
 use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
@@ -26,8 +26,9 @@ use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
 use super::Server;
 use super::audio::AudioPipeline;
 use super::auto_open::{self, Recorder, Watcher};
+use super::control_target::Participant;
 use super::gamepad::Gamepad;
-use super::input::{ElevatedSwitch, Injector};
+use super::input::{ElevatedSwitch, Injector, event_position};
 use super::outbox::Outbox;
 use super::stream::{self, Context, StreamTable};
 use super::transfer::{Drops, Offers, Transfers};
@@ -86,6 +87,7 @@ fn serve(server: &Arc<Server>, stream: TcpStream, peer: SocketAddr) -> io::Resul
         gamepad: None,
         listener: None,
         auto_open: None,
+        controls: None,
         accepts_video_canvas: false,
         max_video_size: None,
         consent: Arc::default(),
@@ -97,6 +99,7 @@ fn serve(server: &Arc<Server>, stream: TcpStream, peer: SocketAddr) -> io::Resul
     // Lets go of what the client's pad held and unplugs it.
     streams.gamepad = None;
     streams.auto_open = None;
+    streams.controls = None;
     if let Some(listener) = streams.listener {
         server.remove_listener(listener);
     }
@@ -121,6 +124,8 @@ struct Streams {
     listener: Option<u64>,
     /// Opens the windows the client's operations bring up (W-126), from hello on.
     auto_open: Option<Watcher>,
+    /// This connection's part in "Controls Only" (G-118), from hello on.
+    controls: Option<Participant>,
     /// The client draws a video larger than its window (`Hello.acceptsVideoCanvas`).
     accepts_video_canvas: bool,
     /// The largest picture the client's decoder takes (`Hello.maxVideoWidth` / `maxVideoHeight`, G-59); every stream's
@@ -195,7 +200,7 @@ fn receive(
                     let right_command_is_windows = hello.right_command_is_windows_key == Some(true);
                     let command = server.settings.read().unwrap().command_key.mapping_for(right_command_is_windows);
                     let session = auto_open::new_session();
-                    let recorder = Recorder { ledger: server.operations.clone(), session };
+                    let recorder = Recorder { server: server.clone(), session };
                     let injector = Injector::new(
                         command,
                         peer.to_string(),
@@ -206,6 +211,13 @@ fn receive(
                     );
                     streams.auto_open =
                         Some(Watcher::start(server.clone(), session, Arc::downgrade(&streams.table), sender.clone()));
+                    streams.controls = Some(Participant::start(
+                        server.clone(),
+                        session,
+                        Arc::downgrade(&streams.table),
+                        sender.clone(),
+                        hello.draws_remote_pointer == Some(true),
+                    ));
                     let elevated = injector.elevated_switch();
                     let drops = Drops { streams: Arc::downgrade(&streams.table), dropper: injector.dropper() };
                     streams.injector = Some(injector);
@@ -257,6 +269,9 @@ fn receive(
             {
                 watcher.forget_stream(stream.id);
             }
+            if let Some(controls) = &streams.controls {
+                controls.end_stream(stream.id);
+            }
             if let Some(injector) = &streams.injector {
                 injector.invalidate_elements(stream.id);
             }
@@ -278,6 +293,10 @@ fn receive(
                 "elevated: {peer}: control of administrator windows and prompts turned {} for this connection",
                 if is_enabled { "on" } else { "off" }
             );
+        } else if let ControlMessage::SetControlsOnly { is_enabled } = &message {
+            if let Some(controls) = &mut streams.controls {
+                controls.set_controls_only(*is_enabled);
+            }
         } else if let ControlMessage::SetAudio { mode } = &message {
             if let Some(audio) = &streams.audio {
                 audio.set_mode(*mode);
@@ -412,6 +431,9 @@ fn handle_stream_message(
                 }
             }
             for stream in closed {
+                if let Some(controls) = &streams.controls {
+                    controls.end_stream(stream.id);
+                }
                 if let Some(gamepad) = &streams.gamepad {
                     gamepad.stream_closed(stream.id);
                 }
@@ -419,6 +441,9 @@ fn handle_stream_message(
             }
         }
         ControlMessage::Input { stream_id, event } => {
+            if let (Some(position), Some(controls)) = (event_position(event), &streams.controls) {
+                controls.note_pointer_input(*stream_id, position);
+            }
             if let (Some((target, focus)), Some(injector)) =
                 (table.with(*stream_id, |stream| (stream.source(), stream.focus())), &streams.injector)
             {
@@ -468,6 +493,9 @@ fn handle_stream_message(
             }
         }
         ControlMessage::FocusWindow { stream_id } => {
+            if let Some(controls) = &streams.controls {
+                controls.note_chosen(*stream_id);
+            }
             if let (Some(target), Some(injector)) = (table.with(*stream_id, |stream| stream.focus()), &streams.injector)
             {
                 injector.focus(target, *stream_id);
@@ -536,6 +564,9 @@ fn handle_stream_message(
         ControlMessage::SetStreamActivity { stream_id, activity } => {
             // Dialogs follow their window's activity.
             table.with_family(*stream_id, |stream| stream.set_activity(*activity));
+            if let Some(controls) = &streams.controls {
+                controls.set_active(*stream_id, *activity == StreamActivity::Active);
+            }
         }
         _ => return false,
     }
@@ -640,7 +671,8 @@ fn check_hello(server: &Server, hello: &Hello, peer: SocketAddr) -> Result<bool,
     }
     // Any program of the user can read the pairing code and connect from this PC; it could then answer User Account Control
     // prompts for itself (W-136, the user's decision).
-    if dm_win::elevated_permission::is_allowed() && dm_core::address::is_own(peer.ip()) {
+    // The loopback tests are such connections, and the PC they run on may have the permission: they go without this check.
+    if !cfg!(test) && dm_win::elevated_permission::is_allowed() && dm_core::address::is_own(peer.ip()) {
         return Err(text("error.own_pc", &[]));
     }
     let is_short_code = dm_core::one_time_pairing_code::is_short_code(&hello.pairing_code);
@@ -682,6 +714,7 @@ fn hello_ack(server: &Server, has_virtual_gamepad: bool, is_short_code: bool) ->
             server_instance_id: Some(server.instance_id),
             server_build: Some(server.build.clone()),
             pairing_code: is_short_code.then(|| server.pairing_code.read().unwrap().clone()),
+            supports_controls_only: Some(true),
         },
     }
 }

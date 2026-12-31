@@ -325,6 +325,26 @@ pub enum ControlMessage {
     SetElevatedInput {
         is_enabled: bool,
     },
+    /// This client works the server without a picture, or shows its windows again (client → server, G-118). Off at the start
+    /// of every connection. Only for a server that says `HelloAck::supports_controls_only`; it answers with `ControlTarget`.
+    SetControlsOnly {
+        is_enabled: bool,
+    },
+    /// The window or display another client shows, for a client that said `SetControlsOnly`: at once and whenever it changes
+    /// (server → client, G-118). None when no other client shows any.
+    ControlTarget {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        window: Option<WindowInfo>,
+    },
+    /// Where the server's pointer is in the stream's picture; None takes it away (server → client, G-118). Only for a client
+    /// that said `Hello::draws_remote_pointer`: one that shows a window another client works on without a picture draws the
+    /// pointer there, and that other client goes on from there (the place can be outside 0…1 for it).
+    RemotePointer {
+        #[serde(rename = "streamID")]
+        stream_id: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        position: Option<NormalizedPoint>,
+    },
     Ping {
         client_time: u64,
     },
@@ -423,6 +443,9 @@ pub struct Hello {
     pub max_video_width: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_video_height: Option<i64>,
+    /// The client takes `RemotePointer` (G-118). None from clients that would drop the connection at it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draws_remote_pointer: Option<bool>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -451,6 +474,9 @@ pub struct HelloAck {
     /// The server's pairing code, only for a client let in with the six-digit code the server shows (protocol 27, G-94).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pairing_code: Option<String>,
+    /// The server takes `SetControlsOnly` (G-118). None from servers that would drop the connection at it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_controls_only: Option<bool>,
 }
 
 /// Identifies the running server build (optional in `HelloAck`; the protocol version stays).

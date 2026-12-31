@@ -996,6 +996,7 @@ impl Remote {
                     keyboard_type: None,
                     accepts_video_canvas: false,
                     max_video_size,
+                    draws_remote_pointer: false,
                     main_display_scale: 2.0,
                     language: Language::English,
                     plays_audio: false,

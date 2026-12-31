@@ -59,6 +59,8 @@ final class StreamPipeline: @unchecked Sendable {
     private let send: Sender
     /// A window of the app was created or got the focus (G-99): the session decides whether to open it.
     private let onChildWindow: @Sendable (CGWindowID, UserOpenedWindowRule.Trigger) -> Void
+    /// The stream shows another window now: a native tab was switched.
+    private let onWindowSwitch: @Sendable (WindowInfo) -> Void
     private let onEnded: @Sendable (String) -> Void
     private let currentWindow: Mutex<WindowInfo>
     private var capture: WindowCaptureSession?
@@ -134,6 +136,7 @@ final class StreamPipeline: @unchecked Sendable {
     init(streamID: UInt32, parentStreamID: UInt32? = nil, source: StreamSource, content: SCShareableContent,
          encoding: EncodingProfile, clientScale: Double, priority: StreamPriority, videoLimit: VideoSizeLimit? = nil,
          includesOwnApps: Bool = false, send: @escaping Sender, onChildWindow: @escaping @Sendable (CGWindowID, UserOpenedWindowRule.Trigger) -> Void,
+         onWindowSwitch: @escaping @Sendable (WindowInfo) -> Void = { _ in },
          onEnded: @escaping @Sendable (String) -> Void) throws {
         self.streamID = streamID
         self.parentStreamID = parentStreamID
@@ -141,6 +144,7 @@ final class StreamPipeline: @unchecked Sendable {
         requestsLowLatency = encoding.lowLatency
         self.send = send
         self.onChildWindow = onChildWindow
+        self.onWindowSwitch = onWindowSwitch
         self.onEnded = onEnded
         currentWindow = Mutex(source.info)
         queue = DispatchQueue(label: "DeskMelt.stream.\(streamID)", qos: .userInteractive)
@@ -390,6 +394,7 @@ final class StreamPipeline: @unchecked Sendable {
             capture?.setTarget(windowID: windowID)
             capture?.update(frame: frame)
             sendWindowChanged()
+            onWindowSwitch(window)
         case .closing:
             break
         case .closed:
