@@ -240,6 +240,8 @@ struct StageView: View {
         }
         ScrollView(.horizontal) {
             KeyPaletteKeys(keyPalette: stage.keyPalette)
+                // Beside the panel a message covers in "Controls Only".
+                .disabled(stage.isControlsOnly && isInputStopped)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.never)

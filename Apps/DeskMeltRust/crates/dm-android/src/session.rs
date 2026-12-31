@@ -1277,14 +1277,15 @@ impl Session {
                     Err(_) => (connection.windows().to_vec(), connection.apps().to_vec()),
                 };
                 let open_windows = connection.open_window_ids();
-                let summarize = |window: &dm_protocol::WindowInfo, is_listed: bool| WindowSummary {
-                        window_id: window.window_id,
+                // `id` is the one the stage knows the window by: the one it was opened with (`renamed_windows`).
+                let summarize = |window: &dm_protocol::WindowInfo, id: u32, is_listed: bool| WindowSummary {
+                        window_id: id,
                         app_name: window.app_name.clone(),
                         title: window.title.clone(),
                         is_minimized: window.is_minimized == Some(true),
                         app_id: window.bundle_id.clone().unwrap_or_default(),
                         is_display: window.display_id.is_some(),
-                        is_open: open_windows.contains(&window.window_id) && !dialog_ids.contains(&window.window_id),
+                        is_open: open_windows.contains(&window.window_id) && !dialog_ids.contains(&id),
                         thumbnail_bytes: connection.thumbnail(window.window_id).map_or(0, |jpeg| jpeg.len() as u32),
                         frame_width: window.frame.size.width,
                         frame_height: window.frame.size.height,
@@ -1292,8 +1293,8 @@ impl Session {
                         button_y: window.close_button_origin.map(|p| p.y),
                         button_background: window.button_background.map(|c| vec![c.red, c.green, c.blue]),
                         close_bounds: dm_client_core::window_controls::remote_close_target(
-                            close_buttons.get(&window.window_id).map(|&(bounds, _)| bounds).or(window.close_button_bounds.as_deref().copied()),
-                            close_buttons.get(&window.window_id).map_or(window.frame.size, |&(_, size)| size),
+                            close_buttons.get(&id).map(|&(bounds, _)| bounds).or(window.close_button_bounds.as_deref().copied()),
+                            close_buttons.get(&id).map_or(window.frame.size, |&(_, size)| size),
                             connection.server_platform() == ServerPlatform::Windows,
                             window.display_id.is_some(),
                             false,
@@ -1305,7 +1306,7 @@ impl Session {
                 // A child window on a stage of its own is described by its stream (the list has no close button, or no
                 // such window) and belongs to its parent's app; one the list lacks comes after its parent.
                 let staged_summary = |child: &StagedChild, is_listed: bool| {
-                    let mut summary = summarize(&child.window, is_listed);
+                    let mut summary = summarize(&child.window, child.window.window_id, is_listed);
                     summary.parent_window_id = Some(child.parent_window_id);
                     if let Some(parent) = windows.iter().find(|window| window.window_id == child.parent_window_id) {
                         summary.app_name = parent.app_name.clone();
@@ -1317,7 +1318,7 @@ impl Session {
                     .iter()
                     .map(|window| match staged.iter().find(|(id, _)| *id == window.window_id) {
                         Some((_, child)) => staged_summary(child, true),
-                        None => summarize(window, true),
+                        None => summarize(window, window.window_id, true),
                     })
                     .collect();
                 for (id, child) in &staged {
@@ -1327,20 +1328,24 @@ impl Session {
                     let at = summaries.iter().rposition(|summary| summary.window_id == child.parent_window_id || summary.parent_window_id == Some(child.parent_window_id));
                     summaries.insert(at.map_or(summaries.len(), |at| at + 1), staged_summary(child, false));
                 }
-                // A window that a native tab took the place of is known by the ID it was opened with, which the list no longer has.
+                // A window that a native tab took the place of has one entry too: under the ID it was opened with, which the
+                // stage goes on with, unless the list has a window of that ID again (the tab was dragged out).
+                let mut chosen_window = connection.controlled_choice();
                 for (opened, current) in connection.renamed_windows() {
                     if !summaries.iter().any(|summary| summary.window_id == opened)
                         && let Some(window) = windows.iter().find(|window| window.window_id == current)
+                        && let Some(summary) = summaries.iter_mut().find(|summary| summary.window_id == current)
                     {
-                        let summary = summarize(&dm_protocol::WindowInfo { window_id: opened, ..window.clone() }, false);
-                        let at = summaries.iter().position(|summary| summary.window_id == current).map_or(summaries.len(), |at| at + 1);
-                        summaries.insert(at, summary);
+                        *summary = summarize(window, opened, true);
+                        if chosen_window == Some(current) {
+                            chosen_window = Some(opened);
+                        }
                     }
                 }
                 Snapshot {
                 controls: connection.is_controls_only().then(|| ControlsState {
                     window_id: connection.controlled_window(),
-                    chosen_window: connection.controlled_choice(),
+                    chosen_window,
                     areas: connection
                         .controlled_window()
                         .map(|window_id| connection.displays_beside(window_id))
@@ -1586,7 +1591,7 @@ impl Session {
 
     /// The JPEG of a window's thumbnail, once the server has sent it. Blocks until the driver's thread answers.
     pub fn thumbnail(&self, window_id: u32) -> Option<Vec<u8>> {
-        self.handle.query(move |connection| connection.thumbnail(window_id).map(<[u8]>::to_vec)).flatten()
+        self.handle.query(move |connection| connection.thumbnail(connection.listed_id(window_id)).map(<[u8]>::to_vec)).flatten()
     }
 
     /// The PNG of an app's icon: what the server sent, or what was kept from an earlier connection.
@@ -1620,7 +1625,8 @@ impl Session {
     /// is no window of the list but is closed the same way (its close button drawn over it, A-65).
     pub fn close_remote(&self, window_id: u32) {
         self.handle.call(move |connection| {
-            match connection.windows().iter().find(|window| window.window_id == window_id).cloned() {
+            let listed = connection.listed_id(window_id);
+            match connection.windows().iter().find(|window| window.window_id == listed).cloned() {
                 Some(window) => connection.close_remote(&window),
                 None => connection.close_remote_dialog(window_id),
             }
@@ -2707,6 +2713,7 @@ mod tests {
         let (mut peer, _) = listener.accept().unwrap();
         assert!(matches!(read_control(&mut peer), ControlMessage::Hello { .. }));
         let encoding = EncodingProfile { codec: VideoCodec::H264, low_latency: true, scale: Scale::Native, max_frame_rate: 60 };
+        let mut reader = peer.try_clone().unwrap();
         let mut send = |message| peer.write_all(&dm_protocol::encode(&dm_protocol::WireMessage::Control(message)).unwrap()).unwrap();
         send(ControlMessage::HelloAck { value: HelloAck {
             protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
@@ -2727,12 +2734,23 @@ mod tests {
         send(ControlMessage::StreamStarted { value: StreamStarted { stream_id: 1, window: window(7, "One", 640), encoding, parent_stream_id: None, video_canvas_size: None } });
         wait_for("the window", &|_| session.key_of(7).is_some());
         send(ControlMessage::WindowChanged { value: WindowChanged { stream_id: 1, window: window(12, "Two", 800), is_minimized: false, video_canvas_size: None } });
-        send(ControlMessage::WindowList { value: vec![window(12, "Two", 800)] });
+        // One card with the tab's title, before the server lists its windows again and after it, and it is the open window's.
+        let cards = |snapshot: &Snapshot| snapshot.windows.iter().map(|w| (w.window_id, w.title.clone(), w.is_listed, w.is_open, w.thumbnail_bytes)).collect::<Vec<_>>();
+        let card = |thumbnail_bytes: u32| vec![(7, "Two".to_string(), true, true, thumbnail_bytes)];
         wait_for("the new size", &|snapshot| snapshot.window_sizes.iter().any(|size| size.window_id == 7 && size.width == 800.0));
-        wait_for("the tab in the list", &|snapshot| snapshot.windows.iter().any(|w| w.window_id == 12 && w.is_listed));
-        let windows = session.snapshot().windows;
-        let shown = windows.iter().find(|w| w.window_id == 7).expect("the stage finds its window");
-        assert_eq!((shown.title.as_str(), shown.is_listed), ("Two", false), "with the tab's title, and no card of its own");
+        wait_for("the tab in the list", &|snapshot| cards(snapshot) == card(0));
+        send(ControlMessage::Thumbnail { window_id: 12, jpeg: vec![1, 2, 3] });
+        wait_for("the tab's picture", &|snapshot| cards(snapshot) == card(3));
+        assert_eq!(session.thumbnail(7), Some(vec![1, 2, 3]));
+        send(ControlMessage::WindowList { value: vec![window(12, "Two", 800), window(20, "Other", 640)] });
+        wait_for("the list", &|snapshot| snapshot.windows.len() == 2);
+        assert!(cards(&session.snapshot()).contains(&card(3)[0]));
+        // The remote window to close is the one the server knows.
+        session.close_remote(7);
+        while !matches!(read_control(&mut reader), ControlMessage::CloseRemoteWindow { window_id: 12 }) {}
+        // The tab of before is a window of its own again: two cards.
+        send(ControlMessage::WindowList { value: vec![window(12, "Two", 800), window(7, "One", 640)] });
+        wait_for("both windows", &|snapshot| snapshot.windows.iter().map(|w| w.window_id).eq([12, 7]) || snapshot.windows.iter().map(|w| w.window_id).eq([7, 12]));
         session.stop();
     }
 

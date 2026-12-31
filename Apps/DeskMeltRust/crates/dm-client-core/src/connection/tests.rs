@@ -3135,6 +3135,192 @@ fn the_end_of_the_controls_closes_a_window_that_waits_for_its_stream() {
     assert!(messages(&c.take_outputs()).contains(&&ControlMessage::CloseStream { stream_id: 1 }));
 }
 
+/// The review 59d5f2d..1230eaa: the controls worked window 10, the connection came back, and its stream has not.
+fn controls_waiting_for_window_10() -> (HostConnection, WindowKey) {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    start_controls_on_10(&mut c);
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    let key = c.window_of_stream(5).unwrap();
+    c.closed(None);
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    assert_eq!(streams_asked_for(&c.take_outputs()).last(), Some(&10));
+    (c, key)
+}
+
+fn start_controls_on_10(c: &mut HostConnection) {
+    c.start_controls_only(None);
+    c.message(ControlMessage::ControlTarget { window: Some(window_info(10, None)) });
+    c.message(ControlMessage::WindowList { value: vec![window_info(10, None)] });
+}
+
+/// Codex R1: a stream that was given up serves the controls that want the window again.
+#[test]
+fn the_controls_started_again_take_the_stream_that_was_on_its_way() {
+    let (mut c, _) = controls_waiting_for_window_10();
+    c.end_controls_only();
+    c.take_outputs();
+    start_controls_on_10(&mut c);
+    assert!(streams_asked_for(&c.take_outputs()).is_empty(), "one request is on its way");
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    assert_eq!(c.controlled_window(), Some(10));
+    assert!(c.window_of_stream(1).is_some());
+    c.end_controls_only();
+    assert!(messages(&c.take_outputs()).contains(&&ControlMessage::CloseStream { stream_id: 1 }));
+
+    // Or the mode ends once more before it comes: nobody wants it again.
+    let (mut c, _) = controls_waiting_for_window_10();
+    c.end_controls_only();
+    start_controls_on_10(&mut c);
+    c.end_controls_only();
+    c.take_outputs();
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::CloseStream { stream_id: 1 }]);
+}
+
+/// Codex R3: an error that names no window is not about the one on its way, when the server names windows.
+#[test]
+fn an_error_about_something_else_leaves_what_was_asked_for() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    start_controls_on_10(&mut c);
+    assert_eq!(streams_asked_for(&c.take_outputs()), [10]);
+    c.message(ControlMessage::Error { message: "other".into(), window_id: None });
+    c.end_controls_only();
+    c.open_window_id(10, false);
+    assert!(streams_asked_for(&c.take_outputs()).is_empty());
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    assert!(c.window_of_stream(5).is_some(), "it is the user's");
+
+    // A server that does not name it: the window can be asked for again.
+    let mut c = connected();
+    c.open_window_id(10, false);
+    c.message(ControlMessage::Error { message: "other".into(), window_id: None });
+    c.open_window_id(10, false);
+    assert_eq!(streams_asked_for(&c.take_outputs()), [10, 10]);
+}
+
+/// Codex R4: the server started the window's dialog before it heard that the window is closed.
+#[test]
+fn a_dialog_that_comes_after_its_window_was_closed_is_closed() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    start_controls_on_10(&mut c);
+    c.end_controls_only();
+    c.take_outputs();
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    c.message(ControlMessage::StreamStarted { value: dialog(6, 20, 5) });
+    c.message(ControlMessage::StreamStarted { value: dialog(7, 21, 6) });
+    let outputs = c.take_outputs();
+    assert!(opened(&outputs).is_empty());
+    assert_eq!(messages(&outputs), [5, 6, 7].map(|stream_id| ControlMessage::CloseStream { stream_id }).iter().collect::<Vec<_>>());
+
+    // The same for a window the user closed.
+    c.message(ControlMessage::StreamStarted { value: started(8, 10) });
+    let key = c.window_of_stream(8).unwrap();
+    c.window_event(key, WindowEvent::Closed);
+    c.take_outputs();
+    c.message(ControlMessage::StreamStarted { value: dialog(9, 20, 8) });
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::CloseStream { stream_id: 9 }]);
+
+    // The next connection numbers its streams anew, also after a window closed while there was none.
+    c.message(ControlMessage::StreamStarted { value: started(10, 10) });
+    c.message(ControlMessage::StreamStarted { value: started(11, 12) });
+    let key = c.window_of_stream(11).unwrap();
+    c.closed(None);
+    c.window_event(key, WindowEvent::Closed);
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.message(ControlMessage::StreamStarted { value: started(11, 10) });
+    c.message(ControlMessage::StreamStarted { value: dialog(12, 20, 11) });
+    assert!(c.window_of_stream(12).is_some());
+}
+
+/// Codex R5: the window's wait is over, and its stream comes after the mode ended.
+#[test]
+fn a_stream_later_than_the_wait_does_not_come_up_after_the_controls() {
+    for ends_first in [true, false] {
+        for asks_again in [true, false] {
+            let (mut c, _) = controls_waiting_for_window_10();
+            if ends_first {
+                c.end_controls_only();
+                c.timer_fired(Timer::Reattach);
+            } else {
+                c.timer_fired(Timer::Reattach);
+                c.end_controls_only();
+            }
+            c.take_outputs();
+            if asks_again {
+                c.open_window_id(10, false);
+                assert!(streams_asked_for(&c.take_outputs()).is_empty());
+            }
+            c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+            assert_eq!(c.window_of_stream(1).is_some(), asks_again, "ends first: {ends_first}");
+        }
+    }
+}
+
+/// Antigravity R2: the server says that a window does not come back after the reconnect.
+#[test]
+fn a_window_the_server_cannot_open_again_closes_at_once() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    c.message(ControlMessage::StreamStarted { value: started(6, 11) });
+    let (first, second) = (c.window_of_stream(5).unwrap(), c.window_of_stream(6).unwrap());
+    c.closed(None);
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.take_outputs();
+    // Asked for by the user while it waits: the same window, and no second request.
+    c.open_window_id(11, false);
+    let outputs = c.take_outputs();
+    assert!(streams_asked_for(&outputs).is_empty());
+    assert_eq!(commands(&outputs, second), [&WindowCommand::Present]);
+    c.message(ControlMessage::Error { message: "gone".into(), window_id: Some(10) });
+    let outputs = c.take_outputs();
+    assert_eq!(commands(&outputs, first), [&WindowCommand::Close]);
+    assert!(commands(&outputs, second).is_empty());
+    c.open_window_id(10, false);
+    assert_eq!(streams_asked_for(&c.take_outputs()), [10]);
+
+    // The other one is closed here while it waits: the next connection does not ask for it either.
+    c.window_event(second, WindowEvent::Closed);
+    c.closed(None);
+    c.take_outputs();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    assert!(streams_asked_for(&c.take_outputs()).is_empty());
+}
+
+/// Antigravity R3: the list has the window a native tab brought up, and knows that it is open here.
+#[test]
+fn a_native_tab_takes_the_place_of_its_window_in_the_list() {
+    let mut c = connected();
+    c.message(ControlMessage::WindowList { value: vec![WindowInfo { is_frontmost: Some(true), ..window_info(7, None) }, window_info(20, None)] });
+    c.message(ControlMessage::Thumbnail { window_id: 7, jpeg: vec![7] });
+    c.message(ControlMessage::StreamStarted { value: started(5, 7) });
+    let key = c.window_of_stream(5).unwrap();
+    c.take_outputs();
+    c.message(ControlMessage::WindowChanged { value: WindowChanged { stream_id: 5, window: window_info(12, None), is_minimized: false, video_canvas_size: None } });
+    let outputs = c.take_outputs();
+    let listed: Vec<(u32, Option<bool>)> = c.windows().iter().map(|window| (window.window_id, window.is_frontmost)).collect();
+    assert_eq!(listed, [(12, Some(true)), (20, None)]);
+    let asked: Vec<u32> = messages(&outputs).into_iter().filter_map(|message| if let ControlMessage::RequestThumbnail { window_id, .. } = message { Some(*window_id) } else { None }).collect();
+    assert_eq!(asked, [12]);
+    assert!(c.thumbnail(7).is_none());
+    assert_eq!(c.open_window_ids().into_iter().collect::<Vec<_>>(), [12]);
+    assert_eq!((c.listed_id(7), c.listed_id(12), c.listed_id(20)), (12, 12, 20));
+
+    // Its card brings the window here to the front, and ends it, by either ID.
+    for id in [12, 7] {
+        c.open_window_id(id, false);
+        let outputs = c.take_outputs();
+        assert!(streams_asked_for(&outputs).is_empty());
+        assert!(outputs.iter().any(|output| matches!(output, Output::WindowPresented { key: presented, window_id: 12, .. } if *presented == key)));
+    }
+    c.stop_viewing(12);
+    assert!(messages(&c.take_outputs()).contains(&&ControlMessage::CloseStream { stream_id: 5 }));
+    assert!(c.open_window_ids().is_empty());
+}
+
 /// A server from before the mode closes the connection at a message it does not know.
 #[test]
 fn the_controls_work_with_a_server_that_does_not_know_the_mode() {

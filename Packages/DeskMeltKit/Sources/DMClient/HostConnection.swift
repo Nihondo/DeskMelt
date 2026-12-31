@@ -192,10 +192,16 @@ public final class HostConnection: Identifiable {
     /// Notifications held back until the icon of their app arrives (or `notificationIconWait` is over).
     @ObservationIgnored private var notificationsAwaitingIcon: [String: [RemoteNotification]] = [:]
     static let notificationIconWait: Duration = .milliseconds(700)
-    /// Repeated clicks while `streamStarted` is still in flight must not open a second stream.
+    /// The windows whose stream was asked for, also after a reconnect, and has not come: none is asked for twice.
     @ObservationIgnored private var pendingOpenWindowIDs: Set<UInt32> = []
-    /// Those of them only "Controls Only" asked for: a stream that comes after the mode ended is closed, not shown.
+    /// Those of them only "Controls Only" asked for: nobody wants them once the mode is over.
     @ObservationIgnored private var controlsOpenWindowIDs: Set<UInt32> = []
+    /// Those nobody wants any more: the stream is closed when it comes, unless the window is asked for again before.
+    @ObservationIgnored private var abandonedOpenWindowIDs: Set<UInt32> = []
+    /// The windows the user opened while they waited for their stream after a reconnect: that goes into the history.
+    @ObservationIgnored private var openedWhileWaiting: Set<UInt32> = []
+    /// The top-level streams closed here on this connection: a child of theirs that was on its way is closed as well.
+    @ObservationIgnored private var closedParentStreamIDs: Set<UInt32> = []
     /// App names of the latest notifications, for the message when a click finds the app without a window.
     @ObservationIgnored private var notificationAppNames: [UInt32: String] = [:]
     /// A click on a notification while disconnected, sent when the connection is back.
@@ -423,7 +429,15 @@ public final class HostConnection: Identifiable {
     }
 
     private func openWindow(windowID: UInt32, isMinimized: Bool = false, isForControls: Bool = false) {
+        // One that is on its way already is the user's from now on; one that was given up serves the controls as well.
+        let wasAbandoned = abandonedOpenWindowIDs.remove(windowID) != nil
         if !isForControls { controlsOpenWindowIDs.remove(windowID) }
+        if let waiting = pendingReattach[windowID] {
+            // It waits for the stream that was asked for after the reconnect.
+            if !isForControls { openedWhileWaiting.insert(windowID) }
+            waiting.present()
+            return
+        }
         if let session = windowSessions.values.first(where: { $0.windowID == windowID }) {
             let isAppLaunch = appLaunchWindowIDs.remove(windowID) != nil
             if isMinimized || windows.first(where: { $0.windowID == windowID })?.isMinimized == true {
@@ -435,8 +449,9 @@ public final class HostConnection: Identifiable {
             if session.parentStreamID == nil, let info = historyWindowInfo[session.streamID] { recordPresentedWindow(info) }
             return
         }
-        guard pendingOpenWindowIDs.insert(windowID).inserted else { return }
-        if isForControls { controlsOpenWindowIDs.insert(windowID) }
+        let isNew = pendingOpenWindowIDs.insert(windowID).inserted
+        if isForControls, isNew || wasAbandoned { controlsOpenWindowIDs.insert(windowID) }
+        guard isNew else { return }
         lastError = nil
         // The window opens on the main screen; it reports a different scale if it ends up elsewhere.
         send(.openStream(OpenStream(windowID: windowID, clientScale: platform.mainDisplayScale,
@@ -489,7 +504,7 @@ public final class HostConnection: Identifiable {
         if let session = windowSessions.values.first(where: { $0.windowID == windowID && $0.parentStreamID == nil }) {
             session.close()
         } else {
-            // It waits for its stream after a reconnect, which `reattach` ends when it comes.
+            // It waits for its stream after a reconnect, which is closed when it comes (`windowClosed`).
             pendingReattach[windowID]?.close()
         }
     }
@@ -708,6 +723,9 @@ public final class HostConnection: Identifiable {
             launchingApps.removeAll()
             pendingOpenWindowIDs.removeAll()
             controlsOpenWindowIDs.removeAll()
+            abandonedOpenWindowIDs.removeAll()
+            openedWhileWaiting.removeAll()
+            closedParentStreamIDs.removeAll()
             pingTask?.cancel()
             reattachTask?.cancel()
             reattachTask = nil
@@ -817,6 +835,7 @@ public final class HostConnection: Identifiable {
         pendingReattach.removeAll()
         for session in sessions {
             pendingReattach[session.windowID] = session
+            pendingOpenWindowIDs.insert(session.windowID)
             send(.openStream(OpenStream(windowID: session.windowID, clientScale: session.displayScale, priority: settings.priority)))
         }
         reattachTask?.cancel()
@@ -826,6 +845,8 @@ public final class HostConnection: Identifiable {
             let gone = self.pendingReattach.values
             self.pendingReattach.removeAll()
             gone.forEach { session in
+                // From here on the controls alone may still want it.
+                if self.controls != nil { self.controlsOpenWindowIDs.insert(session.windowID) }
                 self.forgetStatusFacts(of: session.windowID)
                 session.close()
                 if session.parentStreamID == nil { self.follow { $0.ended(session.windowID) } }
@@ -894,13 +915,24 @@ public final class HostConnection: Identifiable {
             appLaunchWindowIDs.remove(windowID)
             pendingOpenWindowIDs.remove(windowID)
             controlsOpenWindowIDs.remove(windowID)
-            follow { $0.failed(windowID) }
+            abandonedOpenWindowIDs.remove(windowID)
+            if let session = pendingReattach.removeValue(forKey: windowID) {
+                // It does not come back after the reconnect: no need to wait for the timer.
+                forgetStatusFacts(of: windowID)
+                session.close()
+                follow { $0.ended(windowID) }
+            } else {
+                follow { $0.failed(windowID) }
+            }
         case .error(let text, nil):
             lastError = text
             pendingAppLaunches.removeAll()
-            appLaunchWindowIDs.removeAll()
             launchingApps.removeAll()
-            pendingOpenWindowIDs.removeAll()
+            if !supportsControlsOnly {
+                // It may be about any window. A server that knows the controls names the window it could not open.
+                appLaunchWindowIDs.removeAll()
+                pendingOpenWindowIDs.removeAll()
+            }
             follow { $0.failed(nil) }
         case .appList(let list):
             apps = list
@@ -953,11 +985,21 @@ public final class HostConnection: Identifiable {
             pendingThumbnailIDs.remove(windowID)
             if pendingThumbnailIDs.isEmpty { thumbnailsArrived() }
         case .streamStarted(let started):
-            let wasRequested = pendingOpenWindowIDs.remove(started.window.windowID) != nil
-            if started.parentStreamID == nil, controlsOpenWindowIDs.remove(started.window.windowID) != nil, controls == nil {
-                // The controls are over, and nobody asked for the window itself.
-                send(.closeStream(streamID: started.streamID))
+            if let parentID = started.parentStreamID, closedParentStreamIDs.contains(parentID) {
+                // It was on its way when its parent was closed here.
+                closeArrivedStream(started.streamID)
                 return
+            }
+            let isWaiting = pendingReattach[started.window.windowID] != nil
+            let wasOpenedMeanwhile = openedWhileWaiting.remove(started.window.windowID) != nil
+            let wasRequested = pendingOpenWindowIDs.remove(started.window.windowID) != nil && (!isWaiting || wasOpenedMeanwhile)
+            if started.parentStreamID == nil {
+                controlsOpenWindowIDs.remove(started.window.windowID)
+                if abandonedOpenWindowIDs.remove(started.window.windowID) != nil {
+                    appLaunchWindowIDs.remove(started.window.windowID)
+                    closeArrivedStream(started.streamID)
+                    return
+                }
             }
             historyWindowInfo[started.streamID] = started.window
             updateListedWindow(started.window, isMinimized: false)
@@ -990,11 +1032,15 @@ public final class HostConnection: Identifiable {
             }
             if isTopLevel { scheduleWindowListRefresh() }
         case .windowChanged(let change):
-            updateListedWindow(change.window, isMinimized: change.isMinimized)
-            if let session = windowSessions[change.streamID], session.parentStreamID == nil, session.windowID != change.window.windowID {
-                controls?.renamed(session.windowID, to: change.window.windowID)
+            let old = windowSessions[change.streamID]?.windowID
+            if let old, old != change.window.windowID {
+                renameListedWindow(old, to: change.window, isMinimized: change.isMinimized)
+                historyWindowInfo[change.streamID] = change.window
+                if windowSessions[change.streamID]?.parentStreamID == nil { controls?.renamed(old, to: change.window.windowID) }
             }
+            updateListedWindow(change.window, isMinimized: change.isMinimized)
             windowSessions[change.streamID]?.apply(change)
+            if let old, old != change.window.windowID { openWindowIDs = Set(windowSessions.values.map(\.windowID)) }
         case .beginWindowDrag(let streamID):
             windowSessions[streamID]?.beginWindowDrag()
         case .textCaret(let streamID, let rect, let fontSize):
@@ -1190,6 +1236,20 @@ public final class HostConnection: Identifiable {
         }
     }
 
+    /// Ends a stream nobody wants here, before a window is made for it.
+    private func closeArrivedStream(_ streamID: UInt32) {
+        closedParentStreamIDs.insert(streamID)
+        send(.closeStream(streamID: streamID))
+    }
+
+    /// A native tab took the place of a listed window: the entry becomes the new window's, which the server lists instead.
+    private func renameListedWindow(_ old: UInt32, to window: WindowInfo, isMinimized: Bool) {
+        guard !windows.contains(where: { $0.windowID == window.windowID }), let index = windows.firstIndex(where: { $0.windowID == old }) else { return }
+        windows[index].windowID = window.windowID
+        thumbnails[old] = nil
+        if !isMinimized { send(.requestThumbnail(windowID: window.windowID, maxPixelSize: Self.thumbnailPixelSize)) }
+    }
+
     /// Keeps the catalog's minimized badge in sync without waiting for a list refresh.
     private func updateListedWindow(_ window: WindowInfo, isMinimized: Bool) {
         guard let index = windows.firstIndex(where: { $0.windowID == window.windowID }) else { return }
@@ -1305,14 +1365,22 @@ public final class HostConnection: Identifiable {
         send(.requestKeyFrame(streamID: streamID))
     }
 
-    /// The user closed (or the platform closed) `session`'s window. Only the window that owns the stream ends it: one that
-    /// was waiting for its stream after a reconnect still has the old number, which may be another window's now.
+    /// The user closed (or the platform closed) `session`'s window. Only the window that owns the stream ends it; one that
+    /// waits for its stream after a reconnect gives it up.
     private func windowClosed(_ session: any RemoteWindowSession, streamID: UInt32) {
+        if let windowID = pendingReattach.first(where: { $0.value === session })?.key {
+            pendingReattach.removeValue(forKey: windowID)
+            if state == .connected { abandonedOpenWindowIDs.insert(windowID) }
+            forgetStatusFacts(of: windowID)
+            follow { $0.ended(windowID) }
+            return
+        }
         guard windowSessions[streamID] === session else { return }
         windowSessions.removeValue(forKey: streamID)
         router.detach(streamID)
         forgetStream(streamID)
         forgetStatusFacts(of: session.windowID)
+        if state == .connected, session.parentStreamID == nil { closedParentStreamIDs.insert(streamID) }
         send(.closeStream(streamID: streamID))
         // The server stops the dialogs of a closed window; close their local windows too.
         for (childID, child) in windowSessions where child.parentStreamID == streamID {
@@ -1436,6 +1504,9 @@ public final class HostConnection: Identifiable {
         // Nothing takes the place of the windows that close now, and `onEnd` comes after them: none comes up as a picture.
         controls = nil
         perform(follow.finish())
+        // What is still on its way for them comes for nobody.
+        abandonedOpenWindowIDs.formUnion(controlsOpenWindowIDs)
+        controlsOpenWindowIDs.removeAll()
         if state == .connected {
             if supportsControlsOnly { send(.setControlsOnly(isEnabled: false)) }
             applyAudioMode()

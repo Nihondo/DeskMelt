@@ -488,10 +488,16 @@ pub struct HostConnection {
     /// Set when the thumbnails are here, or the fallback timer ran out; reset when the connection ends.
     can_check_icons: bool,
     is_icon_check_timer_set: bool,
-    /// Repeated clicks while `streamStarted` is still in flight must not open a second stream.
+    /// The windows whose stream was asked for, also after a reconnect, and has not come: none is asked for twice.
     pending_open_window_ids: HashSet<u32>,
-    /// Those of them only "Controls Only" asked for: a stream that comes after the mode ended is closed, not shown.
+    /// Those of them only "Controls Only" asked for: nobody wants them once the mode is over.
     controls_open_window_ids: HashSet<u32>,
+    /// Those nobody wants any more: the stream is closed when it comes, unless the window is asked for again before.
+    abandoned_open_window_ids: HashSet<u32>,
+    /// The windows the user opened while they waited for their stream after a reconnect: that goes into the history.
+    opened_while_waiting: HashSet<u32>,
+    /// The top-level streams closed here on this connection: a child of theirs that was on its way is closed as well.
+    closed_parent_streams: HashSet<u32>,
     /// Monotonic sequence bumped on every `WindowList` message received (even identical lists).
     window_list_seq: u64,
     /// Monotonic sequence bumped on every `AppList` message received (even identical/empty lists).
@@ -603,6 +609,9 @@ impl HostConnection {
             is_icon_check_timer_set: false,
             pending_open_window_ids: HashSet::new(),
             controls_open_window_ids: HashSet::new(),
+            abandoned_open_window_ids: HashSet::new(),
+            opened_while_waiting: HashSet::new(),
+            closed_parent_streams: HashSet::new(),
             window_list_seq: 0,
             app_list_seq: 0,
             widget_list: None,
@@ -838,9 +847,25 @@ impl HostConnection {
         self.session_state.clone()
     }
 
-    /// Remote window IDs that are open here (for marking them in the window list).
+    /// Remote window IDs that are open here (for marking them in the window list), as the list has them now.
     pub fn open_window_ids(&self) -> BTreeSet<u32> {
-        self.records.values().map(|record| record.window_id).collect()
+        self.records.values().map(|record| record.current_id).collect()
+    }
+
+    /// The ID the window list has for a window known here by the one it was opened with (`WindowRecord::current_id`).
+    pub fn listed_id(&self, window_id: u32) -> u32 {
+        if self.windows.iter().any(|window| window.window_id == window_id) {
+            return window_id;
+        }
+        self.top_level_window(window_id).map_or(window_id, |key| self.records[&key].current_id)
+    }
+
+    /// The top-level window that shows this remote window now, or that was opened with this ID.
+    fn top_level_window(&self, window_id: u32) -> Option<WindowKey> {
+        let find = |matches: &dyn Fn(&WindowRecord) -> bool| {
+            self.records.iter().find(|(_, record)| record.parent_stream_id.is_none() && matches(record)).map(|(&key, _)| key)
+        };
+        find(&|record| record.current_id == window_id).or_else(|| find(&|record| record.window_id == window_id))
     }
 
     pub fn clock_offset(&self) -> Option<i64> {
@@ -939,6 +964,9 @@ impl HostConnection {
         self.drag_outs.clear();
         self.pending_open_window_ids.clear();
         self.controls_open_window_ids.clear();
+        self.abandoned_open_window_ids.clear();
+        self.opened_while_waiting.clear();
+        self.closed_parent_streams.clear();
         self.pending_own_apps.clear();
         self.outputs.push(Output::CancelTimer(Timer::Ping));
         self.outputs.push(Output::CancelTimer(Timer::Reattach));
@@ -975,8 +1003,12 @@ impl HostConnection {
                 }
             }
             Timer::Reattach => {
-                let gone: Vec<WindowKey> = self.pending_reattach.drain().map(|(_, key)| key).collect();
-                for key in gone {
+                let gone: Vec<(u32, WindowKey)> = self.pending_reattach.drain().collect();
+                for (window_id, key) in gone {
+                    if self.controls.is_some() {
+                        // From here on the controls alone may still want it.
+                        self.controls_open_window_ids.insert(window_id);
+                    }
                     let record = self.records.remove(&key);
                     self.window_command(key, WindowCommand::Close);
                     if let Some(record) = record {
@@ -1090,18 +1122,30 @@ impl HostConnection {
             self.choose_controlled(Choice::Window(window_id));
             return;
         }
+        // One that is on its way already is the user's from now on.
         self.controls_open_window_ids.remove(&window_id);
+        self.abandoned_open_window_ids.remove(&window_id);
         self.open_stream(window_id, is_minimized, includes_own_apps);
     }
 
     /// True when the server was asked for the stream; false when it is here or on its way already.
     fn open_stream(&mut self, window_id: u32, is_minimized: bool, includes_own_apps: Option<bool>) -> bool {
-        let existing = self.streams.iter().find(|(_, key)| self.records[key].window_id == window_id).map(|(&s, &k)| (s, k));
+        if let Some(&key) = self.pending_reattach.get(&window_id) {
+            // It waits for the stream that was asked for after the reconnect.
+            if self.controls.is_none() {
+                self.opened_while_waiting.insert(window_id);
+            }
+            self.window_command(key, WindowCommand::Present);
+            return false;
+        }
+        let find = |matches: &dyn Fn(&WindowRecord) -> bool| self.streams.iter().find(|(_, key)| matches(&self.records[key])).map(|(&s, &k)| (s, k));
+        let existing = find(&|record| record.current_id == window_id).or_else(|| find(&|record| record.window_id == window_id));
         if let Some((stream_id, key)) = existing {
             if self.records[&key].includes_own_apps != includes_own_apps && self.records[&key].is_display {
                 self.window_command(key, WindowCommand::Close);
                 self.window_closed(key);
             } else {
+                let window_id = self.records[&key].current_id;
                 let listed_minimized = self.windows.iter().find(|window| window.window_id == window_id).is_some_and(|window| window.is_minimized == Some(true));
                 if is_minimized || listed_minimized {
                     if self.session_state.as_ref().is_some_and(|state| !state.accepts_input()) {
@@ -1446,20 +1490,9 @@ impl HostConnection {
 
     /// Closes this client's top-level window while leaving the remote window open.
     pub fn stop_viewing(&mut self, window_id: u32) {
-        let found = self
-            .records
-            .iter()
-            .find(|(_, record)| record.window_id == window_id && record.parent_stream_id.is_none() && record.stream_id.is_some())
-            .map(|(&key, _)| key);
-        if let Some(key) = found {
+        if let Some(key) = self.top_level_window(window_id) {
             self.window_command(key, WindowCommand::Close);
             self.window_closed(key);
-        } else if let Some(key) = self.pending_reattach.get(&window_id).copied()
-            && let Some(record) = self.records.get_mut(&key)
-        {
-            // It waits for its stream after a reconnect, which `reattach` ends when it comes.
-            record.is_open = false;
-            self.window_command(key, WindowCommand::Close);
         }
     }
 
@@ -1737,6 +1770,8 @@ impl HostConnection {
         // Nothing takes the place of the windows that close now.
         let Some(mut controls) = self.controls.take() else { return };
         self.perform_control(controls.finish());
+        // What is still on its way for them comes for nobody.
+        self.abandoned_open_window_ids.extend(self.controls_open_window_ids.drain());
         if self.state == State::Connected {
             if self.supports_controls_only {
                 self.send(ControlMessage::SetControlsOnly { is_enabled: false });
@@ -1812,7 +1847,9 @@ impl HostConnection {
         for action in actions {
             match action {
                 control_follow::Action::Open(id) => {
-                    if self.open_stream(id, false, None) {
+                    // A stream that was given up and is still on its way serves them as well.
+                    let was_abandoned = self.abandoned_open_window_ids.remove(&id);
+                    if self.open_stream(id, false, None) || was_abandoned {
                         self.controls_open_window_ids.insert(id);
                     }
                 }
@@ -1822,7 +1859,13 @@ impl HostConnection {
                         self.window_command(key, WindowCommand::Present);
                     }
                 }
-                control_follow::Action::Close(id) => self.stop_viewing(id),
+                control_follow::Action::Close(id) => {
+                    let key = self.records.iter().find(|(_, record)| record.window_id == id && record.parent_stream_id.is_none()).map(|(&key, _)| key);
+                    if let Some(key) = key {
+                        self.window_command(key, WindowCommand::Close);
+                        self.window_closed(key);
+                    }
+                }
             }
         }
     }
@@ -1838,15 +1881,27 @@ impl HostConnection {
                 self.last_error = Some(message);
                 self.pending_open_window_ids.remove(&window_id);
                 self.controls_open_window_ids.remove(&window_id);
+                self.abandoned_open_window_ids.remove(&window_id);
                 self.pending_own_apps.remove(&window_id);
-                self.follow(|controls| controls.failed(Some(window_id)));
+                match self.pending_reattach.remove(&window_id) {
+                    // It does not come back after the reconnect: no need to wait for the timer.
+                    Some(key) => {
+                        self.records.remove(&key);
+                        self.window_command(key, WindowCommand::Close);
+                        self.follow(|controls| controls.ended(window_id));
+                    }
+                    None => self.follow(|controls| controls.failed(Some(window_id))),
+                }
             }
             ControlMessage::Error { message, window_id: None } => {
                 self.last_error = Some(message);
                 self.pending_app_launches.clear();
                 self.launching_apps.clear();
-                self.pending_open_window_ids.clear();
-                self.pending_own_apps.clear();
+                if !self.supports_controls_only {
+                    // It may be about any window. A server that knows the controls names the window it could not open.
+                    self.pending_open_window_ids.clear();
+                    self.pending_own_apps.clear();
+                }
                 self.follow(|controls| controls.failed(None));
             }
             ControlMessage::AppList { value } => {
@@ -1921,11 +1976,14 @@ impl HostConnection {
             ControlMessage::StreamStarted { value } => self.stream_started(value),
             ControlMessage::StreamEnded { stream_id, reason } => self.stream_ended(stream_id, reason),
             ControlMessage::WindowChanged { value } => {
+                if let Some(&key) = self.streams.get(&value.stream_id)
+                    && let Some(record) = self.records.get_mut(&key)
+                {
+                    let old = std::mem::replace(&mut record.current_id, value.window.window_id);
+                    self.rename_listed_window(old, &value.window, value.is_minimized);
+                }
                 self.update_listed_window(&value.window, value.is_minimized);
                 if let Some(&key) = self.streams.get(&value.stream_id) {
-                    if let Some(record) = self.records.get_mut(&key) {
-                        record.current_id = value.window.window_id;
-                    }
                     self.window_command(key, WindowCommand::ApplyChange(value));
                 }
             }
@@ -2280,15 +2338,24 @@ impl HostConnection {
     // MARK: Streams and windows
 
     fn stream_started(&mut self, started: StreamStarted) {
-        let was_requested = self.pending_open_window_ids.remove(&started.window.window_id);
         let window_id = started.window.window_id;
-        if started.parent_stream_id.is_none() && self.controls_open_window_ids.remove(&window_id) && self.controls.is_none() {
-            // The controls are over, and nobody asked for the window itself.
-            self.pending_own_apps.remove(&window_id);
-            self.send(ControlMessage::CloseStream { stream_id: started.stream_id });
+        if started.parent_stream_id.is_some_and(|parent| self.closed_parent_streams.contains(&parent)) {
+            // It was on its way when its parent was closed here.
+            self.close_arrived_stream(started.stream_id);
             return;
         }
-        let is_new_window = started.parent_stream_id.is_none() && !self.pending_reattach.contains_key(&window_id);
+        let is_waiting = self.pending_reattach.contains_key(&window_id);
+        let was_opened_meanwhile = self.opened_while_waiting.remove(&window_id);
+        let was_requested = self.pending_open_window_ids.remove(&window_id) && (!is_waiting || was_opened_meanwhile);
+        if started.parent_stream_id.is_none() {
+            self.controls_open_window_ids.remove(&window_id);
+            if self.abandoned_open_window_ids.remove(&window_id) {
+                self.pending_own_apps.remove(&window_id);
+                self.close_arrived_stream(started.stream_id);
+                return;
+            }
+        }
+        let is_new_window = started.parent_stream_id.is_none() && !is_waiting;
         let history_window = (was_requested && self.controls.is_none() && started.parent_stream_id.is_none() && started.window.display_id.is_none())
             .then_some((started.window.window_id, started.window.process_id));
         self.update_listed_window(&started.window, false);
@@ -2311,6 +2378,12 @@ impl HostConnection {
         if is_new_window {
             self.follow(|controls| controls.opened(window_id));
         }
+    }
+
+    /// Ends a stream nobody wants here, before a window is made for it.
+    fn close_arrived_stream(&mut self, stream_id: u32) {
+        self.closed_parent_streams.insert(stream_id);
+        self.send(ControlMessage::CloseStream { stream_id });
     }
 
     fn open_window(&mut self, started: StreamStarted) {
@@ -2373,12 +2446,6 @@ impl HostConnection {
             self.send(ControlMessage::CloseStream { stream_id: started.stream_id });
             return;
         };
-        if !record.is_open {
-            // Closed by the user while reconnecting.
-            self.records.remove(&key);
-            self.send(ControlMessage::CloseStream { stream_id: started.stream_id });
-            return;
-        }
         let stream_id = started.stream_id;
         let is_key = record.is_key;
         let activity = record.activity;
@@ -2423,10 +2490,19 @@ impl HostConnection {
         }
     }
 
-    /// The user closed (or the platform closed) a window. Only the window that owns the stream ends it: one that was
-    /// waiting for its stream after a reconnect still has the old number, which may be another window's now.
+    /// The user closed (or the platform closed) a window. Only the window that owns the stream ends it; one that waits for
+    /// its stream after a reconnect gives it up.
     fn window_closed(&mut self, key: WindowKey) {
-        let Some(stream_id) = self.records.get(&key).and_then(|record| record.stream_id) else { return };
+        let Some(record) = self.records.get(&key) else { return };
+        let Some(stream_id) = record.stream_id else {
+            let window_id = record.window_id;
+            self.records.remove(&key);
+            if self.pending_reattach.remove(&window_id).is_some() && self.state == State::Connected {
+                self.abandoned_open_window_ids.insert(window_id);
+            }
+            self.follow(|controls| controls.ended(window_id));
+            return;
+        };
         if self.streams.get(&stream_id) != Some(&key) {
             return;
         }
@@ -2434,6 +2510,9 @@ impl HostConnection {
         self.forget_stream(stream_id);
         self.remember_closed(key, stream_id);
         let record = self.records.remove(&key);
+        if self.state == State::Connected && record.as_ref().is_some_and(|record| record.parent_stream_id.is_none()) {
+            self.closed_parent_streams.insert(stream_id);
+        }
         self.send(ControlMessage::CloseStream { stream_id });
         // The server stops the dialogs of a closed window; close their local windows too.
         let children: Vec<(u32, WindowKey)> = self
@@ -2549,6 +2628,7 @@ impl HostConnection {
             let (window_id, client_scale, includes_own_apps) =
                 (record.window_id, record.display_scale, record.includes_own_apps);
             self.pending_reattach.insert(window_id, key);
+            self.pending_open_window_ids.insert(window_id);
             self.send(ControlMessage::OpenStream {
                 value: OpenStream {
                     window_id,
@@ -2591,6 +2671,19 @@ impl HostConnection {
             if !self.streams.contains_key(&stream_id) {
                 self.send(ControlMessage::Input { stream_id, event });
             }
+        }
+    }
+
+    /// A native tab took the place of a listed window: the entry becomes the new window's, which the server lists instead.
+    fn rename_listed_window(&mut self, old: u32, window: &WindowInfo, is_minimized: bool) {
+        if old == window.window_id || self.windows.iter().any(|listed| listed.window_id == window.window_id) {
+            return;
+        }
+        let Some(listed) = self.windows.iter_mut().find(|listed| listed.window_id == old) else { return };
+        listed.window_id = window.window_id;
+        self.thumbnails.remove(&old);
+        if !is_minimized {
+            self.send(ControlMessage::RequestThumbnail { window_id: window.window_id, max_pixel_size: THUMBNAIL_PIXEL_SIZE });
         }
     }
 

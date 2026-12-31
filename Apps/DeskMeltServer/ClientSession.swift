@@ -100,6 +100,8 @@ final class ClientSession: @unchecked Sendable {
     private var isControlsOnly = false
     /// The last `controlTarget` sent; the outer nil means none was.
     private var sentControlTarget: WindowInfo??
+    /// Tells that no client shows a window, once that has lasted for `ControlTarget.goneTime`; nil while one does.
+    private var targetGoneReport: DispatchWorkItem?
     /// The top-level stream the client last brought to its front or worked on.
     private var usedStreamID: UInt32?
     private var pointerReport = PointerReport()
@@ -194,6 +196,8 @@ final class ClientSession: @unchecked Sendable {
                 Task { @MainActor in DragCatcher.shared.cancel() }
             }
             controls.leave(id)
+            targetGoneReport?.cancel()
+            targetGoneReport = nil
             pointerTimer?.cancel()
             pointerTimer = nil
             pipelines.values.forEach { $0.stop() }
@@ -513,6 +517,8 @@ final class ClientSession: @unchecked Sendable {
         isControlsOnly = isEnabled
         Self.logger.notice("controls only: \(isEnabled ? "on" : "off", privacy: .public)")
         sentControlTarget = nil
+        targetGoneReport?.cancel()
+        targetGoneReport = nil
         lastOwnPointerInput = nil
         if isEnabled { pointerReport.reset() }
         controls.setControlsOnly(session: id, isEnabled: isEnabled)
@@ -545,14 +551,20 @@ final class ClientSession: @unchecked Sendable {
     /// `isCertain`: that no client shows a window has lasted for `ControlTarget.goneTime`.
     private func tellControlTarget(isCertain: Bool = false) {
         let window = controls.targetWindow
-        guard sentControlTarget != .some(window) else { return }
-        if window == nil, sentControlTarget != nil, !isCertain {
-            connection.queue.asyncAfter(deadline: .now() + ControlTarget<UUID>.goneTime) { [weak self] in
+        if window == nil, let sentControlTarget, sentControlTarget != nil, !isCertain {
+            guard targetGoneReport == nil else { return }
+            let report = DispatchWorkItem { [weak self] in
                 guard let self, isControlsOnly, !isFinished else { return }
                 tellControlTarget(isCertain: true)
             }
+            targetGoneReport = report
+            connection.queue.asyncAfter(deadline: .now() + ControlTarget<UUID>.goneTime, execute: report)
             return
         }
+        // A window is shown again, or it has been told: the time starts anew when the next one goes.
+        targetGoneReport?.cancel()
+        targetGoneReport = nil
+        guard sentControlTarget != .some(window) else { return }
         sentControlTarget = .some(window)
         send(.controlTarget(window: window))
     }

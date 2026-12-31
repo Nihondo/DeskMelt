@@ -235,7 +235,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
                     modifier = Modifier.weight(1f).paletteScroll().padding(start = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                ) { PaletteKeys(model) }
+                ) { PaletteKeys(model, isEnabled = !isInputStopped) }
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(

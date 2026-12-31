@@ -15,6 +15,7 @@ import uniffi.dm_android.floatingPaletteCenter
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import android.os.SystemClock
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -1006,7 +1007,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ComposingPill(text: Stri
 
 /** The keys of the app's preset, side by side (the docked bar and the floating one). */
 @Composable
-internal fun PaletteKeys(model: ClientViewModel) {
+internal fun PaletteKeys(model: ClientViewModel, isEnabled: Boolean = true) {
     model.paletteCaps.forEachIndexed { index, cap ->
         val isOn = cap.modifier == ModifierCap.ONCE || cap.modifier == ModifierCap.LOCKED
         PaletteCap(
@@ -1016,6 +1017,7 @@ internal fun PaletteKeys(model: ClientViewModel) {
             contentColor = if (isOn) Color.White else MaterialTheme.colorScheme.onSurface,
             isLocked = cap.modifier == ModifierCap.LOCKED,
             repeats = cap.repeats,
+            isEnabled = isEnabled,
             onPress = { model.pressPalette(index) },
         )
     }
@@ -1262,6 +1264,7 @@ private fun PaletteCap(
     contentColor: Color,
     isLocked: Boolean = false,
     repeats: Boolean = false,
+    isEnabled: Boolean = true,
     onPress: () -> Unit,
 ) {
     val currentPress by rememberUpdatedState(onPress)
@@ -1269,8 +1272,10 @@ private fun PaletteCap(
         modifier = Modifier
             .height(40.dp)
             .widthIn(min = 44.dp)
+            .alpha(if (isEnabled) 1f else 0.38f)
             .background(color, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-            .pointerInput(repeats) {
+            .pointerInput(repeats, isEnabled) {
+                if (!isEnabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     // Pressed when the finger lifts, so that a finger that starts a swipe along the row (past the touch slop)
@@ -1280,11 +1285,15 @@ private fun PaletteCap(
                     if (isTap == false) return@awaitEachGesture
                     currentPress()
                     if (isTap == true) return@awaitEachGesture
+                    // The time of the next press: a finger that trembles, or another one on the screen, does not put it off.
+                    var nextAt = SystemClock.uptimeMillis() + REPEAT_INTERVAL_MILLIS
                     while (true) {
-                        val event = withTimeoutOrNull(REPEAT_INTERVAL_MILLIS) { awaitPointerEvent() }
+                        val left = nextAt - SystemClock.uptimeMillis()
+                        val event = if (left > 0) withTimeoutOrNull(left) { awaitPointerEvent() } else null
                         if (event == null) {
                             // Still held: the key repeats.
                             currentPress()
+                            nextAt = SystemClock.uptimeMillis() + REPEAT_INTERVAL_MILLIS
                             continue
                         }
                         event.changes.forEach { it.consume() }

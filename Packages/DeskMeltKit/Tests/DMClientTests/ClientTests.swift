@@ -58,7 +58,7 @@ private final class FakeWindow: RemoteWindowSession {
     }
     func attach(to parent: any RemoteWindowSession) {}
     func rebind(to started: StreamStarted) { streamID = started.streamID }
-    func apply(_ change: WindowChanged) {}
+    func apply(_ change: WindowChanged) { windowID = change.window.windowID }
     func beginWindowDrag() { windowDragCount += 1 }
     func showStatus(_ status: WindowStatus?) { showStatus(status, canOpenDisplay: false) }
     func showStatus(_ status: WindowStatus?, canOpenDisplay: Bool) {
@@ -1448,10 +1448,12 @@ private final class TestServer: @unchecked Sendable {
         #expect(connection.controls?.choice == .window(10) && connection.controls?.shown == 10)
         connection.handle(.streamEnded(streamID: 6, reason: "closed"))
 
-        // The mode ends while the screen is on its way.
+        // The mode ends while the screen is on its way; an error about something else in between changes nothing (the review
+        // 59d5f2d..1230eaa, Codex R3).
         connection.handle(.controlTarget(window: nil))
         connection.chooseControlled(.automatic)
         try await waitUntil { opened(1) == 1 }
+        connection.handle(.error(message: "other"))
         connection.endControlsOnly()
         let shown = platform.windows.count
         connection.handle(.streamStarted(StreamStarted(streamID: 7, window: screen, encoding: connection.defaultEncoding!)))
@@ -1463,6 +1465,7 @@ private final class TestServer: @unchecked Sendable {
         connection.handle(.controlTarget(window: nil))
         connection.handle(.windowList([screen]))
         try await waitUntil { opened(1) == 2 }
+        connection.handle(.error(message: "other"))
         connection.endControlsOnly()
         connection.open(screen)
         connection.handle(.streamStarted(StreamStarted(streamID: 8, window: screen, encoding: connection.defaultEncoding!)))
@@ -2229,6 +2232,120 @@ private final class TestServer: @unchecked Sendable {
         #expect(!window.isClosed)
         connection.endControlsOnly()
         #expect(window.isClosed)
+    }
+
+    /// The review 59d5f2d..1230eaa: the controls worked window 10, the connection came back, and its stream has not.
+    private func controlsWaitingForWindow10() -> (HostConnection, FakePlatform, ControlMessage) {
+        let platform = FakePlatform()
+        let connection = HostConnection(host: "localhost", port: 1, pairingCode: "X", platform: platform,
+                                        settings: ClientSettings(defaults: temporaryDefaults()),
+                                        servers: SavedServerStore(defaults: temporaryDefaults()))
+        let ack = ControlMessage.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+            defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc], serverInstanceID: UUID(), supportsControlsOnly: true))
+        connection.handle(ack)
+        startControlsOn10(connection)
+        connection.handle(.streamStarted(started(streamID: 5, windowID: 10)))
+        connection.handle(MessageConnection.Event.closed(reason: "network lost"))
+        connection.handle(ack)
+        return (connection, platform, ack)
+    }
+
+    private func startControlsOn10(_ connection: HostConnection) {
+        connection.startControlsOnly(showing: nil) {}
+        connection.handle(.controlTarget(window: started(streamID: 1, windowID: 10).window))
+        connection.handle(.windowList([started(streamID: 1, windowID: 10).window]))
+    }
+
+    /// Codex R1: a stream that was given up serves the controls that want the window again.
+    @Test func theControlsStartedAgainTakeTheStreamThatWasOnItsWay() {
+        let (connection, platform, _) = controlsWaitingForWindow10()
+        connection.endControlsOnly()
+        startControlsOn10(connection)
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        #expect(connection.controls?.shown == 10)
+        #expect(platform.windows.count == 2 && platform.windows[1].isClosed == false)
+        connection.endControlsOnly()
+        #expect(platform.windows[1].isClosed)
+
+        // Or the mode ends once more before it comes: nobody wants it again.
+        let (other, otherPlatform, _) = controlsWaitingForWindow10()
+        other.endControlsOnly()
+        startControlsOn10(other)
+        other.endControlsOnly()
+        other.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        #expect(otherPlatform.windows.count == 1 && otherPlatform.windows[0].isClosed)
+    }
+
+    /// Codex R4: the server started the window's dialog before it heard that the window is closed.
+    @Test func aDialogThatComesAfterItsWindowWasClosedIsClosed() throws {
+        let (connection, platform, ack) = controlsWaitingForWindow10()
+        connection.endControlsOnly()
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        connection.handle(.streamStarted(started(streamID: 2, windowID: 20, parent: 1)))
+        connection.handle(.streamStarted(started(streamID: 3, windowID: 21, parent: 2)))
+        #expect(platform.windows.count == 1)
+        // The same for a window the user closed.
+        connection.handle(.streamStarted(started(streamID: 4, windowID: 10)))
+        try #require(platform.windows.last).close()
+        connection.handle(.streamStarted(started(streamID: 5, windowID: 20, parent: 4)))
+        #expect(platform.windows.count == 2)
+        // The next connection numbers its streams anew, also after a window closed while there was none.
+        connection.handle(.streamStarted(started(streamID: 6, windowID: 10)))
+        connection.handle(.streamStarted(started(streamID: 7, windowID: 12)))
+        connection.handle(MessageConnection.Event.closed(reason: "network lost"))
+        try #require(platform.windows.last).close()
+        connection.handle(ack)
+        connection.handle(.streamStarted(started(streamID: 7, windowID: 10)))
+        connection.handle(.streamStarted(started(streamID: 8, windowID: 20, parent: 7)))
+        #expect(platform.windows.count == 5 && platform.windows.last?.windowID == 20)
+    }
+
+    /// Codex R5: the window's wait is over, and its stream comes after the mode ended.
+    @Test func aStreamLaterThanTheWaitDoesNotComeUpAfterTheControls() async throws {
+        let cases = [true, false].flatMap { endsFirst in [true, false].map { (endsFirst, $0) } }
+        let all = cases.map { _ in controlsWaitingForWindow10() }
+        for ((endsFirst, _), (connection, _, _)) in zip(cases, all) where endsFirst { connection.endControlsOnly() }
+        try await Task.sleep(for: .seconds(5.5))
+        for ((endsFirst, asksAgain), (connection, platform, _)) in zip(cases, all) {
+            #expect(platform.windows[0].isClosed)
+            if !endsFirst { connection.endControlsOnly() }
+            if asksAgain { connection.open(started(streamID: 1, windowID: 10).window) }
+            connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+            #expect(platform.windows.count == (asksAgain ? 2 : 1), "ends first: \(endsFirst)")
+        }
+    }
+
+    /// Antigravity R2: the server says that a window does not come back after the reconnect.
+    @Test func aWindowTheServerCannotOpenAgainClosesAtOnce() throws {
+        let (connection, platform, ack) = controlsWaitingForWindow10()
+        connection.handle(.error(message: "gone", windowID: 10))
+        #expect(platform.windows[0].isClosed && connection.controls?.shown == nil)
+        connection.endControlsOnly()
+        connection.open(started(streamID: 1, windowID: 10).window)
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        let window = try #require(platform.windows.last)
+        #expect(platform.windows.count == 2)
+        // Asked for by the user while it waits: the same window. Closed here meanwhile: the next connection does not bring it.
+        connection.handle(MessageConnection.Event.closed(reason: "network lost"))
+        connection.handle(ack)
+        let presentations = window.presentationCount
+        connection.open(started(streamID: 1, windowID: 10).window)
+        #expect(window.presentationCount == presentations + 1)
+        window.close()
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        #expect(platform.windows.count == 2 && connection.openWindowIDs.isEmpty)
+    }
+
+    /// Antigravity R3: the list has the window a native tab brought up, and knows that it is open here.
+    @Test func aNativeTabTakesThePlaceOfItsWindowInTheList() {
+        let (connection, platform, _) = controlsWaitingForWindow10()
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        var front = started(streamID: 1, windowID: 10).window
+        front.isFrontmost = true
+        connection.handle(.windowList([front, started(streamID: 1, windowID: 20).window]))
+        connection.handle(.windowChanged(WindowChanged(streamID: 1, window: started(streamID: 1, windowID: 12).window, isMinimized: false)))
+        #expect(connection.windows.map(\.windowID) == [12, 20] && connection.windows[0].isFrontmost == true)
+        #expect(platform.windows.count == 1 && connection.openWindowIDs == [12])
     }
 
     @Test func anEmptyWindowListIsNotNoWindowsUntilTheListHasCome() {

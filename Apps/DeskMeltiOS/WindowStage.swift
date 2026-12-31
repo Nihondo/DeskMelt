@@ -374,6 +374,8 @@ final class WindowStage {
     }
 
     func remove(_ surface: RemoteSurface) {
+        // After the controls the stage goes back to the window the closed one belonged to.
+        if controlsOrigin === surface { controlsOrigin = surface.parent }
         if let parent = surface.parent, !surface.isStaged {
             let host = surface.overlayHost ?? parent
             host.removeChild(surface)

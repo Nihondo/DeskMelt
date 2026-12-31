@@ -142,6 +142,27 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertFalse(log.contains("close Letter") || log.contains("close Settings"), log)
     }
 
+    /// The settings window the controls were started from closes meanwhile: its window is on the stage after them.
+    @MainActor
+    func testTheParentComesBackWhenItsSettingsWindowClosed() {
+        launch(["-DMDemoSettings"])
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        XCTAssertTrue(waitForLog("active Settings"), log)
+        element("WindowOptions").tap()
+        app.buttons["Controls Only"].firstMatch.tap()
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
+        // A click of the wheel makes the server end the stream of the settings window (`DemoServer`).
+        tap("DeckWheel")
+        XCTAssertTrue(waitForLog("ended Settings"), log)
+        element("ControlsClose").tap()
+        XCTAssertTrue(waitForLog("controls false"), log)
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        sleep(1)
+        let after = log.components(separatedBy: "controls false").last ?? ""
+        XCTAssertTrue(after.contains("active Letter"), log)
+    }
+
     /// A message that stops the input covers the controls, and only its button works.
     @MainActor
     func testAMessageCoversTheControls() {
@@ -161,8 +182,14 @@ final class ControlsOnlyUITests: XCTestCase {
             .withOffset(CGVector(dx: panel.minX + panel.width * 0.2, dy: panel.maxY - 50))
         corner.tap()
         corner.press(forDuration: 0.05, thenDragTo: corner.withOffset(CGVector(dx: 60, dy: -20)))
+        // The key palette beside the panel is off as well; what the controls work on can still be chosen.
+        let palette = element("ControlsOnly").buttons["Escape"].firstMatch
+        XCTAssertTrue(palette.exists)
+        XCTAssertFalse(palette.isEnabled)
+        palette.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
-        XCTAssertFalse(log.contains("move") || log.contains("down"), log)
+        XCTAssertFalse(log.contains("move") || log.contains("down") || log.contains("key"), log)
+        XCTAssertTrue(element("ControlTarget").isEnabled)
         unlock.tap()
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 3))
     }
