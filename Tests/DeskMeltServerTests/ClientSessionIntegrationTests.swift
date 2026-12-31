@@ -205,6 +205,12 @@ final class ClientSessionIntegrationTests: XCTestCase {
         // The pointer role of the others follows who moved it last; the older client is told nothing.
         controls.notePointer(session: controllerID)
         XCTAssertEqual(controls.pointerRole(of: display), .display)
+        // It goes on to a child of the window, says that it left the window first: nothing is told of that.
+        controls.setActive(session: display, streamID: 1, isActive: false)
+        try await Task.sleep(for: .milliseconds(50))
+        controls.setActive(session: display, streamID: 1, isActive: true)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(targets.withLock { $0.count }, 3)
         controls.leave(display)
         await fulfillment(of: [arrived[3]], timeout: 5)
         XCTAssertEqual(targets.withLock { $0 }, [nil, shown, tab, nil])
@@ -268,7 +274,7 @@ final class ClientSessionIntegrationTests: XCTestCase {
                     switch event {
                     case .ready: client.send(.control(.hello(Hello(appVersion: "test", deviceName: "phone", pairingCode: code))))
                     case .message(.control(.helloAck(let ack))): finish(.ack(pairingCode: ack.pairingCode))
-                    case .message(.control(.error(let text))): finish(.refused(text))
+                    case .message(.control(.error(let text, _))): finish(.refused(text))
                     case .closed: finish(.refused(nil))
                     default: break
                     }

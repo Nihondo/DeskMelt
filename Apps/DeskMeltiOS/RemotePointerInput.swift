@@ -1254,18 +1254,19 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             position = NormalizedPoint(x: (point.x - video.minX) / video.width, y: (point.y - video.minY) / video.height)
         }
         cursor = VirtualCursor(position: position)
-        lastPosition = position
-        updateCursorAreas()
+        updateCursorAreas(isPositionNew: true)
+        lastPosition = cursor.position
         updateCursor()
     }
 
     /// Trackpad mode: the dialogs' videos, as shares of this window's video, are where the cursor may go besides it, so
     /// that it reaches the parts of a dialog outside this window (I-63). They are one point short on the right and at the
     /// bottom: `overlay(at:)` does not count those edges as the dialog's, and the cursor there would go to this window.
-    private func updateCursorAreas() {
+    /// `isPositionNew`: the cursor did not get where it is by a finger, so it is kept in the areas whether or not they changed.
+    private func updateCursorAreas(isPositionNew: Bool = false) {
         let video = videoView.videoRect
         guard touchMode == .trackpad, !isOverlay, video.width > 0, video.height > 0, let overlays = overlays?() else {
-            if !cursor.areas.isEmpty { cursor.setAreas([]) }
+            if isPositionNew || !cursor.areas.isEmpty { cursor.setAreas([]) }
             return
         }
         let areas = overlays.compactMap { candidate -> CGRect? in
@@ -1277,7 +1278,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
                           y: (rect.minY + 0.5 - video.minY) / video.height,
                           width: (rect.width - 1.5) / video.width, height: (rect.height - 1.5) / video.height)
         } + (neighborAreas?() ?? [])
-        if areas != cursor.areas { cursor.setAreas(areas) }
+        if isPositionNew || areas != cursor.areas { cursor.setAreas(areas) }
     }
 
     /// The cursor is drawn where the pointer is, and always in trackpad mode.

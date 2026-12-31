@@ -321,7 +321,7 @@ fn an_error_from_the_server_is_kept_and_the_close_that_follows_ends_the_connecti
     let (stream, _) = listener.accept().unwrap();
     let mut peer = Peer { stream };
     peer.read_until(|message| matches!(message, ControlMessage::Hello { .. }).then_some(()));
-    peer.send(ControlMessage::Error { message: "The pairing code does not match.".into() });
+    peer.send(ControlMessage::Error { message: "The pairing code does not match.".into(), window_id: None });
     drop(peer);
     run.wait_for_state(|state| *state == State::Closed);
     let error = run.handle.query(|connection| connection.last_error().map(str::to_string)).unwrap();

@@ -155,14 +155,15 @@ fun ScreenKeyboard(model: ClientViewModel, layout: ScreenKeyboardLayout, modifie
     // Another window of this app has the focus (a sheet, a menu, a dialog), or another app: a held key stops.
     val hasFocus = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
     androidx.compose.runtime.LaunchedEffect(hasFocus) { if (!hasFocus) pressed.releaseAll() }
+    // The server's widgets are over the stage: the fingers' keys are let go of, as a hardware keyboard's.
+    val areWidgetsShown = model.widgetOverlayServerId != null
+    androidx.compose.runtime.LaunchedEffect(areWidgetsShown) { if (areWidgetsShown) pressed.releaseAll() }
     val state = model.screenKeys
     val isShifted = state?.shift?.let { it == ModifierCap.ONCE || it == ModifierCap.LOCKED } == true ||
         pressed.down.keys.any { byUsage[it]?.role == ScreenKeyRole.SHIFT }
     val spaceName = stringResource(R.string.key_space)
     BoxWithConstraints(
         modifier = modifier.pointerInput(pressed) {
-            val unitWidth = size.width / screenKeyboardUnitsWide()
-            val unitHeight = size.height / screenKeyboardRowCount().toDouble()
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent()
@@ -171,6 +172,9 @@ fun ScreenKeyboard(model: ClientViewModel, layout: ScreenKeyboardLayout, modifie
                     for (change in event.changes) {
                         val finger = change.id.value
                         if (change.changedToDown()) {
+                            // The size of now: the grip between the halves changes it without starting this block again.
+                            val unitWidth = size.width / screenKeyboardUnitsWide()
+                            val unitHeight = size.height / screenKeyboardRowCount().toDouble()
                             val usage = layout.keyAt(change.position.x / unitWidth, change.position.y / unitHeight) ?: continue
                             val key = byUsage[usage] ?: continue
                             if (pressed.press(finger, key)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

@@ -1,151 +1,152 @@
 {
-  "description": "P-window-status: the status shown over one remote window. The connection's status (reconnecting, locked, another session) comes first; otherwise a window the server cannot send input to (WindowInfo.isInputBlocked, W-45) shows inputBlocked until the user dismisses it. Where the PC lets clients control such windows (elevatedInput, absent for no, W-136) it asks for the user's consent instead, and shows nothing once the user agreed. Run by DMClientTests/WindowStatusRuleTests.swift and dm-client-core/src/window_status.rs.",
+  "description": "P-window-status: the status shown over one remote window. The connection's status (reconnecting, locked, another session) comes first; otherwise a window the server cannot send input to (WindowInfo.isInputBlocked, W-45) shows inputBlocked until the user dismisses it. Where the PC lets clients control such windows (elevatedInput, absent for no, W-136) it asks for the user's consent instead, and shows nothing once the user agreed or postponed it (isConsentPostponed, absent for no). Run by DMClientTests/WindowStatusRuleTests.swift and dm-client-core/src/window_status.rs.",
   "cases": [
     {
       "name": "no connection status, input reaches, not dismissed",
       "connection": null,
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": null
     },
     {
       "name": "no connection status, input reaches, dismissed",
       "connection": null,
       "isInputBlocked": false,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": null
     },
     {
       "name": "no connection status, input blocked, not dismissed",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "inputBlocked"
     },
     {
       "name": "no connection status, input blocked, dismissed",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": null
     },
     {
       "name": "reconnecting, input reaches, not dismissed",
       "connection": "reconnecting",
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "reconnecting"
     },
     {
       "name": "reconnecting, input reaches, dismissed",
       "connection": "reconnecting",
       "isInputBlocked": false,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "reconnecting"
     },
     {
       "name": "reconnecting, input blocked, not dismissed",
       "connection": "reconnecting",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "reconnecting"
     },
     {
       "name": "reconnecting, input blocked, dismissed",
       "connection": "reconnecting",
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "reconnecting"
     },
     {
       "name": "locked, input reaches, not dismissed",
       "connection": "locked",
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "locked"
     },
     {
       "name": "locked, input reaches, dismissed",
       "connection": "locked",
       "isInputBlocked": false,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "locked"
     },
     {
       "name": "locked, input blocked, not dismissed",
       "connection": "locked",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "locked"
     },
     {
       "name": "locked, input blocked, dismissed",
       "connection": "locked",
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "locked"
     },
     {
       "name": "lockedAtServer, input reaches, not dismissed",
       "connection": "lockedAtServer",
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "lockedAtServer"
     },
     {
       "name": "lockedAtServer, input reaches, dismissed",
       "connection": "lockedAtServer",
       "isInputBlocked": false,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "lockedAtServer"
     },
     {
       "name": "lockedAtServer, input blocked, not dismissed",
       "connection": "lockedAtServer",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "lockedAtServer"
     },
     {
       "name": "lockedAtServer, input blocked, dismissed",
       "connection": "lockedAtServer",
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "lockedAtServer"
     },
     {
       "name": "sessionInactive, input reaches, not dismissed",
       "connection": "sessionInactive",
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "sessionInactive"
     },
     {
       "name": "sessionInactive, input reaches, dismissed",
       "connection": "sessionInactive",
       "isInputBlocked": false,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "sessionInactive"
     },
     {
       "name": "sessionInactive, input blocked, not dismissed",
       "connection": "sessionInactive",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "status": "sessionInactive"
     },
     {
       "name": "sessionInactive, input blocked, dismissed",
       "connection": "sessionInactive",
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "status": "sessionInactive"
     },
     {
       "name": "no connection status, input reaches, not dismissed, elevated input needs consent",
       "connection": null,
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
+      "isConsentPostponed": false,
       "elevatedInput": "needsConsent",
       "status": null
     },
@@ -153,7 +154,8 @@
       "name": "no connection status, input blocked, not dismissed, elevated input needs consent",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
+      "isConsentPostponed": false,
       "elevatedInput": "needsConsent",
       "status": "elevatedWindowConsent"
     },
@@ -161,7 +163,8 @@
       "name": "no connection status, input blocked, dismissed, elevated input needs consent",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": false,
+      "isConsentPostponed": true,
       "elevatedInput": "needsConsent",
       "status": null
     },
@@ -169,7 +172,8 @@
       "name": "locked, input blocked, not dismissed, elevated input needs consent",
       "connection": "locked",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
+      "isConsentPostponed": false,
       "elevatedInput": "needsConsent",
       "status": "locked"
     },
@@ -177,7 +181,7 @@
       "name": "no connection status, input reaches, not dismissed, elevated input allowed",
       "connection": null,
       "isInputBlocked": false,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "elevatedInput": "allowed",
       "status": null
     },
@@ -185,7 +189,7 @@
       "name": "no connection status, input blocked, not dismissed, elevated input allowed",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "elevatedInput": "allowed",
       "status": null
     },
@@ -193,7 +197,7 @@
       "name": "no connection status, input blocked, dismissed, elevated input allowed",
       "connection": null,
       "isInputBlocked": true,
-      "isDismissed": true,
+      "isNoticeDismissed": true,
       "elevatedInput": "allowed",
       "status": null
     },
@@ -201,9 +205,26 @@
       "name": "locked, input blocked, not dismissed, elevated input allowed",
       "connection": "locked",
       "isInputBlocked": true,
-      "isDismissed": false,
+      "isNoticeDismissed": false,
       "elevatedInput": "allowed",
       "status": "locked"
+    },
+    {
+      "name": "no connection status, input blocked, the notice was dismissed before the PC allowed it, elevated input needs consent",
+      "connection": null,
+      "isInputBlocked": true,
+      "isNoticeDismissed": true,
+      "isConsentPostponed": false,
+      "elevatedInput": "needsConsent",
+      "status": "elevatedWindowConsent"
+    },
+    {
+      "name": "no connection status, input blocked, the consent was postponed before the PC stopped allowing it",
+      "connection": null,
+      "isInputBlocked": true,
+      "isNoticeDismissed": false,
+      "isConsentPostponed": true,
+      "status": "inputBlocked"
     }
   ]
 }

@@ -8,17 +8,23 @@ use crate::session_status::ElevatedInput;
 /// The connection's status (reconnecting, locked, another session) comes first: no input reaches any window then.
 /// Otherwise a window the server cannot send input to (`WindowInfo::is_input_blocked`, W-45) says so until the user
 /// dismisses the message. Where the PC lets clients control such windows (W-136), the message asks for the user's consent
-/// instead, and with it there is none.
-pub fn status(connection: Option<WindowStatus>, is_input_blocked: bool, is_dismissed: bool, elevated: ElevatedInput) -> Option<WindowStatus> {
+/// instead, and with it there is none. The OK of the one message says nothing about the other.
+pub fn status(
+    connection: Option<WindowStatus>,
+    is_input_blocked: bool,
+    is_notice_dismissed: bool,
+    is_consent_postponed: bool,
+    elevated: ElevatedInput,
+) -> Option<WindowStatus> {
     if connection.is_some() {
         return connection;
     }
-    if !is_input_blocked || is_dismissed {
+    if !is_input_blocked {
         return None;
     }
     match elevated {
-        ElevatedInput::Unavailable => Some(WindowStatus::InputBlocked),
-        ElevatedInput::NeedsConsent => Some(WindowStatus::ElevatedWindowConsent),
+        ElevatedInput::Unavailable => (!is_notice_dismissed).then_some(WindowStatus::InputBlocked),
+        ElevatedInput::NeedsConsent => (!is_consent_postponed).then_some(WindowStatus::ElevatedWindowConsent),
         ElevatedInput::Allowed => None,
     }
 }
@@ -51,7 +57,8 @@ mod tests {
             let result = status(
                 named(case["connection"].as_str()),
                 case["isInputBlocked"].as_bool().unwrap(),
-                case["isDismissed"].as_bool().unwrap(),
+                case["isNoticeDismissed"].as_bool().unwrap(),
+                case["isConsentPostponed"].as_bool() == Some(true),
                 match case["elevatedInput"].as_str() {
                     None => ElevatedInput::Unavailable,
                     Some("needsConsent") => ElevatedInput::NeedsConsent,

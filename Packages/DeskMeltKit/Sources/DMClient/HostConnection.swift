@@ -194,6 +194,8 @@ public final class HostConnection: Identifiable {
     static let notificationIconWait: Duration = .milliseconds(700)
     /// Repeated clicks while `streamStarted` is still in flight must not open a second stream.
     @ObservationIgnored private var pendingOpenWindowIDs: Set<UInt32> = []
+    /// Those of them only "Controls Only" asked for: a stream that comes after the mode ended is closed, not shown.
+    @ObservationIgnored private var controlsOpenWindowIDs: Set<UInt32> = []
     /// App names of the latest notifications, for the message when a click finds the app without a window.
     @ObservationIgnored private var notificationAppNames: [UInt32: String] = [:]
     /// A click on a notification while disconnected, sent when the connection is back.
@@ -414,13 +416,14 @@ public final class HostConnection: Identifiable {
         guard state == .connected else { return }
         if controls != nil {
             // Asked for by name (Open Entire Screen in a message): that is what the controls work on now.
-            follow { $0.choose(.window(windowID)) }
+            follow { $0.choose(.window(topLevelID(of: windowID))) }
             return
         }
         openWindow(windowID: windowID, isMinimized: isMinimized)
     }
 
-    private func openWindow(windowID: UInt32, isMinimized: Bool = false) {
+    private func openWindow(windowID: UInt32, isMinimized: Bool = false, isForControls: Bool = false) {
+        if !isForControls { controlsOpenWindowIDs.remove(windowID) }
         if let session = windowSessions.values.first(where: { $0.windowID == windowID }) {
             let isAppLaunch = appLaunchWindowIDs.remove(windowID) != nil
             if isMinimized || windows.first(where: { $0.windowID == windowID })?.isMinimized == true {
@@ -433,6 +436,7 @@ public final class HostConnection: Identifiable {
             return
         }
         guard pendingOpenWindowIDs.insert(windowID).inserted else { return }
+        if isForControls { controlsOpenWindowIDs.insert(windowID) }
         lastError = nil
         // The window opens on the main screen; it reports a different scale if it ends up elsewhere.
         send(.openStream(OpenStream(windowID: windowID, clientScale: platform.mainDisplayScale,
@@ -482,7 +486,12 @@ public final class HostConnection: Identifiable {
 
     /// Closes this client's top-level session while leaving the remote window open.
     public func stopViewing(windowID: UInt32) {
-        windowSessions.values.first { $0.windowID == windowID && $0.parentStreamID == nil }?.close()
+        if let session = windowSessions.values.first(where: { $0.windowID == windowID && $0.parentStreamID == nil }) {
+            session.close()
+        } else {
+            // It waits for its stream after a reconnect, which `reattach` ends when it comes.
+            pendingReattach[windowID]?.close()
+        }
     }
 
     /// Something the user pasted on purpose makes the server's clipboard: where reading the pasteboard shows a
@@ -698,6 +707,7 @@ public final class HostConnection: Identifiable {
             fileEndpoint?.cancelAll()
             launchingApps.removeAll()
             pendingOpenWindowIDs.removeAll()
+            controlsOpenWindowIDs.removeAll()
             pingTask?.cancel()
             reattachTask?.cancel()
             reattachTask = nil
@@ -878,13 +888,20 @@ public final class HostConnection: Identifiable {
             }
             lastHeard = HostClock.now()
             startPinging()
-        case .error(let text):
+        case .error(let text, let windowID?):
+            // This window could not be opened; what else was asked for still comes.
+            lastError = text
+            appLaunchWindowIDs.remove(windowID)
+            pendingOpenWindowIDs.remove(windowID)
+            controlsOpenWindowIDs.remove(windowID)
+            follow { $0.failed(windowID) }
+        case .error(let text, nil):
             lastError = text
             pendingAppLaunches.removeAll()
             appLaunchWindowIDs.removeAll()
             launchingApps.removeAll()
             pendingOpenWindowIDs.removeAll()
-            follow { $0.failed() }
+            follow { $0.failed(nil) }
         case .appList(let list):
             apps = list
             for app in list {
@@ -928,7 +945,7 @@ public final class HostConnection: Identifiable {
             // Open Entire Screen follows the screens the list offers (M-20): a message shown already is shown again
             // (review 2026-12-08: a lock that came before the list kept the guess made without it).
             windowSessions.values.filter { status(for: $0) != nil }.forEach { showStatus(of: $0) }
-            follow { $0.listed(displays: list.filter(\.isDisplay).map(\.windowID), frontmost: list.first { $0.isFrontmost == true }?.windowID) }
+            follow { $0.listed(displays: list.filter(\.isDisplay).map(\.windowID), frontmost: list.first { $0.isFrontmost == true }.map { topLevelID(of: $0.windowID) }) }
         case .thumbnail(let windowID, let jpeg):
             if windows.first(where: { $0.windowID == windowID })?.isMinimized != true {
                 thumbnails[windowID] = Self.image(jpeg)
@@ -937,6 +954,11 @@ public final class HostConnection: Identifiable {
             if pendingThumbnailIDs.isEmpty { thumbnailsArrived() }
         case .streamStarted(let started):
             let wasRequested = pendingOpenWindowIDs.remove(started.window.windowID) != nil
+            if started.parentStreamID == nil, controlsOpenWindowIDs.remove(started.window.windowID) != nil, controls == nil {
+                // The controls are over, and nobody asked for the window itself.
+                send(.closeStream(streamID: started.streamID))
+                return
+            }
             historyWindowInfo[started.streamID] = started.window
             updateListedWindow(started.window, isMinimized: false)
             encodings[started.streamID] = started.encoding
@@ -1070,11 +1092,11 @@ public final class HostConnection: Identifiable {
         case .windowOpenedByInput(let window):
             // A window of its own the user's operation brought up on the server (G-100), such as a new Finder window.
             refreshWindows()
-            if controls != nil { follow { $0.openedByInput(window.windowID) } } else { open(windowID: window.windowID) }
+            if controls != nil { follow { $0.openedByInput(topLevelID(of: window.windowID)) } } else { open(windowID: window.windowID) }
         case .controlTarget(let window):
             // A window that is new here is not in the list the user chooses from yet.
             if let window, !windows.contains(where: { $0.windowID == window.windowID }) { refreshWindows() }
-            follow { $0.told(target: window?.windowID) }
+            follow { $0.told(target: window.map { topLevelID(of: $0.windowID) }) }
         case .remotePointer(let streamID, let position):
             windowSessions[streamID]?.setRemotePointer(position)
         case .hello, .listWindows, .requestThumbnail, .openStream, .closeStream, .requestKeyFrame, .ping, .focusWindow, .input,
@@ -1425,7 +1447,18 @@ public final class HostConnection: Identifiable {
     public func chooseControlled(_ choice: ControlFollow.Choice) {
         guard state == .connected else { return }
         lastError = nil
+        let choice: ControlFollow.Choice = if case .window(let id) = choice { .window(topLevelID(of: id)) } else { choice }
         follow { $0.choose(choice) }
+    }
+
+    /// The windows shown here as children of another one (a dialog, a settings window): the controls reach them through their
+    /// parent, so they are none to choose.
+    public var childWindowIDs: Set<UInt32> { Set(windowSessions.values.filter { $0.parentStreamID != nil }.map(\.windowID)) }
+
+    /// The window whose stream the input for `windowID` goes through: its parent for a child shown here, or itself.
+    private func topLevelID(of windowID: UInt32) -> UInt32 {
+        guard let child = windowSessions.values.first(where: { $0.windowID == windowID }), let parentID = child.parentStreamID else { return windowID }
+        return windowSessions[parentID]?.windowID ?? windowID
     }
 
     /// The other entire screens of the server as shares of the one with this window ID; none beside a window.
@@ -1452,7 +1485,7 @@ public final class HostConnection: Identifiable {
     private func perform(_ actions: [ControlFollow.Action]) {
         for action in actions {
             switch action {
-            case .open(let id): openWindow(windowID: id)
+            case .open(let id): openWindow(windowID: id, isForControls: true)
             case .show(let id): windowSessions.values.first { $0.windowID == id && $0.parentStreamID == nil }?.present()
             case .close(let id): stopViewing(windowID: id)
             }
@@ -1470,7 +1503,8 @@ public final class HostConnection: Identifiable {
     /// What one window shows over its video (P-window-status).
     private func status(for session: any RemoteWindowSession) -> WindowStatus? {
         WindowStatusRule.status(connection: sessionStatus(displayWindowID: displayWindows.contains(session.windowID) ? session.windowID : nil), isInputBlocked: inputBlockedWindows.contains(session.windowID),
-                                isDismissed: dismissedInputNotices.contains(session.windowID) || postponedConsents.contains(session.windowID),
+                                isNoticeDismissed: dismissedInputNotices.contains(session.windowID),
+                                isConsentPostponed: postponedConsents.contains(session.windowID),
                                 elevated: elevatedInput)
     }
 

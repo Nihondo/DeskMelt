@@ -7,7 +7,8 @@ import Network
 
 /// A server inside the app for UI tests of what needs a connection: `-DMDemoServer` with `-DMDemoWindow`. It has two screens
 /// and two windows without a picture, and lists what it is told in `DemoInputLog`. A right click makes another client show
-/// Notes, a click of the wheel makes it stop, so that a test can walk through "Controls Only".
+/// Notes, a click of the wheel makes it stop, so that a test can walk through "Controls Only". `-DMDemoSettings` gives Letter a
+/// settings window, which has a stage of its own; with `-DMDemoLocked` the screen is locked as soon as the controls work it.
 @MainActor
 final class DemoServer {
     static let shared = DemoServer()
@@ -20,6 +21,10 @@ final class DemoServer {
     private var nextStreamID: UInt32 = 1
     private var target: WindowInfo?
 
+    private static func isAsked(_ argument: String) -> Bool { ProcessInfo.processInfo.arguments.contains(argument) }
+    private static let settings = WindowInfo(windowID: 12, processID: 2, bundleID: "com.apple.TextEdit", appName: "TextEdit", title: "Settings",
+                                             frame: CGRect(x: 400, y: 260, width: 400, height: 300), closeButtonOrigin: CGPoint(x: 12, y: 6))
+
     private let windows: [WindowInfo] = {
         func screen(_ index: Int, x: Double) -> WindowInfo {
             WindowInfo(windowID: WindowInfo.displayWindowID(index: index), processID: 0, bundleID: nil, appName: "Entire Screen",
@@ -29,7 +34,7 @@ final class DemoServer {
                 WindowInfo(windowID: 10, processID: 1, bundleID: "com.apple.Notes", appName: "Notes", title: "Shopping",
                            frame: CGRect(x: 100, y: 100, width: 800, height: 600), isFrontmost: true),
                 WindowInfo(windowID: 11, processID: 2, bundleID: "com.apple.TextEdit", appName: "TextEdit", title: "Letter",
-                           frame: CGRect(x: 300, y: 200, width: 700, height: 500))]
+                           frame: CGRect(x: 300, y: 200, width: 700, height: 500))] + (isAsked("-DMDemoSettings") ? [settings] : [])
     }()
 
     /// Listens on this device only, and hands over the port.
@@ -66,11 +71,11 @@ final class DemoServer {
         switch message {
         case .hello:
             send(.helloAck(HelloAck(serverID: UUID(), serverName: "Demo Server", defaultEncoding: Self.encoding, supportedCodecs: [.hevc],
-                                    capabilities: [.streamActivity], supportsControlsOnly: true)))
+                                    capabilities: [.streamActivity, .screenUnlock], supportsControlsOnly: true)))
         case .listWindows: send(.windowList(windows))
         case .listApps: send(.appList([]))
         case .openStream(let request):
-            guard let window = windows.first(where: { $0.windowID == request.windowID }) else { return send(.error(message: "gone")) }
+            guard let window = windows.first(where: { $0.windowID == request.windowID }) else { return send(.error(message: "gone", windowID: request.windowID)) }
             streams[nextStreamID] = window
             log.note("open \(window.title)")
             send(.streamStarted(StreamStarted(streamID: nextStreamID, window: window, encoding: Self.encoding)))
@@ -78,6 +83,11 @@ final class DemoServer {
                 send(.remotePointer(streamID: nextStreamID, position: NormalizedPoint(x: 0.75, y: 0.25)))
             }
             nextStreamID += 1
+            if window.windowID == 11, Self.isAsked("-DMDemoSettings") {
+                streams[nextStreamID] = Self.settings
+                send(.streamStarted(StreamStarted(streamID: nextStreamID, window: Self.settings, encoding: Self.encoding, parentStreamID: nextStreamID - 1)))
+                nextStreamID += 1
+            }
         case .closeStream(let streamID):
             if let window = streams.removeValue(forKey: streamID) { log.note("close \(window.title)") }
         case .focusWindow(let streamID): log.note("focus \(streams[streamID]?.title ?? "?")")
@@ -87,6 +97,7 @@ final class DemoServer {
         case .setControlsOnly(let isEnabled):
             log.note("controls \(isEnabled)")
             if isEnabled { send(.controlTarget(window: target)) }
+            if isEnabled, Self.isAsked("-DMDemoLocked") { send(.sessionState(RemoteSessionState(isScreenLocked: true, isOnConsole: true))) }
         case .input(_, let event):
             log.record(event)
             switch event {

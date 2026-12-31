@@ -417,7 +417,7 @@ pub(crate) mod integration_tests {
             .unwrap();
         let answer = match receive(&mut client) {
             WireMessage::Control(ControlMessage::HelloAck { value }) => Ok(value.pairing_code),
-            WireMessage::Control(ControlMessage::Error { message }) => Err(message),
+            WireMessage::Control(ControlMessage::Error { message, .. }) => Err(message),
             other => panic!("unexpected answer {other:?}"),
         };
         client.shutdown(Shutdown::Both).unwrap();

@@ -908,19 +908,25 @@ impl Session {
                     }
                     listener.changed();
                 }
-                DriverEvent::Output(Output::Window { command: WindowCommand::ApplyChange(change), .. }) => {
+                DriverEvent::Output(Output::Window { key, command: WindowCommand::ApplyChange(change) }) => {
+                    // A native tab that took the window's place has another ID: here it stays the window that was opened.
+                    let window_id = caret_keys
+                        .lock()
+                        .ok()
+                        .and_then(|keys| keys.iter().find(|&(_, &k)| k == key).map(|(&id, _)| id))
+                        .unwrap_or(change.window.window_id);
                     if let Ok(mut dialogs) = event_dialogs.lock() {
-                        dialogs.note_frame(change.window.window_id, frame_of(&change.window.frame));
+                        dialogs.note_frame(window_id, frame_of(&change.window.frame));
                     }
                     if let Ok(mut staged) = event_staged.lock()
-                        && let Some(child) = staged.get_mut(&change.window.window_id)
+                        && let Some(child) = staged.get_mut(&window_id)
                     {
                         child.window = change.window.clone();
                     }
                     // The window was resized (by the stage's request or by the user at the remote).
                     if let Ok(mut sizes) = event_sizes.lock() {
-                        sizes.changed(change.window.window_id, change.window.frame.size, Instant::now());
-                        sizes.set_close_bounds(change.window.window_id, change.window.close_button_bounds.as_deref().copied());
+                        sizes.changed(window_id, change.window.frame.size, Instant::now());
+                        sizes.set_close_bounds(window_id, change.window.close_button_bounds.as_deref().copied());
                     }
                     listener.changed();
                 }
@@ -1320,6 +1326,16 @@ impl Session {
                     }
                     let at = summaries.iter().rposition(|summary| summary.window_id == child.parent_window_id || summary.parent_window_id == Some(child.parent_window_id));
                     summaries.insert(at.map_or(summaries.len(), |at| at + 1), staged_summary(child, false));
+                }
+                // A window that a native tab took the place of is known by the ID it was opened with, which the list no longer has.
+                for (opened, current) in connection.renamed_windows() {
+                    if !summaries.iter().any(|summary| summary.window_id == opened)
+                        && let Some(window) = windows.iter().find(|window| window.window_id == current)
+                    {
+                        let summary = summarize(&dm_protocol::WindowInfo { window_id: opened, ..window.clone() }, false);
+                        let at = summaries.iter().position(|summary| summary.window_id == current).map_or(summaries.len(), |at| at + 1);
+                        summaries.insert(at, summary);
+                    }
                 }
                 Snapshot {
                 controls: connection.is_controls_only().then(|| ControlsState {
@@ -2679,6 +2695,44 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         let _ = std::fs::remove_file(file);
+        session.stop();
+    }
+
+    /// The review 5e8901e..59d5f2d (agy R3): the stage goes on with the ID it opened the window with.
+    #[test]
+    fn a_window_whose_native_tab_changed_keeps_its_id_and_size_on_the_stage() {
+        use dm_protocol::{ControlMessage, EncodingProfile, HelloAck, WindowChanged};
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let session = session_to(listener.local_addr().unwrap().port(), Arc::new(CountingListener(AtomicUsize::new(0))));
+        let (mut peer, _) = listener.accept().unwrap();
+        assert!(matches!(read_control(&mut peer), ControlMessage::Hello { .. }));
+        let encoding = EncodingProfile { codec: VideoCodec::H264, low_latency: true, scale: Scale::Native, max_frame_rate: 60 };
+        let mut send = |message| peer.write_all(&dm_protocol::encode(&dm_protocol::WireMessage::Control(message)).unwrap()).unwrap();
+        send(ControlMessage::HelloAck { value: HelloAck {
+            protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
+            default_encoding: encoding, supported_codecs: vec![VideoCodec::H264], server_platform: None,
+            capabilities: Some(vec![]), server_instance_id: Some(uuid::Uuid::new_v4()), server_build: None, pairing_code: None, supports_controls_only: None,
+        } });
+        let window = |id: u32, title: &str, width: u32| -> dm_protocol::WindowInfo {
+            serde_json::from_value(serde_json::json!({ "windowID": id, "processID": 1, "appName": "Test", "title": title, "frame": [[0, 0], [width, 480]] })).unwrap()
+        };
+        let wait_for = |what: &str, ready: &dyn Fn(&Snapshot) -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(3);
+            while !ready(&session.snapshot()) {
+                assert!(Instant::now() < deadline, "timed out waiting for {what}");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        };
+        send(ControlMessage::WindowList { value: vec![window(7, "One", 640)] });
+        send(ControlMessage::StreamStarted { value: StreamStarted { stream_id: 1, window: window(7, "One", 640), encoding, parent_stream_id: None, video_canvas_size: None } });
+        wait_for("the window", &|_| session.key_of(7).is_some());
+        send(ControlMessage::WindowChanged { value: WindowChanged { stream_id: 1, window: window(12, "Two", 800), is_minimized: false, video_canvas_size: None } });
+        send(ControlMessage::WindowList { value: vec![window(12, "Two", 800)] });
+        wait_for("the new size", &|snapshot| snapshot.window_sizes.iter().any(|size| size.window_id == 7 && size.width == 800.0));
+        wait_for("the tab in the list", &|snapshot| snapshot.windows.iter().any(|w| w.window_id == 12 && w.is_listed));
+        let windows = session.snapshot().windows;
+        let shown = windows.iter().find(|w| w.window_id == 7).expect("the stage finds its window");
+        assert_eq!((shown.title.as_str(), shown.is_listed), ("Two", false), "with the tab's title, and no card of its own");
         session.stop();
     }
 

@@ -182,6 +182,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
             edges = NoEdges,
             feedback = feedback,
             currentLongPressMillis = { currentLongPressMillis },
+            onThreeFingerSwipeUp = { model.toggleWidgets() },
             deck = pointer,
             onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
             onInput = { currentSend(it) },
@@ -389,7 +390,10 @@ private fun ControlTarget(model: ClientViewModel, windowId: UInt?, modifier: Mod
                 },
             )
             row(automatic, Icons.Filled.AutoAwesome, null)
-            val (displays, windows) = snapshot?.windows.orEmpty().filter { it.isListed }.partition { it.isDisplay }
+            // A dialog or a settings window is reached through its window, so it is none to choose.
+            val dialogs = snapshot?.dialogs.orEmpty().map { it.windowId }
+            val (displays, windows) = snapshot?.windows.orEmpty()
+                .filter { it.isListed && it.parentWindowId == null && it.windowId !in dialogs }.partition { it.isDisplay }
             fun nameOf(window: WindowSummary) = if (window.title.isBlank()) window.appName else "${window.title} — ${window.appName}"
             if (displays.isNotEmpty()) HorizontalDivider()
             displays.forEach { row(nameOf(it), Icons.Filled.Monitor, it.windowId) }

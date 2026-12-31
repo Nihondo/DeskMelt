@@ -116,7 +116,7 @@ final class DesktopSmokeTests: XCTestCase {
                 observed.withLock { $0.stream = started.streamID }
             case .message(.video(let packet)):
                 _ = observed.withLock { $0.videoStreams.insert(packet.streamID) }
-            case .message(.control(.error(let message))):
+            case .message(.control(.error(let message, _))):
                 observed.withLock { $0.error = message }
             case .message(.control(.streamEnded(_, let reason))):
                 observed.withLock { $0.error = reason }

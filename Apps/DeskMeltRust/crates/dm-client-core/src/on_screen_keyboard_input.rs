@@ -200,6 +200,10 @@ impl OnScreenKeyboardInput {
             if self.repeating.is_some_and(|(repeating, _)| repeating == usage) {
                 self.repeating = None;
             }
+            // Let go of before the finger was lifted (`release_all`): a release would be sent as a press of its own.
+            if (0xE0..=0xE7).contains(&usage) {
+                return Up::default();
+            }
             // Caps Lock changed with its press.
             let events = if usage == CAPS_LOCK_USAGE { Vec::new() } else { self.send(usage, false, false, || locked_modifiers) };
             return Up { events, tapped: None };

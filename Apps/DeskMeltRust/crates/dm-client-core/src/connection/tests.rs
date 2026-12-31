@@ -1083,7 +1083,7 @@ fn a_second_click_while_the_stream_is_coming_does_not_open_another() {
     assert!(messages(&outputs).is_empty());
     // An error clears what was pending.
     c.open_window_id(11, false);
-    c.message(ControlMessage::Error { message: "no".into() });
+    c.message(ControlMessage::Error { message: "no".into(), window_id: None });
     c.take_outputs();
     c.open_window_id(11, false);
     assert!(has_open_stream(&c.take_outputs(), 11));
@@ -1837,7 +1837,7 @@ fn an_empty_window_list_is_not_no_windows_until_the_list_has_come() {
     c.message(ack(Uuid::from_u128(1)));
     assert!(c.is_loading_windows());
     // An error is the answer: nothing more to wait for.
-    c.message(ControlMessage::Error { message: "no list".into() });
+    c.message(ControlMessage::Error { message: "no list".into(), window_id: None });
     assert!(!c.is_loading_windows());
 }
 
@@ -2139,7 +2139,7 @@ fn history_records_only_explicit_successful_top_level_presentations() {
     c.open(&first);
     assert_eq!(presented(&c.take_outputs()), [10]);
     c.open(&window_info(20, None));
-    c.message(ControlMessage::Error { message: "failed".into() });
+    c.message(ControlMessage::Error { message: "failed".into(), window_id: None });
     assert!(presented(&c.take_outputs()).is_empty());
     c.closed(Some("lost".into())); c.take_outputs();
     c.message(ack(Uuid::from_u128(1)));
@@ -3064,6 +3064,75 @@ fn the_controls_come_back_after_a_reconnect_before_their_streams() {
     c.message(ControlMessage::StreamEnded { stream_id: 1, reason: "closed".into() });
     assert_eq!(streams_asked_for(&c.take_outputs()), [1]);
     assert_eq!(c.controlled_choice(), None);
+}
+
+/// The review 5e8901e..59d5f2d: an error names the window it is about, and a child is worked through its window.
+#[test]
+fn the_controls_keep_what_was_asked_for_apart() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.start_controls_only(None);
+    c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0), window_info(10, None), window_info(30, None)] });
+    c.message(ControlMessage::ControlTarget { window: Some(window_info(30, None)) });
+    // Asked for by name while the mode is on: the controls go there, and no window opens beside them.
+    c.open_window_id(10, false);
+    assert_eq!(c.controlled_choice(), Some(10));
+    assert_eq!(streams_asked_for(&c.take_outputs()), [30, 10]);
+
+    // The target of before could not be opened; the chosen window is still on its way.
+    c.message(ControlMessage::Error { message: "gone".into(), window_id: Some(30) });
+    assert_eq!(c.controlled_choice(), Some(10));
+    // An error that names no window is about something else.
+    c.message(ControlMessage::Error { message: "other".into(), window_id: None });
+    assert_eq!(c.controlled_choice(), Some(10));
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    c.message(ControlMessage::StreamStarted { value: dialog(6, 20, 5) });
+    c.choose_controlled(Choice::Automatic);
+    c.choose_controlled(Choice::Window(20));
+    assert_eq!((c.controlled_choice(), c.controlled_window()), (Some(10), Some(10)));
+}
+
+/// Codex R2 of the same review: what is on its way when the mode ends does not come up, unless the user asks for it.
+#[test]
+fn a_window_on_its_way_when_the_controls_end_does_not_come_up() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    let start = |c: &mut HostConnection| {
+        c.start_controls_only(None);
+        c.message(ControlMessage::ControlTarget { window: None });
+        c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0)] });
+        assert_eq!(streams_asked_for(&c.take_outputs()), [1]);
+        c.end_controls_only();
+        c.take_outputs();
+    };
+    start(&mut c);
+    c.message(ControlMessage::StreamStarted { value: StreamStarted { window: screen(1, 0.0, 1000.0), ..started(7, 1) } });
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::CloseStream { stream_id: 7 }]);
+    assert!(c.window_of_stream(7).is_none());
+
+    start(&mut c);
+    c.open_window_id(1, false);
+    assert!(streams_asked_for(&c.take_outputs()).is_empty());
+    c.message(ControlMessage::StreamStarted { value: StreamStarted { window: screen(1, 0.0, 1000.0), ..started(8, 1) } });
+    assert!(c.window_of_stream(8).is_some());
+}
+
+#[test]
+fn the_end_of_the_controls_closes_a_window_that_waits_for_its_stream() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.start_controls_only(None);
+    c.message(ControlMessage::ControlTarget { window: Some(window_info(10, None)) });
+    c.message(ControlMessage::WindowList { value: vec![window_info(10, None)] });
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    let key = c.window_of_stream(5).unwrap();
+    c.closed(None);
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.take_outputs();
+    c.end_controls_only();
+    assert!(commands(&c.take_outputs(), key).contains(&&WindowCommand::Close));
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    assert!(messages(&c.take_outputs()).contains(&&ControlMessage::CloseStream { stream_id: 1 }));
 }
 
 /// A server from before the mode closes the connection at a message it does not know.

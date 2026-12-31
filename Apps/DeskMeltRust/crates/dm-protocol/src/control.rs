@@ -23,8 +23,12 @@ pub enum ControlMessage {
         #[serde(rename = "_0")]
         value: HelloAck,
     },
+    /// `window_id` is the window that could not be opened, when that is what failed. Servers before "Controls Only" (0.9.3 and
+    /// older) never say it.
     Error {
         message: String,
+        #[serde(rename = "windowID", default, skip_serializing_if = "Option::is_none")]
+        window_id: Option<u32>,
     },
     ListWindows {},
     WindowList {

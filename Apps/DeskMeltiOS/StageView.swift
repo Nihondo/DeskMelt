@@ -281,7 +281,7 @@ struct StageView: View {
 
     /// A message over the window says that it takes no input: the software keyboard goes, since on an iPhone it covered the
     /// message's buttons (W-136). Not while reconnecting, which is short and has no button.
-    private var isInputStopped: Bool {
+    var isInputStopped: Bool {
         switch stage.current?.status {
         case nil, .reconnecting: false
         default: true

@@ -118,6 +118,56 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertTrue(app.buttons["StageKeyboard"].exists)
     }
 
+    /// A settings window has a stage of its own: it is none to choose for the controls, and it is back on its stage after them.
+    @MainActor
+    func testASettingsWindowComesBackToItsOwnStage() {
+        launch(["-DMDemoSettings"])
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        XCTAssertTrue(waitForLog("active Settings"), log)
+        app.buttons["StageKeyboard"].press(forDuration: 1)
+        app.buttons["Controls Only"].firstMatch.tap()
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
+        element("ControlTarget").tap()
+        XCTAssertTrue(app.buttons["Letter — TextEdit"].firstMatch.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Settings — TextEdit"].exists)
+        app.buttons["Letter — TextEdit"].firstMatch.tap()
+        XCTAssertTrue(waitForTarget("Letter"), log)
+        element("ControlsClose").tap()
+        XCTAssertTrue(waitForLog("controls false"), log)
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        sleep(1)
+        let after = log.components(separatedBy: "controls false").last ?? ""
+        XCTAssertTrue(after.contains("active Settings"), log)
+        XCTAssertFalse(app.otherElements["RemoteDialog"].exists)
+        XCTAssertFalse(log.contains("close Letter") || log.contains("close Settings"), log)
+    }
+
+    /// A message that stops the input covers the controls, and only its button works.
+    @MainActor
+    func testAMessageCoversTheControls() {
+        launch(["-DMDemoLocked"])
+        showServer()
+        element("ControlsOnlyButton").tap()
+        // The entire screen shows the lock screen itself, which the controls can work; a window does not.
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
+        element("ControlTarget").tap()
+        app.buttons["Letter — TextEdit"].firstMatch.tap()
+        XCTAssertTrue(waitForTarget("Letter"), log)
+        // The page of the server under the controls has a button of that name too.
+        let unlock = element("ControlsOnly").buttons["Unlock…"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 5))
+        let panel = element("ControlsOnly").frame
+        let corner = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: panel.minX + panel.width * 0.2, dy: panel.maxY - 50))
+        corner.tap()
+        corner.press(forDuration: 0.05, thenDragTo: corner.withOffset(CGVector(dx: 60, dy: -20)))
+        sleep(1)
+        XCTAssertFalse(log.contains("move") || log.contains("down"), log)
+        unlock.tap()
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 3))
+    }
+
     @MainActor
     func testThePanelsOfTheControls() {
         launch()

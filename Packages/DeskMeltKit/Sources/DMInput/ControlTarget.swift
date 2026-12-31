@@ -29,6 +29,10 @@ public struct ControlTarget<Session: Hashable & Sendable>: Sendable {
         var isActive: Bool
     }
 
+    /// How long no client has to show a window before that is told, in seconds: one that goes from a window to another, or to a
+    /// child of it, says that it left the one before it says what it shows.
+    public static var goneTime: Double { 0.2 }
+
     /// The streams clients chose with `focusWindow`, the latest one last.
     private var chosen: [Entry] = []
     private var controllers: Set<Session> = []
@@ -42,7 +46,8 @@ public struct ControlTarget<Session: Hashable & Sendable>: Sendable {
         chosen.append(Entry(viewed: Viewed(session: session, streamID: streamID, windowID: windowID), isActive: isActive))
     }
 
-    /// The client watches the stream, or no longer does (`setStreamActivity`).
+    /// The client watches the stream, or no longer does (`setStreamActivity`). A window counts as watched while one of its children
+    /// is: a client may show a settings window instead of it.
     public mutating func setActive(session: Session, streamID: UInt32, isActive: Bool) {
         for index in chosen.indices where chosen[index].viewed.session == session && chosen[index].viewed.streamID == streamID {
             chosen[index].isActive = isActive

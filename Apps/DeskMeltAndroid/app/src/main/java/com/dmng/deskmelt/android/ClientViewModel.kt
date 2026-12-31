@@ -1353,10 +1353,10 @@ class ClientViewModel : ViewModel() {
     }
 
     fun screenKeysHold() {
-        keyWindowId?.let { session?.screenKeysHold(it) }
+        if (takesScreenKeys()) keyWindowId?.let { session?.screenKeysHold(it) }
     }
 
-    fun screenKeyRepeat(): Boolean = keyWindowId?.let { session?.screenKeyRepeat(it) } == true
+    fun screenKeyRepeat(): Boolean = takesScreenKeys() && keyWindowId?.let { session?.screenKeyRepeat(it) } == true
 
     /** Lets go of what is held there; the key palette keeps its modifiers. */
     fun releaseScreenKeys() {

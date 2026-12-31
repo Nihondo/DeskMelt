@@ -1,5 +1,6 @@
 {
  "comment": "Controls Only (P-control-target): DMInput/ControlTarget.swift and dm-core/src/control_target.rs. Written by hand.",
+ "goneTime": 0.2,
  "ownInputTime": 0.15,
  "tolerance": 1.5,
  "targets": [

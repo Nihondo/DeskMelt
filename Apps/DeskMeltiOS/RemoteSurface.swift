@@ -56,6 +56,8 @@ final class RemoteSurface: RemoteWindowSession {
     /// parent's, or a child of its parent's on a stage of its own that was shown then: the server makes every child of
     /// a window its window's, even a menu of that window's settings window.
     @ObservationIgnored weak var overlayHost: RemoteSurface?
+    /// The settings window it floated over before the controls had the screen to themselves (`WindowStage.enterControlsOnly`).
+    @ObservationIgnored weak var stagedHost: RemoteSurface?
     @ObservationIgnored private weak var stage: WindowStage?
     /// What was asked of the remote window's size and what to restore when it stops being sized for this device. The
     /// last size asked is not repeated, so a remote window that cannot shrink does not cause a loop.
@@ -166,7 +168,7 @@ final class RemoteSurface: RemoteWindowSession {
         if started.parentStreamID != nil, !isStaged {
             floatOverWindow()
         } else {
-            canvas.overlayCanvases = { [weak self] in self?.children.map(\.canvas) ?? [] }
+            showsOverlays()
         }
         canvas.remotePointsPerFingerPoint = { [weak self] in self?.isControlled == true ? ControlFollow.remotePointsPerFingerPoint : nil }
         canvas.neighborAreas = { [weak self] in
@@ -304,6 +306,26 @@ final class RemoteSurface: RemoteWindowSession {
         isStaged = false
         canvas.accessibilityIdentifier = "RemoteDialog"
         canvas.floatsOverWindow = true
+    }
+
+    /// Whether this child floats only because its window was worked with the controls alone.
+    var isStageDue: Bool {
+        !isStaged && ChildStage.isStaged(isChild: parentStreamID != nil, isDisplay: remoteWindow.isDisplay,
+                                         closeButtonOrigin: remoteWindow.closeButtonOrigin)
+    }
+
+    /// The child gets its own stage (back).
+    func standOnStage() {
+        isStaged = true
+        overlayHost = nil
+        canvas.accessibilityIdentifier = "RemoteCanvas"
+        canvas.floatsOverWindow = false
+        showsOverlays()
+    }
+
+    /// The cursor goes over the dialogs that float over this window.
+    private func showsOverlays() {
+        canvas.overlayCanvases = { [weak self] in self?.children.map(\.canvas) ?? [] }
     }
 
     func addChild(_ child: RemoteSurface) {

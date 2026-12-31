@@ -6,6 +6,7 @@ import Testing
 /// (P-control-target).
 @Suite struct ControlTargetTests {
     private struct Fixture: Decodable {
+        var goneTime: Double
         var ownInputTime: Double
         var tolerance: Double
         var targets: [Case<Step>]
@@ -104,6 +105,7 @@ import Testing
 
     @Test func thePointerReportsSharedWithRust() throws {
         let fixture = try Self.fixture()
+        #expect(fixture.goneTime == ControlTarget<Int>.goneTime)
         #expect(fixture.ownInputTime == PointerReport.ownInputTime)
         #expect(fixture.tolerance == PointerReport.tolerance)
         #expect(fixture.pointers.count >= 6)

@@ -55,6 +55,8 @@ public final class OnScreenKeyboardInput {
     /// A key went up; `isCancelled` when the system took the touch, which is not a tap.
     public func up(usage: Int, isCancelled: Bool = false) -> HardwareKeyRouter.Outcome {
         guard let modifier = held.removeValue(forKey: usage) else {
+            // Let go of before the finger was lifted (`releaseAll`): a release would be sent as a press of its own.
+            if Self.isModifier(usage) { return HardwareKeyRouter.Outcome(handled: true) }
             return router.handle(HardwareKeyInput(phase: .ended, usage: usage, modifierFlags: engagedFlags))
         }
         if let sentUsage = modifier.sentUsage {
@@ -64,6 +66,8 @@ public final class OnScreenKeyboardInput {
         if !modifier.isUsed, !isCancelled { onModifierTap?(modifier.modifier) }
         return HardwareKeyRouter.Outcome(handled: true)
     }
+
+    private static func isModifier(_ usage: Int) -> Bool { (0xE0...0xE7).contains(usage) }
 
     /// The modifiers under a finger go down on the remote machine: another key was pressed, or they were held for `holdTime`.
     public func engageHeldModifiers() -> [InputEvent] {

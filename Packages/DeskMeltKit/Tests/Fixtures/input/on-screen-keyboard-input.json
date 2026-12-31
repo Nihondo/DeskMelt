@@ -93,6 +93,16 @@
       {"do": "releaseAll"},
       {"do": "up", "usage": 4}
     ]},
+    {"name": "a modifier let go of before its finger is lifted is not pressed again by the finger", "kind": "jis", "style": "mac", "isWindowsServer": false, "steps": [
+      {"do": "down", "usage": 225},
+      {"do": "hold", "events": [["flags", 56, 131072]]},
+      {"do": "down", "usage": 224},
+      {"do": "releaseAll", "events": [["flags", 56, 0]]},
+      {"do": "up", "usage": 225},
+      {"do": "up", "usage": 224},
+      {"do": "down", "usage": 4, "events": [["down", 0, 0]]},
+      {"do": "up", "usage": 4, "events": [["up", 0, 0]]}
+    ]},
     {"name": "fn makes the number row the function keys", "kind": "ansi", "style": "mac", "isWindowsServer": false, "steps": [
       {"do": "down", "usage": 58, "events": [["down", 122, 0]]},
       {"do": "up", "usage": 58, "events": [["up", 122, 0]]}

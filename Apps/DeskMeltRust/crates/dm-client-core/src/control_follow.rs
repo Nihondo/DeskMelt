@@ -36,13 +36,16 @@ pub struct ControlFollow {
     open: Vec<u32>,
     /// The streams opened for the mode.
     owned: Vec<u32>,
-    requested: Option<u32>,
+    /// The windows whose streams were asked for and are on the way, the oldest first.
+    requested: Vec<u32>,
     /// Windows that could not be opened, or closed, since the target or the choice last changed.
     refused: Vec<u32>,
     displays: Vec<u32>,
     frontmost: Option<u32>,
     has_list: bool,
-    /// The server tells the target and has not yet: nothing is opened until then.
+    /// The server tells the target.
+    follows_others: bool,
+    /// It has not yet: nothing is opened until then.
     is_waiting: bool,
 }
 
@@ -54,7 +57,7 @@ impl ControlFollow {
     /// `open` are the windows that have a stream, `shown` the one on the stage. `follows_others`: the server tells the
     /// target (`HelloAck::supports_controls_only`).
     pub fn new(open: Vec<u32>, shown: Option<u32>, follows_others: bool) -> Self {
-        Self { open, shown, is_waiting: follows_others, ..Self::default() }
+        Self { open, shown, follows_others, is_waiting: follows_others, ..Self::default() }
     }
 
     pub fn choice(&self) -> Choice {
@@ -93,13 +96,12 @@ impl ControlFollow {
     fn settle(&mut self) -> Vec<Action> {
         let Some(wanted) = self.wanted() else { return Vec::new() };
         if !self.open.contains(&wanted) {
-            if self.requested == Some(wanted) {
+            if self.requested.contains(&wanted) {
                 return Vec::new();
             }
-            self.requested = Some(wanted);
+            self.requested.push(wanted);
             return vec![Action::Open(wanted)];
         }
-        self.requested = None;
         let mut actions = Vec::new();
         if self.shown != Some(wanted) {
             self.shown = Some(wanted);
@@ -136,6 +138,7 @@ impl ControlFollow {
 
     /// A window's stream has started, and the window is on the stage now.
     pub fn opened(&mut self, window: u32) -> Vec<Action> {
+        self.requested.retain(|id| *id != window);
         if !self.open.contains(&window) {
             self.open.push(window);
             self.owned.push(window);
@@ -144,12 +147,13 @@ impl ControlFollow {
         self.settle()
     }
 
-    /// The server did not open what was asked for last.
-    pub fn failed(&mut self) -> Vec<Action> {
-        match self.requested.take() {
-            Some(window) => self.lose(window),
-            None => Vec::new(),
-        }
+    /// The server sent an error: `window` is the one it could not open, `None` when it does not say. A server that tells the
+    /// target always says it, so its other errors are about something else; an older one answers in the order it was asked.
+    pub fn failed(&mut self, window: Option<u32>) -> Vec<Action> {
+        let oldest = if self.follows_others { None } else { self.requested.first().copied() };
+        let Some(lost) = window.or(oldest).filter(|id| self.requested.contains(id)) else { return Vec::new() };
+        self.requested.retain(|id| *id != lost);
+        self.lose(lost)
     }
 
     /// A window's stream ended: the window closed, or it did not come back after a reconnect.
@@ -196,12 +200,13 @@ impl ControlFollow {
 
     /// The connection was lost; its windows wait for their streams.
     pub fn disconnected(&mut self) {
-        self.requested = None;
+        self.requested.clear();
         self.has_list = false;
     }
 
     /// The connection is back. `keeps_windows` is false when the server was restarted, which closes every window.
     pub fn connected(&mut self, follows_others: bool, keeps_windows: bool) {
+        self.follows_others = follows_others;
         self.is_waiting = follows_others;
         self.target = None;
         self.refused.clear();
@@ -283,7 +288,7 @@ mod tests {
                     "told" => follow.told(id(&step["target"])),
                     "choose" => follow.choose(window.map_or(Choice::Automatic, Choice::Window)),
                     "opened" => follow.opened(window.unwrap()),
-                    "failed" => follow.failed(),
+                    "failed" => follow.failed(window),
                     "ended" => follow.ended(window.unwrap()),
                     "renamed" => {
                         follow.renamed(window.unwrap(), id(&step["to"]).unwrap());

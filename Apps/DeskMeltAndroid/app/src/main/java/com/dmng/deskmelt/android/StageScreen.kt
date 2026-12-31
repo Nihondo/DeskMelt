@@ -739,6 +739,7 @@ fun StageScreen(model: ClientViewModel) {
                         edges = edges,
                         feedback = feedback,
                         currentLongPressMillis = { currentLongPressMillis },
+                        onThreeFingerSwipeUp = { model.toggleWidgets() },
                         deck = deckPointer,
                         onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
                         onInput = sendStageInput,

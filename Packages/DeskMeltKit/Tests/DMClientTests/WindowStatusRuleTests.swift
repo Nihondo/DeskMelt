@@ -10,7 +10,8 @@ import Testing
             var name: String
             var connection: String?
             var isInputBlocked: Bool
-            var isDismissed: Bool
+            var isNoticeDismissed: Bool
+            var isConsentPostponed: Bool?
             /// `ElevatedInput` (W-136), absent for unavailable.
             var elevatedInput: String?
             var status: String?
@@ -43,7 +44,8 @@ import Testing
             default: .unavailable
             }
             let result = WindowStatusRule.status(connection: Self.status(named: item.connection),
-                                                 isInputBlocked: item.isInputBlocked, isDismissed: item.isDismissed,
+                                                 isInputBlocked: item.isInputBlocked, isNoticeDismissed: item.isNoticeDismissed,
+                                                 isConsentPostponed: item.isConsentPostponed ?? false,
                                                  elevated: elevated)
             #expect(result == Self.status(named: item.status), "\(item.name)")
         }

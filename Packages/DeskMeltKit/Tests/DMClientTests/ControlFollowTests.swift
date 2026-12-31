@@ -37,7 +37,7 @@ import Testing
                 case "told": actions = follow.told(target: Self.id(step["target"]))
                 case "choose": actions = follow.choose(window.map(ControlFollow.Choice.window) ?? .automatic)
                 case "opened": actions = follow.opened(window ?? 0)
-                case "failed": actions = follow.failed()
+                case "failed": actions = follow.failed(window)
                 case "ended": actions = follow.ended(window ?? 0)
                 case "renamed": follow.renamed(window ?? 0, to: Self.id(step["to"]) ?? 0)
                 case "openedByInput": actions = follow.openedByInput(window ?? 0)

@@ -18,7 +18,7 @@ use dm_core::elevated_control::{Consent, HelperPresence};
 use dm_core::gamepad;
 use dm_protocol::{
     ControlMessage, FilePurpose, FrameError, HEADER_SIZE, Hello, HelloAck, PROTOCOL_VERSION, RemoteSessionState,
-    ServerPlatform, StreamActivity, WindowInfo, WireMessage,
+    ServerPlatform, WindowInfo, WireMessage,
 };
 use socket2::{SockRef, TcpKeepalive};
 use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
@@ -271,6 +271,9 @@ fn receive(
             }
             if let Some(controls) = &streams.controls {
                 controls.end_stream(stream.id);
+                if let Some(parent) = stream.parent {
+                    controls.update_active(parent);
+                }
             }
             if let Some(injector) = &streams.injector {
                 injector.invalidate_elements(stream.id);
@@ -336,7 +339,7 @@ fn handle_stream_message(
             {
                 Ok(selected) => selected,
                 Err(message) => {
-                    sender.send(ControlMessage::Error { message });
+                    sender.send(ControlMessage::Error { message, window_id: Some(value.window_id) });
                     return true;
                 }
             };
@@ -344,7 +347,7 @@ fn handle_stream_message(
             let window = registry.source(value.window_id).zip(registry.info(value.window_id));
             drop(registry);
             let Some((source, info)) = window else {
-                sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]) });
+                sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]), window_id: Some(value.window_id) });
                 return true;
             };
             if let (Source::Window(_), Some(watcher)) = (source, &streams.auto_open) {
@@ -355,7 +358,7 @@ fn handle_stream_message(
             {
                 let state = session_state::current();
                 if !state.accepts_input() || !window::restore_minimized(window::hwnd(hwnd)) {
-                    sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]) });
+                    sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]), window_id: Some(value.window_id) });
                     return true;
                 }
             }
@@ -367,7 +370,7 @@ fn handle_stream_message(
                 .and_then(|_| registry.info(value.window_id));
             drop(registry);
             let Some(mut info) = info else {
-                sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]) });
+                sender.send(ControlMessage::Error { message: text("error.window_unavailable", &[]), window_id: Some(value.window_id) });
                 return true;
             };
             if let Source::Window(hwnd) = source {
@@ -407,6 +410,7 @@ fn handle_stream_message(
                 log!("cannot show window {window_id}: {error}");
                 sender.send(ControlMessage::Error {
                     message: text("error.show_window", &[("error", error.to_string())]),
+                    window_id: Some(window_id),
                 });
             }
         }
@@ -433,6 +437,9 @@ fn handle_stream_message(
             for stream in closed {
                 if let Some(controls) = &streams.controls {
                     controls.end_stream(stream.id);
+                    if let Some(parent) = stream.parent {
+                        controls.update_active(parent);
+                    }
                 }
                 if let Some(gamepad) = &streams.gamepad {
                     gamepad.stream_closed(stream.id);
@@ -564,8 +571,8 @@ fn handle_stream_message(
         ControlMessage::SetStreamActivity { stream_id, activity } => {
             // Dialogs follow their window's activity.
             table.with_family(*stream_id, |stream| stream.set_activity(*activity));
-            if let Some(controls) = &streams.controls {
-                controls.set_active(*stream_id, *activity == StreamActivity::Active);
+            if let (Some(controls), Some(top)) = (&streams.controls, table.with(*stream_id, |stream| stream.parent.unwrap_or(stream.id))) {
+                controls.update_active(top);
             }
         }
         _ => return false,
@@ -649,7 +656,7 @@ fn handle(message: ControlMessage, sender: &Outbox, requests: &Sender<Request>) 
         // It does not offer the `widgets` capability either; these answers keep a client that asks anyway connected.
         ControlMessage::ListWidgets {} => Some(no_widgets()),
         ControlMessage::RequestWidgetPictures { value } => Some(no_widget_pictures(&value)),
-        ControlMessage::UnlockScreen { .. } => Some(ControlMessage::Error { message: text("error.unlock", &[]) }),
+        ControlMessage::UnlockScreen { .. } => Some(ControlMessage::Error { message: text("error.unlock", &[]), window_id: None }),
         // `SetKeyboardType` (protocol 26) is left to this arm on purpose: the Windows server types virtual keys and scan
         // codes, not a layout of its own, so the keyboard type of the client's keyboard means nothing here.
         // Other stream messages without streams: nothing to do.
@@ -763,7 +770,7 @@ fn watch_session_state(
 
 /// Sends an error, then closes, as the Mac server does before it is authenticated.
 fn reject(sender: &Outbox, text: &str) {
-    sender.send(ControlMessage::Error { message: text.into() });
+    sender.send(ControlMessage::Error { message: text.into(), window_id: None });
     thread::sleep(Duration::from_millis(100));
     sender.close();
 }
@@ -792,7 +799,7 @@ fn start_worker(server: Arc<Server>, sender: Outbox) -> Sender<Request> {
                 if matches!(&request, Request::ListApps) {
                     sender.send(ControlMessage::AppList { value: vec![] });
                 } else if !matches!(&request, Request::AppIcon { .. }) {
-                    sender.send(ControlMessage::Error { message: "application operations disabled in codec QA".into() });
+                    sender.send(ControlMessage::Error { message: "application operations disabled in codec QA".into(), window_id: None });
                 }
                 continue;
             }
@@ -828,8 +835,8 @@ fn start_worker(server: Arc<Server>, sender: Outbox) -> Sender<Request> {
                             log!("launched {bundle_id}");
                             wait_for_window(server.clone(), sender.clone(), bundle_id, windows);
                         }
-                        Some(_) => sender.send(ControlMessage::Error { message: text("error.start_app", &[]) }),
-                        None => sender.send(ControlMessage::Error { message: text("error.app_unavailable", &[]) }),
+                        Some(_) => sender.send(ControlMessage::Error { message: text("error.start_app", &[]), window_id: None }),
+                        None => sender.send(ControlMessage::Error { message: text("error.app_unavailable", &[]), window_id: None }),
                     }
                 }
                 Request::QuitApp { bundle_id } => {
@@ -840,7 +847,7 @@ fn start_worker(server: Arc<Server>, sender: Outbox) -> Sender<Request> {
                         .map(|window| window.window_id)
                         .collect();
                     if ids.is_empty() {
-                        sender.send(ControlMessage::Error { message: text("error.no_windows", &[]) });
+                        sender.send(ControlMessage::Error { message: text("error.no_windows", &[]), window_id: None });
                         continue;
                     }
                     // As its close buttons: the app may ask to save first.

@@ -499,6 +499,13 @@
      "choice": "automatic"
     },
     {
+     "op": "opened",
+     "window": 9001,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    },
+    {
      "op": "choose",
      "window": 4,
      "do": [
@@ -507,13 +514,18 @@
        4
       ]
      ],
-     "shown": null,
+     "shown": 9001,
      "choice": 4
     },
     {
      "op": "opened",
      "window": 4,
-     "do": [],
+     "do": [
+      [
+       "close",
+       9001
+      ]
+     ],
      "shown": 4,
      "choice": 4
     },
@@ -643,6 +655,7 @@
     },
     {
      "op": "failed",
+     "window": 1,
      "do": [
       [
        "open",
@@ -654,6 +667,7 @@
     },
     {
      "op": "failed",
+     "window": 9001,
      "do": [
       [
        "open",
@@ -665,6 +679,7 @@
     },
     {
      "op": "failed",
+     "window": 9002,
      "do": [
       [
        "open",
@@ -683,8 +698,199 @@
     },
     {
      "op": "failed",
+     "window": 5,
      "do": [],
      "shown": 5,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "an error about something else: what was asked for still comes",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": 1
+    },
+    {
+     "op": "failed",
+     "window": null,
+     "do": [],
+     "shown": null,
+     "choice": 1
+    },
+    {
+     "op": "failed",
+     "window": 7,
+     "do": [],
+     "shown": null,
+     "choice": 1
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "name": "an earlier window cannot be opened: the one asked for after it still comes",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "failed",
+     "window": 1,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [],
+     "shown": 2,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a server that does not say which window it could not open answers in order",
+   "open": [],
+   "shown": null,
+   "followsOthers": false,
+   "steps": [
+    {
+     "op": "choose",
+     "window": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": 1
+    },
+    {
+     "op": "choose",
+     "window": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": null,
+     "choice": 2
+    },
+    {
+     "op": "failed",
+     "window": null,
+     "do": [],
+     "shown": null,
+     "choice": 2
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [],
+     "shown": 2,
+     "choice": 2
+    },
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": 2,
+     "choice": 2
+    },
+    {
+     "op": "choose",
+     "window": 3,
+     "do": [
+      [
+       "open",
+       3
+      ]
+     ],
+     "shown": 2,
+     "choice": 3
+    },
+    {
+     "op": "failed",
+     "window": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": 2,
      "choice": "automatic"
     }
    ]

@@ -421,10 +421,11 @@ final class WindowStage {
     /// another client shows.
     func enterControlsOnly(_ connection: HostConnection) {
         guard controlled == nil, connection.state == .connected else { return }
-        let origin = isPresented ? current.flatMap { $0.hostKey == connection.hostKey ? $0.appSurface : nil } : nil
+        let shown = isPresented ? current.flatMap { $0.hostKey == connection.hostKey ? $0 : nil } : nil
+        let origin = shown?.appSurface
         screenKeyboard.releaseAll()
         keyPalette.releaseAll()
-        controlsOrigin = origin
+        controlsOrigin = shown
         controlled = connection
         // The cursor goes over a window's dialogs as they lie on the server, those that had a stage of their own too.
         for child in surfaces where child.isStaged && child.hostKey == connection.hostKey { float(child) }
@@ -437,6 +438,12 @@ final class WindowStage {
 
     func leaveControlsOnly() { controlled?.endControlsOnly() }
 
+    /// A message over the controls stops the input: what they hold is let go of.
+    func releaseControls() {
+        screenKeyboard.releaseAll()
+        keyPalette.releaseAll()
+    }
+
     /// The mode is over: the user left it, or the connection is gone.
     private func controlsOnlyEnded() {
         guard controlled != nil else { return }
@@ -445,7 +452,10 @@ final class WindowStage {
         controlled = nil
         let origin = controlsOrigin
         controlsOrigin = nil
-        if isPresented, let origin, surfaces.contains(where: { $0 === origin }) { show(origin) } else { isPresented = false }
+        // The children that have a stage of their own get it back, those that came meanwhile too.
+        for child in surfaces.flatMap(\.children) where child.isStageDue { putOnStage(child) }
+        let shown = [origin, origin?.parent].compactMap { $0 }.first { wanted in surfaces.contains { $0 === wanted } }
+        if isPresented, let shown { show(shown) } else { isPresented = false }
         updateActivities()
         surfaces.forEach { $0.fitToStage() }
         onClientMenusChanged?()
@@ -464,11 +474,26 @@ final class WindowStage {
     private func float(_ child: RemoteSurface) {
         guard let parent = child.parent else { return }
         surfaces.removeAll { $0 === child }
+        child.children.forEach { $0.stagedHost = child }
         child.floatOverWindow()
         for surface in [child] + child.children {
             child.removeChild(surface)
             surface.overlayHost = parent
             parent.addChild(surface)
+        }
+    }
+
+    /// The other way round: the child has a stage of its own after its window's, with what floated over it before.
+    private func putOnStage(_ child: RemoteSurface) {
+        guard let parent = child.parent, let index = surfaces.lastIndex(where: { $0 === parent || $0.parent === parent }) else { return }
+        (child.overlayHost ?? parent).removeChild(child)
+        child.standOnStage()
+        surfaces.insert(child, at: index + 1)
+        for surface in parent.children where surface.stagedHost === child {
+            parent.removeChild(surface)
+            surface.stagedHost = nil
+            surface.overlayHost = child
+            child.addChild(surface)
         }
     }
 

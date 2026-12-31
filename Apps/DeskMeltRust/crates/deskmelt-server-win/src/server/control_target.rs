@@ -7,7 +7,7 @@ use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dm_core::control_target::{ControlTarget, Message, Place, PointerReport, PointerRole, Viewed};
+use dm_core::control_target::{ControlTarget, GONE_TIME, Message, Place, PointerReport, PointerRole, Viewed};
 use dm_protocol::{ControlMessage, NormalizedPoint, Point, Rect};
 use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
@@ -78,6 +78,8 @@ struct Own {
     used_stream: Option<u32>,
     last_input: Option<Instant>,
     report: PointerReport,
+    /// How many times the client turned the mode on: it knows nothing of what was told before.
+    turns_on: u64,
 }
 
 /// One connection's part, from hello until dropped.
@@ -102,6 +104,8 @@ impl Participant {
             draws_pointer,
             own: own.clone(),
             sent_target: None,
+            seen_turns: 0,
+            gone_since: None,
         };
         let stopped = stop.clone();
         let _ = thread::Builder::new().name("controls".into()).spawn(move || teller.run(&stopped));
@@ -118,6 +122,8 @@ impl Participant {
             let mut own = self.own.lock().unwrap();
             own.last_input = None;
             if is_enabled {
+                // Before the rule changes, which wakes the thread that looks at it.
+                own.turns_on += 1;
                 own.report.reset();
             }
         }
@@ -128,13 +134,18 @@ impl Participant {
     pub fn note_chosen(&self, stream_id: u32) {
         let Some(table) = self.table.upgrade() else { return };
         let Some(top) = table.with(stream_id, |stream| stream.parent.unwrap_or(stream.id)) else { return };
-        let Some((window_id, is_watched)) = table.with(top, |stream| (stream.window_id, stream.is_watched())) else { return };
+        let Some(window_id) = table.with(top, |stream| stream.window_id) else { return };
+        let is_watched = table.is_family_watched(top);
         self.own.lock().unwrap().used_stream = Some(top);
         self.server.controls.change(|rule| rule.choose(self.session, top, window_id, is_watched));
     }
 
-    pub fn set_active(&self, stream_id: u32, is_active: bool) {
-        self.server.controls.change(|rule| rule.set_active(self.session, stream_id, is_active));
+    /// How much the client watches changed for a stream, or a child stream ended: a window counts as watched while one of its
+    /// children is, such as a settings window that a client shows instead of it. `top` is the window's own stream.
+    pub fn update_active(&self, top: u32) {
+        let Some(table) = self.table.upgrade() else { return };
+        let is_active = table.is_family_watched(top);
+        self.server.controls.change(|rule| rule.set_active(self.session, top, is_active));
     }
 
     pub fn end_stream(&self, stream_id: u32) {
@@ -195,6 +206,10 @@ struct Teller {
     own: Arc<Mutex<Own>>,
     /// The window of the last `ControlTarget` sent to a client without a picture; the outer None means none was sent.
     sent_target: Option<Option<u32>>,
+    /// `Own::turns_on` when that was sent.
+    seen_turns: u64,
+    /// Since when there is no target, while the client still knows the one before (`control_target::GONE_TIME`).
+    gone_since: Option<Instant>,
 }
 
 impl Teller {
@@ -206,13 +221,22 @@ impl Teller {
                 let rule = self.server.controls.rule.lock().unwrap();
                 (rule.pointer_role(self.session), rule.is_controls_only(self.session), rule.target())
             };
+            let turns = self.own.lock().unwrap().turns_on;
+            if turns != self.seen_turns {
+                // Off and on again between two looks.
+                self.seen_turns = turns;
+                self.sent_target = None;
+            }
             self.tell_target(is_controls_only, target);
             let role = if self.draws_pointer { role } else { PointerRole::None };
             self.tell_pointer(role);
             match role {
                 PointerRole::Display => self.wait_for_move(moves, started),
                 PointerRole::Controller => self.wait(CONTROLLER_INTERVAL, (role, target)),
-                PointerRole::None => self.wait(IDLE_INTERVAL, (role, target)),
+                PointerRole::None => {
+                    let at_most = if self.gone_since.is_some() { CONTROLLER_INTERVAL } else { IDLE_INTERVAL };
+                    self.wait(at_most, (role, target));
+                }
             }
         }
     }
@@ -228,7 +252,7 @@ impl Teller {
     fn wait(&self, at_most: Duration, seen: (PointerRole, Option<Viewed<u64>>)) {
         let rule = self.server.controls.rule.lock().unwrap();
         let role = if self.draws_pointer { rule.pointer_role(self.session) } else { PointerRole::None };
-        if (role, rule.target()) == seen {
+        if (role, rule.target()) == seen && self.own.lock().unwrap().turns_on == self.seen_turns {
             let _ = self.server.controls.changed.wait_timeout(rule, at_most);
         }
     }
@@ -236,18 +260,24 @@ impl Teller {
     fn tell_target(&mut self, is_controls_only: bool, target: Option<Viewed<u64>>) {
         if !is_controls_only {
             self.sent_target = None;
+            self.gone_since = None;
             return;
         }
         if self.sent_target == Some(target.map(|viewed| viewed.window_id)) {
+            self.gone_since = None;
             return;
         }
         // A window that is not offered just now counts as none and is looked up again.
         let window = target.and_then(|viewed| self.server.registry.lock().unwrap().info(viewed.window_id));
         let window_id = window.as_ref().map(|window| window.window_id);
         if self.sent_target != Some(window_id) {
+            if window_id.is_none() && self.sent_target.is_some() && self.gone_since.get_or_insert_with(Instant::now).elapsed().as_secs_f64() < GONE_TIME {
+                return;
+            }
             self.sent_target = Some(window_id);
             self.outbox.send(ControlMessage::ControlTarget { window });
         }
+        self.gone_since = None;
     }
 
     fn tell_pointer(&self, role: PointerRole) {

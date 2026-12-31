@@ -12,6 +12,8 @@ final class ScreenKeyboard {
     var send: ((InputEvent) -> Void)?
     /// The widgets or a sheet are over the stage: a held key stops, as on `HardwareKeyboard`.
     var keepsKeysOnDevice: () -> Bool = { false }
+    /// Everything was let go of: the view forgets the keys under the fingers and fn too.
+    var onReleaseAll: (() -> Void)?
     /// The keyboard type of the keys that were typed last, when they were typed here.
     private(set) var keyboardType: UInt32?
     private var repeatTask: Task<Void, Never>?
@@ -53,6 +55,7 @@ final class ScreenKeyboard {
         repeatTask?.cancel()
         holdTask?.cancel()
         input.releaseAll().forEach { send?($0) }
+        onReleaseAll?()
     }
 
     private func handle(_ outcome: HardwareKeyRouter.Outcome) {
@@ -130,6 +133,8 @@ final class ScreenKeyboardView: UIView {
         super.init(frame: .zero)
         isMultipleTouchEnabled = true
         accessibilityIdentifier = "ScreenKeyboard"
+        // Whoever has it released: the widgets, a sheet, another window. A finger that is still down then does nothing more.
+        keyboard.onReleaseAll = { [weak self] in self?.forgetPressed() }
         makeCaps()
     }
 
@@ -218,10 +223,14 @@ final class ScreenKeyboardView: UIView {
     }
 
     func releaseAll() {
+        forgetPressed()
+        keyboard.releaseAll()
+    }
+
+    private func forgetPressed() {
         pressed.removeAll()
         isFunctionHeld = false
         isFunctionLatched = false
-        keyboard.releaseAll()
         updateCaps()
     }
 

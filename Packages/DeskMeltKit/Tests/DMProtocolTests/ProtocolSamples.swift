@@ -47,6 +47,7 @@ enum ProtocolSamples {
                                                defaultEncoding: EncodingProfile(codec: .hevc, lowLatency: false, scale: .native, maxFrameRate: 30),
                                                supportedCodecs: [.hevc, .h264]))),
         ("error", .error(message: "unsupported protocol")),
+        ("error-window", .error(message: "The window is no longer available.", windowID: 42)),
         ("listWindows", .listWindows),
         ("listApps", .listApps),
         ("appList", .appList([LaunchableApp(bundleID: "com.apple.finder", name: "Finder", isRunning: true, isInDock: true, modifiedAt: 1_767_225_600),

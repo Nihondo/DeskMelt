@@ -61,7 +61,8 @@ impl<S: Copy + Eq + Hash> ControlTarget<S> {
         self.chosen.push(Entry { viewed: Viewed { session, stream_id, window_id }, is_active });
     }
 
-    /// The client watches the stream, or no longer does (`SetStreamActivity`).
+    /// The client watches the stream, or no longer does (`SetStreamActivity`). A window counts as watched while one of its
+    /// children is: a client may show a settings window instead of it.
     pub fn set_active(&mut self, session: S, stream_id: u32, is_active: bool) {
         if let Some(entry) = self.entry(session, stream_id) {
             entry.is_active = is_active;
@@ -137,6 +138,10 @@ impl<S: Copy + Eq + Hash> ControlTarget<S> {
         }
     }
 }
+
+/// How long no client has to show a window before that is told, in seconds: one that goes from a window to another, or to a child
+/// of it, says that it left the one before it says what it shows.
+pub const GONE_TIME: f64 = 0.2;
 
 /// How long after its own input a controls-only client's pointer is left alone, in seconds: what it sent has not all
 /// arrived yet, and a place told now would pull its pointer back.
@@ -258,6 +263,8 @@ mod tests {
 
     #[derive(Deserialize)]
     struct Fixture {
+        #[serde(rename = "goneTime")]
+        gone_time: f64,
         #[serde(rename = "ownInputTime")]
         own_input_time: f64,
         tolerance: f64,
@@ -352,7 +359,7 @@ mod tests {
     #[test]
     fn the_pointer_reports_shared_with_swift() {
         let fixture = fixture();
-        assert_eq!((fixture.own_input_time, fixture.tolerance), (OWN_INPUT_TIME, TOLERANCE));
+        assert_eq!((fixture.gone_time, fixture.own_input_time, fixture.tolerance), (GONE_TIME, OWN_INPUT_TIME, TOLERANCE));
         assert!(fixture.pointers.len() >= 6);
         for case in &fixture.pointers {
             let mut report = PointerReport::default();

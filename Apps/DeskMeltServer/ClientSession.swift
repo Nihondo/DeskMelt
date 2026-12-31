@@ -523,13 +523,7 @@ final class ClientSession: @unchecked Sendable {
     /// pointer for a client that draws or continues it.
     private func controlsChanged() {
         guard isAuthenticated, !isFinished else { return }
-        if isControlsOnly {
-            let window = controls.targetWindow
-            if sentControlTarget != .some(window) {
-                sentControlTarget = .some(window)
-                send(.controlTarget(window: window))
-            }
-        }
+        if isControlsOnly { tellControlTarget() }
         let role = drawsRemotePointer ? controls.pointerRole(of: id) : .none
         guard role != pointerRole else { return }
         pointerRole = role
@@ -548,8 +542,25 @@ final class ClientSession: @unchecked Sendable {
         }
     }
 
+    /// `isCertain`: that no client shows a window has lasted for `ControlTarget.goneTime`.
+    private func tellControlTarget(isCertain: Bool = false) {
+        let window = controls.targetWindow
+        guard sentControlTarget != .some(window) else { return }
+        if window == nil, sentControlTarget != nil, !isCertain {
+            connection.queue.asyncAfter(deadline: .now() + ControlTarget<UUID>.goneTime) { [weak self] in
+                guard let self, isControlsOnly, !isFinished else { return }
+                tellControlTarget(isCertain: true)
+            }
+            return
+        }
+        sentControlTarget = .some(window)
+        send(.controlTarget(window: window))
+    }
+
     private func reportPointer() {
-        guard isAuthenticated, !isPointerOnItsWay, let location = CGEvent(source: nil)?.location else { return }
+        guard isAuthenticated, !isPointerOnItsWay else { return }
+        // Where it is matters only to a client that is told.
+        guard let location = pointerRole == .none ? .zero : CGEvent(source: nil)?.location else { return }
         let places = pipelines.values.filter { pointerRole == .controller || streamActivities[$0.streamID] == .active }
             .sorted { $0.streamID < $1.streamID }
             .map { PointerReport.Place(streamID: $0.streamID, frame: $0.window.frame, isDialog: $0.parentStreamID != nil) }
@@ -560,7 +571,12 @@ final class ClientSession: @unchecked Sendable {
         for message in messages.dropLast() { send(.remotePointer(streamID: message.streamID, position: message.position)) }
         isPointerOnItsWay = true
         connection.send(.control(.remotePointer(streamID: last.streamID, position: last.position))) { [weak self, connection] _ in
-            connection.queue.async { self?.isPointerOnItsWay = false }
+            connection.queue.async {
+                guard let self else { return }
+                self.isPointerOnItsWay = false
+                // No timer looks again for a client that is to draw it no longer: the last place may still have been on its way.
+                if self.pointerRole == .none { self.reportPointer() }
+            }
         }
     }
 
@@ -568,7 +584,12 @@ final class ClientSession: @unchecked Sendable {
     private func noteChosen(_ streamID: UInt32) {
         guard let topID = pipelines[streamID].map({ $0.parentStreamID ?? streamID }), let top = pipelines[topID] else { return }
         usedStreamID = topID
-        controls.choose(session: id, streamID: topID, window: top.window, isActive: streamActivities[topID] == .active)
+        controls.choose(session: id, streamID: topID, window: top.window, isActive: isWatched(topID))
+    }
+
+    /// Whether the client watches the window of a top-level stream, or one of its children (a settings window it shows instead).
+    private func isWatched(_ topID: UInt32) -> Bool {
+        streamActivities[topID] == .active || pipelines.values.contains { $0.parentStreamID == topID && streamActivities[$0.streamID] == .active }
     }
 
     private func notePointerInput(_ streamID: UInt32, position: NormalizedPoint) {
@@ -791,7 +812,8 @@ final class ClientSession: @unchecked Sendable {
         // The client chooses the profile, but never a frame rate above this server's setting (as on Windows).
         let encoding = EncodingPolicy.profile(requested: request.encoding, server: ServerSettings.current.withLock { $0.encoding })
         startStream(encoding: encoding, clientScale: request.clientScale,
-                    priority: request.priority, parentStreamID: nil, includesOwnApps: request.includesOwnApps ?? false) {
+                    priority: request.priority, parentStreamID: nil, requestedWindowID: request.windowID,
+                    includesOwnApps: request.includesOwnApps ?? false) {
             try await WindowCatalog.openSource(request.windowID)
         }
     }
@@ -1030,14 +1052,16 @@ final class ClientSession: @unchecked Sendable {
         pointerReport.endStream(streamID)
         if usedStreamID == streamID { usedStreamID = nil }
         let windowID = pipeline.window.windowID
-        if let parentID = pipeline.parentStreamID, let parent = pipelines[parentID], !isStreamed(windowID) {
-            parent.includeWindow(windowID)
+        if let parentID = pipeline.parentStreamID, let parent = pipelines[parentID] {
+            controls.setActive(session: id, streamID: parentID, isActive: isWatched(parentID))
+            if !isStreamed(windowID) { parent.includeWindow(windowID) }
         }
         return pipeline
     }
 
+    /// `requestedWindowID` is the window the client asked for; nil for a stream the server opens by itself.
     private func startStream(encoding: EncodingProfile, clientScale: Double, priority: StreamPriority, parentStreamID: UInt32?,
-                             includesOwnApps: Bool = false,
+                             requestedWindowID: UInt32? = nil, includesOwnApps: Bool = false,
                              lookup: @escaping @Sendable () async throws -> (StreamSource, SCShareableContent)) {
         dispatchPrecondition(condition: .onQueue(connection.queue))
         let streamID = nextStreamID
@@ -1080,7 +1104,7 @@ final class ClientSession: @unchecked Sendable {
                 // The client never heard of this stream: a window it asked for gets an error (which also ends its wait for
                 // the window, as the Windows server answers), a dialog the server opened by itself gets nothing (G-75 L3).
                 if parentStreamID == nil {
-                    connection.send(.control(.error(message: error.clientDescription)))
+                    connection.send(.control(.error(message: error.clientDescription, windowID: requestedWindowID)))
                 }
             }
         }
@@ -1110,11 +1134,12 @@ final class ClientSession: @unchecked Sendable {
         guard let pipeline = pipelines[streamID] else { return }
         streamActivities[streamID] = activity
         pipeline.setActivity(activity)
-        controls.setActive(session: id, streamID: streamID, isActive: activity == .active)
         for child in pipelines.values where child.parentStreamID == streamID {
             streamActivities[child.streamID] = activity
             child.setActivity(activity)
         }
+        let topID = pipeline.parentStreamID ?? streamID
+        controls.setActive(session: id, streamID: topID, isActive: isWatched(topID))
     }
 
     private func streamEnded(_ streamID: UInt32, reason: String) {

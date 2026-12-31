@@ -32,7 +32,11 @@ extension StageView {
                 if isNarrow { HStack(spacing: 2) { controlsRow(isNarrow: true) } }
                 controlsPanel(isNarrow: isNarrow)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // A message that stops the input: nothing around its card works either.
+                    .accessibilityHidden(isInputStopped)
+                    .overlay { if isInputStopped { Color.black.opacity(0.55).contentShape(Rectangle()).accessibilityHidden(true) } }
                     .overlay { controlsStatus(connection) }
+                    .onChange(of: isInputStopped) { if isInputStopped { stage.releaseControls() } }
             }
             .labelStyle(.iconOnly)
             .padding(.top, 4)
@@ -94,13 +98,15 @@ private struct ControlTargetMenu: View {
 
     var body: some View {
         let choice = connection.controls?.choice ?? .automatic
+        // A dialog or a settings window is reached through its window, so it is none to choose.
+        let children = connection.childWindowIDs
         Menu {
             row(L10n.text("Automatic"), image: "wand.and.stars", choice: .automatic, current: choice)
             Section {
                 ForEach(connection.windows.filter(\.isDisplay)) { row(name(of: $0), image: "display", choice: .window($0.windowID), current: choice) }
             }
             Section {
-                ForEach(connection.sortedWindows(connection.windows.filter { !$0.isDisplay })) {
+                ForEach(connection.sortedWindows(connection.windows.filter { !$0.isDisplay && !children.contains($0.windowID) })) {
                     row(name(of: $0), image: "macwindow", choice: .window($0.windowID), current: choice)
                 }
             }

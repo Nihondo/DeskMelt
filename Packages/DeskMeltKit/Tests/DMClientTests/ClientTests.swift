@@ -1409,6 +1409,67 @@ private final class TestServer: @unchecked Sendable {
         #expect(connection.controls == nil && ends == 1)
     }
 
+    /// The review 5e8901e..59d5f2d: an error names the window it is about, a child is worked through its window, and a window that
+    /// was still on its way when the mode ended does not come up.
+    @Test func theControlsKeepWhatWasAskedForApart() async throws {
+        let server = try await TestServer(label: "test.controlsOnly.requests")
+        defer { server.stop() }
+        let platform = FakePlatform()
+        let connection = HostConnection(host: "127.0.0.1", port: server.port, pairingCode: "X", platform: platform,
+            settings: ClientSettings(defaults: temporaryDefaults()), servers: SavedServerStore(defaults: temporaryDefaults()))
+        connection.connect()
+        defer { connection.disconnect() }
+        try await waitUntil { server.received.withLock { !$0.isEmpty } }
+        connection.handle(.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+            defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc], supportsControlsOnly: true)))
+        let screen = WindowInfo(windowID: 1, processID: 0, bundleID: nil, appName: "Screen", title: "", frame: .zero, displayID: 1)
+        func opened(_ id: UInt32) -> Int {
+            server.received.withLock { $0.filter { if case .openStream(let request) = $0 { request.windowID == id } else { false } }.count }
+        }
+        connection.startControlsOnly(showing: nil) {}
+        connection.handle(.windowList([screen, started(streamID: 5, windowID: 10).window, started(streamID: 5, windowID: 30).window]))
+        connection.handle(.controlTarget(window: started(streamID: 5, windowID: 30).window))
+        // Asked for by name while the mode is on: the controls go there, and no window opens beside them.
+        connection.open(started(streamID: 5, windowID: 10).window)
+        #expect(connection.controls?.choice == .window(10))
+        try await waitUntil { opened(30) == 1 && opened(10) == 1 }
+
+        // The target of before could not be opened; the chosen window is still on its way.
+        connection.handle(.error(message: "gone", windowID: 30))
+        #expect(connection.controls?.choice == .window(10) && connection.lastError == "gone")
+        // An error that names no window is about something else.
+        connection.handle(.error(message: "other"))
+        #expect(connection.controls?.choice == .window(10))
+        connection.handle(.streamStarted(started(streamID: 5, windowID: 10)))
+        connection.handle(.streamStarted(started(streamID: 6, windowID: 20, parent: 5)))
+        #expect(connection.childWindowIDs == [20])
+        connection.chooseControlled(.automatic)
+        connection.chooseControlled(.window(20))
+        #expect(connection.controls?.choice == .window(10) && connection.controls?.shown == 10)
+        connection.handle(.streamEnded(streamID: 6, reason: "closed"))
+
+        // The mode ends while the screen is on its way.
+        connection.handle(.controlTarget(window: nil))
+        connection.chooseControlled(.automatic)
+        try await waitUntil { opened(1) == 1 }
+        connection.endControlsOnly()
+        let shown = platform.windows.count
+        connection.handle(.streamStarted(StreamStarted(streamID: 7, window: screen, encoding: connection.defaultEncoding!)))
+        try await waitUntil { server.received.withLock { $0.contains(.closeStream(streamID: 7)) } }
+        #expect(platform.windows.count == shown)
+
+        // Unless the user asks for that window meanwhile.
+        connection.startControlsOnly(showing: nil) {}
+        connection.handle(.controlTarget(window: nil))
+        connection.handle(.windowList([screen]))
+        try await waitUntil { opened(1) == 2 }
+        connection.endControlsOnly()
+        connection.open(screen)
+        connection.handle(.streamStarted(StreamStarted(streamID: 8, window: screen, encoding: connection.defaultEncoding!)))
+        #expect(platform.windows.count == shown + 1 && platform.windows.last?.isClosed == false)
+        #expect(opened(1) == 2)
+    }
+
     /// A server from before the mode closes the connection at a message it does not know.
     @Test func controlsOnlyWorksWithAServerThatDoesNotKnowIt() async throws {
         let server = try await TestServer(label: "test.controlsOnly.older")
@@ -2146,6 +2207,27 @@ private final class TestServer: @unchecked Sendable {
         #expect(!window.isClosed, "a lost connection keeps the window while it tries to come back")
         connection.disconnect()
         #expect(connection.state == .closed)
+        #expect(window.isClosed)
+    }
+
+    /// The review 5e8901e..59d5f2d (codex R2): the mode ends while its window waits for the stream after a reconnect.
+    @Test func endingTheControlsClosesAWindowThatWaitsForItsStream() throws {
+        let platform = FakePlatform()
+        let connection = HostConnection(host: "localhost", port: 1, pairingCode: "X", platform: platform,
+                                        settings: ClientSettings(defaults: temporaryDefaults()),
+                                        servers: SavedServerStore(defaults: temporaryDefaults()))
+        let ack = ControlMessage.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+            defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc], serverInstanceID: UUID(), supportsControlsOnly: true))
+        connection.handle(ack)
+        connection.startControlsOnly(showing: nil) {}
+        connection.handle(.controlTarget(window: started(streamID: 1, windowID: 10).window))
+        connection.handle(.windowList([started(streamID: 1, windowID: 10).window]))
+        connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+        let window = try #require(platform.windows.first)
+        connection.handle(MessageConnection.Event.closed(reason: "network lost"))
+        connection.handle(ack)
+        #expect(!window.isClosed)
+        connection.endControlsOnly()
         #expect(window.isClosed)
     }
 

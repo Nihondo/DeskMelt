@@ -6,7 +6,9 @@ import Foundation
 public enum ControlMessage: Codable, Sendable, Equatable {
     case hello(Hello)
     case helloAck(HelloAck)
-    case error(message: String)
+    /// `windowID` is the window that could not be opened, when that is what failed. Servers before "Controls Only" (0.9.3 and
+    /// older) never say it.
+    case error(message: String, windowID: UInt32? = nil)
     case listWindows
     case windowList([WindowInfo])
     /// Finder, Dock apps, then other running regular apps on the server.

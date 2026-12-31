@@ -217,6 +217,12 @@ impl StreamTable {
         sources
     }
 
+    /// Whether the client watches the window of a top-level stream, or one of its children (a settings window it shows instead).
+    pub fn is_family_watched(&self, id: u32) -> bool {
+        let list = self.list.lock().unwrap();
+        list.values().any(|stream| (stream.id == id || stream.parent == Some(id)) && !stream.is_ended() && stream.is_watched())
+    }
+
     /// Runs `body` with the stream and its children.
     pub fn with_family(&self, id: u32, body: impl Fn(&Stream)) {
         for stream in self.list.lock().unwrap().values() {

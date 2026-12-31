@@ -31,13 +31,16 @@ public struct ControlFollow: Equatable, Sendable {
     private var open: [UInt32]
     /// The streams opened for the mode.
     private var owned: [UInt32] = []
-    private var requested: UInt32?
+    /// The windows whose streams were asked for and are on the way, the oldest first.
+    private var requested: [UInt32] = []
     /// Windows that could not be opened, or closed, since the target or the choice last changed.
     private var refused: [UInt32] = []
     private var displays: [UInt32] = []
     private var frontmost: UInt32?
     private var hasList = false
-    /// The server tells the target and has not yet: nothing is opened until then.
+    /// The server tells the target.
+    private var followsOthers: Bool
+    /// It has not yet: nothing is opened until then.
     private var isWaiting: Bool
 
     /// `open` are the windows that have a stream, `shown` the one on the stage. `followsOthers`: the server tells the target
@@ -45,6 +48,7 @@ public struct ControlFollow: Equatable, Sendable {
     public init(open: [UInt32], shown: UInt32?, followsOthers: Bool) {
         self.open = open
         self.shown = shown
+        self.followsOthers = followsOthers
         isWaiting = followsOthers
     }
 
@@ -59,11 +63,10 @@ public struct ControlFollow: Equatable, Sendable {
     private mutating func settle() -> [Action] {
         guard let wanted else { return [] }
         guard open.contains(wanted) else {
-            guard requested != wanted else { return [] }
-            requested = wanted
+            guard !requested.contains(wanted) else { return [] }
+            requested.append(wanted)
             return [.open(wanted)]
         }
-        requested = nil
         var actions: [Action] = []
         if shown != wanted {
             shown = wanted
@@ -99,6 +102,7 @@ public struct ControlFollow: Equatable, Sendable {
 
     /// A window's stream has started, and the window is on the stage now.
     public mutating func opened(_ window: UInt32) -> [Action] {
+        requested.removeAll { $0 == window }
         if !open.contains(window) {
             open.append(window)
             owned.append(window)
@@ -107,11 +111,12 @@ public struct ControlFollow: Equatable, Sendable {
         return settle()
     }
 
-    /// The server did not open what was asked for last.
-    public mutating func failed() -> [Action] {
-        guard let requested else { return [] }
-        self.requested = nil
-        return lose(requested)
+    /// The server sent an error: `window` is the one it could not open, nil when it does not say. A server that tells the target
+    /// always says it, so its other errors are about something else; an older one answers in the order it was asked.
+    public mutating func failed(_ window: UInt32?) -> [Action] {
+        guard let lost = window ?? (followsOthers ? nil : requested.first), requested.contains(lost) else { return [] }
+        requested.removeAll { $0 == lost }
+        return lose(lost)
     }
 
     /// A window's stream ended: the window closed, or it did not come back after a reconnect.
@@ -148,12 +153,13 @@ public struct ControlFollow: Equatable, Sendable {
 
     /// The connection was lost; its windows wait for their streams.
     public mutating func disconnected() {
-        requested = nil
+        requested.removeAll()
         hasList = false
     }
 
     /// The connection is back. `keepsWindows` is false when the server was restarted, which closes every window.
     public mutating func connected(followsOthers: Bool, keepsWindows: Bool) {
+        self.followsOthers = followsOthers
         isWaiting = followsOthers
         target = nil
         refused.removeAll()
