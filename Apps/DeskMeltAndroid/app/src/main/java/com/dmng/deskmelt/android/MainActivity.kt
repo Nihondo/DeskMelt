@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
                 // Asked once: the camera service is a Binder call, not one for every recomposition.
                 val canScanQr = remember { hasCamera(this@MainActivity) }
                 // A remote desktop is watched without touching the screen: do not let the device sleep while viewing a window.
-                val isOnStage = model.stageWindowId != null
+                val isOnStage = model.isOnStage
                 LaunchedEffect(isOnStage) {
                     if (isOnStage) {
                         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -143,26 +143,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 // The stage ignores the software keyboard (a fitted window is never resized for it): it moves the video up.
-                val insets = if (model.stageWindowId != null) {
+                val insets = if (isOnStage) {
                     Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 } else {
                     Modifier.safeDrawingPadding()
                 }
                 Surface(modifier = Modifier.fillMaxSize().then(insets), color = MaterialTheme.colorScheme.background) {
                     // A-48: the Esc key of a hardware keyboard reaches here as a Back too (HyperOS); it was sent to the remote window.
-                    BackHandler(enabled = model.stageWindowId != null) {
+                    BackHandler(enabled = isOnStage) {
                         val isFromEscape = model.escapeBackGuard.isBackFromEscape(SystemClock.uptimeMillis())
                         android.util.Log.i("DeskMelt", "A-48: the stage's Back, from a hardware Esc: $isFromEscape")
-                        if (!isFromEscape) model.leaveStage()
+                        if (!isFromEscape) if (model.controlsServerId != null) model.leaveControlsOnly() else model.leaveStage()
                     }
-                    BackHandler(enabled = model.stageWindowId == null && model.screen != AppScreen.Servers) {
+                    BackHandler(enabled = !isOnStage && model.screen != AppScreen.Servers) {
                         when (model.screen) {
                             AppScreen.Server -> model.leaveToList()
                             AppScreen.Settings -> model.closeSettings()
                             else -> model.screen = AppScreen.Servers
                         }
                     }
-                    if (model.stageWindowId != null) {
+                    if (model.controlsServerId != null) {
+                        ControlsOnlyScreen(model)
+                    } else if (isOnStage) {
                         StageScreen(model)
                     } else {
                         when (model.screen) {
@@ -201,7 +203,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    if (model.isSettingsOverStage && model.stageWindowId != null) StageSettingsDialog(model)
+                    if (model.isSettingsOverStage && isOnStage) StageSettingsDialog(model)
                     if (model.isAppControlsOpen && model.stageWindowId != null) {
                         AppControlsSheet(model, onDismiss = { model.isAppControlsOpen = false })
                     }
@@ -396,7 +398,7 @@ class MainActivity : ComponentActivity() {
     // S-A6: controller events are reported, then handled as usual.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val isController = model.gamepadProbe.key(event)
-        val isOnStage = model.stageWindowId != null
+        val isOnStage = model.isOnStage
         if (honoursLaunchExtras) logChordKey(event, isController, isOnStage)
         // "Identify Keyboard" comes up at a keyboard's first key, not when it is attached (A-63). The key goes on as usual.
         if (!isController && isFromHardwareOrInjectedKeyboard(event)) model.noteKeyboardKey(event)
@@ -431,8 +433,8 @@ class MainActivity : ComponentActivity() {
         val isJoystick = event.source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
         // Behind the server's widgets the sticks, the hat (the D-pad) and the triggers are not sent (Codex R3, agy R5):
         // `showWidgets` let them go, and the next movement after the widgets close sends them again.
-        if (isJoystick && model.widgetOverlayServerId != null && model.stageWindowId != null) return true
-        if (isJoystick && event.action == MotionEvent.ACTION_MOVE && model.stageWindowId != null) {
+        if (isJoystick && model.widgetOverlayServerId != null && model.isOnStage) return true
+        if (isJoystick && event.action == MotionEvent.ACTION_MOVE && model.isOnStage) {
             fun axis(vararg axes: Int) = axes.maxByOrNull { kotlin.math.abs(event.getAxisValue(it)) }?.let { event.getAxisValue(it) } ?: 0f
             model.padMotion(
                 event.deviceId,

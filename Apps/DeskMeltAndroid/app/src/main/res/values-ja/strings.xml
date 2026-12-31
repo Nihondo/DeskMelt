@@ -436,6 +436,9 @@
 
     <!-- The stage in two halves (A-75) -->
     <string name="two_halves">上下2段</string>
+    <string name="controls_only">操作だけ</string>
+    <string name="leave_controls_only">「操作だけ」を終わる</string>
+    <string name="window_to_control">操作するウィンドウ</string>
     <string name="back_to_one_screen">1画面に戻す</string>
     <string name="divider_between_halves">上下の境目</string>
     <string name="type_with_device_keyboard">この端末のキーボードで入力</string>

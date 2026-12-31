@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -140,6 +141,17 @@ fun ServerScreen(model: ClientViewModel, isInTwoPane: Boolean = false, onConnect
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) { ServerHeader(model, snapshot, entry, onConnect) }
+                model.viewedServerId?.takeIf { isConnected }?.let { serverId ->
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box {
+                            OutlinedButton(onClick = { model.startControlsOnly(serverId) }) {
+                                Icon(Icons.Filled.SettingsRemote, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.controls_only))
+                            }
+                        }
+                    }
+                }
                 if (snapshot == null) return@LazyVerticalGrid
                 if (snapshot.isScreenLocked || snapshot.isSessionInactive) {
                     item(span = { GridItemSpan(maxLineSpan) }) { LockBanner(snapshot, onUnlock = { isUnlocking = true }) }

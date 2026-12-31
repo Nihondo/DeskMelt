@@ -72,6 +72,13 @@ class StageCursor {
         y = cursor.y()
     }
 
+    /** The server's pointer is somewhere else, moved by another client: it goes on from there (G-118). */
+    fun take(x: Double, y: Double) {
+        cursor.takePosition(x, y)
+        this.x = cursor.x()
+        this.y = cursor.y()
+    }
+
     private var areas: List<Double> = emptyList()
 
     /**

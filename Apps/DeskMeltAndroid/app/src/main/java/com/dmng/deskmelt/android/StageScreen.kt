@@ -344,33 +344,7 @@ fun StageScreen(model: ClientViewModel) {
     // What the software keyboard is composing now (A-25): the remote window has not seen it, and the view that holds it has
     // no picture, so the stage shows it above the keyboard.
     var composingText by remember { mutableStateOf("") }
-    val sink = remember(model) {
-        object : RemoteTextInputView.Sink {
-            override fun text(text: String) {
-                // Nothing reaches the remote window behind the server's widgets (A-67).
-                if (model.widgetOverlayServerId != null) return
-                // With a modifier of the bar on, a typed character is a shortcut (⌃ then "c").
-                if (!model.paletteTyped(text)) model.sendInput(StageInput.Text(text))
-            }
-
-            override fun hardwareKey(event: android.view.KeyEvent) = model.hardwareKey(event)
-
-            // With the bar's modifiers on it, as a hardware key has them (Control and then Backspace).
-            override fun key(androidKeyCode: Int, isDown: Boolean, isRepeat: Boolean) {
-                if (model.widgetOverlayServerId != null) return
-                model.softKey(androidKeyCode, isDown, isRepeat)
-            }
-
-            // With the device's own input method, a character it handed back as a key is text (A-43).
-            override fun typedKey(event: android.view.KeyEvent) =
-                model.widgetOverlayServerId == null && model.usesLocalInputMethod && model.typeUnconsumedKey(event)
-
-            override fun composing(text: String) {
-                composingText = text
-                model.isImeComposing = text.isNotEmpty()
-            }
-        }
-    }
+    val sink = rememberStageTextSink(model) { composingText = it }
 
     var isBarHidden by rememberSaveable { mutableStateOf(false) }
     // From the keyboard's inset, not from the taps on the button: Back closes the keyboard too.
@@ -489,6 +463,7 @@ fun StageScreen(model: ClientViewModel) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     stageView.touched()
+                    model.forgetStagePointer()
                 }
             }
             .onSizeChanged { size ->
@@ -512,6 +487,7 @@ fun StageScreen(model: ClientViewModel) {
             }
             // After the gestures: the mouse's events reach this first and are consumed, so the finger gestures never see them.
             .stageMouse(mouse, model.logsKeyTimings, { currentLayout }) { input ->
+                model.forgetStagePointer()
                 val (target, routed) = dialogRouter.route(input, currentContent, currentDialogs)
                 model.sendInput(target ?: windowId, serverId, routed)
             },
@@ -616,6 +592,7 @@ fun StageScreen(model: ClientViewModel) {
             }
         }
         if (!hasWindowStatus) mouseCursor()
+        RemotePointerOverlay(model, stageView, cursor, mode, { currentLayout }, { currentDialogs }, cursorSprite, cursorBitmap)
         if (mode == TouchMode.Trackpad) {
             // The remote cursor is not drawn in the picture, so the trackpad's own is drawn over it.
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -735,7 +712,7 @@ fun StageScreen(model: ClientViewModel) {
                 },
                 showsTouchButton = deckPanel != DeckPanel.Keyboard,
                 deckControls = {
-                    DeckPanelPicker(model, deckPanel, chooseDeckPanel)
+                    DeckPanelPicker(model, deckPanel, onChoose = chooseDeckPanel)
                     IconButton(onClick = { model.isSplitRequested = false }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Filled.UnfoldMore, contentDescription = stringResource(R.string.back_to_one_screen))
                     }
@@ -791,12 +768,99 @@ fun StageScreen(model: ClientViewModel) {
     }
 }
 
+/** What the software keyboard, or the hardware keyboard through [RemoteTextInputView], types into the remote window. */
+@Composable
+internal fun rememberStageTextSink(model: ClientViewModel, onComposing: (String) -> Unit): RemoteTextInputView.Sink {
+    val currentOnComposing by rememberUpdatedState(onComposing)
+    return remember(model) {
+        object : RemoteTextInputView.Sink {
+            override fun text(text: String) {
+                // Nothing reaches the remote window behind the server's widgets (A-67).
+                if (model.widgetOverlayServerId != null) return
+                // With a modifier of the bar on, a typed character is a shortcut (⌃ then "c").
+                if (!model.paletteTyped(text)) model.sendInput(StageInput.Text(text))
+            }
+
+            override fun hardwareKey(event: android.view.KeyEvent) = model.hardwareKey(event)
+
+            // With the bar's modifiers on it, as a hardware key has them (Control and then Backspace).
+            override fun key(androidKeyCode: Int, isDown: Boolean, isRepeat: Boolean) {
+                if (model.widgetOverlayServerId != null) return
+                model.softKey(androidKeyCode, isDown, isRepeat)
+            }
+
+            // With the device's own input method, a character it handed back as a key is text (A-43).
+            override fun typedKey(event: android.view.KeyEvent) =
+                model.widgetOverlayServerId == null && model.usesLocalInputMethod && model.typeUnconsumedKey(event)
+
+            override fun composing(text: String) {
+                currentOnComposing(text)
+                model.isImeComposing = text.isNotEmpty()
+            }
+        }
+    }
+}
+
 /** Two fingers on the trackpad in the lower half scroll and never zoom the window. */
-private object NoPinch : StagePinch {
+internal object NoPinch : StagePinch {
     override fun isEnabled() = false
     override fun begin(xDp: Double, yDp: Double) = Unit
     override fun update(scale: Double, xDp: Double, yDp: Double) = Unit
     override fun end() = Unit
+}
+
+/**
+ * Another client works this window's server with its controls only (G-118): the server's pointer is drawn where that client has
+ * it until this device points here itself; in trackpad mode this device's cursor goes there. A zoomed-in view follows it.
+ */
+@Composable
+private fun RemotePointerOverlay(
+    model: ClientViewModel,
+    stageView: StageView,
+    cursor: StageCursor,
+    mode: TouchMode,
+    layout: () -> StageLayout,
+    dialogs: () -> List<DialogPlacement>,
+    sprite: uniffi.dm_android.CursorSprite?,
+    bitmap: androidx.compose.ui.graphics.ImageBitmap?,
+) {
+    // Where the pointer is in shares of the window's picture: over a dialog, from the dialog's place on the stage.
+    fun place(pointer: uniffi.dm_android.RemotePointer): Pair? {
+        if (pointer.windowId == model.stageWindowId) return Pair(pointer.x, pointer.y)
+        val content = layout().content
+        val rect = dialogs().firstOrNull { it.windowId == pointer.windowId }?.rect ?: return null
+        return Pair((rect.left + pointer.x * rect.width - content.left) / content.width, (rect.top + pointer.y * rect.height - content.top) / content.height)
+    }
+    val pointer = model.stagePointer()
+    LaunchedEffect(pointer, mode, stageView) {
+        val position = pointer?.let(::place) ?: return@LaunchedEffect
+        if (mode == TouchMode.Trackpad) cursor.take(position.x, position.y)
+        model.notePointer(position.x, position.y)
+        val held = stageView.viewport.clampedCursor(position.x, position.y)
+        val current = layout()
+        val dx = (position.x - held.x) * current.contentWidthDp
+        val dy = (position.y - held.y) * current.contentHeightDp
+        if (kotlin.math.abs(dx) > 0.5 || kotlin.math.abs(dy) > 0.5) {
+            stageView.viewport.scrollForEdge(dx, dy)
+            stageView.refresh(isMovedByUser = true)
+        }
+    }
+    val position = pointer?.let(::place)
+    if (position == null || mode == TouchMode.Trackpad || sprite == null || bitmap == null) return
+    val current = layout()
+    val pixelsPerPoint = 1f / current.remotePointsPerPixel.toFloat().coerceAtLeast(1e-6f)
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    (current.content.left + position.x * current.content.width - sprite.hotX * pixelsPerPoint).roundToInt(),
+                    (current.content.top + position.y * current.content.height - sprite.hotY * pixelsPerPoint).roundToInt(),
+                )
+            }
+            .size((sprite.width * pixelsPerPoint / current.density).dp, (sprite.height * pixelsPerPoint / current.density).dp),
+    )
 }
 
 /**
@@ -939,7 +1003,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ComposingPill(text: Stri
 
 /** The keys of the app's preset, side by side (the docked bar and the floating one). */
 @Composable
-private fun PaletteKeys(model: ClientViewModel) {
+internal fun PaletteKeys(model: ClientViewModel) {
     model.paletteCaps.forEachIndexed { index, cap ->
         val isOn = cap.modifier == ModifierCap.ONCE || cap.modifier == ModifierCap.LOCKED
         PaletteCap(
@@ -956,7 +1020,7 @@ private fun PaletteKeys(model: ClientViewModel) {
 
 /** A cap that opens a menu when tapped (a plain click: the keys act on the touch down, this one must not). */
 @Composable
-private fun MenuCap(onClick: () -> Unit, content: @Composable () -> Unit) {
+internal fun MenuCap(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .height(40.dp)
@@ -973,7 +1037,7 @@ private fun MenuCap(onClick: () -> Unit, content: @Composable () -> Unit) {
  * whether the app's bar floats, and the editor.
  */
 @Composable
-private fun PaletteMenu(model: ClientViewModel, isKeyboardShown: Boolean, onManage: () -> Unit, canFloat: Boolean = true, anchor: @Composable (open: () -> Unit) -> Unit) {
+internal fun PaletteMenu(model: ClientViewModel, isKeyboardShown: Boolean, onManage: () -> Unit, canFloat: Boolean = true, anchor: @Composable (open: () -> Unit) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
         anchor { isOpen = true }

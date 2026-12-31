@@ -145,21 +145,31 @@ impl DialogBoard {
 
     /// The dialogs of every window, placed relative to their parents; one whose parent's frame is not known is left out.
     pub(crate) fn infos(&self) -> Vec<DialogInfo> {
-        self.dialogs
+        self.dialogs.iter().filter_map(|dialog| self.info(dialog.window_id, dialog.parent_window_id)).collect()
+    }
+
+    /// The dialogs with the windows that have a stage of their own (`staged`, each with its parent) among them, and what is
+    /// drawn over such a window over its parent ("Controls Only", A-76). The dialogs are in front.
+    pub(crate) fn infos_with_staged(&self, staged: &[(u32, u32)]) -> Vec<DialogInfo> {
+        let parent_of = |id: u32| staged.iter().find(|&&(child, _)| child == id).map_or(id, |&(_, parent)| parent);
+        staged
             .iter()
-            .filter_map(|dialog| {
-                let own = self.frames.get(&dialog.window_id)?;
-                let parent = self.frames.get(&dialog.parent_window_id)?;
-                Some(DialogInfo {
-                    window_id: dialog.window_id,
-                    parent_window_id: dialog.parent_window_id,
-                    offset_x: own.x - parent.x,
-                    offset_y: own.y - parent.y,
-                    width: own.width,
-                    height: own.height,
-                })
-            })
+            .filter_map(|&(id, parent)| self.info(id, parent))
+            .chain(self.dialogs.iter().filter_map(|dialog| self.info(dialog.window_id, parent_of(dialog.parent_window_id))))
             .collect()
+    }
+
+    fn info(&self, window_id: u32, parent_window_id: u32) -> Option<DialogInfo> {
+        let own = self.frames.get(&window_id)?;
+        let parent = self.frames.get(&parent_window_id)?;
+        Some(DialogInfo {
+            window_id,
+            parent_window_id,
+            offset_x: own.x - parent.x,
+            offset_y: own.y - parent.y,
+            width: own.width,
+            height: own.height,
+        })
     }
 }
 
@@ -227,6 +237,18 @@ mod tests {
         board.move_dialogs(2, 1);
         board.forget(2);
         assert_eq!((board.parent_of(3), board.infos()[0].offset_x), (Some(1), 150.0));
+    }
+
+    #[test]
+    fn with_the_controls_only_a_window_with_a_stage_of_its_own_is_a_dialog() {
+        let mut board = DialogBoard::default();
+        board.note_frame(1, frame(0.0, 0.0, 800.0, 600.0));
+        board.note_frame(2, frame(100.0, 100.0, 300.0, 200.0));
+        board.note_frame(3, frame(150.0, 120.0, 100.0, 50.0));
+        board.opened(3, 2, 9, sink());
+        let infos = board.infos_with_staged(&[(2, 1)]);
+        let places: Vec<_> = infos.iter().map(|info| (info.window_id, info.parent_window_id, info.offset_x)).collect();
+        assert_eq!(places, [(2, 1, 100.0), (3, 1, 150.0)], "the menu over the settings window is in front of it");
     }
 
     #[test]

@@ -438,6 +438,9 @@
 
     <!-- The stage in two halves (A-75) -->
     <string name="two_halves">Two Halves</string>
+    <string name="controls_only">Controls Only</string>
+    <string name="leave_controls_only">Leave Controls Only</string>
+    <string name="window_to_control">Window to Control</string>
     <string name="back_to_one_screen">Back to One Screen</string>
     <string name="divider_between_halves">Divider Between the Halves</string>
     <string name="type_with_device_keyboard">Type with This Device\'s Keyboard</string>

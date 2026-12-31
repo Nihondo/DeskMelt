@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.IndeterminateCheckBox
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Window
@@ -221,6 +222,12 @@ fun StageToolbar(
                         onClick = { isKeyboardMenuOpen = false; onChooseKeyboard(true) },
                     )
                 }
+                // Not remembered as the way to type: a tap that takes the picture away would surprise.
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.controls_only)) },
+                    leadingIcon = { Icon(Icons.Filled.SettingsRemote, contentDescription = null) },
+                    onClick = { isKeyboardMenuOpen = false; model.stageServerId?.let(model::startControlsOnly) },
+                )
             }
         }
         // Pastes this device's clipboard into the remote window (the iPad's paste button); the room is kept when the setting is
@@ -373,9 +380,10 @@ private fun LocalContentColorOrDefault(): Color = androidx.compose.material3.Loc
  * place of the list, with a way back.
  */
 @Composable
-private fun StageOptionsMenu(
+internal fun StageOptionsMenu(
     model: ClientViewModel,
-    windowId: UInt,
+    /** None while the controls ([ControlsOnlyScreen]) wait for a window. */
+    windowId: UInt?,
     window: WindowSummary?,
     isOpen: Boolean,
     onDismiss: () -> Unit,
@@ -391,6 +399,7 @@ private fun StageOptionsMenu(
     val isDisplay = window?.isDisplay == true
     DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
         if (!isOpen) return@DropdownMenu
+        val isControlsOnly = model.controlsServerId != null
         // The picture and the files need a window without a status (locked, reconnecting): the iPad's rule.
         val hasStatus = model.snapshot?.windowStatuses?.any { it.windowId == windowId } == true
         val presets = remember(isOpen) { model.palettePresets() }
@@ -417,7 +426,8 @@ private fun StageOptionsMenu(
                 hasWidgets = model.snapshot?.supportsWidgets == true,
                 hasChosenWidgets = model.snapshot?.widgets?.chosenKeys?.isNotEmpty() == true,
                 canSplitStage = model.canSplitStage,
-                isStageSplit = isInDeck,
+                isStageSplit = isInDeck && !isControlsOnly,
+                isControlsOnly = isControlsOnly,
             ),
         )
         // In the lower half the toolbar has nothing to hide and the key palette its own place (the iPad's `withoutDeckRows`).
@@ -442,6 +452,7 @@ private fun StageOptionsMenu(
                 "closeRemote" -> stringResource(R.string.menu_close_remote_on, platform)
                 "toolbar" -> stringResource(R.string.hide_toolbar)
                 "splitStage" -> stringResource(R.string.two_halves)
+                "controlsOnly" -> stringResource(R.string.controls_only)
                 "keyboard" -> stringResource(R.string.settings_keyboard)
                 "touch" -> stringResource(R.string.touch_button)
                 "touchOneFinger" -> stringResource(R.string.touch_touch)
@@ -474,6 +485,7 @@ private fun StageOptionsMenu(
             "minimizeRemote" -> Icons.Filled.IndeterminateCheckBox
             "toolbar" -> Icons.Filled.ExpandLess
             "splitStage" -> Icons.Filled.HorizontalSplit
+            "controlsOnly" -> Icons.Filled.SettingsRemote
             "touch" -> if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp
             "keyboard" -> Icons.Filled.Keyboard
             "keyPalette" -> Icons.Filled.KeyboardCommandKey
@@ -494,19 +506,20 @@ private fun StageOptionsMenu(
                 id.startsWith(PRESET_PREFIX) -> model.choosePalette(id.removePrefix(PRESET_PREFIX))
                 id.startsWith(PROFILE_PREFIX) -> model.chooseGamepadProfile(id.removePrefix(PROFILE_PREFIX))
                 else -> when (id) {
-                    "stopViewing" -> model.stopViewing(windowId)
+                    "stopViewing" -> windowId?.let { model.stopViewing(it) }
                     "picture" -> model.requestWindowPicture()
                     "sendFiles" -> model.pickFilesToSend()
                     // This window only: the setting "Window Size" is the default of the windows opened later.
                     "keepSize" -> model.setStageWindowKeepsSize(!model.stageWindowKeepsSize())
                     "showWholeWindow" -> onResetZoom()
-                    "minimizeRemote" -> model.minimizeRemote(windowId)
+                    "minimizeRemote" -> windowId?.let(model::minimizeRemote)
                     // Closing on the remote side is the whole action (as on the iPad): the window leaves the stage when the
                     // server reports it gone, so a save dialog stays reachable. A stop as well would drop the window's key
                     // first and the close would never be sent (see `closeFromButton`).
-                    "closeRemote" -> model.closeFromButton(windowId, forced = true)
+                    "closeRemote" -> windowId?.let { if (isControlsOnly) model.closeRemote(it) else model.closeFromButton(it, forced = true) }
                     "toolbar" -> onHide()
                     "splitStage" -> model.isSplitRequested = !model.isSplitRequested
+                    "controlsOnly" -> if (isControlsOnly) model.leaveControlsOnly() else model.stageServerId?.let(model::startControlsOnly)
                     "touchOneFinger" -> model.chooseAppTouchMode(TouchMode.Touch)
                     "touchTrackpad" -> model.chooseAppTouchMode(TouchMode.Trackpad)
                     "touchDefault" -> model.chooseAppTouchMode(null)
@@ -725,7 +738,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RemoteMenuSheet(model: ClientViewModel, onDismiss: () -> Unit) {
+internal fun RemoteMenuSheet(model: ClientViewModel, onDismiss: () -> Unit) {
     var path by remember { mutableStateOf(listOf<MenuStep>()) }
     // Read again whenever the server sends a menu.
     val revision = model.snapshot?.menuRevision

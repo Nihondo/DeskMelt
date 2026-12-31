@@ -93,6 +93,13 @@ fn point(x: f64, y: f64) -> NormalizedPoint {
     NormalizedPoint { x: clamp(x), y: clamp(y) }
 }
 
+/// A place on the server's screens, in shares of the one that is worked on: outside 0…1 on the screens beside it (A-76). The
+/// trackpad's cursor (`VirtualCursor::set_areas`) has kept it on one of them.
+fn place_on_screens(x: f64, y: f64) -> NormalizedPoint {
+    let finite = |value: f64| if value.is_finite() { value } else { 0.0 };
+    NormalizedPoint { x: finite(x), y: finite(y) }
+}
+
 impl StageInput {
     /// True for a wheel turned by less than a line: there is nothing to send.
     pub fn is_empty(&self) -> bool {
@@ -100,31 +107,40 @@ impl StageInput {
     }
 
     pub fn to_input_event(&self) -> InputEvent {
+        self.converted(point)
+    }
+
+    /// For an entire screen in "Controls Only", where the pointer goes on to the screens beside it.
+    pub fn to_input_event_on_screens(&self) -> InputEvent {
+        self.converted(place_on_screens)
+    }
+
+    fn converted(&self, place: fn(f64, f64) -> NormalizedPoint) -> InputEvent {
         const NO_MODIFIERS: u64 = 0;
         match self {
             Self::MouseMove { x, y, meta_state } => {
-                InputEvent::MouseMove { position: point(*x, *y), modifiers: modifier_flags_from_meta_state(*meta_state) }
+                InputEvent::MouseMove { position: place(*x, *y), modifiers: modifier_flags_from_meta_state(*meta_state) }
             }
             Self::MouseDown { button, x, y, click_count, meta_state } => InputEvent::MouseDown {
                 button: (*button).into(),
-                position: point(*x, *y),
+                position: place(*x, *y),
                 click_count: *click_count,
                 modifiers: modifier_flags_from_meta_state(*meta_state),
             },
             Self::MouseUp { button, x, y, click_count, meta_state } => InputEvent::MouseUp {
                 button: (*button).into(),
-                position: point(*x, *y),
+                position: place(*x, *y),
                 click_count: *click_count,
                 modifiers: modifier_flags_from_meta_state(*meta_state),
             },
             Self::MouseDrag { button, x, y, meta_state } => InputEvent::MouseDrag {
                 button: (*button).into(),
-                position: point(*x, *y),
+                position: place(*x, *y),
                 modifiers: modifier_flags_from_meta_state(*meta_state),
             },
             Self::Scroll { x, y, delta_x, delta_y, scroll_phase, momentum_phase, meta_state } => InputEvent::Scroll {
                 value: Scroll {
-                    position: point(*x, *y),
+                    position: place(*x, *y),
                     delta_x: *delta_x,
                     delta_y: *delta_y,
                     is_continuous: true,
@@ -135,7 +151,7 @@ impl StageInput {
             },
             Self::Wheel { x, y, notches_x, notches_y, meta_state } => InputEvent::Scroll {
                 value: Scroll {
-                    position: point(*x, *y),
+                    position: place(*x, *y),
                     delta_x: lines_for_notches(*notches_x),
                     delta_y: lines_for_notches(*notches_y),
                     is_continuous: false,
@@ -173,6 +189,14 @@ mod tests {
             InputEvent::MouseDrag { button: MouseButton::Left, position: NormalizedPoint { x: 0.0, y: 1.0 }, modifiers: 0 }
         );
         let nan = StageInput::MouseMove { x: f64::NAN, y: 0.5, meta_state: 0 }.to_input_event();
+        assert_eq!(nan, InputEvent::MouseMove { position: NormalizedPoint { x: 0.0, y: 0.5 }, modifiers: 0 });
+    }
+
+    #[test]
+    fn a_position_on_the_screen_beside_goes_out_as_it_is() {
+        let event = StageInput::MouseMove { x: 1.25, y: -0.5, meta_state: 0 }.to_input_event_on_screens();
+        assert_eq!(event, InputEvent::MouseMove { position: NormalizedPoint { x: 1.25, y: -0.5 }, modifiers: 0 });
+        let nan = StageInput::MouseMove { x: f64::NAN, y: 0.5, meta_state: 0 }.to_input_event_on_screens();
         assert_eq!(nan, InputEvent::MouseMove { position: NormalizedPoint { x: 0.0, y: 0.5 }, modifiers: 0 });
     }
 

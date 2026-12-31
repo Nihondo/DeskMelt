@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardHide
+import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.DropdownMenu
@@ -185,16 +186,17 @@ fun DeckGrip(share: Double, stageHeightDp: Double, gripHeightDp: Double, modifie
 
 /**
  * The three panels, side by side. The keyboard's button chooses the kind of keyboard while that is shown (the iPad's
- * `DeckPanelPicker`).
+ * `DeckPanelPicker`). [hasKeyboard] false: on a narrow screen the first panel is only the trackpad.
  */
 @Composable
-fun DeckPanelPicker(model: ClientViewModel, shown: DeckPanel, onChoose: (DeckPanel) -> Unit) {
+fun DeckPanelPicker(model: ClientViewModel, shown: DeckPanel, hasKeyboard: Boolean = true, onChoose: (DeckPanel) -> Unit) {
     var isKindOpen by remember { mutableStateOf(false) }
     Row(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, BrandShapes.Medium)) {
         DeckPanel.entries.forEach { panel ->
             val isShown = panel == shown
-            val hasMenu = panel == DeckPanel.Keyboard && isShown
-            val title = stringResource(panel.title)
+            val isTrackpad = panel == DeckPanel.Keyboard && !hasKeyboard
+            val hasMenu = panel == DeckPanel.Keyboard && isShown && hasKeyboard
+            val title = stringResource(if (isTrackpad) R.string.touch_trackpad else panel.title)
             Box {
                 Row(
                     modifier = Modifier
@@ -209,7 +211,7 @@ fun DeckPanelPicker(model: ClientViewModel, shown: DeckPanel, onChoose: (DeckPan
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val tint = if (isShown) Color.White else MaterialTheme.brand.brand
-                    Icon(panel.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    Icon(if (isTrackpad) Icons.Filled.Mouse else panel.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                     if (hasMenu) Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
                 }
                 if (hasMenu) ScreenKeyboardMenu(model, isKindOpen) { isKindOpen = false }
@@ -266,20 +268,39 @@ fun DeckKeyboardPanel(model: ClientViewModel, pointer: DeckPointer, trackpad: Mo
             // The buttons under the thumbs, so that one hand holds one down while the other moves the cursor.
             Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DeckMouseButton(pointer, StageButton.LEFT, stringResource(R.string.left_mouse_button), Modifier.width(width * 0.14f))
-                val name = stringResource(R.string.touch_trackpad)
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(deckControlColor(isPressed = false).copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                        .semantics { contentDescription = name }
-                        .then(trackpad),
-                )
+                DeckTrackpad(trackpad, Modifier.weight(1f))
                 DeckWheel(pointer, Modifier.width(maxOf(width * 0.08f, 44.dp)))
                 DeckMouseButton(pointer, StageButton.RIGHT, stringResource(R.string.right_mouse_button), Modifier.width(width * 0.14f))
             }
         }
     }
+}
+
+/** A trackpad with the mouse's buttons and wheel, without a keyboard (the iPad's `DeckTrackpadPanel`). */
+@Composable
+fun DeckTrackpadPanel(pointer: DeckPointer, trackpad: Modifier, modifier: Modifier = Modifier) {
+    Column(modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeckTrackpad(trackpad, Modifier.weight(1f))
+            DeckWheel(pointer, Modifier.width(48.dp))
+        }
+        Row(modifier = Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeckMouseButton(pointer, StageButton.LEFT, stringResource(R.string.left_mouse_button), Modifier.weight(1f))
+            DeckMouseButton(pointer, StageButton.RIGHT, stringResource(R.string.right_mouse_button), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun DeckTrackpad(trackpad: Modifier, modifier: Modifier) {
+    val name = stringResource(R.string.touch_trackpad)
+    Box(
+        modifier
+            .fillMaxHeight()
+            .background(deckControlColor(isPressed = false).copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+            .semantics { contentDescription = name }
+            .then(trackpad),
+    )
 }
 
 @Composable

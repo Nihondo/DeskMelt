@@ -2964,3 +2964,118 @@ fn widgets_are_not_asked_for_before_the_connection_is_up() {
     c.message(ack_for(Uuid::from_u128(1), ServerPlatform::MacOs, Some(vec![ServerCapability::Widgets])));
     assert_eq!(widget_requests(&c.take_outputs()), [ControlMessage::ListWidgets {}]);
 }
+
+// MARK: Controls Only (G-118)
+
+fn ack_with_controls(instance: Uuid) -> ControlMessage {
+    let ControlMessage::HelloAck { mut value } = ack(instance) else { unreachable!() };
+    value.supports_controls_only = Some(true);
+    ControlMessage::HelloAck { value }
+}
+
+fn screen(window_id: u32, x: f64, width: f64) -> WindowInfo {
+    WindowInfo { display_id: Some(window_id), frame: Rect::new(x, 0.0, width, 500.0), ..window_info(window_id, None) }
+}
+
+/// The windows whose stream was asked for.
+fn streams_asked_for(outputs: &[Output]) -> Vec<u32> {
+    messages(outputs)
+        .into_iter()
+        .filter_map(|message| if let ControlMessage::OpenStream { value } = message { Some(value.window_id) } else { None })
+        .collect()
+}
+
+#[test]
+fn the_controls_follow_what_another_client_shows() {
+    let mut c = connection();
+    c.apply_settings(ClientSettings { audio_mode: AudioMode::EntireMac, ..ClientSettings::default() });
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.take_outputs();
+    c.start_controls_only(None);
+    let outputs = c.take_outputs();
+    let sent = messages(&outputs);
+    assert!(sent.contains(&&ControlMessage::SetControlsOnly { is_enabled: true }));
+    assert!(sent.contains(&&ControlMessage::SetAudio { mode: AudioMode::Off }));
+    c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0), screen(2, 1000.0, 500.0), window_info(10, None)] });
+    assert!(streams_asked_for(&c.take_outputs()).is_empty(), "the server has not told the target yet");
+    c.message(ControlMessage::ControlTarget { window: None });
+    assert_eq!(streams_asked_for(&c.take_outputs()), [1]);
+    c.message(ControlMessage::StreamStarted { value: StreamStarted { window: screen(1, 0.0, 1000.0), ..started(4, 1) } });
+    assert_eq!(c.controlled_window(), Some(1));
+    assert_eq!(c.displays_beside(1), [Rect::new(1.0, 0.0, 0.5, 1.0)]);
+    assert!(c.displays_beside(10).is_empty());
+    c.take_outputs();
+
+    // Another client shows a window: the input goes there, and the screen's stream ends.
+    c.message(ControlMessage::ControlTarget { window: Some(window_info(10, None)) });
+    assert_eq!(streams_asked_for(&c.take_outputs()), [10]);
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    let outputs = c.take_outputs();
+    assert!(messages(&outputs).contains(&&ControlMessage::CloseStream { stream_id: 4 }));
+    assert_eq!(c.controlled_window(), Some(10));
+
+    // A native tab took the window's place: it is the same stream, whatever its ID is called now.
+    c.message(ControlMessage::WindowChanged { value: WindowChanged { stream_id: 5, window: window_info(12, None), is_minimized: false, video_canvas_size: None } });
+    c.message(ControlMessage::ControlTarget { window: Some(window_info(12, None)) });
+    assert!(streams_asked_for(&c.take_outputs()).is_empty());
+
+    // The new window is the other client's to open.
+    c.message(ControlMessage::WindowOpenedByInput { window: window_info(11, None) });
+    let outputs = c.take_outputs();
+    assert!(streams_asked_for(&outputs).is_empty());
+    assert!(!outputs.iter().any(|output| matches!(output, Output::WindowOpenedByInput { .. })));
+    let position = NormalizedPoint { x: 0.5, y: 0.25 };
+    c.message(ControlMessage::RemotePointer { stream_id: 5, position: Some(position) });
+    let key = c.window_of_stream(5).unwrap();
+    assert_eq!(commands(&c.take_outputs(), key), [&WindowCommand::SetRemotePointer(Some(position))]);
+
+    c.end_controls_only();
+    let outputs = c.take_outputs();
+    let sent = messages(&outputs);
+    assert!(sent.contains(&&ControlMessage::CloseStream { stream_id: 5 }));
+    assert!(sent.contains(&&ControlMessage::SetControlsOnly { is_enabled: false }));
+    assert!(sent.contains(&&ControlMessage::SetAudio { mode: AudioMode::EntireMac }));
+    assert!(!c.is_controls_only() && c.controlled_window().is_none());
+}
+
+#[test]
+fn the_controls_come_back_after_a_reconnect_before_their_streams() {
+    let mut c = connection();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    c.start_controls_only(None);
+    c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0), window_info(10, None)] });
+    c.choose_controlled(Choice::Window(10));
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    assert_eq!(c.controlled_choice(), Some(10));
+    c.closed(None);
+    c.take_outputs();
+    c.message(ack_with_controls(Uuid::from_u128(1)));
+    let outputs = c.take_outputs();
+    let sent = messages(&outputs);
+    let mode = sent.iter().position(|message| matches!(message, ControlMessage::SetControlsOnly { is_enabled: true })).unwrap();
+    let stream = sent.iter().position(|message| matches!(message, ControlMessage::OpenStream { .. })).unwrap();
+    assert!(mode < stream);
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    c.message(ControlMessage::ControlTarget { window: None });
+    c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0), window_info(10, None)] });
+    assert_eq!(c.controlled_window(), Some(10));
+    assert!(streams_asked_for(&c.take_outputs()).is_empty());
+    // It closed there: automatic again.
+    c.message(ControlMessage::StreamEnded { stream_id: 1, reason: "closed".into() });
+    assert_eq!(streams_asked_for(&c.take_outputs()), [1]);
+    assert_eq!(c.controlled_choice(), None);
+}
+
+/// A server from before the mode closes the connection at a message it does not know.
+#[test]
+fn the_controls_work_with_a_server_that_does_not_know_the_mode() {
+    let mut c = connected();
+    c.start_controls_only(None);
+    c.message(ControlMessage::WindowList { value: vec![screen(1, 0.0, 1000.0)] });
+    let outputs = c.take_outputs();
+    assert_eq!(streams_asked_for(&outputs), [1]);
+    assert!(!messages(&outputs).iter().any(|message| matches!(message, ControlMessage::SetControlsOnly { .. })));
+    c.disconnect();
+    c.closed(None);
+    assert!(!c.is_controls_only());
+}

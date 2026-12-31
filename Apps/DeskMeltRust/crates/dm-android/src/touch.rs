@@ -33,6 +33,15 @@ impl VirtualCursor {
         }
     }
 
+    /// The server's pointer is there now (another client or the server's own mouse moved it): the cursor goes on from it.
+    pub fn take_position(&self, x: f64, y: f64) {
+        if let Ok(mut cursor) = self.0.lock() {
+            cursor.position = dm_protocol::NormalizedPoint { x, y };
+            let areas = cursor.areas().to_vec();
+            cursor.set_areas(areas);
+        }
+    }
+
     /// Moves by a share of the picture, without the speed-up (the view scrolled under the cursor).
     pub fn translate(&self, dx: f64, dy: f64) {
         if let Ok(mut cursor) = self.0.lock() {
@@ -107,6 +116,13 @@ impl ClickCounter {
     }
 }
 
+/// How many points of the remote window the cursor and a scroll go for one point of a finger when the picture is not seen
+/// ("Controls Only", P-control-follow).
+#[uniffi::export]
+pub fn controls_only_points_per_finger_point() -> f64 {
+    dm_client_core::control_follow::ControlFollow::REMOTE_POINTS_PER_FINGER_POINT
+}
+
 /// How many points of the remote window one point of the picture shown on the stage is.
 #[uniffi::export]
 pub fn remote_points_per_view_point(remote_width: f64, displayed_width: f64) -> f64 {
@@ -132,6 +148,16 @@ mod tests {
         assert!((cursor.x() - 1.25).abs() < 1e-9);
         cursor.set_areas(Vec::new());
         assert!((cursor.x() - 1.0).abs() < 1e-9 && (cursor.y() - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_cursor_object_goes_on_from_where_the_servers_pointer_is() {
+        let cursor = VirtualCursor::new();
+        cursor.set_areas(vec![1.0, 0.0, 1.0, 1.0]);
+        cursor.take_position(1.4, 0.25);
+        assert_eq!((cursor.x(), cursor.y()), (1.4, 0.25), "the screen beside this one");
+        cursor.take_position(-3.0, 0.25);
+        assert_eq!((cursor.x(), cursor.y()), (0.0, 0.25));
     }
 
     #[test]

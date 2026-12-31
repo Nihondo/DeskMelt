@@ -13,6 +13,7 @@ use std::time::Instant;
 use dm_client_core::connection::{
     ClientIdentity, HostConnection, Output, PictureAction, State, WindowStatus, WindowCommand, WindowEvent, WindowKey,
 };
+use dm_client_core::control_follow::Choice;
 use dm_client_core::driver::{Driver, DriverConfig, DriverEvent, Handle};
 use dm_client_core::key_recording::{AndroidCall, AndroidContext, AndroidDid, AndroidKeyAction, AndroidKeyIn, AndroidKeyPath, AndroidRecorderLine};
 use dm_client_core::overlay::{Language, OverlayContent, Severity};
@@ -59,6 +60,9 @@ impl std::error::Error for SessionError {}
 #[uniffi::export(with_foreign)]
 pub trait SessionListener: Send + Sync {
     fn changed(&self);
+    /// The server's pointer, which another client moves, is somewhere else over a window: read `remote_pointers` again. Up to
+    /// 60 times a second, so it is no `changed` (nothing of the snapshot is another).
+    fn pointer_moved(&self);
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -260,8 +264,30 @@ pub struct VideoSummary {
     pub elapsed_ms: u64,
 }
 
+/// Where the server's pointer is over a window, 0…1 of its picture (outside of it on a screen beside the one that is worked on).
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct RemotePointer {
+    pub window_id: u32,
+    pub x: f64,
+    pub y: f64,
+}
+
+/// "Controls Only" (A-76): this device works the server and shows no picture.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct ControlsState {
+    /// The window or entire screen the input goes to; none until its stream is up.
+    pub window_id: Option<u32>,
+    /// What the user chose, as the window list has it; none while it is automatic.
+    pub chosen_window: Option<u32>,
+    /// The other screens of the server, four numbers each (x, y, width, height in shares of the one that is worked on): the
+    /// cursor goes on to them (`VirtualCursor::set_areas`).
+    pub areas: Vec<f64>,
+}
+
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct Snapshot {
+    /// While the connection is in "Controls Only".
+    pub controls: Option<ControlsState>,
     pub state: ConnectionState,
     pub server_name: String,
     /// Mac or Windows; unknown while closed.
@@ -548,6 +574,8 @@ pub struct Session {
     staged_opened: Arc<Mutex<(u32, Option<u32>)>>,
     /// The pointer picture of each window being viewed (A-37).
     cursors: Arc<Mutex<CursorBoard>>,
+    /// Where the server's pointer is over the windows being viewed, while another client moves it (G-118).
+    remote_pointers: Arc<Mutex<HashMap<u32, dm_protocol::NormalizedPoint>>>,
     /// Which window and stream are on the stage, and what the server closed last.
     stage: Arc<StageShare>,
     /// Drops everything kept of a window (the stream, size, caret, menu, statistics): it is no longer open here.
@@ -601,7 +629,7 @@ impl Session {
             keyboard_type: settings_store.as_ref().and_then(|store| store.keyboard_type()),
             accepts_video_canvas: false,
             max_video_size,
-            draws_remote_pointer: false,
+            draws_remote_pointer: true,
             main_display_scale: display_scale,
             language,
             plays_audio: true,
@@ -691,7 +719,11 @@ impl Session {
         let keeps_size_by_default: Arc<AtomicBool> = Arc::default();
         let event_keeps = Arc::clone(&keeps_size_by_default);
         let pointers: Arc<Mutex<HashMap<u32, dm_protocol::NormalizedPoint>>> = Arc::default();
+        let event_pointers = Arc::clone(&pointers);
+        let remote_pointers: Arc<Mutex<HashMap<u32, dm_protocol::NormalizedPoint>>> = Arc::default();
+        let event_remote_pointers = Arc::clone(&remote_pointers);
         let forget_window: Arc<dyn Fn(u32) + Send + Sync> = {
+            let window_remote_pointers = Arc::clone(&remote_pointers);
             let requested = Arc::clone(&requested_opens);
             let statuses = Arc::clone(&statuses);
             let keys = Arc::clone(&window_keys);
@@ -736,6 +768,9 @@ impl Session {
                     cursors.forget(window_id);
                 }
                 if let Ok(mut pointers) = window_pointers.lock() {
+                    pointers.remove(&window_id);
+                }
+                if let Ok(mut pointers) = window_remote_pointers.lock() {
                     pointers.remove(&window_id);
                 }
                 // A window on a stage of its own went: the dialogs drawn over it are drawn over its parent.
@@ -1028,6 +1063,23 @@ impl Session {
                     }
                     listener.changed();
                 }
+                DriverEvent::Output(Output::Window { key, command: WindowCommand::SetRemotePointer(position) }) => {
+                    let window_id = caret_keys.lock().ok().and_then(|keys| keys.iter().find(|&(_, &k)| k == key).map(|(&id, _)| id));
+                    let Some(window_id) = window_id else { return };
+                    if let Ok(mut pointers) = event_remote_pointers.lock() {
+                        match position {
+                            Some(position) => pointers.insert(window_id, position),
+                            None => pointers.remove(&window_id),
+                        };
+                    }
+                    // With the controls only the device's cursor goes on from there, and so do a controller's clicks.
+                    if let Some(position) = position.filter(|_| event_stage.is_controls_only())
+                        && let Ok(mut pointers) = event_pointers.lock()
+                    {
+                        pointers.insert(window_id, position);
+                    }
+                    listener.pointer_moved();
+                }
                 DriverEvent::Output(Output::Window { key, command: WindowCommand::ShowTransfer(update) }) => {
                     let window_id = caret_keys.lock().ok().and_then(|keys| keys.iter().find(|&(_, &k)| k == key).map(|(&id, _)| id));
                     let is_final = update.is_final();
@@ -1136,7 +1188,7 @@ impl Session {
         .map_err(|error| SessionError::Start(error.to_string()))?;
         let handle = driver.handle();
         let _ = handle_cell.set(handle.clone());
-        Ok(Arc::new(Self { handle, driver: Mutex::new(Some(driver)), counters, sink, audio, window_keys, window_streams, pad, pad_keys: Arc::default(), pointers, window_sizes, keys: Mutex::new(StageKeys::new(Arc::clone(&palette), remap)), windows_server, palette, carets, keeps_size_by_default, data, settings_store, noted_keyboard_type: Mutex::new(initial_keyboard_type), key_record: Mutex::default(), recorded_context: Mutex::default(), menus, overlays, language, statuses, requested_opens, auto_opened, rebind_seq, inbox, transfers, dialogs, staged, staged_opened, cursors, stage, forget_window, widget_store }))
+        Ok(Arc::new(Self { handle, driver: Mutex::new(Some(driver)), counters, sink, audio, window_keys, window_streams, pad, pad_keys: Arc::default(), pointers, window_sizes, keys: Mutex::new(StageKeys::new(Arc::clone(&palette), remap)), windows_server, palette, carets, keeps_size_by_default, data, settings_store, noted_keyboard_type: Mutex::new(initial_keyboard_type), key_record: Mutex::default(), recorded_context: Mutex::default(), menus, overlays, language, statuses, requested_opens, auto_opened, rebind_seq, inbox, transfers, dialogs, staged, staged_opened, cursors, remote_pointers, stage, forget_window, widget_store }))
     }
 
     /// What to draw now. Blocks until the driver's thread answers: call it off the main thread. After `stop` it
@@ -1170,6 +1222,15 @@ impl Session {
         let (clipboard_seq, notification_seq) = self.inbox.lock().map_or((0, 0), |inbox| inbox.seqs());
         let cursor_revision = self.cursors.lock().map_or(0, |cursors| cursors.revision());
         let dialog_infos = self.dialogs.lock().map(|dialogs| dialogs.infos()).unwrap_or_default();
+        // A dialog drawn over a window is not one of the windows on a stage (a card of it opens nothing).
+        let dialog_ids: HashSet<u32> = dialog_infos.iter().map(|dialog| dialog.window_id).collect();
+        // With the controls only nothing has a stage of its own: the cursor reaches every child of the window it works on.
+        let dialog_infos = if self.stage.is_controls_only() {
+            let parents: Vec<(u32, u32)> = staged.iter().map(|(id, child)| (*id, child.parent_window_id)).collect();
+            self.dialogs.lock().map(|dialogs| dialogs.infos_with_staged(&parents)).unwrap_or_default()
+        } else {
+            dialog_infos
+        };
         let picture_seq = self.inbox.lock().map_or(0, |inbox| inbox.picture_seq());
         let (transfers, transfer_summaries) = self.transfers.lock().map(|mut board| {
             board.remove_expired(Instant::now());
@@ -1210,8 +1271,6 @@ impl Session {
                     Err(_) => (connection.windows().to_vec(), connection.apps().to_vec()),
                 };
                 let open_windows = connection.open_window_ids();
-                // A dialog drawn over a window is not one of the windows on a stage (a card of it opens nothing).
-                let dialog_ids: HashSet<u32> = dialog_infos.iter().map(|dialog| dialog.window_id).collect();
                 let summarize = |window: &dm_protocol::WindowInfo, is_listed: bool| WindowSummary {
                         window_id: window.window_id,
                         app_name: window.app_name.clone(),
@@ -1263,6 +1322,17 @@ impl Session {
                     summaries.insert(at.map_or(summaries.len(), |at| at + 1), staged_summary(child, false));
                 }
                 Snapshot {
+                controls: connection.is_controls_only().then(|| ControlsState {
+                    window_id: connection.controlled_window(),
+                    chosen_window: connection.controlled_choice(),
+                    areas: connection
+                        .controlled_window()
+                        .map(|window_id| connection.displays_beside(window_id))
+                        .unwrap_or_default()
+                        .iter()
+                        .flat_map(|area| [area.origin.x, area.origin.y, area.size.width, area.size.height])
+                        .collect(),
+                }),
                 state: connection.state().into(),
                 server_name: connection.display_name().to_string(),
                 platform: Some(connection.server_platform()).into(),
@@ -1338,6 +1408,49 @@ impl Session {
                 }
             })
             .unwrap_or_else(closed_snapshot)
+    }
+
+    // MARK: Controls Only (A-76)
+
+    /// This device's keyboard, trackpad and game pad work the server from now on and no picture is shown (`Snapshot::controls`).
+    /// `window_id`: the window they work on already, if any. False when the connection is not up. Blocks until the driver's
+    /// thread answers.
+    pub fn start_controls_only(&self, window_id: Option<u32>) -> bool {
+        // Before the connection opens a stream for it: none is watched here.
+        self.stage.set_controls_only(true);
+        let has_started = self
+            .handle
+            .query(move |connection| {
+                connection.start_controls_only(window_id);
+                connection.is_controls_only()
+            })
+            .unwrap_or(false);
+        if !has_started {
+            self.stage.set_controls_only(false);
+        }
+        self.refresh_activities();
+        has_started
+    }
+
+    /// The mode is over (nothing happens when it was not on): the windows it opened close.
+    pub fn end_controls_only(&self) {
+        self.handle.call(|connection| connection.end_controls_only());
+        self.stage.set_controls_only(false);
+        self.refresh_activities();
+    }
+
+    /// The user chose what the controls work on: a window of the list, or none for what the other device shows.
+    pub fn choose_controlled(&self, window_id: Option<u32>) {
+        let choice = window_id.map_or(Choice::Automatic, Choice::Window);
+        self.handle.call(move |connection| connection.choose_controlled(choice));
+    }
+
+    /// Where another client has the server's pointer, over each window being viewed that it is over.
+    pub fn remote_pointers(&self) -> Vec<RemotePointer> {
+        self.remote_pointers
+            .lock()
+            .map(|pointers| pointers.iter().map(|(&window_id, position)| RemotePointer { window_id, x: position.x, y: position.y }).collect())
+            .unwrap_or_default()
     }
 
     // MARK: The remote app's menus (A-14, Mac servers)
@@ -1583,9 +1696,15 @@ impl Session {
         if input.is_empty() {
             return;
         }
-        let event = input.to_input_event();
-        self.note_pointer(window_id, &event);
-        self.window_event(window_id, WindowEvent::Input(event));
+        self.send_events(window_id, vec![input.to_input_event()]);
+    }
+
+    /// The same for the window or screen "Controls Only" works on: the pointer may be on a screen beside it (A-76).
+    pub fn send_input_on_screens(&self, window_id: u32, input: StageInput) {
+        if input.is_empty() {
+            return;
+        }
+        self.send_events(window_id, vec![input.to_input_event_on_screens()]);
     }
 
     /// The controllers hold this now (one `AndroidPad` per device and the on-screen pad's two groups; they act as one after
@@ -2202,6 +2321,7 @@ fn format_overlay(content: &OverlayContent) -> (String, OverlaySeverity) {
 
 fn closed_snapshot() -> Snapshot {
     Snapshot {
+        controls: None,
         state: ConnectionState::Closed,
         server_name: String::new(),
         platform: ServerKind::Unknown,
@@ -2266,6 +2386,8 @@ mod tests {
         fn changed(&self) {
             self.0.fetch_add(1, Ordering::SeqCst);
         }
+
+        fn pointer_moved(&self) {}
     }
 
     fn session_to(port: u16, listener: Arc<dyn SessionListener>) -> Arc<Session> {

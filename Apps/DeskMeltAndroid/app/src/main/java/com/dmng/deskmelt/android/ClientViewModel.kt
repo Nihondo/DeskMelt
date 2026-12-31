@@ -95,6 +95,12 @@ class ServerConnection(val serverId: String, val soundOverride: SoundMode? = nul
 
     /** The count of pictures asked for that arrived or failed, as last taken (A-34). */
     var seenPicture: UInt = 0u
+
+    /** Where another client has the server's pointer, by the window it is over (G-118); gone once this device points itself. */
+    var remotePointers by mutableStateOf<Map<UInt, uniffi.dm_android.RemotePointer>>(emptyMap())
+
+    /** The pointer moved and [remotePointers] is about to be read: up to 60 moves a second come, one read is on its way. */
+    val isPointerReadPending = java.util.concurrent.atomic.AtomicBoolean(false)
 }
 
 class ClientViewModel : ViewModel() {
@@ -171,7 +177,7 @@ class ClientViewModel : ViewModel() {
     private val viewedConnection: ServerConnection? get() = viewedServerId?.let { connections[it] }
 
     /** The connection the screen in front is about: the stage's while a window is on the stage, else the one being viewed. */
-    private val contextConnection: ServerConnection? get() = stageConnection ?: viewedConnection
+    private val contextConnection: ServerConnection? get() = controlsServerId?.let { connections[it] } ?: stageConnection ?: viewedConnection
     private val session: Session? get() = contextConnection?.session
 
     /** `host:port` of the server whose screen is shown, for the header and the selection in the list. */
@@ -628,7 +634,7 @@ class ClientViewModel : ViewModel() {
 
     /** Shows the server screen's hint once, while that screen is what shows (not under the stage, a hint or the tutorial). */
     fun offerServerHint() {
-        if (serverHint != null || stageHint != null || isWelcomeShown || stageWindowId != null) return
+        if (serverHint != null || stageHint != null || isWelcomeShown || isOnStage) return
         val store = settingsStore ?: return
         val name = store.hintFor(uniffi.dm_android.OnboardingEvent.SERVER_SHOWN) ?: return
         store.markHintSeen(name)
@@ -809,6 +815,10 @@ class ClientViewModel : ViewModel() {
      * and is shown again from the list or the switcher. Its stream goes on (the picture is kept, not decoded).
      */
     fun leaveStage() {
+        if (controlsServerId != null) {
+            endControls(returnsToWindow = false)
+            return
+        }
         val windowId = stageWindowId ?: return
         // The stage's connection, taken before the stage goes (afterwards the screen in front is about another one).
         val current = stageConnection?.session
@@ -854,6 +864,148 @@ class ClientViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) { stop() }
     }
 
+    // MARK: Controls Only (A-76, the iPad's `WindowStage.enterControlsOnly`)
+
+    /**
+     * The server this device's keyboard, trackpad and game pad work while no picture of it is shown ([ControlsOnlyScreen]); null
+     * while the mode is off. The connection decides which of its windows gets the input (`Snapshot.controls`), and
+     * [stageWindowId] follows it. It never comes back by itself when the app starts.
+     */
+    var controlsServerId by mutableStateOf<String?>(null)
+        private set
+
+    /** The stage covers the other screens: with a window, or with the controls that may still wait for one. */
+    val isOnStage: Boolean get() = stageWindowId != null || controlsServerId != null
+
+    /** The window the mode was entered from, which comes back when it ends; null when it began on the server's screen. */
+    private var controlsOriginWindowId: UInt? = null
+
+    /** The connection has said that the mode is on: from then on, its saying nothing means that the mode is over. */
+    private var hasControlsStarted = false
+
+    fun startControlsOnly(serverId: String) {
+        val connection = connections[serverId] ?: return
+        val current = connection.session ?: return
+        if (controlsServerId != null || connection.snapshot?.state !is ConnectionState.Connected) return
+        val origin = stageWindowId?.takeIf { stageServerId == serverId }
+        // A child window with a stage of its own is a dialog over its parent here: the cursor goes over it.
+        val worked = origin?.let { id -> connection.snapshot?.windows?.firstOrNull { it.windowId == id }?.parentWindowId ?: id }
+        resetPad()
+        closeWidgets()
+        resizeJob?.cancel()
+        controlsOriginWindowId = origin
+        hasControlsStarted = false
+        controlsServerId = serverId
+        if (origin != null && worked != origin) setStage(worked, serverId)
+        viewModelScope.launch(Dispatchers.IO) {
+            if (origin != null && worked != origin) current.detachPad(origin)
+            val hasStarted = current.startControlsOnly(worked)
+            withContext(Dispatchers.Main) {
+                // Left while it was starting: nothing of it stays.
+                if (controlsServerId != serverId) viewModelScope.launch(Dispatchers.IO) { current.endControlsOnly() }
+                else if (!hasStarted) endControls(returnsToWindow = true)
+            }
+            refresh.trySend(Unit)
+        }
+    }
+
+    /** Back to the window the mode was entered from, or to the server's screen. */
+    fun leaveControlsOnly() = endControls(returnsToWindow = true)
+
+    private fun endControls(returnsToWindow: Boolean) {
+        val serverId = controlsServerId ?: return
+        val connection = connections[serverId]
+        val current = connection?.session
+        resetPad()
+        val worked = stageWindowId
+        val origin = controlsOriginWindowId?.takeIf { id -> connection?.snapshot?.windows?.any { it.windowId == id && it.isOpen } == true }
+        controlsServerId = null
+        controlsOriginWindowId = null
+        val shown = origin.takeIf { returnsToWindow }
+        if (origin != null) {
+            lastStageWindowId = origin
+            lastStageServerId = serverId
+        }
+        setStage(shown, serverId)
+        refreshPalette()
+        if (current == null) return
+        viewModelScope.launch(Dispatchers.IO) {
+            if (worked != null && worked != shown) current.detachPad(worked)
+            current.endControlsOnly()
+            if (shown != null) current.showWindow(shown) else current.setStageVisible(false)
+        }
+    }
+
+    /** The stage's window follows what the connection says the input goes to; the mode ends when the connection ended it. */
+    private fun followControls(connection: ServerConnection, session: Session, current: Snapshot) {
+        if (connection.serverId != controlsServerId) return
+        val controls = current.controls
+        if (controls == null) {
+            val state = current.state
+            if (hasControlsStarted || state is ConnectionState.Failed || state is ConnectionState.Closed) endControls(returnsToWindow = true)
+            return
+        }
+        hasControlsStarted = true
+        val windowId = controls.windowId
+        if (windowId == stageWindowId) return
+        stageWindowId?.let { previous ->
+            session.releaseKeys(previous)
+            viewModelScope.launch(Dispatchers.IO) { session.detachPad(previous) }
+        }
+        setStage(windowId, connection.serverId)
+        if (windowId != null) session.showWindow(windowId)
+        refreshPalette()
+    }
+
+    /** What the controls work on: a window of the list, or null for what the other device shows. */
+    fun chooseControlled(windowId: UInt?) {
+        val current = session ?: return
+        viewModelScope.launch(Dispatchers.IO) { current.chooseControlled(windowId) }
+    }
+
+    /** The window that takes the controls' input is up: it comes to the front, and keeps its size. */
+    fun focusControlled() {
+        val windowId = stageWindowId ?: return
+        session?.focusWindow(windowId)
+        session?.requestMenuBar(windowId)
+        refreshPalette()
+    }
+
+    // MARK: The server's pointer, moved by another client (G-118)
+
+    /** Where that pointer is over the window on the stage or over a dialog of it (the frontmost it is on); null while it is not. */
+    fun stagePointer(): uniffi.dm_android.RemotePointer? {
+        val pointers = stageConnection?.remotePointers ?: return null
+        if (pointers.isEmpty()) return null
+        return stageDialogs().asReversed().firstNotNullOfOrNull { pointers[it.windowId] } ?: stageWindowId?.let { pointers[it] }
+    }
+
+    /** This device points at the window itself now: the other one's pointer is not drawn until it moves again. */
+    fun forgetStagePointer() {
+        val connection = stageConnection ?: return
+        if (connection.remotePointers.isNotEmpty()) connection.remotePointers = emptyMap()
+    }
+
+    /** The cursor was put where the server's pointer is: the key palette's clicks act there. */
+    fun notePointer(x: Double, y: Double) {
+        lastPointer = uniffi.dm_android.Pair(x, y)
+    }
+
+    /** A window that is opened again starts without a pointer: the one drawn over it before its stream ended is gone. */
+    private fun forgetPointersOfClosedWindows(connection: ServerConnection, session: Session) {
+        if (connection.remotePointers.isEmpty()) return
+        val left = session.remotePointers().mapTo(mutableSetOf()) { it.windowId }
+        if (!left.containsAll(connection.remotePointers.keys)) connection.remotePointers = connection.remotePointers.filterKeys { it in left }
+    }
+
+    private fun readRemotePointers(connection: ServerConnection) {
+        if (connection.isPointerReadPending.getAndSet(true)) return
+        viewModelScope.launch {
+            connection.isPointerReadPending.set(false)
+            connection.remotePointers = connection.session?.remotePointers().orEmpty().associateBy { it.windowId }
+        }
+    }
+
     /** Where the pointer last was, 0…1 of the window's picture (the keyboard keeps it in sight; the bar's clicks act there). */
     var lastPointer by mutableStateOf<uniffi.dm_android.Pair?>(null)
         private set
@@ -878,6 +1030,8 @@ class ClientViewModel : ViewModel() {
      * catches the trackpad's cursor and a mouse; a press routed to a dialog comes here as the dialog's.
      */
     private fun takesCloseButtonPress(windowId: UInt, serverId: String?, isOnStage: Boolean, input: StageInput): Boolean {
+        // The controls press what is there: their user does not see this window here ([ControlsOnlyScreen]).
+        if (controlsServerId != null) return false
         val target = serverId to windowId
         when (input) {
             is StageInput.MouseDown -> {
@@ -923,7 +1077,9 @@ class ClientViewModel : ViewModel() {
                 else -> Unit
             }
         }
-        connections[serverId]?.session?.sendInput(windowId, input)
+        val session = connections[serverId]?.session ?: return
+        // The trackpad's cursor goes on to the screens beside the one "Controls Only" works on.
+        if (isOnStage && controlsServerId != null) session.sendInputOnScreens(windowId, input) else session.sendInput(windowId, input)
     }
 
     // MARK: Keys (A-11): a hardware keyboard's keys, and the key palette above the software keyboard.
@@ -1267,6 +1423,10 @@ class ClientViewModel : ViewModel() {
     val escapeBackGuard = EscapeBackGuard()
 
     private fun performStageShortcut(shortcut: uniffi.dm_android.StageShortcut, windowId: UInt) {
+        if (controlsServerId != null) {
+            if (shortcut == uniffi.dm_android.StageShortcut.STOP_VIEWING) leaveControlsOnly()
+            return
+        }
         when (shortcut) {
             uniffi.dm_android.StageShortcut.STOP_VIEWING -> stopViewing(windowId)
             uniffi.dm_android.StageShortcut.PREVIOUS_WINDOW, uniffi.dm_android.StageShortcut.NEXT_WINDOW -> {
@@ -1471,6 +1631,7 @@ class ClientViewModel : ViewModel() {
                     val current = withContext(Dispatchers.IO) { session.snapshot() }
                     if (connections[connection.serverId] !== connection) continue
                     connection.snapshot = current
+                    forgetPointersOfClosedWindows(connection, session)
                     if (connection.serverId == viewedServerId) openMatchingWindow(session, current)
                     // The inbox first: a window the server says the user's operation brought up (or a notification's)
                     // may have started its stream in the same snapshot, and is then expected before its arrival is seen.
@@ -1478,6 +1639,7 @@ class ClientViewModel : ViewModel() {
                     showAutoOpenedWindow(connection, session, current)
                     showStagedChild(connection, session, current)
                     leaveClosedWindow(connection, session, current)
+                    followControls(connection, session, current)
                     if (connection === contextConnection) {
                         logAppsOnce(current)
                         log(current)
@@ -1498,6 +1660,12 @@ class ClientViewModel : ViewModel() {
         connection.seenAutoOpen = seq
         val state = current.state
         if (state is ConnectionState.Failed || state is ConnectionState.Closed) connection.expectedNotificationWindow = null
+        // The controls stay on what they work on; a window that opens waits among the open windows.
+        if (controlsServerId != null) {
+            connection.expectedNotificationWindow = null
+            connection.expectedDisplayWindow = null
+            return
+        }
         // The window expected by a notification or the server (see [ServerConnection.expectedNotificationWindow]) once its
         // stream is up, also when another window's arrival took its place in the snapshot (only the latest is in it).
         connection.expectedNotificationWindow?.let { expected ->
@@ -1530,7 +1698,7 @@ class ClientViewModel : ViewModel() {
         if (previous == null || previous == seq) return
         val windowId = current.stagedOpenedWindow ?: return
         val parent = current.windows.firstOrNull { it.windowId == windowId }?.parentWindowId ?: return
-        if (connection.serverId != stageServerId) return
+        if (connection.serverId != stageServerId || controlsServerId != null) return
         val shown = stageWindowId ?: return
         val shownParent = current.windows.firstOrNull { it.windowId == shown }?.parentWindowId
         if (shown == parent || shownParent == parent) putOnStage(connection, session, windowId)
@@ -1593,6 +1761,7 @@ class ClientViewModel : ViewModel() {
 
     /** An open window the user asked for goes on the stage; another window there is left open. */
     private fun putOnStage(connection: ServerConnection, session: Session, windowId: UInt) {
+        if (controlsServerId != null) return
         if (stageWindowId == null) {
             setStage(windowId, connection.serverId)
             session.showWindow(windowId)
@@ -1763,7 +1932,7 @@ class ClientViewModel : ViewModel() {
         val previous = connection.seenClosed
         connection.seenClosed = seq
         if (previous == null || previous == seq) return
-        if (connection.serverId != stageServerId) return
+        if (connection.serverId != stageServerId || controlsServerId != null) return
         val stage = stageWindowId ?: return
         val gone = current.closedWindows.firstOrNull { it.seq > previous && it.windowId == stage } ?: return
         resizeJob?.cancel()
@@ -1860,6 +2029,8 @@ class ClientViewModel : ViewModel() {
             override fun changed() {
                 refresh.trySend(Unit)
             }
+
+            override fun pointerMoved() = readRemotePointers(connection)
         }
         viewModelScope.launch {
             val decoderSizeLimit = decoderSizeLimit()
@@ -2091,11 +2262,13 @@ class ClientViewModel : ViewModel() {
     private fun watchExitChord() {
         exitChord?.cancel()
         val keys = mergedPadKeys()
-        if (stageWindowId == null || KEYCODE_BUTTON_SELECT !in keys || KEYCODE_BUTTON_START !in keys) return
+        if (!isOnStage || KEYCODE_BUTTON_SELECT !in keys || KEYCODE_BUTTON_START !in keys) return
         exitChord = viewModelScope.launch {
             kotlinx.coroutines.delay(EXIT_CHORD_MILLIS)
             val held = mergedPadKeys()
-            if (KEYCODE_BUTTON_SELECT in held && KEYCODE_BUTTON_START in held) leaveStage()
+            if (KEYCODE_BUTTON_SELECT in held && KEYCODE_BUTTON_START in held) {
+                if (controlsServerId != null) leaveControlsOnly() else leaveStage()
+            }
         }
     }
 
@@ -2132,7 +2305,7 @@ class ClientViewModel : ViewModel() {
         val current = session ?: return
         // Open Entire Screen: the screen that opens, or comes forward when it is open, goes on the stage whatever is there.
         val shown = snapshot
-        if (shown?.windowStatuses?.firstOrNull { it.windowId == windowId }?.canOpenDisplay == true) {
+        if (controlsServerId == null && shown?.windowStatuses?.firstOrNull { it.windowId == windowId }?.canOpenDisplay == true) {
             connections.values.firstOrNull { it.session === current }?.expectedDisplayWindow = shown.statusDisplayWindow
         }
         viewModelScope.launch(Dispatchers.IO) { current.statusAction(windowId) }
@@ -2177,6 +2350,10 @@ class ClientViewModel : ViewModel() {
     /** Ends one server's connection; its window leaves the stage and its screen the front. */
     fun disconnect(serverId: String) {
         val connection = connections.remove(serverId) ?: return
+        if (controlsServerId == serverId) {
+            controlsServerId = null
+            controlsOriginWindowId = null
+        }
         if (stageServerId == serverId) setStage(null)
         // Their session ends with the connection: the widgets and the picker of the server go too.
         if (widgetOverlayServerId == serverId) widgetOverlayServerId = null
