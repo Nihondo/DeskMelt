@@ -50,6 +50,9 @@ pub struct Context {
     /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
     pub can_split_stage: bool,
     pub is_stage_split: bool,
+    /// The stage has the controls and no picture ("Controls Only", G-118): the rows about the picture and about where the
+    /// controls are have nothing to act on.
+    pub is_controls_only: bool,
     /// The window's server offers its desktop widgets (G-102).
     pub has_widgets: bool,
     /// Some of that server's widgets are chosen: the row shows them; otherwise it asks to choose.
@@ -102,15 +105,17 @@ pub fn items(context: &Context) -> Vec<Item> {
     let mut window = vec![
         Item::row("picture", enabled && context.can_take_picture),
         Item::row("sendFiles", enabled && context.can_send_files),
-        Item::separator("size"),
     ];
-    if !context.is_display && !context.is_child {
-        window.push(Item::checked("keepSize", enabled, context.keeps_remote_size));
+    if !context.is_controls_only {
+        window.push(Item::separator("size"));
+        if !context.is_display && !context.is_child {
+            window.push(Item::checked("keepSize", enabled, context.keeps_remote_size));
+        }
+        window.push(Item::row("showWholeWindow", enabled && context.is_zoomed_in));
     }
-    window.push(Item::row("showWholeWindow", enabled && context.is_zoomed_in));
     if !context.is_display {
         window.push(Item::separator("remote"));
-        if !context.is_child {
+        if !context.is_child && !context.is_controls_only {
             window.push(Item::row("minimizeRemote", enabled));
         }
         window.push(Item { is_destructive: true, ..Item::row("closeRemote", enabled) });
@@ -123,7 +128,11 @@ pub fn items(context: &Context) -> Vec<Item> {
         Item::checked("touchDefault", enabled, context.app_touch.is_none()),
     ];
 
-    let mut palette = vec![Item::checked("floatKeyPalette", enabled, context.is_palette_floating), Item::separator("presets")];
+    let mut palette = Vec::new();
+    if !context.is_controls_only {
+        palette.push(Item::checked("floatKeyPalette", enabled, context.is_palette_floating));
+        palette.push(Item::separator("presets"));
+    }
     palette.extend(context.presets.iter().map(|preset| Item::checked(&format!("{PRESET_PREFIX}{}", preset.id), enabled, preset.is_chosen)));
     palette.push(Item::separator("managePresets"));
     palette.push(Item::row("managePresets", free));
@@ -139,18 +148,26 @@ pub fn items(context: &Context) -> Vec<Item> {
     ];
     gamepad.extend(context.profiles.iter().map(|profile| Item::checked(&format!("{PROFILE_PREFIX}{}", profile.id), enabled, profile.is_chosen)));
 
-    let mut rows = vec![
-        Item::row("stopViewing", enabled),
-        Item::submenu("windowActions", enabled, window),
-        Item::row("toolbar", enabled),
-    ];
-    if context.can_split_stage {
-        rows.push(Item::checked("splitStage", enabled, context.is_stage_split));
+    let mut rows = Vec::new();
+    if context.is_controls_only {
+        rows.push(Item::submenu("windowActions", enabled, window));
+    } else {
+        rows.push(Item::row("stopViewing", enabled));
+        rows.push(Item::submenu("windowActions", enabled, window));
+        rows.push(Item::row("toolbar", enabled));
+        if context.can_split_stage {
+            rows.push(Item::checked("splitStage", enabled, context.is_stage_split));
+        }
     }
+    rows.push(Item::checked("controlsOnly", enabled, context.is_controls_only));
     rows.extend([
         Item::separator("topics"),
         Item::submenu("keyboard", enabled, vec![Item::checked("localInput", enabled, context.uses_local_input_method)]),
-        Item::submenu("touch", enabled, touch),
+    ]);
+    if !context.is_controls_only {
+        rows.push(Item::submenu("touch", enabled, touch));
+    }
+    rows.extend([
         Item::submenu("keyPalette", enabled, palette),
         Item::submenu("gameController", enabled, gamepad),
         Item::separator("navigation"),

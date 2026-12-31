@@ -42,6 +42,7 @@ fn context(value: &Value) -> Context {
         profiles: choices(&value["profiles"]),
         can_split_stage: flag(value, "canSplitStage"),
         is_stage_split: flag(value, "isStageSplit"),
+        is_controls_only: flag(value, "isControlsOnly"),
         has_widgets: flag(value, "hasWidgets"),
         has_chosen_widgets: flag(value, "hasChosenWidgets"),
     }

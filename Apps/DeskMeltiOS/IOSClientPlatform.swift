@@ -23,6 +23,7 @@ final class IOSClientPlatform: ClientPlatform {
         return Double(scale > 0 ? scale : 2)
     }
     var clipboard: (any ClipboardAccess)? { pasteboard }
+    var drawsRemotePointer: Bool { true }
 
     func makeWindow(for started: StreamStarted, hostName: String, hostKey: String,
                     serverPlatform: ServerPlatform) -> any RemoteWindowSession {

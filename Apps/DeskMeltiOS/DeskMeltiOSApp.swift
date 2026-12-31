@@ -82,6 +82,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         if DemoWindow.isRequested {
             DemoWindow.present(on: stage, settings: settings)
             DemoInputLog.shared.note("demo saved servers \(servers.servers.count)")
+            if DemoServer.isRequested {
+                DemoServer.shared.start { [weak manager] port in manager?.connect(host: "127.0.0.1", port: port, pairingCode: "DEMO") }
+            }
             if ProcessInfo.processInfo.arguments.contains("-DMStageMenuProbe") {
                 DemoInputLog.shared.note(menuModel.runNativeCommandProbe() ? "client menu probe passed" : "client menu probe FAILED")
             }
@@ -256,7 +259,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         #if DEBUG
         if DemoWindow.isRequested { return }
         #endif
-        UIApplication.shared.isIdleTimerDisabled = !isAppInBackground && stage.isPresented && stage.current != nil
+        UIApplication.shared.isIdleTimerDisabled = !isAppInBackground && stage.isShown
     }
 }
 
@@ -463,9 +466,10 @@ struct RootView: View {
                 // The settings gear (and the way back to the stage) are in the main screen's toolbar, beside the search field.
                 .environment(\.openClientSettings, { menuModel.sheet = .settings })
                 .environment(\.mainToolbarExtra, stage.surfaces.isEmpty ? nil : AnyView(stageButton))
-                .environment(\.isMainScreenCovered, stage.isPresented && stage.current != nil)
+                .environment(\.isMainScreenCovered, stage.isShown)
+                .environment(\.startControlsOnly, { stage.enterControlsOnly($0) })
                 .environment(\.allowsMainScreenHints, !stage.isPresented && menuModel.sheet == nil && !OnboardingRule.isSuppressedOnThisDevice)
-            if stage.isPresented, stage.current != nil {
+            if stage.isShown {
                 StageView(manager: manager, stage: stage, menuModel: menuModel)
                     .transition(.move(edge: .bottom))
             }
@@ -503,7 +507,7 @@ struct RootView: View {
                 Text(L10n.text("A link asks DeskMelt to connect to \(link.host) (port \(String(link.port))). Only continue if you made this link yourself, for example by scanning your own server's QR code."))
             }
         }
-        .onChange(of: stage.isPresented && stage.current != nil, initial: true) { _, _ in
+        .onChange(of: stage.isShown, initial: true) { _, _ in
             onStageVisibilityChange()
         }
         // "Identify Keyboard" comes up by itself at the first key of a keyboard that was never asked about, once nothing else is
@@ -585,7 +589,7 @@ struct RootView: View {
     /// The way back to the stage while windows are open (beside the settings gear).
     private var stageButton: some View {
         Button {
-            stage.isPresented = true
+            stage.present()
         } label: {
             Label(L10n.text("Windows (\(stage.surfaces.count))"), systemImage: "macwindow.on.rectangle")
         }

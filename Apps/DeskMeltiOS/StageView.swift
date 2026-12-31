@@ -29,7 +29,7 @@ struct StageView: View {
 
     /// The stage in two halves: folded in the middle, or as the user asked; nil while it is in one piece.
     private var deck: StageDeck? {
-        guard area.size.width > 0 else { return nil }
+        guard area.size.width > 0, !stage.isControlsOnly else { return nil }
         return StageDeck(area: area.size, folds: area.folds, isSplit: stage.isSplitRequested, upperShare: upperShare)
     }
 
@@ -38,10 +38,12 @@ struct StageView: View {
 
     var body: some View {
         let deck = deck
+        // The window with the bar above it and what floats over it.
+        let isWhole = deck == nil && !stage.isControlsOnly
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                if !stage.isBarHidden, deck == nil { bar }
-                if showsMenuStrip, !stage.isBarHidden, deck == nil {
+                if !stage.isBarHidden, isWhole { bar }
+                if showsMenuStrip, !stage.isBarHidden, isWhole {
                     // Always there, so that switching between apps does not resize a fitted window.
                     RemoteMenuBarView(model: stage.menus)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,19 +58,21 @@ struct StageView: View {
                         // Over the window only (not the bar above it), in either key mode, and not resized by the keyboard.
                         .overlay {
                             // The pad under the palette, so that a palette moved over a corner stays usable.
-                            if stage.keyPalette.showsVirtualGamepad, deck == nil {
+                            if stage.keyPalette.showsVirtualGamepad, isWhole {
                                 VirtualGamepadOverlay(stage: stage)
                                     .transition(.opacity)
                             }
                         }
                         .overlay {
-                            if stage.keyPalette.isFloating, deck == nil {
+                            if stage.keyPalette.isFloating, isWhole {
                                 FloatingKeyPalette(stage: stage, settings: manager.settings, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }
                                     .transition(.opacity)
                             }
                         }
                         // Above the fold only the window; the same view as in one piece, so that its canvas stays where it is.
                         .frame(height: deck?.layout.upper.height)
+                        // Under the controls: the view keeps the hardware keys and the cursor while nothing of it is seen.
+                        .accessibilityHidden(stage.isControlsOnly)
                     if let deck {
                         let lift = lift(of: deck)
                         between(deck)
@@ -85,7 +89,7 @@ struct StageView: View {
                 }
                 // Text mode keeps the text bar's room under the window (I-52), keyboard or not: with the keyboard put away the
                 // bar stays and the whole window is above it; the keyboard then covers this room and does not resize the window.
-                if stage.keyInputMode == .text, deck == nil {
+                if stage.keyInputMode == .text, isWhole {
                     Color.clear
                         .frame(height: textBarHeight)
                         .allowsHitTesting(false)
@@ -94,11 +98,11 @@ struct StageView: View {
             // The software keyboard covers the window instead of shrinking it (which would resize a fitted window);
             // only the text bar rides on the keyboard, and the window's video moves up above it (`RemoteCanvasView`).
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            if stage.isBarHidden, deck == nil {
+            if stage.isBarHidden, isWhole {
                 showBarButton
                     .frame(maxHeight: .infinity, alignment: .top)
             }
-            if stage.keyInputMode == .text, deck == nil {
+            if stage.keyInputMode == .text, isWhole {
                 textInputBar()
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stage.textBarTop = $0 }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textBarHeight = $0 }
@@ -109,6 +113,7 @@ struct StageView: View {
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            if let connection = stage.controlled { controlsOnly(connection) }
         }
         // An iPhone Duo at its real size in the middle of an iPad (tests); otherwise the whole stage, as it is.
         .coordinateSpace(name: DeckGrip.stageSpace)
@@ -122,7 +127,7 @@ struct StageView: View {
         .background { Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { keyboardHeight = max(area.size.height - $0, 0) } }
         // The halves follow the finger at once.
         .animation(draggedShare == nil ? DeskMeltTheme.animation : nil, value: deck)
-        .onChange(of: deck != nil, initial: true) { _, isShown in stage.isDeckShown = isShown }
+        .onChange(of: !isWhole, initial: true) { _, isShown in stage.isDeckShown = isShown }
         .onChange(of: canSplit, initial: true) { _, canSplit in stage.canSplit = canSplit }
         .onDisappear { stage.isDeckShown = false }
         .animation(DeskMeltTheme.animation, value: stage.keyInputMode)
@@ -185,7 +190,7 @@ struct StageView: View {
 
     /// The trackpad below the fold needs the cursor, whatever the app's touch mode is.
     private func touchMode(isInDeck: Bool) -> TouchMode {
-        isInDeck && stage.deckPanel == .keyboard ? .trackpad : stage.keyPalette.touchMode
+        stage.isControlsOnly || (isInDeck && stage.deckPanel == .keyboard) ? .trackpad : stage.keyPalette.touchMode
     }
 
     /// Nothing on a fold; the grip where the user split the stage.
@@ -221,15 +226,7 @@ struct StageView: View {
                     .font(.title3)
                     .accessibilityIdentifier("DeckClose")
                 }
-                KeyPalettePresetMenu(keyPalette: stage.keyPalette, canFloat: false, setFloating: { _ in }, appSettings: { menuModel.showAppSettings() }) {
-                    menuModel.sheet = .presets
-                }
-                ScrollView(.horizontal) {
-                    KeyPaletteKeys(keyPalette: stage.keyPalette)
-                }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.never)
-                .frame(height: 38)
+                paletteRow
             }
             .labelStyle(.iconOnly)
             .padding(.horizontal, 8)
@@ -251,7 +248,22 @@ struct StageView: View {
         .accessibilityIdentifier("StageDeck")
     }
 
-    private func screenKeyboardLayout(isWindowsServer: Bool) -> OnScreenKeyboardLayout {
+    /// The key palette where it has its place.
+    @ViewBuilder var paletteRow: some View {
+        KeyPalettePresetMenu(keyPalette: stage.keyPalette, canFloat: false, setFloating: { _ in }, appSettings: { menuModel.showAppSettings() }) {
+            menuModel.sheet = .presets
+        }
+        ScrollView(.horizontal) {
+            KeyPaletteKeys(keyPalette: stage.keyPalette)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.never)
+        .frame(height: 38)
+    }
+
+    func unlock(_ surface: RemoteSurface) { unlockingSurface = surface }
+
+    func screenKeyboardLayout(isWindowsServer: Bool) -> OnScreenKeyboardLayout {
         let settings = manager.settings
         let kind = OnScreenKeyboardLayout.Kind(
             setting: settings.screenKeyboardLayout == .automatic ? settings.keyboardLayout : settings.screenKeyboardLayout,
@@ -259,7 +271,7 @@ struct StageView: View {
         return OnScreenKeyboardLayout(kind, style: settings.screenKeyboardStyle, isWindowsServer: isWindowsServer)
     }
 
-    private func textInputBar(showsPalette: Bool = true) -> TextInputBar {
+    func textInputBar(showsPalette: Bool = true) -> TextInputBar {
         // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
         TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
                      remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
@@ -278,12 +290,12 @@ struct StageView: View {
 
     /// The key palette is on the screen: floating over the window, or docked in the text bar.
     private var isKeyPaletteShown: Bool {
-        stage.current != nil && (stage.keyPalette.isFloating || stage.keyInputMode == .text)
+        stage.current != nil && !stage.isControlsOnly && (stage.keyPalette.isFloating || stage.keyInputMode == .text)
     }
 
     /// Shows the next hint that has not been seen, one at a time and never under a sheet (G-76).
     private func offerHints() {
-        guard hint == nil, menuModel.sheet == nil, stage.current != nil, !OnboardingRule.isSuppressedOnThisDevice else { return }
+        guard hint == nil, menuModel.sheet == nil, stage.current != nil, !stage.isControlsOnly, !OnboardingRule.isSuppressedOnThisDevice else { return }
         let settings = manager.settings
         let next = OnboardingRule.hint(for: .stageOpened, seenHints: settings.seenHints)
             ?? (isKeyPaletteShown ? OnboardingRule.hint(for: .keyPaletteShown, seenHints: settings.seenHints) : nil)
@@ -343,7 +355,7 @@ struct StageView: View {
         touchButton
     }
 
-    private var optionsButton: some View {
+    var optionsButton: some View {
         Menu {
             let snapshot = menuModel.snapshot()
             StageMenuRows(entries: menuModel.entries(in: snapshot)) { menuModel.perform($0, in: snapshot) }
@@ -405,7 +417,7 @@ struct StageView: View {
     /// Pastes what this device copied into the remote window: makes it the remote clipboard, then presses ⌘V there.
     /// iOS alerts whenever an app reads what another app copied, except through this button, so the clipboard does not
     /// go to the remote Mac by itself as it does from a Mac.
-    private var pasteButton: some View {
+    var pasteButton: some View {
         StagePasteButton { providers in
             Task { @MainActor in
                 guard let content = await IOSClipboard.content(from: providers) else { return }
@@ -444,6 +456,9 @@ struct StageView: View {
                 Button { chooseKeyboard(split: true) } label: { Label(L10n.text("Two Halves"), systemImage: "rectangle.split.1x2") }
                     .accessibilityIdentifier("StageKeyboard.split")
             }
+            // Not what a tap does next: the picture goes.
+            Button { menuModel.perform(.controlsOnly, in: menuModel.snapshot()) } label: { Label(L10n.text("Controls Only"), systemImage: StageMenuModel.controlsOnlyImage) }
+                .accessibilityIdentifier("StageKeyboard.controlsOnly")
         } label: {
             Label(isTyping ? L10n.text("Send Keys to the Remote Machine") : opensSplit ? L10n.text("Two Halves") : DeckPanel.text.title,
                   systemImage: isTyping ? "keyboard.fill" : "keyboard")
@@ -503,7 +518,7 @@ struct StageView: View {
                 .keyboardShortcut(.rightArrow, modifiers: [.control, .option, .command])
             Button(L10n.text("Previous Window")) { stage.showPrevious() }
                 .keyboardShortcut(.leftArrow, modifiers: [.control, .option, .command])
-            Button(L10n.text("Stop Viewing Window")) { stage.current?.close() }
+            Button(L10n.text("Stop Viewing Window")) { if stage.isControlsOnly { stage.leaveControlsOnly() } else { stage.current?.close() } }
                 .keyboardShortcut("w", modifiers: [.control, .option, .command])
             Button(L10n.text("Show Widgets")) { menuModel.toggleWidgets() }
                 .keyboardShortcut("g", modifiers: [.control, .option, .command])
@@ -598,7 +613,7 @@ private struct SurfaceStack: View {
             // The map of the window's video, while part of it is out of sight (zoomed in, or behind the keyboard).
             let navigator = surface.canvas.navigator
             ZStack {
-                CanvasView(canvas: surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
+                CanvasView(isSeen: !stage.isControlsOnly, canvas: surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
                            longPressDuration: longPressDuration, obscuredBottom: obscured)
                 if surface.isDropTargeted {
                     dropTargetHighlight(in: surface.canvas.displayedVideoFrame, cornerRadius: 8)
@@ -607,7 +622,7 @@ private struct SurfaceStack: View {
                 windowButtons(of: surface, shownAt: surface.canvas.displayedVideoFrame, isDialog: surface.parentStreamID != nil,
                               visible: visibleRect)
                 ForEach(dialogs) { dialog in
-                    CanvasView(canvas: dialog.surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
+                    CanvasView(isSeen: !stage.isControlsOnly, canvas: dialog.surface.canvas, touchMode: touchMode, scrollsAtEdges: scrollsAtEdges,
                                longPressDuration: longPressDuration)
                         .frame(width: dialog.frame.width, height: dialog.frame.height)
                         .position(x: dialog.frame.midX, y: dialog.frame.midY)
@@ -642,7 +657,7 @@ private struct SurfaceStack: View {
                         .accessibilityIdentifier("TransferList")
                 }
             }
-            .overlay { status }
+            .overlay { SurfaceStatus(surface: surface, requestUnlock: requestUnlock) }
         }
     }
 
@@ -676,43 +691,6 @@ private struct SurfaceStack: View {
             StatisticsOverlay(content: surface.overlay)
                 .padding(8)
                 .allowsHitTesting(false)
-        }
-    }
-
-    @ViewBuilder
-    private var status: some View {
-        if let status = surface.status {
-            StatusOverlay(text: status.message, kind: kind(status), action: action(status), secondaryAction: secondaryAction(status))
-                .padding(24)
-        }
-    }
-
-    private func kind(_ status: WindowStatus) -> StatusOverlay.Kind {
-        switch status {
-        case .reconnecting: .reconnecting
-        case .locked, .lockedAtServer: .locked
-        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog, .elevatedWindowConsent, .elevatedPromptConsent,
-             .elevatedPromptOnDisplay: .other
-        }
-    }
-
-    private func action(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
-        switch status {
-        case .locked: (L10n.text("Unlock…"), { requestUnlock(surface) })
-        case .inputBlocked: (L10n.text("OK"), { surface.onStatusAction?() })
-        case .elevatedWindowConsent, .elevatedPromptConsent: (L10n.text("Allow"), { surface.onElevatedConsent?() })
-        case .systemDialog: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
-        case .elevatedPromptOnDisplay where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
-        default: nil
-        }
-    }
-
-    /// Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20), Not Now beside Allow (W-136).
-    private func secondaryAction(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
-        switch status {
-        case .locked where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
-        case .elevatedWindowConsent: (L10n.text("Not Now"), { surface.onStatusAction?() })
-        default: nil
         }
     }
 
@@ -810,9 +788,58 @@ private struct SurfaceStack: View {
     private func dialogFrame(_ child: RemoteSurface, in space: CGSize) -> CGRect {
         let parent = surface.remoteWindow.frame
         let dialog = child.remoteWindow.frame
+        // Nothing is seen of it with the controls only: the cursor goes where the dialog is on the server, also outside the window.
+        let video = surface.canvas.displayedVideoFrame
+        if stage.isControlsOnly, parent.width > 0 {
+            let scale = video.width / parent.width
+            return CGRect(x: video.minX + (dialog.minX - parent.minX) * scale, y: video.minY + (dialog.minY - parent.minY) * scale,
+                          width: dialog.width * scale, height: dialog.height * scale)
+        }
         // The rule is shared with Android (P-dialog-frame, `DialogFrame`).
         return DialogFrame.place(parentWidth: parent.width, offsetX: dialog.minX - parent.minX, offsetY: dialog.minY - parent.minY,
-                                 size: dialog.size, shown: surface.canvas.displayedVideoFrame, space: space) ?? .zero
+                                 size: dialog.size, shown: video, space: space) ?? .zero
+    }
+}
+
+/// The message of a window that cannot be used now, with its buttons.
+struct SurfaceStatus: View {
+    let surface: RemoteSurface
+    let requestUnlock: (RemoteSurface) -> Void
+
+    var body: some View {
+        if let status = surface.status {
+            StatusOverlay(text: status.message, kind: kind(status), action: action(status), secondaryAction: secondaryAction(status))
+                .padding(24)
+        }
+    }
+
+    private func kind(_ status: WindowStatus) -> StatusOverlay.Kind {
+        switch status {
+        case .reconnecting: .reconnecting
+        case .locked, .lockedAtServer: .locked
+        case .sessionInactive, .inputBlocked, .secureDesktopAtServer, .systemDialog, .elevatedWindowConsent, .elevatedPromptConsent,
+             .elevatedPromptOnDisplay: .other
+        }
+    }
+
+    private func action(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
+        switch status {
+        case .locked: (L10n.text("Unlock…"), { requestUnlock(surface) })
+        case .inputBlocked: (L10n.text("OK"), { surface.onStatusAction?() })
+        case .elevatedWindowConsent, .elevatedPromptConsent: (L10n.text("Allow"), { surface.onElevatedConsent?() })
+        case .systemDialog: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        case .elevatedPromptOnDisplay where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        default: nil
+        }
+    }
+
+    /// Open Entire Screen beside Unlock… while the lock screen is on the main display (M-20), Not Now beside Allow (W-136).
+    private func secondaryAction(_ status: WindowStatus) -> (title: String, perform: () -> Void)? {
+        switch status {
+        case .locked where surface.canOpenDisplay: (L10n.text("Open Entire Screen"), { surface.onStatusAction?() })
+        case .elevatedWindowConsent: (L10n.text("Not Now"), { surface.onStatusAction?() })
+        default: nil
+        }
     }
 }
 
@@ -881,6 +908,8 @@ private struct DialogPlacement: Identifiable {
 
 /// Puts a canvas, which lives as long as its remote window, into SwiftUI.
 private struct CanvasView: UIViewRepresentable {
+    /// False under the controls of "Controls Only", where VoiceOver must not find it (SwiftUI does not hide a UIKit view's element).
+    let isSeen: Bool
     let canvas: RemoteCanvasView
     let touchMode: TouchMode
     let scrollsAtEdges: Bool
@@ -890,6 +919,8 @@ private struct CanvasView: UIViewRepresentable {
     func makeUIView(context: Context) -> RemoteCanvasView { canvas }
 
     func updateUIView(_ view: RemoteCanvasView, context: Context) {
+        view.isAccessibilityElement = isSeen
+        view.accessibilityElementsHidden = !isSeen
         view.touchMode = touchMode
         view.isEdgeScrollEnabled = scrollsAtEdges
         view.longPressDuration = longPressDuration

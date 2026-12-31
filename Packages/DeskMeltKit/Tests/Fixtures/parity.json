@@ -527,6 +527,26 @@
       ]
     },
     {
+      "id": "P-control-follow",
+      "title": "Controls Only on the client that has the controls (G-118): the window its input goes to (another client's, an entire screen or a chosen one), the streams opened and closed for that, and the screens beside one",
+      "status": "fixture",
+      "fixtures": [
+        "stage/control-follow.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/ControlFollow.swift",
+          "symbol": "ControlFollow"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/control_follow.rs",
+          "symbol": "ControlFollow"
+        }
+      ]
+    },
+    {
       "id": "P-user-opened-window",
       "title": "Server: a new or newly focused window of a streamed app opens as a child (a dialog reaching outside, or one the client's operation brought up) or as a window of its own (G-99 / G-100)",
       "status": "fixture",

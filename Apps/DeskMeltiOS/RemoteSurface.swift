@@ -18,8 +18,9 @@ final class RemoteSurface: RemoteWindowSession {
     private(set) var streamID: UInt32
     let parentStreamID: UInt32?
     /// A Mac server's child window with a title bar of its own (a settings window, an Open panel): it gets a stage of its
-    /// own instead of floating over its window (`ChildStage`, I-60). Decided when its stream starts.
-    let isStaged: Bool
+    /// own instead of floating over its window (`ChildStage`, I-60). Decided when its stream starts; with the controls only
+    /// (I-72) every child floats.
+    private(set) var isStaged: Bool
     private(set) var remoteWindow: WindowInfo
     let hostName: String
     let hostKey: String
@@ -118,8 +119,9 @@ final class RemoteSurface: RemoteWindowSession {
          sizeMode: WindowSizeMode) {
         streamID = started.streamID
         parentStreamID = started.parentStreamID
-        isStaged = ChildStage.isStaged(isChild: started.parentStreamID != nil, isDisplay: started.window.isDisplay,
-                                       closeButtonOrigin: started.window.closeButtonOrigin)
+        isStaged = stage.controlled?.hostKey != hostKey
+            && ChildStage.isStaged(isChild: started.parentStreamID != nil, isDisplay: started.window.isDisplay,
+                                   closeButtonOrigin: started.window.closeButtonOrigin)
         remoteWindow = started.window
         self.hostName = hostName
         self.hostKey = hostKey
@@ -162,10 +164,14 @@ final class RemoteSurface: RemoteWindowSession {
             onCaretTracking?(isCovered)
         }
         if started.parentStreamID != nil, !isStaged {
-            canvas.accessibilityIdentifier = "RemoteDialog"
-            canvas.floatsOverWindow = true
+            floatOverWindow()
         } else {
             canvas.overlayCanvases = { [weak self] in self?.children.map(\.canvas) ?? [] }
+        }
+        canvas.remotePointsPerFingerPoint = { [weak self] in self?.isControlled == true ? ControlFollow.remotePointsPerFingerPoint : nil }
+        canvas.neighborAreas = { [weak self] in
+            guard let self, isControlled, remoteWindow.isDisplay else { return [] }
+            return self.stage?.controlled?.displaysBeside(windowID: windowID) ?? []
         }
         activationObserver = NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil,
                                                                      queue: .main) { [weak self] _ in
@@ -232,8 +238,8 @@ final class RemoteSurface: RemoteWindowSession {
         isRemoteMinimized = change.isMinimized
         canvas.videoView.videoAspectSize = change.window.frame.size
         canvas.remoteSize = change.window.frame.size
-        // A window being viewed here should not stay minimized there.
-        if change.isMinimized, stage?.current === stageSurface { onMinimize?(false) }
+        // A window being viewed here should not stay minimized there. With the controls only it is the other client's to say.
+        if change.isMinimized, !isControlled, stage?.current === stageSurface { onMinimize?(false) }
     }
 
     func beginWindowDrag() {
@@ -261,6 +267,21 @@ final class RemoteSurface: RemoteWindowSession {
         canvas.videoView.setCursorImage(UIImage(data: cursor.png)?.cgImage, size: cursor.size, hotSpot: cursor.hotSpot)
     }
 
+    func setRemotePointer(_ position: NormalizedPoint?) {
+        guard let position else {
+            canvas.showRemotePointer(nil)
+            return
+        }
+        let host = stageSurface
+        if isControlled || canvas.touchMode == .trackpad {
+            // The cursor goes on from there. A dialog has none of its own.
+            host.canvas.takeCursor(to: position, in: host === self ? nil : canvas)
+        } else {
+            canvas.showRemotePointer(position)
+        }
+        if !isControlled { host.canvas.reveal(position, in: canvas) }
+    }
+
     func setStatisticsVisible(_ isVisible: Bool) {
         showsStatistics = isVisible
     }
@@ -274,6 +295,16 @@ final class RemoteSurface: RemoteWindowSession {
     }
 
     // MARK: Stage
+
+    /// The controls work this window and nothing of it is shown (`WindowStage.controlled`).
+    private var isControlled: Bool { stage?.isControlled(self) ?? false }
+
+    /// A child without a stage of its own.
+    func floatOverWindow() {
+        isStaged = false
+        canvas.accessibilityIdentifier = "RemoteDialog"
+        canvas.floatsOverWindow = true
+    }
 
     func addChild(_ child: RemoteSurface) {
         if !children.contains(where: { $0 === child }) { children.append(child) }
@@ -349,6 +380,8 @@ final class RemoteSurface: RemoteWindowSession {
     /// (`StageView.windowButtons`) and as a click on the Mac and Windows clients does (review R4). True when it was on the
     /// button.
     func takeRemoteCloseClick(at position: NormalizedPoint) -> Bool {
+        // With the controls only there is nothing to stop viewing: the click goes to the remote button.
+        if isControlled { return false }
         let size = remoteWindow.frame.size
         let point = CGPoint(x: position.x * size.width, y: position.y * size.height)
         let isOnButton = if let bounds = RemoteCloseButton.target(bounds: remoteWindow.closeButtonBounds, windowSize: size,
@@ -479,7 +512,7 @@ final class RemoteSurface: RemoteWindowSession {
     }
 
     /// Fit mode asks again for the stage's current size (after switching to fit or to a new stream).
-    private func fitToStage() {
+    func fitToStage() {
         stageSizeChanged(canvas.bounds.size)
     }
 
@@ -487,12 +520,12 @@ final class RemoteSurface: RemoteWindowSession {
     /// asked is the stage's size when the delay is over, not the one that started it, and only while the app is active
     /// (the scene's size is in flux while it goes to the background or comes back; it fits again when it is active).
     private func stageSizeChanged(_ size: CGSize) {
-        guard sizeMode == .fit, parentStreamID == nil, !remoteWindow.isDisplay, size.width >= 1, size.height >= 1 else { return }
+        guard sizeMode == .fit, parentStreamID == nil, !remoteWindow.isDisplay, size.width >= 1, size.height >= 1, !isControlled else { return }
         resizeTask?.cancel()
         resizeTask = Task { [weak self] in
             try? await Task.sleep(for: Self.resizeDelay)
             // While reconnecting the stream is the old one: the fit is asked for again once there is a new stream (`rebind`).
-            guard !Task.isCancelled, let self, !self.isClosed, self.isSceneActive, self.status != .reconnecting else { return }
+            guard !Task.isCancelled, let self, !self.isClosed, self.isSceneActive, self.status != .reconnecting, !self.isControlled else { return }
             let stage = self.canvas.bounds.size
             guard let size = self.sizes.request(fitting: stage) else { return }
             self.onResize?(size)
@@ -506,6 +539,8 @@ final class RemoteSurface: RemoteWindowSession {
 
     private func restoreRemoteSize() {
         resizeTask?.cancel()
+        // The size is the business of the client that shows the window.
+        if isControlled { return }
         if let size = sizes.restore() { onResize?(size) }
     }
 }

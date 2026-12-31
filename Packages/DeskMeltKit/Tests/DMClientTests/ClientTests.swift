@@ -40,6 +40,7 @@ private final class FakeWindow: RemoteWindowSession {
     var statisticsCorner: OverlayCorner?
     var border: WindowBorderColor?
     var windowDragCount = 0
+    var remotePointers: [NormalizedPoint?] = []
 
     init(started: StreamStarted) {
         streamID = started.streamID
@@ -72,6 +73,7 @@ private final class FakeWindow: RemoteWindowSession {
     func setStatisticsVisible(_ isVisible: Bool) { showsStatistics = isVisible }
     func setStatisticsCorner(_ corner: OverlayCorner) { statisticsCorner = corner }
     func setBorder(_ border: WindowBorderColor?) { self.border = border }
+    func setRemotePointer(_ position: NormalizedPoint?) { remotePointers.append(position) }
 }
 
 @MainActor
@@ -1354,6 +1356,83 @@ private final class TestServer: @unchecked Sendable {
         try await Task.sleep(for: .milliseconds(40))
         #expect(platform.windows.first?.presentationCount == 2)
         #expect(server.received.withLock { $0.filter { if case .openStream = $0 { true } else { false } }.count } == 1)
+    }
+
+    /// G-118: the controls work on what another client shows, on the entire screen without one, and no window is opened for
+    /// what an operation brings up; the streams opened for the mode go at its end, and the sound is off meanwhile.
+    @Test func controlsOnlyFollowsWhatAnotherClientShows() async throws {
+        let server = try await TestServer(label: "test.controlsOnly")
+        defer { server.stop() }
+        let platform = FakePlatform()
+        let settings = ClientSettings(defaults: temporaryDefaults())
+        settings.audioMode = .entireMac
+        let connection = HostConnection(host: "127.0.0.1", port: server.port, pairingCode: "X", platform: platform,
+            settings: settings, servers: SavedServerStore(defaults: temporaryDefaults()))
+        connection.connect()
+        defer { connection.disconnect() }
+        try await waitUntil { server.received.withLock { !$0.isEmpty } }
+        connection.handle(.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+            defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc], supportsControlsOnly: true)))
+        let screen = WindowInfo(windowID: 1, processID: 0, bundleID: nil, appName: "Screen", title: "",
+                                frame: CGRect(x: 0, y: 0, width: 1000, height: 500), displayID: 1)
+        let second = WindowInfo(windowID: 2, processID: 0, bundleID: nil, appName: "Screen 2", title: "",
+                                frame: CGRect(x: 1000, y: 0, width: 500, height: 500), displayID: 1)
+        let window = started(streamID: 5, windowID: 10).window
+        func opened(_ id: UInt32) -> Int {
+            server.received.withLock { $0.filter { if case .openStream(let request) = $0 { request.windowID == id } else { false } }.count }
+        }
+        var ends = 0
+        connection.startControlsOnly(showing: nil) { ends += 1 }
+        try await waitUntil { server.received.withLock { $0.contains(.setControlsOnly(isEnabled: true)) && $0.last(where: Self.isAudio) == .setAudio(mode: .off) } }
+        connection.handle(.windowList([screen, second, window]))
+        connection.handle(.controlTarget(window: nil))
+        try await waitUntil { opened(1) == 1 }
+        connection.handle(.streamStarted(StreamStarted(streamID: 4, window: screen, encoding: connection.defaultEncoding!)))
+        #expect(connection.controls?.shown == 1)
+        #expect(connection.displaysBeside(windowID: 1) == [CGRect(x: 1, y: 0, width: 0.5, height: 1)])
+        #expect(connection.displaysBeside(windowID: 10).isEmpty)
+
+        connection.handle(.controlTarget(window: window))
+        try await waitUntil { opened(10) == 1 }
+        connection.handle(.streamStarted(started(streamID: 5, windowID: 10)))
+        try await waitUntil { server.received.withLock { $0.contains(.closeStream(streamID: 4)) } }
+        #expect(platform.windows[0].isClosed && !platform.windows[1].isClosed)
+
+        connection.handle(.windowOpenedByInput(window: started(streamID: 9, windowID: 11).window))
+        connection.handle(.remotePointer(streamID: 5, position: NormalizedPoint(x: 0.5, y: 0.25)))
+        #expect(platform.windows[1].remotePointers == [NormalizedPoint(x: 0.5, y: 0.25)])
+
+        connection.endControlsOnly()
+        try await waitUntil { server.received.withLock { $0.contains(.setControlsOnly(isEnabled: false)) && $0.last(where: Self.isAudio) == .setAudio(mode: .entireMac) } }
+        #expect(platform.windows[1].isClosed)
+        #expect(opened(11) == 0)
+        #expect(connection.controls == nil && ends == 1)
+    }
+
+    /// A server from before the mode closes the connection at a message it does not know.
+    @Test func controlsOnlyWorksWithAServerThatDoesNotKnowIt() async throws {
+        let server = try await TestServer(label: "test.controlsOnly.older")
+        defer { server.stop() }
+        let platform = FakePlatform()
+        let connection = HostConnection(host: "127.0.0.1", port: server.port, pairingCode: "X", platform: platform,
+            settings: ClientSettings(defaults: temporaryDefaults()), servers: SavedServerStore(defaults: temporaryDefaults()))
+        connection.connect()
+        defer { connection.disconnect() }
+        try await waitUntil { server.received.withLock { !$0.isEmpty } }
+        connection.handle(.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+            defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc])))
+        var ends = 0
+        connection.startControlsOnly(showing: nil) { ends += 1 }
+        connection.handle(.windowList([WindowInfo(windowID: 1, processID: 0, bundleID: nil, appName: "Screen", title: "", frame: .zero, displayID: 1)]))
+        try await waitUntil { server.received.withLock { $0.contains { if case .openStream(let request) = $0 { request.windowID == 1 } else { false } } } }
+        #expect(!server.received.withLock { $0.contains(.setControlsOnly(isEnabled: true)) })
+        connection.disconnect()
+        try await waitUntil { ends == 1 }
+        #expect(connection.controls == nil)
+    }
+
+    private nonisolated static func isAudio(_ message: ControlMessage) -> Bool {
+        if case .setAudio = message { true } else { false }
     }
 
     @Test func aClickWhileDisconnectedWaitsForTheConnection() async throws {

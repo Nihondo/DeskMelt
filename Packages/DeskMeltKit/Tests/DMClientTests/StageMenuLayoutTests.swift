@@ -63,12 +63,19 @@ import Testing
         var split = canSplit
         split.isStageSplit = true
 
+        var controls = window
+        controls.isControlsOnly = true
+
+        var controlsOfDisplay = display
+        controlsOfDisplay.isControlsOnly = true
+
         return [("a window", window), ("everything chosen", chosen), ("touch, no virtual controller", touch),
                 ("an entire screen", display), ("a sheet is open", modal), ("no window", noWindow),
                 ("no picture or files", busy), ("a settings window on its own stage", child),
                 ("a server with chosen widgets", widgets), ("a server with widgets, none chosen", noChosenWidgets),
                 ("widgets under a sheet", widgetsUnderSheet),
-                ("a stage with room for two halves", canSplit), ("a stage in two halves", split)]
+                ("a stage with room for two halves", canSplit), ("a stage in two halves", split),
+                ("the controls only", controls), ("the controls only, of an entire screen", controlsOfDisplay)]
     }
 
     private static func touchName(_ mode: TouchMode?) -> Any {
@@ -93,7 +100,8 @@ import Testing
          "showsOnScreenGamepad": context.showsOnScreenGamepad, "canSendAsController": context.canSendAsController,
          "sendsAsController": context.sendsAsController, "profiles": json(context.profiles),
          "hasWidgets": context.hasWidgets, "hasChosenWidgets": context.hasChosenWidgets,
-         "canSplitStage": context.canSplitStage, "isStageSplit": context.isStageSplit]
+         "canSplitStage": context.canSplitStage, "isStageSplit": context.isStageSplit,
+         "isControlsOnly": context.isControlsOnly]
     }
 
     private static func json(_ items: [Layout.Item]) -> [[String: Any]] {
@@ -131,7 +139,7 @@ import Testing
 
     @Test func theTopLevelIsShortAndKeepsTheWindowActionsTogether() {
         let items = Layout.items(Self.cases[0].context)
-        #expect(Self.ids(items) == ["stopViewing", "windowActions", "toolbar", "separator:topics", "keyboard", "touch",
+        #expect(Self.ids(items) == ["stopViewing", "windowActions", "toolbar", "controlsOnly", "separator:topics", "keyboard", "touch",
                                     "keyPalette", "gameController", "separator:navigation", "servers", "settings", "help"])
         let window = Self.find("windowActions", in: items)?.children ?? []
         #expect(Self.ids(window) == ["picture", "sendFiles", "separator:size", "keepSize", "showWholeWindow",
@@ -145,6 +153,14 @@ import Testing
         #expect(Self.ids(items).prefix(4) == ["stopViewing", "windowActions", "toolbar", "splitStage"])
         #expect(Self.find("splitStage", in: items)?.isChecked == true)
         #expect(Self.find("splitStage", in: Layout.items(Self.cases[11].context))?.isChecked == false)
+    }
+
+    @Test func theControlsWithoutAPictureHaveNoRowsAboutIt() {
+        let items = Layout.items(Self.cases[13].context)
+        #expect(Self.ids(items) == ["windowActions", "controlsOnly", "separator:topics", "keyboard", "keyPalette", "gameController",
+                                    "separator:navigation", "servers", "settings", "help"])
+        #expect(Self.find("controlsOnly", in: items)?.isChecked == true)
+        #expect(Self.ids(Self.find("windowActions", in: items)?.children ?? []) == ["picture", "sendFiles", "separator:remote", "closeRemote"])
     }
 
     @Test func theWidgetsRowComesOnlyFromAServerThatOffersThem() {

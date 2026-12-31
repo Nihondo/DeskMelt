@@ -54,6 +54,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         }
         didSet {
             guard touchMode != oldValue else { return }
+            remotePointer = nil
             cursor = VirtualCursor()
             updateCursor()
         }
@@ -75,6 +76,14 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     /// touches in this mode, so the window's one cursor goes over them: it is drawn in the dialog it is over, and what it
     /// does there goes to that dialog (A-65 / I-60).
     var overlays: (() -> [RemotePointerInput])?
+    /// Trackpad mode: more places for the cursor, in shares of the video (`RemoteCanvasView.neighborAreas`).
+    var neighborAreas: (() -> [CGRect])?
+    /// The window's picture is not seen ("Controls Only"): the cursor and a scroll go as far as this says, not by the picture's scale.
+    var remotePointsPerFingerPoint: (() -> Double?)?
+    /// Touch mode: where another client's pointer is over this window (G-118); drawn until this device points here itself.
+    var remotePointer: NormalizedPoint? {
+        didSet { if remotePointer != oldValue { updateCursor() } }
+    }
     /// A dialog's input (`overlays` of its window): in trackpad mode it draws only the cursor its window lends it.
     var isOverlay = false {
         didSet { updateCursor() }
@@ -361,6 +370,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
 
     /// Any touch or click: a gliding scroll stops, and the window becomes the one input goes to.
     private func touched() {
+        remotePointer = nil
         stopMomentum()
         stopEdgeScroll()
         // Trackpad mode: the dialog the cursor is over becomes the window input goes to.
@@ -858,8 +868,12 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     private func moveCursor(byTranslation translation: CGPoint, modifiers: UInt64) {
         let scale = canvasPointsPerVideoPoint
         updateCursorAreas()
-        cursor.move(dx: (translation.x - lastTranslation.x) / scale, dy: (translation.y - lastTranslation.y) / scale,
-                    in: videoView.videoRect.size)
+        let (dx, dy) = (translation.x - lastTranslation.x, translation.y - lastTranslation.y)
+        if let points = remotePointsPerFingerPoint?(), remoteSize.width >= 1, remoteSize.height >= 1 {
+            cursor.move(dx: dx, dy: dy, in: CGSize(width: remoteSize.width / points, height: remoteSize.height / points))
+        } else {
+            cursor.move(dx: dx / scale, dy: dy / scale, in: videoView.videoRect.size)
+        }
         lastTranslation = translation
         if isEdgeScrollEnabled, let clamped = clampedToVisibleArea?(cursor.position) {
             cursor.translate(dx: clamped.x - cursor.position.x, dy: clamped.y - cursor.position.y)
@@ -944,6 +958,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         switch recognizer.state {
         case .began, .changed:
             let position = pointerPosition(recognizer.location(in: videoView))
+            remotePointer = nil
             hoverPosition = position
             lastPosition = position
             send(.mouseMove(position: position, modifiers: modifiers(recognizer)))
@@ -1040,6 +1055,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     /// How many points of the remote window one point of `view` (the canvas) is: the video is not always shown at the
     /// window's size (zoomed out in Keep, or a window that did not fill the stage in Fit).
     private func remoteScale(in view: UIView?) -> Double {
+        if let points = remotePointsPerFingerPoint?() { return points }
         guard let view else { return 1 }
         let displayed = videoView.convert(videoView.videoRect, to: view)
         return ScrollScale.remotePointsPerViewPoint(remoteWidth: remoteSize.width, displayedWidth: displayed.width)
@@ -1219,6 +1235,24 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
         updateCursor()
     }
 
+    /// Trackpad mode: the server's pointer was moved by another client or by its own mouse, over this window or (`dialog`) over
+    /// one of its dialogs: the cursor goes there. Not under a finger that moves it, or while it holds a button.
+    func takeCursor(to position: NormalizedPoint, in dialog: RemotePointerInput?) {
+        touchMode = .trackpad
+        let isMoving = [fingerDrag, pad?.fingerDrag].contains { $0?.state == .began || $0?.state == .changed }
+        guard !isMoving, draggingButton == nil, longPressCanvasStart == nil, edgeScrollLink == nil else { return }
+        var position = position
+        let video = videoView.videoRect
+        if let dialog, video.width > 0, video.height > 0 {
+            let point = dialog.videoView.convert(dialog.videoView.point(for: position), to: videoView)
+            position = NormalizedPoint(x: (point.x - video.minX) / video.width, y: (point.y - video.minY) / video.height)
+        }
+        cursor = VirtualCursor(position: position)
+        lastPosition = position
+        updateCursorAreas()
+        updateCursor()
+    }
+
     /// Trackpad mode: the dialogs' videos, as shares of this window's video, are where the cursor may go besides it, so
     /// that it reaches the parts of a dialog outside this window (I-63). They are one point short on the right and at the
     /// bottom: `overlay(at:)` does not count those edges as the dialog's, and the cursor there would go to this window.
@@ -1236,7 +1270,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             return CGRect(x: (rect.minX + 0.5 - video.minX) / video.width,
                           y: (rect.minY + 0.5 - video.minY) / video.height,
                           width: (rect.width - 1.5) / video.width, height: (rect.height - 1.5) / video.height)
-        }
+        } + (neighborAreas?() ?? [])
         if areas != cursor.areas { cursor.setAreas(areas) }
     }
 
@@ -1247,7 +1281,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
             return
         }
         // Over a dialog the cursor is drawn there: the dialog's canvas covers this one.
-        let shown = hoverPosition ?? (touchMode == .trackpad ? cursor.position : nil)
+        let shown = hoverPosition ?? (touchMode == .trackpad ? cursor.position : remotePointer)
         let hit = shown.flatMap { overlay(at: $0) }
         if cursorOverlay !== hit?.input { cursorOverlay?.showLentCursor(nil) }
         cursorOverlay = hit?.input

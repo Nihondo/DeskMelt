@@ -14,6 +14,7 @@ pub mod client_history;
 pub mod clock;
 pub mod composition;
 pub mod connection;
+pub mod control_follow;
 pub mod decode_recovery;
 pub mod dialog_frame;
 pub mod dragout;

@@ -13,6 +13,7 @@ struct ServerDetailView: View {
     @State private var isChoosingWidgets = false
     @State private var hint: OnboardingHint?
     @Environment(\.allowsMainScreenHints) private var allowsHints
+    @Environment(\.startControlsOnly) private var startControlsOnly
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
@@ -22,6 +23,12 @@ struct ServerDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     header
+                    if let startControlsOnly, let connection = entry.connection, connection.state == .connected {
+                        Button { startControlsOnly(connection) } label: { Label(L10n.text("Controls Only"), systemImage: "av.remote") }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                            .accessibilityIdentifier("ControlsOnlyButton")
+                    }
                     if let connection = entry.connection, connection.state == .connected,
                        let session = connection.sessionState, !session.acceptsInput {
                         LockBanner(state: session, remoteName: connection.serverPlatform.displayName,

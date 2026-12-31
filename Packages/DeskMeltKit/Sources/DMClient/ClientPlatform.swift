@@ -21,6 +21,8 @@ public protocol ClientPlatform: AnyObject {
     /// Whether its windows can show a video larger than the window (`StreamStarted.videoCanvasSize`), which keeps the
     /// encoder of windows that change size often (the IME's candidates) from starting over with each size.
     var acceptsVideoCanvas: Bool { get }
+    /// Whether its windows show the pointer another client moves (`RemoteWindowSession.setRemotePointer`, G-118).
+    var drawsRemotePointer: Bool { get }
     /// A local window (or view) for a remote window whose stream has started. `hostKey` (`host:port`) identifies
     /// the server across reconnects and launches. Windows of other systems than macOS bring their own buttons.
     func makeWindow(for started: StreamStarted, hostName: String, hostKey: String,
@@ -41,6 +43,7 @@ public protocol ClientPlatform: AnyObject {
 
 extension ClientPlatform {
     public var acceptsVideoCanvas: Bool { false }
+    public var drawsRemotePointer: Bool { false }
     public func appIconReceived(_ png: Data?, bundleID: String, hostKey: String) {}
     public func didPresentAppLaunch(_ session: any RemoteWindowSession) {}
     public func showRemoteNotification(_ notification: RemoteNotification, icon: Data?, hostKey: String, serverName: String) {
@@ -154,6 +157,9 @@ public protocol RemoteWindowSession: AnyObject {
     func showStatus(_ status: WindowStatus?, canOpenDisplay: Bool)
     func show(_ overlay: OverlayContent)
     func setCursor(_ cursor: CursorImage)
+    /// Where the server's pointer is in this window while another client moves it (nil: not here any more), or, on a client
+    /// that only controls the server, where its own pointer goes on from (G-118).
+    func setRemotePointer(_ position: NormalizedPoint?)
     func setStatisticsVisible(_ isVisible: Bool)
     func setStatisticsCorner(_ corner: OverlayCorner)
     /// Nil removes the Mac's optional inner border. Platforms with one surface at a time need no border.
@@ -175,6 +181,8 @@ public protocol RemoteWindowSession: AnyObject {
 /// Windows without a software keyboard over them (the Mac's) never track the caret.
 extension RemoteWindowSession {
     public var showsVideoAfterWindowChanges: Bool { false }
+
+    public func setRemotePointer(_ position: NormalizedPoint?) {}
 
     public var showsOwnStatistics: Bool { parentStreamID == nil }
 

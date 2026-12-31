@@ -1,0 +1,1182 @@
+{
+ "comment": "Controls Only on the client that has the controls (P-control-follow): DMClient/ControlFollow.swift and dm-client-core/src/control_follow.rs. Written by hand.",
+ "walks": [
+  {
+   "name": "alone: an entire screen once the server says that nobody shows anything",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 9001,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    },
+    {
+     "op": "finish",
+     "do": [
+      [
+       "close",
+       9001
+      ]
+     ],
+     "shown": 9001,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a server that tells nothing: an entire screen",
+   "open": [],
+   "shown": null,
+   "followsOthers": false,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 9001,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "another client's window, and the one it changes to",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "told",
+     "target": 1,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "close",
+       1
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 9001,
+     "do": [
+      [
+       "close",
+       2
+      ]
+     ],
+     "shown": 9001,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "windows open before the mode stay open",
+   "open": [
+    1,
+    2
+   ],
+   "shown": 1,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "show",
+       2
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 3,
+     "do": [
+      [
+       "open",
+       3
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 3,
+     "do": [],
+     "shown": 3,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "show",
+       1
+      ],
+      [
+       "close",
+       3
+      ]
+     ],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "finish",
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "the target changes while its window is on the way",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "close",
+       1
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "the target changes back while a window is on the way",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "show",
+       1
+      ],
+      [
+       "close",
+       2
+      ]
+     ],
+     "shown": 1,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a chosen window stays, whatever the others show",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 4,
+     "do": [
+      [
+       "open",
+       4
+      ]
+     ],
+     "shown": 1,
+     "choice": 4
+    },
+    {
+     "op": "opened",
+     "window": 4,
+     "do": [
+      [
+       "close",
+       1
+      ]
+     ],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "choose",
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": 4,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "close",
+       4
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a chosen window that closes gives way to the automatic one",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 4,
+     "do": [
+      [
+       "open",
+       4
+      ]
+     ],
+     "shown": null,
+     "choice": 4
+    },
+    {
+     "op": "opened",
+     "window": 4,
+     "do": [],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "ended",
+     "window": 4,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "the target's window closes: an entire screen until the server tells the next",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "ended",
+     "window": 1,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 9001,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "close",
+       9001
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a window that cannot be opened, then an entire screen that cannot: the window in front",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "failed",
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "failed",
+     "do": [
+      [
+       "open",
+       9002
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "failed",
+     "do": [
+      [
+       "open",
+       5
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 5,
+     "do": [],
+     "shown": 5,
+     "choice": "automatic"
+    },
+    {
+     "op": "failed",
+     "do": [],
+     "shown": 5,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "no entire screen is offered: the window in front",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       5
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 5,
+     "do": [],
+     "shown": 5,
+     "choice": "automatic"
+    },
+    {
+     "op": "listed",
+     "displays": [],
+     "frontmost": 6,
+     "do": [
+      [
+       "open",
+       6
+      ]
+     ],
+     "shown": 5,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 6,
+     "do": [
+      [
+       "close",
+       5
+      ]
+     ],
+     "shown": 6,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "the user's operation brings up a window: a chosen window gives way, an entire screen does not",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 9001,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    },
+    {
+     "op": "openedByInput",
+     "window": 7,
+     "do": [],
+     "shown": 9001,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 4,
+     "do": [
+      [
+       "open",
+       4
+      ]
+     ],
+     "shown": 9001,
+     "choice": 4
+    },
+    {
+     "op": "opened",
+     "window": 4,
+     "do": [
+      [
+       "close",
+       9001
+      ]
+     ],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "openedByInput",
+     "window": 7,
+     "do": [
+      [
+       "open",
+       7
+      ]
+     ],
+     "shown": 4,
+     "choice": 7
+    },
+    {
+     "op": "opened",
+     "window": 7,
+     "do": [
+      [
+       "close",
+       4
+      ]
+     ],
+     "shown": 7,
+     "choice": 7
+    },
+    {
+     "op": "choose",
+     "window": 9002,
+     "do": [
+      [
+       "open",
+       9002
+      ]
+     ],
+     "shown": 7,
+     "choice": 9002
+    },
+    {
+     "op": "opened",
+     "window": 9002,
+     "do": [
+      [
+       "close",
+       7
+      ]
+     ],
+     "shown": 9002,
+     "choice": 9002
+    },
+    {
+     "op": "openedByInput",
+     "window": 8,
+     "do": [],
+     "shown": 9002,
+     "choice": 9002
+    }
+   ]
+  },
+  {
+   "name": "a tab takes the place of the window",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "renamed",
+     "window": 1,
+     "to": 11,
+     "do": [],
+     "shown": 11,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 11,
+     "do": [],
+     "shown": 11,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 11,
+     "do": [],
+     "shown": 11,
+     "choice": 11
+    },
+    {
+     "op": "renamed",
+     "window": 11,
+     "to": 12,
+     "do": [],
+     "shown": 12,
+     "choice": 12
+    },
+    {
+     "op": "finish",
+     "do": [
+      [
+       "close",
+       12
+      ]
+     ],
+     "shown": 12,
+     "choice": 12
+    }
+   ]
+  },
+  {
+   "name": "a lost connection: the window comes back, and the server tells the target again",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 1,
+     "do": [
+      [
+       "open",
+       1
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 1,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "disconnected",
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "connected",
+     "followsOthers": true,
+     "keepsWindows": true,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": 2,
+     "do": [
+      [
+       "open",
+       2
+      ]
+     ],
+     "shown": 1,
+     "choice": "automatic"
+    },
+    {
+     "op": "opened",
+     "window": 2,
+     "do": [
+      [
+       "close",
+       1
+      ]
+     ],
+     "shown": 2,
+     "choice": "automatic"
+    }
+   ]
+  },
+  {
+   "name": "a restarted server: every window is gone, a chosen one with them",
+   "open": [],
+   "shown": null,
+   "followsOthers": true,
+   "steps": [
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "choose",
+     "window": 4,
+     "do": [
+      [
+       "open",
+       4
+      ]
+     ],
+     "shown": null,
+     "choice": 4
+    },
+    {
+     "op": "opened",
+     "window": 4,
+     "do": [],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "disconnected",
+     "do": [],
+     "shown": 4,
+     "choice": 4
+    },
+    {
+     "op": "connected",
+     "followsOthers": true,
+     "keepsWindows": false,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "told",
+     "target": null,
+     "do": [],
+     "shown": null,
+     "choice": "automatic"
+    },
+    {
+     "op": "listed",
+     "displays": [
+      9001,
+      9002
+     ],
+     "frontmost": 5,
+     "do": [
+      [
+       "open",
+       9001
+      ]
+     ],
+     "shown": null,
+     "choice": "automatic"
+    }
+   ]
+  }
+ ],
+ "remotePointsPerFingerPoint": 2,
+ "neighbors": [
+  {
+   "name": "left, below and itself",
+   "display": [
+    0,
+    0,
+    1000,
+    500
+   ],
+   "displays": [
+    [
+     0,
+     0,
+     1000,
+     500
+    ],
+    [
+     -500,
+     0,
+     500,
+     500
+    ],
+    [
+     0,
+     500,
+     2000,
+     1000
+    ],
+    [
+     10,
+     10,
+     0,
+     5
+    ]
+   ],
+   "areas": [
+    [
+     -0.5,
+     0,
+     0.5,
+     1
+    ],
+    [
+     0,
+     1,
+     2,
+     2
+    ]
+   ]
+  }
+ ]
+}

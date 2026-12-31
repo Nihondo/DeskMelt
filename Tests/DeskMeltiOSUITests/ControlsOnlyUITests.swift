@@ -1,0 +1,148 @@
+import XCTest
+
+/// "Controls Only" (I-72) with the server inside the app (`DemoServer`): the controls without a picture, on what another client
+/// shows, on the entire screen, or on a window chosen here.
+final class ControlsOnlyUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    @MainActor
+    private func launch(_ arguments: [String] = []) {
+        XCUIDevice.shared.orientation = .portrait
+        app = XCUIApplication()
+        app.launchArguments = ["-DMDemoWindow", "-DMDemoServer", "-windowSizeMode", "fit", "-touchMode", "oneFingerScroll", "-keyboardLayout", "jis",
+                               "-audioMode", "entireMac", "-screenKeyboardLayout", "automatic", "-screenKeyboardStyle", "mac"] + arguments
+        app.launchInEnglish()
+    }
+
+    @MainActor
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    @MainActor
+    private var log: String { app.staticTexts["InputLog"].label }
+
+    @MainActor
+    private func waitForLog(_ text: String, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "label CONTAINS %@", text)
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: app.staticTexts["InputLog"])], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func waitForTarget(_ text: String) -> Bool {
+        let predicate = NSPredicate(format: "value CONTAINS %@", text)
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element("ControlTarget"))], timeout: 5) == .completed
+    }
+
+    /// The server's screen; a phone has the list of servers before it.
+    @MainActor
+    private func showServer() {
+        let button = element("ControlsOnlyButton")
+        if !button.waitForExistence(timeout: 5) {
+            app.staticTexts["Demo Server"].firstMatch.tap()
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
+    private func tap(_ identifier: String, x: Double = 0.5) {
+        element(identifier).coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+    }
+
+    @MainActor
+    func testTheControlsFollowWhatAnotherClientShows() {
+        launch()
+        showServer()
+        element("ControlsOnlyButton").tap()
+        XCTAssertTrue(element("ControlsOnly").waitForExistence(timeout: 5))
+        // Alone: the entire screen, without its picture or its sound.
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic — Demo Server"), element("ControlTarget").value as? String ?? "")
+        XCTAssertTrue(waitForLog("suspended Screen 1"), log)
+        XCTAssertTrue(log.contains("controls true"), log)
+        XCTAssertTrue(log.contains("audio off"), log)
+        XCTAssertFalse(app.otherElements["RemoteCanvas"].isHittable)
+        let pad = element("DeckTrackpad")
+        XCTAssertTrue(pad.waitForExistence(timeout: 3))
+        pad.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: pad.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.6)))
+        XCTAssertTrue(waitForLog("move"), log)
+        // Another client shows a window: the controls go there, and the screen's stream ends.
+        tap("DeckRightButton")
+        XCTAssertTrue(waitForTarget("Shopping — Automatic"), log)
+        XCTAssertTrue(waitForLog("close Screen 1"), log)
+        XCTAssertTrue(waitForLog("suspended Shopping"), log)
+        // It stops: back to the screen.
+        tap("DeckWheel")
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
+        XCTAssertTrue(waitForLog("close Shopping"), log)
+        // A window chosen here stays, whatever the other one shows.
+        element("ControlTarget").tap()
+        app.buttons["Letter — TextEdit"].firstMatch.tap()
+        XCTAssertTrue(waitForTarget("Letter — TextEdit — Demo Server"), log)
+        tap("DeckRightButton")
+        sleep(1)
+        XCTAssertTrue(waitForTarget("Letter"), log)
+        XCTAssertFalse(log.contains("resize"), log)
+        // Out: the server's screen again, and nothing stays open.
+        element("ControlsClose").tap()
+        XCTAssertTrue(element("ControlsOnlyButton").waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("close Letter, controls false, audio entireMac"), log)
+        XCTAssertFalse(element("ControlsOnly").exists)
+    }
+
+    @MainActor
+    func testTheWindowComesBackAfterTheControls() {
+        launch()
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        let canvas = app.otherElements["RemoteCanvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("resize Letter"), log)
+        // From the menu of the keyboard button; what a tap does next stays as it was.
+        app.buttons["StageKeyboard"].press(forDuration: 1)
+        app.buttons["Controls Only"].firstMatch.tap()
+        XCTAssertTrue(waitForLog("suspended Letter"), log)
+        XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
+        // Its menu leaves out what is about the picture.
+        element("WindowOptions").tap()
+        let row = app.buttons["Controls Only"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["StageMenu.stopViewing"].exists)
+        XCTAssertFalse(app.buttons["StageMenu.toolbar"].exists)
+        XCTAssertFalse(app.buttons["StageMenu.splitStage"].exists)
+        row.tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("active Letter"), log)
+        XCTAssertTrue(log.contains("close Screen 1, controls false"), log)
+        XCTAssertFalse(log.contains("close Letter"), log)
+        XCTAssertTrue(app.buttons["StageKeyboard"].exists)
+    }
+
+    @MainActor
+    func testThePanelsOfTheControls() {
+        launch()
+        showServer()
+        element("ControlsOnlyButton").tap()
+        XCTAssertTrue(waitForTarget("Screen 1"), log)
+        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        XCTAssertEqual(element("ScreenKey.04").exists, !isPhone)
+        element("DeckText").tap()
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(element("DeckTrackpad").frame.height, 80)
+        XCTAssertGreaterThan(element("DeckTrackpad").frame.minY, field.frame.maxY)
+        if app.keyboards.firstMatch.waitForExistence(timeout: 3) {
+            XCTAssertLessThanOrEqual(element("DeckLeftButton").frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        }
+        element("DeckGamepad").tap()
+        let left = element("VirtualGamepadLeft"), right = element("VirtualGamepadRight")
+        XCTAssertTrue(left.waitForExistence(timeout: 3))
+        XCTAssertLessThanOrEqual(left.frame.maxX, right.frame.minX)
+        XCTAssertGreaterThanOrEqual(left.frame.minY, element("DeckGamepad").frame.maxY)
+        element("DeckKeyboard").tap()
+        XCTAssertTrue(element("DeckTrackpad").waitForExistence(timeout: 3))
+        XCTAssertFalse(field.exists)
+        element("DeckLeftButton").tap()
+        XCTAssertTrue(waitForLog("down left 1, up left 1"), log)
+    }
+}

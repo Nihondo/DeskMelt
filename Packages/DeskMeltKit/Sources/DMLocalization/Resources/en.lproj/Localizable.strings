@@ -583,6 +583,9 @@
 "Paste what this device copied into the remote window" = "Paste what this device copied into the remote window";
 "Tap to type with this device's keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen" = "Tap to type with this device's keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen";
 "Two Halves" = "Two Halves";
+"Controls Only" = "Controls Only";
+"Leave Controls Only" = "Leave Controls Only";
+"Window to Control" = "Window to Control";
 "Back to One Screen" = "Back to One Screen";
 "Divider Between the Halves" = "Divider Between the Halves";
 "Palette keys" = "Palette keys";

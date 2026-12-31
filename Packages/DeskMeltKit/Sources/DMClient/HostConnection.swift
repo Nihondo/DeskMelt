@@ -90,6 +90,13 @@ public final class HostConnection: Identifiable {
     private var hasElevatedConsent = false
     /// Remote window IDs that are open here (for marking them in the window list).
     public private(set) var openWindowIDs: Set<UInt32> = []
+    /// "Controls Only" (G-118): this client works the server and shows no picture. What its input goes to; nil while the
+    /// mode is off.
+    public private(set) var controls: ControlFollow?
+    @ObservationIgnored private var onControlsOnlyEnd: (() -> Void)?
+    /// The server tells what the other clients show and takes `setControlsOnly` (one that does not would close the
+    /// connection at the unknown message).
+    @ObservationIgnored private var supportsControlsOnly = false
 
     @ObservationIgnored private let platform: any ClientPlatform
     @ObservationIgnored private let settings: ClientSettings
@@ -405,6 +412,15 @@ public final class HostConnection: Identifiable {
 
     private func open(windowID: UInt32, isMinimized: Bool = false) {
         guard state == .connected else { return }
+        if controls != nil {
+            // Asked for by name (Open Entire Screen in a message): that is what the controls work on now.
+            follow { $0.choose(.window(windowID)) }
+            return
+        }
+        openWindow(windowID: windowID, isMinimized: isMinimized)
+    }
+
+    private func openWindow(windowID: UInt32, isMinimized: Bool = false) {
         if let session = windowSessions.values.first(where: { $0.windowID == windowID }) {
             let isAppLaunch = appLaunchWindowIDs.remove(windowID) != nil
             if isMinimized || windows.first(where: { $0.windowID == windowID })?.isMinimized == true {
@@ -653,7 +669,8 @@ public final class HostConnection: Identifiable {
             send(.hello(Hello(appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?",
                               deviceName: platform.deviceName, pairingCode: pairingCode, keyboardType: platform.keyboardType,
                               rightCommandIsWindowsKey: settings.sendsRightCommandAsWindowsKey ? true : nil,
-                              acceptsVideoCanvas: platform.acceptsVideoCanvas ? true : nil)))
+                              acceptsVideoCanvas: platform.acceptsVideoCanvas ? true : nil,
+                              drawsRemotePointer: platform.drawsRemotePointer ? true : nil)))
         case .message(.control(let message)):
             lastHeard = HostClock.now()
             handle(message)
@@ -686,6 +703,7 @@ public final class HostConnection: Identifiable {
             reattachTask = nil
             // Windows still waiting for their stream are as disconnected as the others.
             pendingReattach.values.forEach { $0.showStatus(.reconnecting) }
+            controls?.disconnected()
             router.detachAll()
             audioPlayer.stop()
             let attempt: Int? = if case .reconnecting(let attempt) = state { attempt } else { nil }
@@ -717,12 +735,15 @@ public final class HostConnection: Identifiable {
         case .close:
             state = .closed
             closeAllWindows()
+            controlsOnlyEnded()
         case .fail:
             state = reason.map(State.failed) ?? .closed
             closeAllWindows()
+            controlsOnlyEnded()
         case .giveUp:
             state = .failed(L10n.text("Could not reconnect."))
             closeAllWindows()
+            controlsOnlyEnded()
         case .retry(let attempt, let delay):
             scheduleReconnect(attempt: attempt, delay: delay)
         }
@@ -794,9 +815,10 @@ public final class HostConnection: Identifiable {
             guard let self, !Task.isCancelled else { return }
             let gone = self.pendingReattach.values
             self.pendingReattach.removeAll()
-            gone.forEach {
-                self.forgetStatusFacts(of: $0.windowID)
-                $0.close()
+            gone.forEach { session in
+                self.forgetStatusFacts(of: session.windowID)
+                session.close()
+                if session.parentStreamID == nil { self.follow { $0.ended(session.windowID) } }
             }
         }
     }
@@ -826,6 +848,12 @@ public final class HostConnection: Identifiable {
             } else {
                 gamepadChannel.deactivate()
             }
+            supportsControlsOnly = ack.supportsControlsOnly == true
+            if controls != nil {
+                // Before its windows' streams: the server must not take them for a display's.
+                if supportsControlsOnly { send(.setControlsOnly(isEnabled: true)) }
+                controls?.connected(followsOthers: supportsControlsOnly, keepsWindows: !isRestarted)
+            }
             if isReconnect {
                 if isRestarted { closeAllWindows() } else { reattachWindows() }
             }
@@ -834,7 +862,7 @@ public final class HostConnection: Identifiable {
             serverName = ack.serverName
             defaultEncoding = ack.defaultEncoding
             refreshWindows()
-            send(.setAudio(mode: settings.audioMode))
+            send(.setAudio(mode: audioMode))
             applyNotificationForwarding()
             if let pending = pendingNotificationOpen {
                 pendingNotificationOpen = nil
@@ -856,6 +884,7 @@ public final class HostConnection: Identifiable {
             appLaunchWindowIDs.removeAll()
             launchingApps.removeAll()
             pendingOpenWindowIDs.removeAll()
+            follow { $0.failed() }
         case .appList(let list):
             apps = list
             for app in list {
@@ -899,6 +928,7 @@ public final class HostConnection: Identifiable {
             // Open Entire Screen follows the screens the list offers (M-20): a message shown already is shown again
             // (review 2026-12-08: a lock that came before the list kept the guess made without it).
             windowSessions.values.filter { status(for: $0) != nil }.forEach { showStatus(of: $0) }
+            follow { $0.listed(displays: list.filter(\.isDisplay).map(\.windowID), frontmost: list.first { $0.isFrontmost == true }?.windowID) }
         case .thumbnail(let windowID, let jpeg):
             if windows.first(where: { $0.windowID == windowID })?.isMinimized != true {
                 thumbnails[windowID] = Self.image(jpeg)
@@ -915,11 +945,12 @@ public final class HostConnection: Identifiable {
                 if appLaunchWindowIDs.contains(started.window.windowID) { session.present() }
             } else {
                 openWindow(for: started)
+                if started.parentStreamID == nil { follow { $0.opened(started.window.windowID) } }
             }
             if appLaunchWindowIDs.remove(started.window.windowID) != nil, let session = windowSessions[started.streamID] {
                 platform.didPresentAppLaunch(session)
             }
-            if wasRequested && started.parentStreamID == nil, windowSessions[started.streamID]?.isOpen == true {
+            if wasRequested && started.parentStreamID == nil, controls == nil, windowSessions[started.streamID]?.isOpen == true {
                 recordPresentedWindow(started.window)
             }
         case .streamEnded(let streamID, let reason):
@@ -933,10 +964,14 @@ public final class HostConnection: Identifiable {
             if let session = windowSessions.removeValue(forKey: streamID) {
                 forgetStatusFacts(of: session.windowID)
                 session.close()
+                if isTopLevel { follow { $0.ended(session.windowID) } }
             }
             if isTopLevel { scheduleWindowListRefresh() }
         case .windowChanged(let change):
             updateListedWindow(change.window, isMinimized: change.isMinimized)
+            if let session = windowSessions[change.streamID], session.parentStreamID == nil, session.windowID != change.window.windowID {
+                controls?.renamed(session.windowID, to: change.window.windowID)
+            }
             windowSessions[change.streamID]?.apply(change)
         case .beginWindowDrag(let streamID):
             windowSessions[streamID]?.beginWindowDrag()
@@ -1035,14 +1070,20 @@ public final class HostConnection: Identifiable {
         case .windowOpenedByInput(let window):
             // A window of its own the user's operation brought up on the server (G-100), such as a new Finder window.
             refreshWindows()
-            open(windowID: window.windowID)
+            if controls != nil { follow { $0.openedByInput(window.windowID) } } else { open(windowID: window.windowID) }
+        case .controlTarget(let window):
+            // A window that is new here is not in the list the user chooses from yet.
+            if let window, !windows.contains(where: { $0.windowID == window.windowID }) { refreshWindows() }
+            follow { $0.told(target: window?.windowID) }
+        case .remotePointer(let streamID, let position):
+            windowSessions[streamID]?.setRemotePointer(position)
         case .hello, .listWindows, .requestThumbnail, .openStream, .closeStream, .requestKeyFrame, .ping, .focusWindow, .input,
              .resizeWindow, .setWindowMinimized, .closeWindow, .setStreamPreferences, .setStreamActivity, .setKeyboardType, .requestMenuBar, .refreshMenu, .pressMenuItem, .frameAck, .setAudio, .audioStarted, .unlockScreen,
              .requestAppIcon, .setCaretTracking, .listApps, .launchApp, .closeRemoteWindow, .quitApp,
              .offerFiles, .fileOfferAnswer, .fileAck, .fileTransferEnded, .cancelFileTransfer, .probeDragOut,
              .requestDragOut, .endDragOut, .requestScreenshot, .setNotificationForwarding, .openNotification,
              .requestElements, .elementTree, .elementsFailed, .performElementAction, .elementActionResult,
-             .requestLogs, .logs, .logsFailed, .listWidgets, .requestWidgetPictures, .setElevatedInput, .setControlsOnly, .controlTarget, .remotePointer:
+             .requestLogs, .logs, .logsFailed, .listWidgets, .requestWidgetPictures, .setElevatedInput, .setControlsOnly:
             // The transfer messages are taken by `fileEndpoint` before they get here.
             break
         }
@@ -1259,6 +1300,7 @@ public final class HostConnection: Identifiable {
             forgetStatusFacts(of: child.windowID)
             child.close()
         }
+        if session.parentStreamID == nil { follow { $0.ended(session.windowID) } }
     }
 
     private func forgetAllStreams() {
@@ -1345,8 +1387,76 @@ public final class HostConnection: Identifiable {
 
     func applyAudioMode() {
         guard state == .connected else { return }
-        if settings.audioMode == .off { audioPlayer.stop() }
-        send(.setAudio(mode: settings.audioMode))
+        if audioMode == .off { audioPlayer.stop() }
+        send(.setAudio(mode: audioMode))
+    }
+
+    /// What the server sends sound of. A client that only controls it is silent: the one that shows the picture plays it, and
+    /// the setting stays as it is.
+    private var audioMode: AudioMode { controls == nil ? settings.audioMode : .off }
+
+    // MARK: Controls Only (G-118)
+
+    /// This client's keyboard, trackpad and game pad work the server from now on, without a picture. `windowID` is the window
+    /// they work on already, if any. `onEnd` is called when the mode is over: `endControlsOnly()`, or the connection is gone.
+    public func startControlsOnly(showing windowID: UInt32?, onEnd: @escaping () -> Void) {
+        guard state == .connected, controls == nil else { return onEnd() }
+        controls = ControlFollow(open: windowSessions.values.filter { $0.parentStreamID == nil }.map(\.windowID).sorted(), shown: windowID,
+                                 followsOthers: supportsControlsOnly)
+        onControlsOnlyEnd = onEnd
+        if supportsControlsOnly { send(.setControlsOnly(isEnabled: true)) }
+        applyAudioMode()
+        refreshWindows()
+    }
+
+    public func endControlsOnly() {
+        guard var follow = controls else { return }
+        // Nothing takes the place of the windows that close now, and `onEnd` comes after them: none comes up as a picture.
+        controls = nil
+        perform(follow.finish())
+        if state == .connected {
+            if supportsControlsOnly { send(.setControlsOnly(isEnabled: false)) }
+            applyAudioMode()
+        }
+        controlsOnlyEnded()
+    }
+
+    /// The user chose what the controls work on.
+    public func chooseControlled(_ choice: ControlFollow.Choice) {
+        guard state == .connected else { return }
+        lastError = nil
+        follow { $0.choose(choice) }
+    }
+
+    /// The other entire screens of the server as shares of the one with this window ID; none beside a window.
+    public func displaysBeside(windowID: UInt32) -> [CGRect] {
+        let displays = windows.filter(\.isDisplay)
+        guard let display = displays.first(where: { $0.windowID == windowID }) else { return [] }
+        return ControlFollow.neighbors(of: display.frame, among: displays.map(\.frame))
+    }
+
+    private func controlsOnlyEnded() {
+        controls = nil
+        let onEnd = onControlsOnlyEnd
+        onControlsOnlyEnd = nil
+        onEnd?()
+    }
+
+    private func follow(_ change: (inout ControlFollow) -> [ControlFollow.Action]) {
+        guard var follow = controls else { return }
+        let actions = change(&follow)
+        if follow != controls { controls = follow }
+        if state == .connected { perform(actions) }
+    }
+
+    private func perform(_ actions: [ControlFollow.Action]) {
+        for action in actions {
+            switch action {
+            case .open(let id): openWindow(windowID: id)
+            case .show(let id): windowSessions.values.first { $0.windowID == id && $0.parentStreamID == nil }?.present()
+            case .close(let id): stopViewing(windowID: id)
+            }
+        }
     }
 
     private var borderColor: WindowBorderColor? {

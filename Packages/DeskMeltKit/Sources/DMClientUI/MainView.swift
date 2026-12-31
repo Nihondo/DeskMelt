@@ -8,6 +8,8 @@ import SwiftUI
 extension EnvironmentValues {
     /// Opens the settings from the main screen's gear (iPad / iPhone: the settings sheet; the Mac has `SettingsLink`).
     @Entry public var openClientSettings: (() -> Void)?
+    /// Turns this device into the server's keyboard, trackpad and game pad (G-118); nil where the app has none on its screen.
+    @Entry public var startControlsOnly: ((HostConnection) -> Void)?
     /// Another button beside the gear (the iPad's "Windows (n)", the way back to the stage while windows are open).
     @Entry public var mainToolbarExtra: AnyView?
     /// Whether something covers the main screen (the iPad's stage). Its search field is then disabled: hidden under the stage it

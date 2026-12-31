@@ -41,6 +41,7 @@ final class WindowStage {
             if !isPresented {
                 screenKeyboard.releaseAll()
                 keyPalette.releaseAll()
+                leaveControlsOnly()
             }
             // Nil direct output means key mapping, so hiding the stage needs an explicit disabled state as well.
             keyPalette.gamepad.isEnabled = isPresented
@@ -51,6 +52,8 @@ final class WindowStage {
             }
         }
     }
+    /// The stage covers the server list: with a window, or with the controls that wait for one.
+    var isShown: Bool { isPresented && (current != nil || isControlsOnly) }
     var keyInputMode: KeyInputMode {
         didSet {
             // Locked modifiers are let go when no key palette is left: the text bar went and the bar does not float.
@@ -86,6 +89,12 @@ final class WindowStage {
     var canSplit = false {
         didSet { if canSplit != oldValue { onClientMenusChanged?() } }
     }
+    /// "Controls Only" (I-72): the server this device's keyboard, trackpad and game pad work while no picture of it is shown;
+    /// `HostConnection.controls` decides which of its windows gets the input. Nil while the mode is off.
+    private(set) var controlled: HostConnection?
+    var isControlsOnly: Bool { controlled != nil }
+    /// The window the mode was entered from, which comes back when it ends; nil when it began on the server's screen.
+    @ObservationIgnored private weak var controlsOrigin: RemoteSurface?
     /// The keyboard drawn below the fold.
     @ObservationIgnored let screenKeyboard = ScreenKeyboard()
 
@@ -290,7 +299,7 @@ final class WindowStage {
     }
 
     private func activity(of surface: RemoteSurface) -> StreamActivity {
-        if isAppInBackground { return .suspended }
+        if isAppInBackground || isControlled(surface) { return .suspended }
         return isPresented && surface === current ? .active : .background
     }
 
@@ -323,6 +332,11 @@ final class WindowStage {
         // waits in the list: also when the user went back to the server list meanwhile (Codex R12).
         if let parent = surface.parent,
            !isPresented || current.map({ $0 !== parent && $0.parent !== parent }) == true {
+            updateActivities()
+            return
+        }
+        // Another server's window waits in the list while the controls work this one.
+        if isControlsOnly, !isControlled(surface) {
             updateActivities()
             return
         }
@@ -386,6 +400,8 @@ final class WindowStage {
         keyPalette.select(app: nil, name: "", gamepadOutput: nil)
         surface.didResignKey()
         onClientMenusChanged?()
+        // The controls go to the window `HostConnection.controls` opens or shows next.
+        if isControlsOnly { return }
         // Back to the window a child came from; never to a child of a window that is closing with it.
         let remaining = surfaces.filter { $0.parent !== surface }
         if let parent = surface.parent, remaining.contains(where: { $0 === parent }) {
@@ -397,11 +413,75 @@ final class WindowStage {
         }
     }
 
+    // MARK: Controls Only
+
+    func isControlled(_ surface: RemoteSurface) -> Bool { controlled.map { $0.hostKey == surface.hostKey } ?? false }
+
+    /// Only the controls from now on: on the window that is on the stage, or, from the server's screen, on what the server says
+    /// another client shows.
+    func enterControlsOnly(_ connection: HostConnection) {
+        guard controlled == nil, connection.state == .connected else { return }
+        let origin = isPresented ? current.flatMap { $0.hostKey == connection.hostKey ? $0.appSurface : nil } : nil
+        screenKeyboard.releaseAll()
+        keyPalette.releaseAll()
+        controlsOrigin = origin
+        controlled = connection
+        // The cursor goes over a window's dialogs as they lie on the server, those that had a stage of their own too.
+        for child in surfaces where child.isStaged && child.hostKey == connection.hostKey { float(child) }
+        if let origin { show(origin) } else { clear() }
+        isPresented = true
+        updateActivities()
+        connection.startControlsOnly(showing: origin?.windowID) { [weak self] in self?.controlsOnlyEnded() }
+        onClientMenusChanged?()
+    }
+
+    func leaveControlsOnly() { controlled?.endControlsOnly() }
+
+    /// The mode is over: the user left it, or the connection is gone.
+    private func controlsOnlyEnded() {
+        guard controlled != nil else { return }
+        screenKeyboard.releaseAll()
+        keyPalette.releaseAll()
+        controlled = nil
+        let origin = controlsOrigin
+        controlsOrigin = nil
+        if isPresented, let origin, surfaces.contains(where: { $0 === origin }) { show(origin) } else { isPresented = false }
+        updateActivities()
+        surfaces.forEach { $0.fitToStage() }
+        onClientMenusChanged?()
+    }
+
+    /// No window is on the stage; the windows stay open.
+    private func clear() {
+        let previous = keySurface
+        current = nil
+        keySurface = nil
+        keyPalette.select(app: nil, name: "", gamepadOutput: nil)
+        previous?.didResignKey()
+    }
+
+    /// A child with a stage of its own floats over its window from now on, and so do those that floated over it.
+    private func float(_ child: RemoteSurface) {
+        guard let parent = child.parent else { return }
+        surfaces.removeAll { $0 === child }
+        child.floatOverWindow()
+        for surface in [child] + child.children {
+            child.removeChild(surface)
+            surface.overlayHost = parent
+            parent.addChild(surface)
+        }
+    }
+
+    /// The stage comes back from the server list, with a window on it.
+    func present() {
+        if current == nil, let last = surfaces.last { show(last) } else { isPresented = true }
+    }
+
     func showNext() { step(by: 1) }
     func showPrevious() { step(by: -1) }
 
     private func step(by offset: Int) {
-        guard !surfaces.isEmpty else { return }
+        guard !surfaces.isEmpty, !isControlsOnly else { return }
         let index = current.flatMap { current in surfaces.firstIndex { $0 === current } } ?? 0
         show(surfaces[(index + offset + surfaces.count) % surfaces.count])
     }

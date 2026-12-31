@@ -18,6 +18,7 @@ enum StageMenuAction: Hashable {
     static let showWholeWindow = row(.showWholeWindow), minimizeRemote = row(.minimizeRemote), closeRemote = row(.closeRemote)
     static let toolbar = row(.toolbar), splitStage = row(.splitStage), touchOneFinger = row(.touchOneFinger), touchTrackpad = row(.touchTrackpad)
     static let touchDefault = row(.touchDefault), localInput = row(.localInput), servers = row(.servers), settings = row(.settings)
+    static let controlsOnly = row(.controlsOnly)
     static let shortcuts = row(.shortcuts), tutorial = row(.tutorial), widgets = row(.widgets), chooseWidgets = row(.chooseWidgets)
 
     var key: String {
@@ -208,6 +209,7 @@ final class StageMenuModel {
     static func touchName(_ mode: TouchMode) -> String {
         switch mode { case .oneFingerScroll: L10n.text("Touch"); case .trackpad: L10n.text("Trackpad") }
     }
+    static let controlsOnlyImage = "av.remote"
     static func touchImage(_ mode: TouchMode) -> String {
         switch mode { case .oneFingerScroll: "hand.point.up.left"; case .trackpad: "rectangle.and.hand.point.up.left" }
     }
@@ -227,6 +229,7 @@ final class StageMenuModel {
         context.usesLocalInputMethod = stage.keyInputMode == .text
         context.canSplitStage = stage.canSplit
         context.isStageSplit = stage.isDeckShown
+        context.isControlsOnly = stage.isControlsOnly
         if let surface = snapshot.surface {
             context.isDisplay = surface.remoteWindow.isDisplay
             context.isChild = surface.parentStreamID != nil
@@ -302,6 +305,7 @@ final class StageMenuModel {
             case .toolbar:
                 return stage.isBarHidden ? (L10n.text("Show Toolbar"), "chevron.down") : (L10n.text("Hide Toolbar"), "chevron.up")
             case .splitStage: return (L10n.text("Two Halves"), "rectangle.split.1x2")
+            case .controlsOnly: return (L10n.text("Controls Only"), Self.controlsOnlyImage)
             case .touch:
                 let mode = snapshot.appKey.map { library.touchMode(forApp: $0, default: settings.touchMode) } ?? settings.touchMode
                 return (L10n.text("Touch"), Self.touchImage(mode))
@@ -364,6 +368,8 @@ final class StageMenuModel {
         case .showWholeWindow: surface.canvas.resetZoom()
         case .toolbar: stage.isBarHidden.toggle()
         case .splitStage: stage.isSplitRequested.toggle()
+        case .controlsOnly:
+            if stage.isControlsOnly { stage.leaveControlsOnly() } else if let connection = connection(surface.hostKey) { stage.enterControlsOnly(connection) }
         case .appSettings:
             guard let key = snapshot.appKey, key == stage.keyPalette.appKey else { return }
             sheet = .app(key, snapshot.appName)

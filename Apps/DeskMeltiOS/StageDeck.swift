@@ -172,13 +172,15 @@ struct DeckKeyboardPanel: View {
 struct DeckPanelPicker: View {
     let stage: WindowStage
     let settings: ClientSettings
+    /// There is room for a drawn keyboard; otherwise the first panel is a trackpad alone.
+    var hasKeyboard = true
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(DeckPanel.allCases, id: \.self) { panel in
                 let isShown = stage.deckPanel == panel
                 Group {
-                    if panel == .keyboard, isShown {
+                    if panel == .keyboard, isShown, hasKeyboard {
                         Menu { ScreenKeyboardPickers(settings: settings) } label: { label(panel, isShown: true, hasMenu: true) }
                     } else {
                         Button { stage.deckPanel = panel } label: { label(panel, isShown: isShown, hasMenu: false) }
@@ -194,7 +196,8 @@ struct DeckPanelPicker: View {
 
     private func label(_ panel: DeckPanel, isShown: Bool, hasMenu: Bool) -> some View {
         HStack(spacing: 3) {
-            Label(panel.title, systemImage: panel.image)
+            Label(panel == .keyboard && !hasKeyboard ? L10n.text("Trackpad") : panel.title,
+                  systemImage: panel == .keyboard && !hasKeyboard ? StageMenuModel.touchImage(.trackpad) : panel.image)
                 .labelStyle(.iconOnly)
                 .font(.system(size: 17, weight: .medium))
             if hasMenu { Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).accessibilityHidden(true) }

@@ -49,6 +49,9 @@ public enum StageMenuLayout {
         /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
         public var canSplitStage = false
         public var isStageSplit = false
+        /// The stage has the controls and no picture ("Controls Only", G-118): the rows about the picture and about where
+        /// the controls are have nothing to act on.
+        public var isControlsOnly = false
         /// The window's server offers its desktop widgets (G-102).
         public var hasWidgets = false
         /// Some of that server's widgets are chosen: the row shows them; otherwise it asks to choose.
@@ -87,7 +90,7 @@ public enum StageMenuLayout {
     /// The rows' ids.
     public enum Row: String, CaseIterable, Sendable {
         case stopViewing, windowActions, picture, sendFiles, keepSize, showWholeWindow, minimizeRemote, closeRemote
-        case toolbar, splitStage, touch, touchOneFinger, touchTrackpad, touchDefault
+        case toolbar, splitStage, controlsOnly, touch, touchOneFinger, touchTrackpad, touchDefault
         case keyPalette, floatKeyPalette, managePresets
         case gameController, showOnScreenGamepad, sendAsController
         case keyboard, localInput, widgets, chooseWidgets, servers, settings, help, shortcuts, tutorial
@@ -103,13 +106,15 @@ public enum StageMenuLayout {
             Item(id: row.rawValue, isEnabled: isEnabled, children: children)
         }
 
-        var window = [row(.picture, enabled && context.canTakePicture), row(.sendFiles, enabled && context.canSendFiles),
-                      .separator("size")]
-        if !context.isDisplay, !context.isChild { window.append(row(.keepSize, enabled, checked: context.keepsRemoteSize)) }
-        window.append(row(.showWholeWindow, enabled && context.isZoomedIn))
+        var window = [row(.picture, enabled && context.canTakePicture), row(.sendFiles, enabled && context.canSendFiles)]
+        if !context.isControlsOnly {
+            window.append(.separator("size"))
+            if !context.isDisplay, !context.isChild { window.append(row(.keepSize, enabled, checked: context.keepsRemoteSize)) }
+            window.append(row(.showWholeWindow, enabled && context.isZoomedIn))
+        }
         if !context.isDisplay {
             window.append(.separator("remote"))
-            if !context.isChild { window.append(row(.minimizeRemote, enabled)) }
+            if !context.isChild, !context.isControlsOnly { window.append(row(.minimizeRemote, enabled)) }
             window.append(row(.closeRemote, enabled, destructive: true))
         }
 
@@ -118,7 +123,7 @@ public enum StageMenuLayout {
                      .separator("touchDefault"),
                      row(.touchDefault, enabled, checked: context.appTouchMode == nil)]
 
-        let palette = [row(.floatKeyPalette, enabled, checked: context.isPaletteFloating), .separator("presets")]
+        let palette = (context.isControlsOnly ? [] : [row(.floatKeyPalette, enabled, checked: context.isPaletteFloating), .separator("presets")])
             + context.presets.map { Item(id: Item.presetPrefix + $0.id, isEnabled: enabled, isChecked: $0.isChosen) }
             + [.separator("managePresets"), row(.managePresets, free)]
 
@@ -128,14 +133,16 @@ public enum StageMenuLayout {
                        .separator("profiles")]
             + context.profiles.map { Item(id: Item.profilePrefix + $0.id, isEnabled: enabled, isChecked: $0.isChosen) }
 
-        return [row(.stopViewing, enabled),
-                submenu(.windowActions, enabled, window),
-                row(.toolbar, enabled)]
-            + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : [])
+        let controlsOnly = row(.controlsOnly, enabled, checked: context.isControlsOnly)
+        let first = context.isControlsOnly
+            ? [submenu(.windowActions, enabled, window), controlsOnly]
+            : [row(.stopViewing, enabled), submenu(.windowActions, enabled, window), row(.toolbar, enabled)]
+                + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : []) + [controlsOnly]
+        return first
             + [.separator("topics"),
-                submenu(.keyboard, enabled, [row(.localInput, enabled, checked: context.usesLocalInputMethod)]),
-                submenu(.touch, enabled, touch),
-                submenu(.keyPalette, enabled, palette),
+                submenu(.keyboard, enabled, [row(.localInput, enabled, checked: context.usesLocalInputMethod)])]
+            + (context.isControlsOnly ? [] : [submenu(.touch, enabled, touch)])
+            + [submenu(.keyPalette, enabled, palette),
                 submenu(.gameController, enabled, gamepad),
                 .separator("navigation")]
             + (context.hasWidgets ? [row(context.hasChosenWidgets ? .widgets : .chooseWidgets, enabled)] : [])

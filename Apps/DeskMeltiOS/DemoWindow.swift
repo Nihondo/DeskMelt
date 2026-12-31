@@ -24,6 +24,8 @@ enum DemoWindow {
         if ProcessInfo.processInfo.arguments.contains("-DMPasteTest") {
             UIPasteboard.general.string = "DeskMelt paste probe"
         }
+        // The windows come from the server inside the app then.
+        if DemoServer.isRequested { return }
         let window = WindowInfo(windowID: 1, processID: 1, bundleID: "com.apple.TextEdit", appName: "TextEdit", title: "Demo",
                                 frame: CGRect(x: 0, y: 0, width: 1400, height: 1000), closeButtonOrigin: CGPoint(x: 18, y: 18))
         let started = StreamStarted(streamID: 1, window: window,
