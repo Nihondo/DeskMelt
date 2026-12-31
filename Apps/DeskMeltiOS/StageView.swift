@@ -260,7 +260,7 @@ struct StageView: View {
 
     func textInputBar(showsPalette: Bool = true) -> TextInputBar {
         // Behind the server's widgets the field gives up the keys, which would type into the remote window (I-62).
-        TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, keyPalette: stage.keyPalette,
+        TextInputBar(isActive: stage.isPresented && stage.widgetOverlayHostKey == nil && !isInputStopped, isTextMode: { stage.keyInputMode == .text }, textModeEntry: stage.textModeEntries, keyPalette: stage.keyPalette,
                      remapRules: { stage.keyRemapRules(stage.keySurface?.serverPlatform ?? .macOS) },
                      wireCode: { stage.wireKeyCode(forHIDUsage: $0) }, showsPalette: showsPalette,
                      setFloating: { stage.setKeyPaletteFloating($0) }, appSettings: { menuModel.showAppSettings() }) { menuModel.sheet = .presets }

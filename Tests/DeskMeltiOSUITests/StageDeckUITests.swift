@@ -296,4 +296,93 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
         assertHalves()
     }
+
+    /// The software keyboard put away in text mode stays away and leaves the text field and the palette (I-52), also once
+    /// the two halves have been open: it came back a moment later, with every redraw of the stage.
+    @MainActor
+    func testTheKeyboardStaysAwayAfterTheHalves() throws {
+        try launch(["-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)"])
+        chooseHalves()
+        assertHalves()
+        leaveHalves()
+        element("StageKeyboard").tap()
+        try assertTheKeyboardStaysAway()
+        // A menu that comes and goes takes nothing from the field.
+        element("KeyPresets").tap()
+        sleep(1)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(waitForKeyboard(isUp: true))
+        // Put away, then the button off and on again at once: the keyboard comes up.
+        putKeyboardAway()
+        element("StageKeyboard").doubleTap()
+        XCTAssertTrue(app.textFields["TextInput"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForKeyboard(isUp: true))
+    }
+
+    /// Put away before the app was left, it is away when the user is back; up before, it is up.
+    @MainActor
+    func testTheKeyboardIsAsItWasAfterAnotherApp() throws {
+        try launch(["-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)"])
+        element("StageKeyboard").tap()
+        try XCTSkipUnless(waitForKeyboard(isUp: true), "The simulator has a hardware keyboard")
+        visitAnotherApp()
+        XCTAssertTrue(waitForKeyboard(isUp: true))
+        putKeyboardAway()
+        visitAnotherApp()
+        XCTAssertFalse(waitForKeyboard(isUp: true, timeout: 3))
+        XCTAssertTrue(app.textFields["TextInput"].exists)
+    }
+
+    @MainActor
+    private func visitAnotherApp() {
+        let other = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        other.activate()
+        XCTAssertTrue(other.wait(for: .runningForeground, timeout: 5))
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+    }
+
+    @MainActor
+    func testTheKeyboardStaysAwayInTheHalves() throws {
+        try launch(["-AppleKeyboards", "(en_US@sw=QWERTY;hw=Automatic)"])
+        chooseHalves()
+        assertHalves()
+        element("StageKeyboard").tap()
+        try assertTheKeyboardStaysAway()
+        // Chosen again it comes up by itself.
+        element("StageKeyboard").tap()
+        assertHalves()
+        element("StageKeyboard").tap()
+        XCTAssertTrue(waitForKeyboard(isUp: true))
+    }
+
+    @MainActor
+    private func assertTheKeyboardStaysAway(file: StaticString = #filePath, line: UInt = #line) throws {
+        let field = app.textFields["TextInput"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), file: file, line: line)
+        try XCTSkipUnless(waitForKeyboard(isUp: true), "The simulator has a hardware keyboard")
+        putKeyboardAway(file: file, line: line)
+        XCTAssertFalse(waitForKeyboard(isUp: true, timeout: 3), "The keyboard came back", file: file, line: line)
+        XCTAssertTrue(field.exists, file: file, line: line)
+        XCTAssertTrue(element("KeyPresets").exists, file: file, line: line)
+        field.tap()
+        XCTAssertTrue(waitForKeyboard(isUp: true), file: file, line: line)
+    }
+
+    /// On the screen: a keyboard that is put away can still be found, below it.
+    @MainActor
+    private func waitForKeyboard(isUp: Bool, timeout: TimeInterval = 5) -> Bool {
+        let hide = app.keyboards.buttons["Hide keyboard"]
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated { (hide.exists && hide.frame.maxY <= self.app.frame.maxY) == isUp }
+        }
+        return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: nil)], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func putKeyboardAway(file: StaticString = #filePath, line: UInt = #line) {
+        sleep(1)
+        app.keyboards.buttons["Hide keyboard"].tap()
+        XCTAssertTrue(waitForKeyboard(isUp: false), file: file, line: line)
+    }
 }

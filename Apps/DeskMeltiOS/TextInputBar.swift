@@ -15,6 +15,8 @@ struct TextInputBar: View {
     /// Whether the stage is in text mode now (read when a queued request runs, not when it was made): while the bar
     /// leaves with its transition the field must not take the keys back from the video (I-01).
     let isTextMode: () -> Bool
+    /// `WindowStage.textModeEntries`: the software keyboard comes up each time text mode is entered.
+    let textModeEntry: Int
     let keyPalette: KeyPaletteController
     /// The user's key remapping rules for the server of the window (I-44), and the wire code of a key by its HID usage.
     let remapRules: () -> [KeyRemapRule]
@@ -40,7 +42,7 @@ struct TextInputBar: View {
                     .frame(height: 38)
                 }
             }
-            RemoteTextFieldView(isActive: isActive, isTextMode: isTextMode, keyPalette: keyPalette, remapRules: remapRules, wireCode: wireCode)
+            RemoteTextFieldView(isActive: isActive, isTextMode: isTextMode, textModeEntry: textModeEntry, keyPalette: keyPalette, remapRules: remapRules, wireCode: wireCode)
                 .padding(.horizontal, 14)
                 .background(Capsule().fill(Color(.tertiarySystemFill)))
         }
@@ -54,6 +56,7 @@ struct TextInputBar: View {
 private struct RemoteTextFieldView: UIViewRepresentable {
     let isActive: Bool
     let isTextMode: () -> Bool
+    let textModeEntry: Int
     let keyPalette: KeyPaletteController
     let remapRules: () -> [KeyRemapRule]
     let wireCode: (Int) -> UInt16?
@@ -72,6 +75,7 @@ private struct RemoteTextFieldView: UIViewRepresentable {
         field.send = { [weak keyPalette] event in keyPalette?.send?(event) }
         keyPalette.flushComposedText = { [weak field] in field?.flushComposedText() }
         field.wantsKeys = { isActive && isTextMode() }
+        field.textModeEntry = textModeEntry
         // After the view is in its window; becoming first responder before that does nothing.
         // `isActive` was read when the view was updated; the stage may have left text mode since (the bar is still on
         // screen during its exit transition): the mode is asked again here, or the field took the keys back from the
@@ -82,7 +86,8 @@ private struct RemoteTextFieldView: UIViewRepresentable {
             // agy R2). One being dismissed does not count, so the field takes the keys back as it goes.
             let presented = field.window?.rootViewController?.presentedViewController
             let isSomethingPresented = presented.map { !$0.isBeingDismissed } ?? false
-            if isActive, isTextMode(), !isSomethingPresented, !field.isFirstResponder {
+            // Nor when the user has put the software keyboard away: every redraw of the stage brought it back (I-75).
+            if isActive, isTextMode(), !isSomethingPresented, !field.isPutAway, !field.isFirstResponder {
                 field.becomeFirstResponder()
             } else if (!isActive || !isTextMode()), field.isFirstResponder {
                 field.resignFirstResponder()
@@ -126,6 +131,13 @@ final class RemoteTextField: UITextField, UITextFieldDelegate {
     private var remapper = KeyRemapper()
     /// Whether the bar's place on the stage gives this field the keys (`RemoteTextFieldView.isActive`, in text mode).
     var wantsKeys: () -> Bool = { false }
+    /// The user put the software keyboard away while the bar stays (I-52): the field takes the keys again with a tap on it or a
+    /// hardware key, not by itself (I-75).
+    private(set) var isPutAway = false
+    /// Text mode was entered again: the software keyboard comes up as it does in a new field.
+    var textModeEntry = 0 {
+        didSet { if textModeEntry != oldValue { isPutAway = false } }
+    }
     /// Keys whose press went to the remote window, so that their release does too.
     private var forwardedKeyCodes: Set<UInt16> = []
     private let remoteUndoManager = RemoteUndoManager()
@@ -181,11 +193,20 @@ final class RemoteTextField: UITextField, UITextFieldDelegate {
         return ModifierKey.mask(forKeyCode: keyCode) == nil && !Self.isDeskMeltShortcut(key)
     }
 
+    override func becomeFirstResponder() -> Bool {
+        let didBecome = super.becomeFirstResponder()
+        if didBecome { isPutAway = false }
+        return didBecome
+    }
+
     /// The field gives the keys up (the stage left text mode, a sheet came up): the keys it sent as down are let go here, since
     /// their release goes to whoever has the keys next, which does not know them (review of 2026-11-25).
     override func resignFirstResponder() -> Bool {
+        let hadKeys = isFirstResponder
         let didResign = super.resignFirstResponder()
         if didResign { releaseHeldKeys() }
+        // Still wanted here, and no sheet took the keys: it was the keyboard's own key that puts it away.
+        if didResign, hadKeys, window != nil, wantsKeys(), !keepsKeysOnDevice { isPutAway = true }
         return didResign
     }
 

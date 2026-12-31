@@ -58,9 +58,13 @@ final class WindowStage {
         didSet {
             // Locked modifiers are let go when no key palette is left: the text bar went and the bar does not float.
             if keyInputMode != .text, !keyPalette.isFloating { keyPalette.releaseAll() }
+            if keyInputMode == .text, oldValue != .text { textModeEntries += 1 }
             keySurface?.keyInputModeChanged()
         }
     }
+    /// How often text mode was entered. The bar still leaving is used again when the user is back at once, and its field has to
+    /// know that this is another time (`RemoteTextField.isPutAway`).
+    private(set) var textModeEntries = 0
     /// Whether the bar above the window is hidden to give the window the room (`StageView`); a faint button brings it back.
     var isBarHidden = false
     /// The stage is in two halves: the window above the fold, the buttons, the key palette and a panel to type, point or
