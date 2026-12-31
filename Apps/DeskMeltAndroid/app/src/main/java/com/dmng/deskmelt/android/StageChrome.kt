@@ -92,6 +92,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -102,18 +104,19 @@ import uniffi.dm_android.Snapshot
 import uniffi.dm_android.StatisticsCorner
 import uniffi.dm_android.WindowSummary
 
-/** The room, in dp, a row of the bar needs: the title of the window in full, or only its icon (the iPad's `barRow`). */
-private const val FULL_BAR_MINIMUM_DP = 472
-private const val COMPACT_BAR_MINIMUM_DP = 354
+/** The room, in dp, a row of the bar needs: seven buttons, and with the title of the window after them (the iPad's `barRow`). */
+private const val BUTTONS_BAR_MINIMUM_DP = 7 * 44 + 6 * 2 + 8
+private const val TITLE_BAR_MINIMUM_DP = BUTTONS_BAR_MINIMUM_DP + 2 + 100
 
-/** How the bar is laid out for the room it has (the iPad's `ViewThatFits`): a row, a row with the title as an icon, or two rows. */
-private enum class BarLayout { Full, Compact, Stacked }
+/** A button of the bar: as wide as the iPad's, so that they stand as close, and as high as Android's targets. */
+private val StageButtonSize = DpSize(44.dp, 48.dp)
 
 /**
- * The bar above the stage, as the iPad's (`StageView`): Servers, the window switcher, the remote app's menus, the keyboard,
- * the touch mode, and the window's options. 48 dp targets, icons only except the switcher. With less room the title of the
- * window shrinks to an icon, and with still less the buttons of the input go to a second row. The menus button is always
- * there (dimmed when the app has no menu), so that the bar does not change with the app.
+ * The bar above the stage, as the iPad's (`StageView`): Servers, the window switcher, the remote app's menus, paste, the
+ * keyboard, the two halves where they fit, the touch mode and the window's options from the left, and the window's title at
+ * the right end (A-78). Without the room for a title there are only the buttons, and with still less the
+ * buttons of the input go to a second row. The menus button is always there (dimmed when the app has no menu), so that the
+ * bar does not change with the app.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -145,7 +148,7 @@ fun StageToolbar(
 
     @Composable
     fun ServersButton() {
-        IconButton(onClick = { model.leaveStage() }, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = { model.leaveStage() }, modifier = Modifier.size(StageButtonSize)) {
             Icon(Icons.AutoMirrored.Filled.ViewSidebar, contentDescription = stringResource(R.string.stage_servers))
         }
     }
@@ -153,46 +156,50 @@ fun StageToolbar(
     val subtitle = listOfNotNull(current?.appName, snapshot?.serverName?.ifEmpty { null }).joinToString(" — ")
     val title = current?.title?.ifBlank { null } ?: current?.appName.orEmpty()
 
+    // The window being shown, at the right end of the bar: its title over "app — server". It opens the window switcher too.
     @Composable
-    fun WindowTitle() {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    fun WindowTitle(modifier: Modifier) = Column(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(BrandShapes.Medium)
+            .clickable { isSwitcherOpen = true }
+            // The window switcher says it.
+            .clearAndSetSemantics {}
+            .padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 
-    // The window being shown: its title over "app — server", and a list of the server's other windows behind it.
+    // The list of the server's windows.
     @Composable
-    fun Switcher(isCompact: Boolean, modifier: Modifier) {
-        Row(
-            modifier = modifier
-                .heightIn(min = 48.dp)
-                .clip(BrandShapes.Medium)
-                .clickable(role = Role.Button) { isSwitcherOpen = true }
-                .semantics { contentDescription = "$title — $subtitle" }
-                .padding(horizontal = if (isCompact) 0.dp else 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (isCompact) {
-                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Window, contentDescription = stringResource(R.string.windows_title))
-                }
-            } else {
-                Column(modifier = Modifier.weight(1f)) { WindowTitle() }
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.windows_title))
-            }
-        }
-    }
+    fun Switcher() = Box(
+        modifier = Modifier
+            .size(StageButtonSize)
+            .clip(BrandShapes.Medium)
+            .clickable(role = Role.Button) { isSwitcherOpen = true }
+            .semantics { contentDescription = "$title — $subtitle" },
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.Filled.Window, contentDescription = stringResource(R.string.windows_title)) }
 
     @Composable
     fun InputButtons() {
         val hasMenu = model.hasMenu()
-        IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = hasMenu, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = hasMenu, modifier = Modifier.size(StageButtonSize)) {
             Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.menus_title))
         }
         // Pastes this device's clipboard into the remote window (the iPad's paste button); the room is kept when the setting is
         // off, so that the bar does not change with it.
         if (model.settings?.sharesClipboard == true) {
-            IconButton(onClick = { model.pasteClipboard() }, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = { model.pasteClipboard() }, modifier = Modifier.size(StageButtonSize)) {
                 Icon(Icons.Filled.ContentPaste, contentDescription = stringResource(R.string.stage_paste))
             }
         }
@@ -208,7 +215,7 @@ fun StageToolbar(
         Box {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(StageButtonSize)
                     .clip(CircleShape)
                     .combinedClickable(
                         enabled = isTouchButtonEnabled,
@@ -243,7 +250,7 @@ fun StageToolbar(
     @Composable
     fun OptionsButton() {
         Box {
-            IconButton(onClick = { isOptionsOpen = true }, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = { isOptionsOpen = true }, modifier = Modifier.size(StageButtonSize)) {
                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.window_options))
             }
             StageOptionsMenu(
@@ -261,72 +268,35 @@ fun StageToolbar(
         }
     }
 
-    // Where the stage can be split the buttons are the same, in the same order and at the same place, in one piece and in the
-    // lower half; behind them are the window's title, or the panels and the key palette (the iPad's `splittableBar`).
+    // The buttons are the same, in the same order and at the same place, in one piece and in the lower half; behind them are the
+    // window's title, or the panels and the key palette.
     @Composable
-    fun SplittableRow(rest: @Composable RowScope.() -> Unit) = Row(
+    fun ButtonsRow(rest: @Composable RowScope.() -> Unit) = Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         ServersButton()
-        Switcher(isCompact = true, modifier = Modifier)
+        Switcher()
         InputButtons()
         OptionsButton()
         rest()
     }
 
     if (deckControls != null) {
-        SplittableRow(deckControls)
-    } else if (hasSplitButton) Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
-        SplittableRow {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .clip(BrandShapes.Medium)
-                    .clickable { isSwitcherOpen = true }
-                    // The window switcher says it.
-                    .clearAndSetSemantics {}
-                    .padding(horizontal = 8.dp),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.Center,
-            ) { WindowTitle() }
-        }
+        ButtonsRow(deckControls)
     } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val layout = when {
-                maxWidth >= FULL_BAR_MINIMUM_DP.dp -> BarLayout.Full
-                maxWidth >= COMPACT_BAR_MINIMUM_DP.dp -> BarLayout.Compact
-                else -> BarLayout.Stacked
-            }
-            when (layout) {
-                BarLayout.Full -> Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    ServersButton()
-                    Switcher(isCompact = false, modifier = Modifier.weight(1f))
-                    InputButtons()
-                    OptionsButton()
-                }
-                BarLayout.Compact -> Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    ServersButton()
-                    Switcher(isCompact = true, modifier = Modifier)
-                    Spacer(Modifier.weight(1f))
-                    InputButtons()
-                    OptionsButton()
-                }
-                BarLayout.Stacked -> Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+            when {
+                // The two halves need more room than this.
+                maxWidth >= TITLE_BAR_MINIMUM_DP.dp -> ButtonsRow { WindowTitle(Modifier.weight(1f)) }
+                maxWidth >= BUTTONS_BAR_MINIMUM_DP.dp -> ButtonsRow {}
+                else -> Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ServersButton()
-                        Switcher(isCompact = false, modifier = Modifier.weight(1f))
+                        Switcher()
                         OptionsButton()
+                        WindowTitle(Modifier.weight(1f))
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -365,7 +335,7 @@ private fun TouchMenuItems(model: ClientViewModel, onDismiss: () -> Unit) {
 private fun StageToggle(icon: ImageVector, label: String, isOn: Boolean, onToggle: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(StageButtonSize)
             // Not a circle: it would cut the corners of the filled shape below.
             .clip(BrandShapes.Medium)
             .toggleable(value = isOn, role = Role.Button, onValueChange = { onToggle() })

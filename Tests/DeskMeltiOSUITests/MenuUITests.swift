@@ -296,12 +296,12 @@ final class ClientMenuUITests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(button.frame.height, 44)
             }
             let switcher = app.buttons["WindowSwitcher"]
-            // Where the stage can be split the title is at the other end of the bar.
-            if app.windows.firstMatch.frame.width < 500 || app.buttons["StageSplit"].exists {
-                XCTAssertEqual(switcher.frame.width, 44, accuracy: 1)
-            } else {
-                XCTAssertGreaterThanOrEqual(switcher.frame.width, 160)
-            }
+            // The window's title is at the other end of the bar, never between the buttons (I-74).
+            XCTAssertEqual(switcher.frame.width, 44, accuracy: 1)
+            let row = buttons.sorted { $0.frame.minX < $1.frame.minX }
+            XCTAssertEqual(row.prefix(2).map(\.identifier), ["StageServers", "WindowSwitcher"])
+            XCTAssertEqual(row.last?.identifier, "WindowOptions")
+            XCTAssertLessThan(options.frame.maxX - app.buttons["StageServers"].frame.minX, 8 * 46 + 8)
             XCTAssertTrue((switcher.value as? String)?.contains("Demo") == true)
             let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             screenshot.name = "DeskMelt toolbar \(orientation.rawValue) clipboard \(sharesClipboard)"

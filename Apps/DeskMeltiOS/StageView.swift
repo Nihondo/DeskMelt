@@ -292,19 +292,19 @@ struct StageView: View {
     private var bar: some View {
         Group {
             if canSplit {
-                splittableBar
+                barRow(showsTitle: true)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    barRow(isCompact: false)
-                    barRow(isCompact: true)
+                    barRow(showsTitle: true)
+                    barRow(showsTitle: false)
                     VStack(spacing: 4) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 2) {
                             serversButton
-                            switcherButton(isCompact: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            switcherButton
                             optionsButton
+                            titleButton
                         }
-                        HStack(spacing: 12) { inputButtons }.frame(maxWidth: .infinity)
+                        HStack(spacing: 12) { inputButtons(isInDeck: false, canSplit: false) }.frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 8)
                 }
@@ -316,52 +316,47 @@ struct StageView: View {
         .background(.bar)
     }
 
-    /// Where the stage can be split: its buttons as the lower half has them, and the window's title in the room that the panels
-    /// and the key palette take there.
-    private var splittableBar: some View {
-        HStack(spacing: 2) {
-            stageButtons(isInDeck: false, canSplit: true)
-            Button { showsSwitcher = true } label: {
-                windowTitle(alignment: .trailing)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-            }
-            .tint(.primary)
-            .padding(.horizontal, 8)
-            // The window switcher says it.
-            .accessibilityHidden(true)
+    /// The stage's buttons from the left, as the lower half has them, and the window's title at the right end, in the room that
+    /// the panels and the key palette take there (I-73, I-74). A screen without the room for a title, such as an iPhone held
+    /// upright, has only the buttons.
+    private func barRow(showsTitle: Bool) -> some View {
+        // Budget for Paste even when sharing is off, so that toggling it does not change the chosen row layout.
+        let itemCount: CGFloat = (showsMenuButton ? 7 : 6) + (canSplit ? 1 : 0)
+        let buttonsWidth = itemCount * 44 + (itemCount - 1) * 2
+        return HStack(spacing: 2) {
+            stageButtons(isInDeck: false, canSplit: canSplit)
+            if showsTitle { titleButton }
         }
+        .frame(minWidth: buttonsWidth + (showsTitle ? 2 + Self.minimumTitleWidth : 0), maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
+    }
+
+    private static let minimumTitleWidth: CGFloat = 100
+
+    /// The title opens the window switcher too. Its ideal width is its least one: a long title is cut, it does not cost the row.
+    private var titleButton: some View {
+        Button { showsSwitcher = true } label: {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(stage.current?.title ?? "").font(.headline)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .frame(minWidth: Self.minimumTitleWidth, idealWidth: Self.minimumTitleWidth, maxWidth: .infinity, minHeight: 44,
+                   alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .tint(.primary)
+        // The window switcher says it.
+        .accessibilityHidden(true)
     }
 
     /// The same buttons in the same order and at the same place in one piece and in the lower half (I-73).
     @ViewBuilder private func stageButtons(isInDeck: Bool, canSplit: Bool) -> some View {
         serversButton
-        switcherButton(isCompact: true)
-        RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44)
-        if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
-        keyInputModeButton(isInDeck: isInDeck)
-        if canSplit { splitButton }
-        // The trackpad in the lower half has its own way to point.
-        touchButton.disabled(isInDeck && stage.deckPanel == .keyboard)
+        switcherButton
+        inputButtons(isInDeck: isInDeck, canSplit: canSplit)
         optionsButton
-    }
-
-    private func barRow(isCompact: Bool) -> some View {
-        let spacing: CGFloat = isCompact ? 4 : 8
-        // Budget for Paste even when sharing is off, so that toggling it does not change the chosen row layout.
-        let itemCount: CGFloat = showsMenuStrip ? 6 : 7
-        let minimumWidth = (isCompact ? 44 : 160) + (itemCount - 1) * (44 + spacing)
-        return HStack(spacing: spacing) {
-            serversButton
-            switcherButton(isCompact: isCompact)
-            if isCompact { Spacer(minLength: 0) }
-            inputButtons
-            optionsButton
-        }
-        .frame(minWidth: minimumWidth)
-        .padding(.horizontal, isCompact ? 8 : 16)
     }
 
     private var serversButton: some View {
@@ -371,12 +366,17 @@ struct StageView: View {
         .accessibilityIdentifier("StageServers")
     }
 
-    @ViewBuilder private var inputButtons: some View {
-        if !showsMenuStrip { RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44) }
+    @ViewBuilder private func inputButtons(isInDeck: Bool, canSplit: Bool) -> some View {
+        if isInDeck || showsMenuButton { RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44) }
         if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
-        keyInputModeButton(isInDeck: false)
-        touchButton
+        keyInputModeButton(isInDeck: isInDeck)
+        if canSplit { splitButton }
+        // The trackpad in the lower half has its own way to point.
+        touchButton.disabled(isInDeck && stage.deckPanel == .keyboard)
     }
+
+    /// Where the stage can be split the button keeps its place beside the strip, as the lower half has no strip.
+    private var showsMenuButton: Bool { canSplit || !showsMenuStrip }
 
     var optionsButton: some View {
         Menu {
@@ -494,21 +494,9 @@ struct StageView: View {
         .help(title)
     }
 
-    private func switcherButton(isCompact: Bool) -> some View {
-        Button {
-            showsSwitcher = true
-        } label: {
-            Group {
-                if isCompact {
-                    Image(systemName: "macwindow.on.rectangle")
-                } else {
-                    windowTitle(alignment: .leading)
-                }
-            }
-            .lineLimit(1)
-            .frame(minWidth: isCompact ? 44 : 160, idealWidth: isCompact ? 44 : 160,
-                   maxWidth: isCompact ? 44 : .infinity, minHeight: 44,
-                   alignment: isCompact ? .center : .leading)
+    private var switcherButton: some View {
+        Button { showsSwitcher = true } label: {
+            Image(systemName: "macwindow.on.rectangle").frame(minWidth: 44, minHeight: 44)
         }
         .tint(.primary)
         .accessibilityLabel(L10n.text("Windows"))
@@ -519,13 +507,6 @@ struct StageView: View {
             WindowSwitcherView(stage: stage) { showsSwitcher = false }
                 .frame(minWidth: 320, minHeight: 360)
                 .presentationCompactAdaptation(.sheet)
-        }
-    }
-
-    private func windowTitle(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text(stage.current?.title ?? "").font(.headline)
-            Text(subtitle).font(.caption).foregroundStyle(.secondary)
         }
     }
 
