@@ -30,6 +30,11 @@ import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material3.IconButton
+import uniffi.dm_android.stageCanSplit
+import uniffi.dm_android.stageSplit
+import uniffi.dm_android.stageSplitDefaultShare
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardHide
@@ -171,7 +176,28 @@ fun StageScreen(model: ClientViewModel) {
     LaunchedEffect(keyboardPx > 0) { if (keyboardPx > 0) isPaletteDocked = true }
     val isFloatingPaletteShown = model.paletteIsFloating
     // From the stage's bottom (above the bar's room): the keyboard covers the room, and the bar on it covers as much again.
-    val obscuredPx = keyboardPx
+    // In two halves it covers the lower one, which goes up over the window as far as its buttons and its text row would be hidden
+    // (the iPad's `StageView.lift`); the panel is the game pad's where the app shows one, as over the window.
+    var areaSize by remember { mutableStateOf(IntSize.Zero) }
+    var draggedShare by remember { mutableStateOf<Double?>(null) }
+    val areaWidthDp = areaSize.width / density.density.toDouble()
+    val areaHeightDp = areaSize.height / density.density.toDouble()
+    val canSplit = stageCanSplit(areaWidthDp, areaHeightDp)
+    SideEffect { model.canSplitStage = canSplit }
+    val upperShare = draggedShare ?: model.settings?.stageSplitShare ?: stageSplitDefaultShare()
+    val deck = if (model.isSplitRequested) stageSplit(areaWidthDp, areaHeightDp, upperShare) else null
+    val isInDeck = deck != null
+    val deckPanel = when {
+        model.showsVirtualGamepad -> DeckPanel.Gamepad
+        isPaletteDocked -> DeckPanel.Text
+        else -> DeckPanel.Keyboard
+    }
+    val deckLiftDp = if (deck != null && deckPanel == DeckPanel.Text && keyboardPx > 0) {
+        (DECK_TEXT_PANEL_DP - (deck.lowerHeight.toFloat() - keyboardPx / density.density)).coerceIn(0f, deck.upperHeight.toFloat())
+    } else {
+        0f
+    }
+    val obscuredPx = if (deck != null) (deckLiftDp * density.density).roundToInt() else keyboardPx
     // The dialogs over this window (A-35): each is a surface of its own placed over the picture, and the touches over it go to it.
     // They stay above what the keyboard and the key palette cover, as on the iPad (`StageView.dialogFrame`'s `visible`).
     // Before the stage has its size there is no room to place them in.
@@ -196,7 +222,8 @@ fun StageScreen(model: ClientViewModel) {
     // A dialog's surface by server and window id (the stage stays composed when it moves to another server's window).
     val dialogViews = remember { mutableMapOf<kotlin.Pair<String, UInt>, SurfaceView>() }
     val dialogServerId = serverId.orEmpty()
-    val mode = model.touchMode
+    // The trackpad in the lower half needs the cursor, whatever the app's touch mode is.
+    val mode = if (isInDeck && deckPanel == DeckPanel.Keyboard) TouchMode.Trackpad else model.touchMode
     val currentMode by rememberUpdatedState(mode)
     // The cursor of the trackpad mode starts in the middle again whenever the mode changes.
     val cursor = remember(serverId, windowId, mode) { StageCursor() }
@@ -292,7 +319,7 @@ fun StageScreen(model: ClientViewModel) {
     LaunchedEffect(obscuredPx, caret, lastPointer, stageSize, hasStream) {
         if (stageSize.width == 0) return@LaunchedEffect
         viewport.setObscuredBottom(obscuredPx / density.density.toDouble())
-        model.setCaretTracking(keyboardPx > 0)
+        model.setCaretTracking(obscuredPx > 0)
         val moved = viewport.updateKeyboardShift(caret?.let { ViewFrame(it.left, it.top, it.width, it.height) }, lastPointer)
         stageView.refresh(isMovedByUser = moved)
     }
@@ -375,26 +402,69 @@ fun StageScreen(model: ClientViewModel) {
             model.openSettings(toKeyPalette = true)
         }
     }
+    val openDeviceKeyboard = {
+        isPaletteDocked = true
+        showKeyboard()
+    }
+    val closeDeviceKeyboard = {
+        isPaletteDocked = false
+        bringsKeyboardBack = false
+        hideKeyboard()
+        // Locked modifiers are let go when no palette is left (the iPad's `WindowStage.keyInputMode`).
+        if (!model.paletteIsFloating) model.releaseKeys()
+    }
+    val chooseDeckPanel: (DeckPanel) -> Unit = { panel ->
+        model.releaseScreenKeys()
+        if (model.showsVirtualGamepad != (panel == DeckPanel.Gamepad)) model.chooseShowsVirtualGamepad(panel == DeckPanel.Gamepad)
+        if (panel == DeckPanel.Text) openDeviceKeyboard() else if (isPaletteDocked) closeDeviceKeyboard()
+    }
+    // A device that types with its own keyboard comes into the two halves with the one drawn there, and has its own again when it
+    // leaves them (the iPad's `WindowStage.isDeckShown`).
+    var wasInDeck by rememberSaveable { mutableStateOf(false) }
+    var returnsToDeviceKeyboard by rememberSaveable { mutableStateOf(false) }
+    // Turning the device makes this screen again, without a size at first: that is not leaving the two halves.
+    val isAreaKnown = areaSize != IntSize.Zero
+    LaunchedEffect(isInDeck, isAreaKnown) {
+        if (!isAreaKnown || isInDeck == wasInDeck) return@LaunchedEffect
+        wasInDeck = isInDeck
+        if (isInDeck) {
+            returnsToDeviceKeyboard = isPaletteDocked
+            if (isPaletteDocked) closeDeviceKeyboard()
+        } else if (returnsToDeviceKeyboard) {
+            returnsToDeviceKeyboard = false
+            openDeviceKeyboard()
+        }
+    }
+    val deckPointer = remember(cursor) { DeckPointer(cursor) }
+    val sendStageInput = { input: StageInput ->
+        val (target, routed) = dialogRouter.route(input, currentContent, currentDialogs)
+        model.sendInput(target ?: windowId, serverId, routed)
+    }
+    SideEffect {
+        deckPointer.metaState = { model.screenPointerMetaState() }
+        deckPointer.layout = { currentLayout }
+        deckPointer.send = sendStageInput
+    }
     // The stage, with the server's widgets over all of it, the bars too (A-66).
     Box(modifier = Modifier.fillMaxSize()) {
-    Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-    if (!isBarHidden) {
+    Column(modifier = Modifier.fillMaxSize().background(Color.Black).onSizeChanged { areaSize = it }) {
+    if (!isBarHidden && !isInDeck) {
         StageToolbar(
             model = model,
             windowId = windowId,
             isPaletteDocked = isPaletteDocked,
-            // The iPad's keyboard button: the docked bar and the keyboard come and go together. Locked modifiers are let go
-            // when no palette is left (the iPad's `WindowStage.keyInputMode`).
+            // The iPad's keyboard button: the docked bar and the keyboard come and go together; the two halves where they were
+            // chosen last.
             onToggleKeyboard = {
-                if (isPaletteDocked) {
-                    isPaletteDocked = false
-                    bringsKeyboardBack = false
-                    hideKeyboard()
-                    if (!model.paletteIsFloating) model.releaseKeys()
-                } else {
-                    isPaletteDocked = true
-                    showKeyboard()
+                when {
+                    isPaletteDocked -> closeDeviceKeyboard()
+                    canSplit && model.settings?.keyboardButtonOpensSplit == true -> model.isSplitRequested = true
+                    else -> openDeviceKeyboard()
                 }
+            },
+            onChooseKeyboard = { split ->
+                model.updateSettings { it.copy(keyboardButtonOpensSplit = split) }
+                if (split) model.isSplitRequested = true else openDeviceKeyboard()
             },
             onHide = { isBarHidden = true },
             onManagePresets = manageKeyPalette,
@@ -409,8 +479,8 @@ fun StageScreen(model: ClientViewModel) {
     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
     Column(modifier = Modifier.fillMaxSize()) {
     Box(
-        modifier = Modifier
-            .weight(1f)
+        // In the upper half: the same view as in one piece, so that the picture's surface stays.
+        modifier = (if (deck != null) Modifier.height(deck.upperHeight.dp) else Modifier.weight(1f))
             .fillMaxWidth()
             .background(Color.Black)
             .clipToBounds()
@@ -571,7 +641,7 @@ fun StageScreen(model: ClientViewModel) {
         val obscuredDp = obscuredPx / density.density
         PointerFeedbackRing(feedback, longPressMillis = longPressMillis)
         StageMap(stageView, obscuredDp = obscuredDp, statsCorner = statsCorner)
-        if (isFloatingPaletteShown) {
+        if (isFloatingPaletteShown && !isInDeck) {
             FloatingPalette(
                 model,
                 areaWidthDp = stageWidthDp,
@@ -593,10 +663,10 @@ fun StageScreen(model: ClientViewModel) {
                 }
             },
         )
-        if (composingText.isNotEmpty()) ComposingPill(composingText, bottomDp = obscuredDp)
-        if (isBarHidden) ToolbarHandle { isBarHidden = false }
+        if (composingText.isNotEmpty() && !isInDeck) ComposingPill(composingText, bottomDp = obscuredDp)
+        if (isBarHidden && !isInDeck) ToolbarHandle { isBarHidden = false }
         // The on-screen game pad over the window (A-38): under the palette, above the video, clear of the keyboard.
-        if (model.showsVirtualGamepad) VirtualGamepadOverlay(model, bottomInsetDp = (obscuredPx / density.density))
+        if (model.showsVirtualGamepad && !isInDeck) VirtualGamepadOverlay(model, bottomInsetDp = (obscuredPx / density.density))
         StageStatus(model, windowId)
         // The status (reconnecting, locked) blocks the remote gestures, but the window's close button still stops viewing it,
         // as on the iPad: `closeFromButton` only stops viewing while the server cannot be reached. Above the status it was
@@ -630,9 +700,82 @@ fun StageScreen(model: ClientViewModel) {
             )
         }
     }
-    if (isPaletteDocked) Spacer(modifier = Modifier.fillMaxWidth().height(PALETTE_BAR_DP.dp))
+    if (deck != null) {
+        DeckGrip(
+            share = upperShare,
+            stageHeightDp = areaHeightDp,
+            gripHeightDp = deck.lowerTop - deck.upperHeight,
+            modifier = Modifier.offset(y = -deckLiftDp.dp).height((deck.lowerTop - deck.upperHeight).dp),
+            onDrag = { draggedShare = it },
+            onEnd = { share ->
+                model.updateSettings { it.copy(stageSplitShare = share) }
+                draggedShare = null
+            },
+        )
+        Column(
+            modifier = Modifier
+                .offset(y = -deckLiftDp.dp)
+                .fillMaxWidth()
+                .height(deck.lowerHeight.dp)
+                .background(MaterialTheme.colorScheme.background)
+                // Over the window (lifted) its empty parts take the touches too.
+                .pointerInput(Unit) {},
+        ) {
+            StageToolbar(
+                model = model,
+                windowId = windowId,
+                isPaletteDocked = isPaletteDocked,
+                onToggleKeyboard = {},
+                onHide = {},
+                onManagePresets = manageKeyPalette,
+                canResetZoom = { viewport.canResetZoom() },
+                onResetZoom = {
+                    viewport.resetZoom()
+                    stageView.refresh(isMovedByUser = true)
+                },
+                showsTouchButton = deckPanel != DeckPanel.Keyboard,
+                deckControls = {
+                    DeckPanelPicker(model, deckPanel, chooseDeckPanel)
+                    IconButton(onClick = { model.isSplitRequested = false }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Filled.UnfoldMore, contentDescription = stringResource(R.string.back_to_one_screen))
+                    }
+                    PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
+                        MenuCap(onClick = open) {
+                            Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { PaletteKeys(model) }
+                },
+            )
+            when (deckPanel) {
+                DeckPanel.Keyboard -> DeckKeyboardPanel(
+                    model, deckPointer,
+                    trackpad = Modifier.stageGestures(
+                        touchMode = { TouchMode.Trackpad },
+                        layout = { currentLayout },
+                        cursor = cursor,
+                        pinch = NoPinch,
+                        edges = edges,
+                        feedback = feedback,
+                        currentLongPressMillis = { currentLongPressMillis },
+                        deck = deckPointer,
+                        onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+                        onInput = sendStageInput,
+                    ),
+                )
+                DeckPanel.Gamepad -> Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF1C1C1E))) {
+                    VirtualGamepadOverlay(model, bottomInsetDp = 0f, hasOwnArea = true)
+                }
+                DeckPanel.Text -> DeckTextPanel(composingText, isKeyboardShown) { if (isKeyboardShown) hideKeyboard() else showKeyboard() }
+            }
+        }
+    } else if (isPaletteDocked) Spacer(modifier = Modifier.fillMaxWidth().height(PALETTE_BAR_DP.dp))
     }
-    if (isPaletteDocked) {
+    if (isPaletteDocked && !isInDeck) {
         PaletteBar(
             model,
             keyboardDp = keyboardPx / density.density,
@@ -646,6 +789,14 @@ fun StageScreen(model: ClientViewModel) {
     }
     WidgetOverlay(model)
     }
+}
+
+/** Two fingers on the trackpad in the lower half scroll and never zoom the window. */
+private object NoPinch : StagePinch {
+    override fun isEnabled() = false
+    override fun begin(xDp: Double, yDp: Double) = Unit
+    override fun update(scale: Double, xDp: Double, yDp: Double) = Unit
+    override fun end() = Unit
 }
 
 /**
@@ -822,7 +973,7 @@ private fun MenuCap(onClick: () -> Unit, content: @Composable () -> Unit) {
  * whether the app's bar floats, and the editor.
  */
 @Composable
-private fun PaletteMenu(model: ClientViewModel, isKeyboardShown: Boolean, onManage: () -> Unit, anchor: @Composable (open: () -> Unit) -> Unit) {
+private fun PaletteMenu(model: ClientViewModel, isKeyboardShown: Boolean, onManage: () -> Unit, canFloat: Boolean = true, anchor: @Composable (open: () -> Unit) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
         anchor { isOpen = true }
@@ -842,7 +993,8 @@ private fun PaletteMenu(model: ClientViewModel, isKeyboardShown: Boolean, onMana
                 )
             }
             HorizontalDivider()
-            DropdownMenuItem(
+            // In the lower half of the stage the bar has its own place.
+            if (canFloat) DropdownMenuItem(
                 text = { Text(stringResource(R.string.palette_float)) },
                 leadingIcon = { if (model.paletteIsFloating) Icon(Icons.Filled.Check, contentDescription = null) else Box(Modifier.size(24.dp)) },
                 onClick = {

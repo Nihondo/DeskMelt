@@ -987,6 +987,7 @@ class ClientViewModel : ViewModel() {
             appTouchMode = store.paletteTouchOverride(app.first)?.let { if (it) TouchMode.Trackpad else TouchMode.Touch }
         }
         paletteCaps = current.paletteCaps(app.first)
+        screenKeys = current.screenKeyboardState()
     }
 
     /** The presets the menu of the bar's first cap lists: the built-in ones, then the user's. */
@@ -1155,6 +1156,61 @@ class ClientViewModel : ViewModel() {
         val windowId = keyWindowId ?: return
         if (session?.softKey(windowId, androidKeyCode, isDown, isRepeat) == true) refreshPalette()
     }
+
+    // MARK: The stage in two halves and the keyboard drawn in the lower one (A-75, the iPad's `StageDeck` / `ScreenKeyboard`)
+
+    /**
+     * The user asked for the two halves (the keyboard button's menu, "Two Halves"). They stay when another window comes and go
+     * when the app starts again; a stage that got too small for them shows them again when it has the room.
+     */
+    var isSplitRequested by mutableStateOf(false)
+
+    /** The stage has room for two halves; told by the stage. */
+    var canSplitStage by mutableStateOf(false)
+
+    /** The modifiers tapped on that keyboard (the key palette's) and its Caps Lock, as they are drawn. */
+    var screenKeys by mutableStateOf<uniffi.dm_android.ScreenKeyboardState?>(null)
+        private set
+
+    fun screenKeyboardKind(isJapanese: Boolean): uniffi.dm_android.ScreenKeyboardKind =
+        settingsStore?.screenKeyboardKind(isJapanese) ?: uniffi.dm_android.ScreenKeyboardKind.ANSI
+
+    /** Nothing reaches the remote window behind the server's widgets (A-67). */
+    fun takesScreenKeys(): Boolean = widgetOverlayServerId == null && keyWindowId != null
+
+    /** A key of that keyboard went down; whether it repeats while it is held. */
+    fun screenKeyDown(layout: uniffi.dm_android.ScreenKeyboardLayout, usage: Int, isFunctionOn: Boolean): Boolean {
+        val windowId = keyWindowId ?: return false
+        val current = session ?: return false
+        current.screenKeyDown(windowId, layout, usage, isFunctionOn)
+        refreshPalette()
+        return current.isScreenKeyRepeating()
+    }
+
+    /** A key went up ([isCancelled]: the system took the touch); whether another one still repeats. */
+    fun screenKeyUp(layout: uniffi.dm_android.ScreenKeyboardLayout, usage: Int, wasFunctionOn: Boolean, isCancelled: Boolean): Boolean {
+        val windowId = keyWindowId ?: return false
+        val current = session ?: return false
+        current.screenKeyUp(windowId, layout, usage, wasFunctionOn, isCancelled, android.os.SystemClock.uptimeMillis())
+        refreshPalette()
+        return current.isScreenKeyRepeating()
+    }
+
+    fun screenKeysHold() {
+        keyWindowId?.let { session?.screenKeysHold(it) }
+    }
+
+    fun screenKeyRepeat(): Boolean = keyWindowId?.let { session?.screenKeyRepeat(it) } == true
+
+    /** Lets go of what is held there; the key palette keeps its modifiers. */
+    fun releaseScreenKeys() {
+        val windowId = keyWindowId ?: return
+        session?.releaseScreenKeys(windowId)
+        refreshPalette()
+    }
+
+    /** The modifiers of that keyboard for the trackpad under it (`KeyEvent.META_*`). */
+    fun screenPointerMetaState(): Int = session?.screenPointerMetaState() ?: 0
 
     // MARK: Dialogs over the window on the stage (A-35)
 

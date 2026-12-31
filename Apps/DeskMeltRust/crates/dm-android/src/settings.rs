@@ -18,6 +18,8 @@ use dm_client_core::viewport::SizeMode;
 use dm_client_core::window_list::WindowListSortOrder;
 use dm_protocol::AudioMode;
 
+use crate::screen_keyboard::ScreenKeyboardStyle;
+
 /// Which sound of the remote machine plays here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum SoundMode {
@@ -99,6 +101,32 @@ pub struct DeviceSettings {
     pub window_card_scale: f64,
     /// The welcome tutorial opens at launch (the iPad's `showsWelcomeOnLaunch`, A-53).
     pub shows_welcome_on_launch: bool,
+    /// The keyboard drawn in the lower half of the stage (A-75): its layout (automatic: the attached keyboard's, or the
+    /// language's) and whose keys it has (the iPad's `screenKeyboardLayout` / `screenKeyboardStyle`).
+    pub screen_keyboard_layout: KeyLayout,
+    pub screen_keyboard_style: ScreenKeyboardStyle,
+    /// The upper half's share of the stage, as the grip was left (`stageSplitShare`).
+    pub stage_split_share: f64,
+    /// A tap on the keyboard button opens the two halves instead of this device's keyboard (`keyboardButtonOpensSplit`).
+    pub keyboard_button_opens_split: bool,
+}
+
+fn key_layout(layout: KeyboardLayout) -> KeyLayout {
+    match layout {
+        KeyboardLayout::Automatic => KeyLayout::Automatic,
+        KeyboardLayout::Jis => KeyLayout::Jis,
+        KeyboardLayout::Ansi => KeyLayout::Ansi,
+        KeyboardLayout::Iso => KeyLayout::Iso,
+    }
+}
+
+fn keyboard_layout(layout: KeyLayout) -> KeyboardLayout {
+    match layout {
+        KeyLayout::Automatic => KeyboardLayout::Automatic,
+        KeyLayout::Jis => KeyboardLayout::Jis,
+        KeyLayout::Ansi => KeyboardLayout::Ansi,
+        KeyLayout::Iso => KeyboardLayout::Iso,
+    }
 }
 
 impl From<&ClientSettings> for DeviceSettings {
@@ -120,12 +148,7 @@ impl From<&ClientSettings> for DeviceSettings {
             touch_is_trackpad: settings.touch_mode == TouchMode::Trackpad,
             trackpad_edge_scroll: settings.trackpad_edge_scroll,
             long_press_duration: settings.long_press_duration,
-            keyboard_layout: match settings.keyboard_layout {
-                KeyboardLayout::Automatic => KeyLayout::Automatic,
-                KeyboardLayout::Jis => KeyLayout::Jis,
-                KeyboardLayout::Ansi => KeyLayout::Ansi,
-                KeyboardLayout::Iso => KeyLayout::Iso,
-            },
+            keyboard_layout: key_layout(settings.keyboard_layout),
             uses_local_input_method: settings.uses_local_input_method,
             right_command_is_windows_key: settings.right_command_is_windows_key,
             shows_statistics: settings.shows_statistics,
@@ -147,6 +170,10 @@ impl From<&ClientSettings> for DeviceSettings {
             },
             window_card_scale: settings.window_card_scale,
             shows_welcome_on_launch: settings.shows_welcome_on_launch,
+            screen_keyboard_layout: key_layout(settings.screen_keyboard_layout),
+            screen_keyboard_style: settings.screen_keyboard_style.into(),
+            stage_split_share: settings.stage_split_share,
+            keyboard_button_opens_split: settings.keyboard_button_opens_split,
         }
     }
 }
@@ -170,12 +197,7 @@ impl DeviceSettings {
         settings.touch_mode = if self.touch_is_trackpad { TouchMode::Trackpad } else { TouchMode::Touch };
         settings.trackpad_edge_scroll = self.trackpad_edge_scroll;
         settings.long_press_duration = ClientSettings::clamped_long_press_duration(self.long_press_duration);
-        settings.keyboard_layout = match self.keyboard_layout {
-            KeyLayout::Automatic => KeyboardLayout::Automatic,
-            KeyLayout::Jis => KeyboardLayout::Jis,
-            KeyLayout::Ansi => KeyboardLayout::Ansi,
-            KeyLayout::Iso => KeyboardLayout::Iso,
-        };
+        settings.keyboard_layout = keyboard_layout(self.keyboard_layout);
         settings.uses_local_input_method = self.uses_local_input_method;
         settings.right_command_is_windows_key = self.right_command_is_windows_key;
         settings.shows_statistics = self.shows_statistics;
@@ -197,6 +219,10 @@ impl DeviceSettings {
         };
         settings.window_card_scale = ClientSettings::clamped_window_card_scale(self.window_card_scale);
         settings.shows_welcome_on_launch = self.shows_welcome_on_launch;
+        settings.screen_keyboard_layout = keyboard_layout(self.screen_keyboard_layout);
+        settings.screen_keyboard_style = self.screen_keyboard_style.into();
+        settings.stage_split_share = dm_client_core::fold_layout::clamped_share(self.stage_split_share);
+        settings.keyboard_button_opens_split = self.keyboard_button_opens_split;
     }
 }
 
@@ -554,6 +580,16 @@ impl SettingsStore {
     pub fn keyboard_type(&self) -> Option<u32> {
         let descriptor = self.keyboards.lock().expect("keyboards").hello_descriptor();
         self.resolve_layout(&descriptor).keyboard_type
+    }
+
+    /// The keyboard to draw in the lower half of the stage: its own setting, else the keyboard layout setting, else the attached
+    /// keyboard's, else by the device's language (the iPad's `StageView.screenKeyboardLayout`).
+    pub fn screen_keyboard_kind(&self, is_japanese: bool) -> crate::screen_keyboard::ScreenKeyboardKind {
+        let setting = {
+            let current = self.settings.lock().expect("settings");
+            if current.screen_keyboard_layout == KeyboardLayout::Automatic { current.keyboard_layout } else { current.screen_keyboard_layout }
+        };
+        dm_client_core::on_screen_keyboard_layout::Kind::new(setting, self.keyboard_type(), is_japanese).into()
     }
 
     /// What "Identify Keyboard" found for keyboard `descriptor`, or none when it was not asked about.

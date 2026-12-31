@@ -53,10 +53,13 @@ private const val MIDDLE_DP = 20f
  * The side of the D-pad (the layout's unit, the iPad's `VirtualGamepadOverlay.unit(for:)`): about a thumb's reach, smaller on
  * a phone, and small enough that the two groups leave room between them and take at most half the height.
  */
-private fun unitDp(areaWidthDp: Float, areaHeightDp: Float): Float {
-    val preferred = if (minOf(areaWidthDp, areaHeightDp) < 600f) 120f else 160f
+private fun unitDp(areaWidthDp: Float, areaHeightDp: Float, hasOwnArea: Boolean): Float {
+    val preferred = if (!hasOwnArea && minOf(areaWidthDp, areaHeightDp) < 600f) 120f else 160f
     val fitting = (areaWidthDp / 2f - 16f - MIDDLE_DP / 2f - virtualPadGap().toFloat()) / (1f + virtualPadStickScale().toFloat())
-    return maxOf(minOf(preferred, fitting, areaHeightDp / 2f), 60f)
+    // In an area of its own it takes the height there is; its height is linear in the unit.
+    val base = virtualPadHeight(0.0).toFloat()
+    val high = if (hasOwnArea) (areaHeightDp - 16f - base) / (virtualPadHeight(1.0).toFloat() - base) else areaHeightDp / 2f
+    return maxOf(minOf(preferred, fitting, high), 60f)
 }
 
 /**
@@ -64,10 +67,11 @@ private fun unitDp(areaWidthDp: Float, areaHeightDp: Float): Float {
  * D-pad group with the left stick in the bottom-left corner and the face buttons with the right stick in the bottom-right one.
  * What it presses joins the controllers' input (merged with theirs, its sticks without a controller's dead zone) and is sent
  * as the keys of the app's profile, or as a pad where the app gets one: its triggers are either let go or fully pressed. It
- * covers only its two groups: touches elsewhere reach the window.
+ * covers only its two groups: touches elsewhere reach the window. [hasOwnArea]: in the lower half of the stage (A-75) it is as
+ * large as that allows, halfway up, where the thumbs of two hands are.
  */
 @Composable
-fun BoxScope.VirtualGamepadOverlay(model: ClientViewModel, bottomInsetDp: Float) {
+fun BoxScope.VirtualGamepadOverlay(model: ClientViewModel, bottomInsetDp: Float, hasOwnArea: Boolean = false) {
     val density = LocalDensity.current
     var areaDp by remember { mutableStateOf(Size.Zero) }
     // Shown, it counts as a pad even while nothing is touched: the server can show its controller before the first press.
@@ -78,10 +82,12 @@ fun BoxScope.VirtualGamepadOverlay(model: ClientViewModel, bottomInsetDp: Float)
     Box(
         modifier = Modifier.fillMaxSize().padding(bottom = bottomInsetDp.dp).onSizeChanged { areaDp = it.toDp(density.density) },
     ) {
-        val unit = unitDp(areaDp.width, areaDp.height)
+        val unit = unitDp(areaDp.width, areaDp.height, hasOwnArea)
+        val (left, right) = if (hasOwnArea) Alignment.CenterStart to Alignment.CenterEnd else Alignment.BottomStart to Alignment.BottomEnd
+        val bottom = if (hasOwnArea) 0.dp else MARGIN
         if (areaDp.width > 0f && areaDp.height > 0f) {
-            VirtualPadGroup(model, isLeft = true, unitDp = unit, modifier = Modifier.align(Alignment.BottomStart).padding(start = MARGIN, bottom = MARGIN))
-            VirtualPadGroup(model, isLeft = false, unitDp = unit, modifier = Modifier.align(Alignment.BottomEnd).padding(end = MARGIN, bottom = MARGIN))
+            VirtualPadGroup(model, isLeft = true, unitDp = unit, modifier = Modifier.align(left).padding(start = MARGIN, bottom = bottom))
+            VirtualPadGroup(model, isLeft = false, unitDp = unit, modifier = Modifier.align(right).padding(end = MARGIN, bottom = bottom))
         }
     }
 }

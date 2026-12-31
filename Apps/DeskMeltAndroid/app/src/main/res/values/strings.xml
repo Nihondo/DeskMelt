@@ -376,7 +376,7 @@
     <string name="gesture_servers_action">Back to the server list</string>
     <string name="gesture_windows_action">Switch to another window</string>
     <string name="gesture_menus_action">Open the remote app\'s menus</string>
-    <string name="gesture_keyboard_action">Show or hide the on-screen keyboard and the key palette above it</string>
+    <string name="gesture_keyboard_action">Tap to type with this device\'s keyboard or to stop; touch and hold to choose between it and Two Halves, which needs a wide screen</string>
     <string name="gesture_paste_action">Paste what this device copied into the remote window</string>
     <string name="gesture_touch_action">Tap to switch between Touch and Trackpad; touch and hold to choose one for this app</string>
     <string name="gesture_options_action">The window\'s commands, settings and this list</string>
@@ -435,4 +435,18 @@
     <string name="widgets_move_down">Move Down</string>
     <string name="gesture_swipe_three_up">Swipe up with three fingers</string>
     <string name="gesture_show_widgets">Show the server\'s widgets</string>
+
+    <!-- The stage in two halves (A-75) -->
+    <string name="two_halves">Two Halves</string>
+    <string name="back_to_one_screen">Back to One Screen</string>
+    <string name="divider_between_halves">Divider Between the Halves</string>
+    <string name="type_with_device_keyboard">Type with This Device\'s Keyboard</string>
+    <string name="keyboard_and_trackpad">Keyboard and Trackpad</string>
+    <string name="type_here_to_send">Type here to send to the remote machine</string>
+    <string name="left_mouse_button">Left Mouse Button</string>
+    <string name="right_mouse_button">Right Mouse Button</string>
+    <string name="mouse_wheel">Mouse Wheel</string>
+    <string name="on_screen_keyboard">On-Screen Keyboard</string>
+    <string name="key_arrangement">Key Arrangement</string>
+    <string name="on_screen_keyboard_footer">The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device\'s language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.</string>
 </resources>

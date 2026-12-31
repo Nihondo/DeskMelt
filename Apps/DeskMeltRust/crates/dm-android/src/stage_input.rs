@@ -10,6 +10,8 @@ use dm_protocol::{InputEvent, MouseButton, NormalizedPoint, Scroll};
 pub enum StageButton {
     Left,
     Right,
+    /// The wheel of a mouse, pressed.
+    Middle,
 }
 
 impl From<StageButton> for MouseButton {
@@ -17,6 +19,7 @@ impl From<StageButton> for MouseButton {
         match button {
             StageButton::Left => MouseButton::Left,
             StageButton::Right => MouseButton::Right,
+            StageButton::Middle => MouseButton::Other,
         }
     }
 }

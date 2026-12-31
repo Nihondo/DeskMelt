@@ -117,9 +117,11 @@ fun Modifier.stageGestures(
     feedback: StageFeedback,
     currentLongPressMillis: () -> Long = { DEFAULT_LONG_PRESS_MILLIS },
     onThreeFingerSwipeUp: () -> Unit = {},
+    /** The buttons beside the trackpad in the lower half of the stage (A-75), when the fingers are on that one. */
+    deck: DeckPointer? = null,
     onLongPress: () -> Unit,
     onInput: (StageInput) -> Unit,
-): Modifier = pointerInput(cursor, pinch, edges, feedback) {
+): Modifier = pointerInput(cursor, pinch, edges, feedback, deck) {
   coroutineScope {
     val clicks = ClickCounter()
     var glide: Job? = null
@@ -129,7 +131,7 @@ fun Modifier.stageGestures(
     val scope = this
     // The modifier keys a hardware keyboard holds go out with every pointer event (A-26); the last event says which.
     var metaState = 0
-    fun emit(input: StageInput) = onInput(input.withMetaState(metaState))
+    fun emit(input: StageInput) = onInput(input.withMetaState(metaState or (deck?.metaState?.invoke() ?: 0)))
 
     /** Scroll events after the fingers lifted: the glide of [vx], [vy] (points per second) at the normalized place. */
     fun startGlide(vx: Double, vy: Double, x: Double, y: Double) {
@@ -207,6 +209,13 @@ fun Modifier.stageGestures(
         var phase = if (isOutsidePicture) Phase.Done else Phase.Pending
         var position = start
         var holdsButton = false
+        // A button beside the trackpad is held, or was pressed since this finger came down: the finger only moves the cursor
+        // (and drags with that button), and neither taps nor long-presses.
+        fun isDeckButtonUsed() = deck != null && (deck.button != null || deck.pressedAt >= startedAt)
+        fun holdButton(isHeld: Boolean) {
+            holdsButton = isHeld
+            deck?.isGestureHolding = isHeld
+        }
         // Scrolling.
         var isTwoFinger = false
         var scrollOrigin = start
@@ -307,16 +316,15 @@ fun Modifier.stageGestures(
                     )
                 }
             } else if (!wasPinchGesture && isTwoFinger && !isScrollSlopPassed && elapsed <= longPressMillis) {
-                if (glideStoppedAt + GLIDE_STOP_TAP_MILLIS < SystemClock.uptimeMillis()) click(StageButton.RIGHT, scrollX, scrollY)
+                if (glideStoppedAt + GLIDE_STOP_TAP_MILLIS < SystemClock.uptimeMillis() && deck?.button == null) click(StageButton.RIGHT, scrollX, scrollY)
             }
             phase = Phase.Done
         }
 
         fun sendCursor() {
             feedback.move(ringPoint(position))
-            emit(
-                if (holdsButton) StageInput.MouseDrag(StageButton.LEFT, cursor.x, cursor.y) else StageInput.MouseMove(cursor.x, cursor.y),
-            )
+            val button = deck?.button ?: StageButton.LEFT.takeIf { holdsButton }
+            emit(if (button != null) StageInput.MouseDrag(button, cursor.x, cursor.y) else StageInput.MouseMove(cursor.x, cursor.y))
         }
 
         /** Scrolls the view while the cursor rests in the band at the edge (until it leaves it, or the finger lifts). */
@@ -362,6 +370,12 @@ fun Modifier.stageGestures(
                 } else {
                     awaitPointerEvent()
                 }
+                if (event == null && isDeckButtonUsed()) {
+                    feedback.cancelProgress()
+                    phase = Phase.Moving
+                    previous = position
+                    continue
+                }
                 if (event == null) {
                     // Held still long enough: lifting here right-clicks, moving on drags from here.
                     phase = Phase.LongPressed
@@ -382,7 +396,7 @@ fun Modifier.stageGestures(
                     if (phase == Phase.Dragging) releaseButton(nx(position), ny(position))
                     if (holdsButton) {
                         releaseButton(cursor.x, cursor.y)
-                        holdsButton = false
+                        holdButton(false)
                     }
                     if (phase == Phase.Scrolling && hasScrollBegun) {
                         emit(StageInput.Scroll(scrollX, scrollY, 0, 0, SCROLL_ENDED, 0L))
@@ -411,7 +425,7 @@ fun Modifier.stageGestures(
                     if (phase == Phase.Dragging) releaseButton(nx(position), ny(position))
                     if (holdsButton) {
                         releaseButton(cursor.x, cursor.y)
-                        holdsButton = false
+                        holdButton(false)
                     }
                     val now = centroidOf(pressed)
                     if (phase != Phase.Scrolling || fingerCount != pressed.size) {
@@ -462,7 +476,7 @@ fun Modifier.stageGestures(
                     when (phase) {
                         Phase.Pending -> if (at - startedAt <= longPressMillis) {
                             val isGlideStop = SystemClock.uptimeMillis() - glideStoppedAt < GLIDE_STOP_TAP_MILLIS
-                            if (!isGlideStop) {
+                            if (!isGlideStop && deck?.button == null) {
                                 if (mode == TouchMode.Trackpad) {
                                     click(StageButton.LEFT, cursor.x, cursor.y)
                                     lastTapAt = at
@@ -472,7 +486,7 @@ fun Modifier.stageGestures(
                             }
                         }
                         Phase.LongPressed ->
-                            if (mode == TouchMode.Trackpad) click(StageButton.RIGHT, cursor.x, cursor.y) else click(StageButton.RIGHT, nx(start), ny(start))
+                            if (isDeckButtonUsed()) Unit else if (mode == TouchMode.Trackpad) click(StageButton.RIGHT, cursor.x, cursor.y) else click(StageButton.RIGHT, nx(start), ny(start))
                         Phase.Dragging -> releaseButton(nx(position), ny(position))
                         Phase.Moving -> if (holdsButton) releaseButton(cursor.x, cursor.y)
                         Phase.Scrolling -> {
@@ -481,7 +495,7 @@ fun Modifier.stageGestures(
                         }
                         Phase.ThreeFinger, Phase.Done -> Unit
                     }
-                    holdsButton = false
+                    holdButton(false)
                     phase = Phase.Done
                     feedback.finish()
                     break
@@ -509,7 +523,7 @@ fun Modifier.stageGestures(
                             TouchMode.Trackpad -> {
                                 phase = Phase.Moving
                                 previous = start
-                                holdsButton = startedAt - lastTapAt <= TAP_DRAG_MILLIS
+                                holdButton(startedAt - lastTapAt <= TAP_DRAG_MILLIS && (deck == null || deck.button == null && deck.pressedAt < lastTapAt))
                                 if (holdsButton) {
                                     emit(StageInput.MouseMove(cursor.x, cursor.y))
                                     emit(StageInput.MouseDown(StageButton.LEFT, cursor.x, cursor.y, 1L))
@@ -521,12 +535,15 @@ fun Modifier.stageGestures(
                             }
                         }
                     }
-                    Phase.LongPressed -> if ((position - start).getDistance() > longPressDragPx) {
+                    Phase.LongPressed -> if (isDeckButtonUsed()) {
+                        phase = Phase.Moving
+                        previous = position
+                    } else if ((position - start).getDistance() > longPressDragPx) {
                         if (mode == TouchMode.Trackpad) {
                             // The button goes down at the cursor and the finger drags it, as after a tap.
                             phase = Phase.Moving
                             previous = start
-                            holdsButton = true
+                            holdButton(true)
                             emit(StageInput.MouseMove(cursor.x, cursor.y))
                             emit(StageInput.MouseDown(StageButton.LEFT, cursor.x, cursor.y, 1L))
                             feedback.dragging(ringPoint(position))
@@ -556,6 +573,7 @@ fun Modifier.stageGestures(
             endPinch()
             if (phase == Phase.Dragging) releaseButton(nx(position), ny(position))
             if (holdsButton) releaseButton(cursor.x, cursor.y)
+            deck?.isGestureHolding = false
             if (phase == Phase.Scrolling && hasScrollBegun) {
                 emit(StageInput.Scroll(scrollX, scrollY, 0, 0, SCROLL_ENDED, 0L))
             }

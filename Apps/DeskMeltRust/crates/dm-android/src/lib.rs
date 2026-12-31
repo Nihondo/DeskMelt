@@ -23,6 +23,7 @@ mod file_transfer;
 mod palette_store;
 mod pointer_feedback;
 mod remote_inbox;
+mod screen_keyboard;
 mod server_kind;
 mod server_view;
 mod session;
@@ -42,6 +43,7 @@ mod window_sizes;
 
 pub use keys::{FloatingLayout, ModifierCap, PaletteCap, floating_palette_center, floating_palette_position, palette_app_key};
 pub use pad::AndroidPad;
+pub use screen_keyboard::{ScreenKey, ScreenKeyRole, ScreenKeyboardKind, ScreenKeyboardLayout, ScreenKeyboardState, ScreenKeyboardStyle, ScreenWheelDrag, StageSplit};
 pub use palette_edit::{GamepadControlInfo, GamepadProfileInfo, PaletteAssignmentInfo, PaletteKeyInfo, PaletteKeyKind, PaletteKeyOption, PaletteKeyOptions, PaletteKeySpec, PalettePresetInfo};
 pub use cursors::CursorSprite;
 pub use dialogs::{DialogInfo, dialog_rect};

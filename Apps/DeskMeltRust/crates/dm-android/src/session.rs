@@ -1814,6 +1814,64 @@ impl Session {
         true
     }
 
+    /// A key of the keyboard drawn on the screen (A-75) went down: `usage` names it, `is_function_on` while fn is. A Mac server
+    /// is told the type of the keyboard drawn first, as for a hardware one.
+    pub fn screen_key_down(&self, window_id: u32, layout: Arc<crate::screen_keyboard::ScreenKeyboardLayout>, usage: i32, is_function_on: bool) {
+        let layout = &layout.layout;
+        let Some(key) = layout.keys.iter().find(|key| key.usage == usage) else { return };
+        self.tell_keyboard_type(Some(layout.kind.keyboard_type()));
+        let sent_as = if is_function_on { key.function_usage.unwrap_or(usage) } else { usage };
+        let platform = platform_for_keys(&self.windows_server);
+        let events = self.keys.lock().map(|mut keys| keys.screen_key_down(key, sent_as, layout.kind, platform)).unwrap_or_default();
+        self.send_events(window_id, events);
+    }
+
+    /// A key of that keyboard went up; `usage` is what it went down as (its function usage with fn). `is_cancelled`: the system took
+    /// the touch, which is no tap.
+    pub fn screen_key_up(&self, window_id: u32, layout: Arc<crate::screen_keyboard::ScreenKeyboardLayout>, usage: i32, was_function_on: bool, is_cancelled: bool, time_millis: i64) {
+        let Some(key) = layout.layout.keys.iter().find(|key| key.usage == usage) else { return };
+        let sent_as = if was_function_on { key.function_usage.unwrap_or(usage) } else { usage };
+        let events = self.keys.lock().map(|mut keys| keys.screen_key_up(sent_as, is_cancelled, time_millis as f64 / 1000.0)).unwrap_or_default();
+        self.send_events(window_id, events);
+    }
+
+    /// A modifier of that keyboard was held for `screen_keyboard_hold_millis`: it is down on the remote machine from now on.
+    pub fn screen_keys_hold(&self, window_id: u32) {
+        let events = self.keys.lock().map(|mut keys| keys.screen_keys_hold()).unwrap_or_default();
+        self.send_events(window_id, events);
+    }
+
+    /// One repeat of the key held there; false when none repeats any more.
+    pub fn screen_key_repeat(&self, window_id: u32) -> bool {
+        let events = self.keys.lock().ok().and_then(|mut keys| keys.screen_key_repeat());
+        let repeats = events.is_some();
+        self.send_events(window_id, events.unwrap_or_default());
+        repeats
+    }
+
+    /// Whether the key that went down there repeats while it is held.
+    pub fn is_screen_key_repeating(&self) -> bool {
+        self.keys.lock().map(|keys| keys.is_screen_key_repeating()).unwrap_or(false)
+    }
+
+    /// The `KeyEvent.META_*` bits of the modifiers for the trackpad beside that keyboard: under a finger there, or locked.
+    pub fn screen_pointer_meta_state(&self) -> i32 {
+        let modifiers = self.keys.lock().map(|mut keys| keys.screen_pointer_modifiers()).unwrap_or(0);
+        dm_client_core::on_screen_keyboard_input::meta_state(modifiers)
+    }
+
+    /// The modifiers that were tapped and Caps Lock, for drawing that keyboard.
+    pub fn screen_keyboard_state(&self) -> Option<crate::screen_keyboard::ScreenKeyboardState> {
+        self.keys.lock().ok().map(|keys| keys.screen_keyboard_state())
+    }
+
+    /// Lets go of the keys of that keyboard (the panel changes, the halves go): an attached keyboard's type applies again.
+    pub fn release_screen_keys(&self, window_id: u32) {
+        let events = self.keys.lock().map(|mut keys| keys.release_screen_keys()).unwrap_or_default();
+        self.send_events(window_id, events);
+        self.refresh_keyboard_type();
+    }
+
     /// Lets go of the keys the keyboard holds and of the bar's locked modifiers on this window (it stops getting keys: the
     /// stage went, the app lost the focus).
     pub fn release_keys(&self, window_id: u32) {

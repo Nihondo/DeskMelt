@@ -67,6 +67,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -497,6 +498,24 @@ private fun TouchPage(model: ClientViewModel, onOpenPalette: () -> Unit) {
         SettingsGroup(footer = stringResource(R.string.long_press_footer)) {
             LongPressTimeRow(settings.longPressDuration) { seconds ->
                 model.updateSettings { it.copy(longPressDuration = seconds) }
+            }
+        }
+        // Only a screen with room for the two halves of the stage draws that keyboard (A-75).
+        if (LocalConfiguration.current.smallestScreenWidthDp >= 600) {
+            SettingsGroup(header = stringResource(R.string.on_screen_keyboard), footer = stringResource(R.string.on_screen_keyboard_footer)) {
+                PickerRow(
+                    title = stringResource(R.string.keyboard_layout_title),
+                    options = screenKeyboardLayouts(),
+                    selected = settings.screenKeyboardLayout,
+                    onSelect = { layout -> model.updateSettings { it.copy(screenKeyboardLayout = layout) } },
+                )
+                RowDivider()
+                PickerRow(
+                    title = stringResource(R.string.key_arrangement),
+                    options = SCREEN_KEYBOARD_STYLES,
+                    selected = settings.screenKeyboardStyle,
+                    onSelect = { style -> model.updateSettings { it.copy(screenKeyboardStyle = style) } },
+                )
             }
         }
         SettingsGroup(footer = stringResource(R.string.key_palette_footer)) {

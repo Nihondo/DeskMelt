@@ -375,7 +375,7 @@
     <string name="gesture_servers_action">サーバの一覧に戻る</string>
     <string name="gesture_windows_action">表示するウィンドウを切り替える</string>
     <string name="gesture_menus_action">リモートアプリのメニューを開く</string>
-    <string name="gesture_keyboard_action">画面のキーボードと、その上のキーパレットを出す・しまう</string>
+    <string name="gesture_keyboard_action">タップでこの端末のキーボードでの入力を始める・やめる。長押しで、それか「上下2段」（幅の広い画面のみ）を選ぶ</string>
     <string name="gesture_paste_action">この端末でコピーした内容を、リモートのウィンドウに貼り付ける</string>
     <string name="gesture_touch_action">タップでタッチ操作とトラックパッドを切り替える。長押しで、このアプリに使う方法を選ぶ</string>
     <string name="gesture_options_action">ウィンドウのコマンド、設定、この一覧</string>
@@ -433,4 +433,18 @@
     <string name="widgets_move_down">下へ移動</string>
     <string name="gesture_swipe_three_up">3 本指で上へスワイプ</string>
     <string name="gesture_show_widgets">サーバのウィジェットを表示</string>
+
+    <!-- The stage in two halves (A-75) -->
+    <string name="two_halves">上下2段</string>
+    <string name="back_to_one_screen">1画面に戻す</string>
+    <string name="divider_between_halves">上下の境目</string>
+    <string name="type_with_device_keyboard">この端末のキーボードで入力</string>
+    <string name="keyboard_and_trackpad">キーボードとトラックパッド</string>
+    <string name="type_here_to_send">ここに入力してリモートマシンに送信</string>
+    <string name="left_mouse_button">マウスの左ボタン</string>
+    <string name="right_mouse_button">マウスの右ボタン</string>
+    <string name="mouse_wheel">マウスホイール</string>
+    <string name="on_screen_keyboard">画面上のキーボード</string>
+    <string name="key_arrangement">キーの並び</string>
+    <string name="on_screen_keyboard_footer">画面を上下2段にしたとき、下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。WindowsにはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。</string>
 </resources>

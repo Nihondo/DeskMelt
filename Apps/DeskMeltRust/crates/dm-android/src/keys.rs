@@ -5,6 +5,8 @@
 use dm_client_core::gamepad_keys::{PadBinding, PadModifier, PadMouseAction};
 use dm_client_core::hardware_keys::{modifier_flags_from_meta_state, HardwareKeyboard, KeyInput};
 use dm_client_core::local_ime_keys::{is_typing_key, KeyEventFacts, KeyOwner, KeyOwnership};
+use dm_client_core::on_screen_keyboard_input::OnScreenKeyboardInput;
+use dm_client_core::on_screen_keyboard_layout::{Key, Kind};
 use dm_protocol::ServerPlatform;
 use std::sync::Arc;
 
@@ -62,6 +64,16 @@ pub enum ModifierCap {
     Locked,
 }
 
+impl From<LatchState> for ModifierCap {
+    fn from(state: LatchState) -> Self {
+        match state {
+            LatchState::Off => Self::Off,
+            LatchState::Once => Self::Once,
+            LatchState::Locked => Self::Locked,
+        }
+    }
+}
+
 /// Where the floating bar sits (`FloatingPlacement`); see `palette_floating_layout`.
 #[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
 pub struct FloatingLayout {
@@ -106,6 +118,9 @@ pub struct StageKeys {
     /// The user's key remapping rules, shared by every connection (A-44), and what this keyboard last read of them.
     remap: Arc<KeyRemapStore>,
     remap_applied: Option<(u64, ServerPlatform)>,
+    /// The keyboard drawn in the lower half of the stage (A-75), and what it last read of the rules.
+    screen: OnScreenKeyboardInput,
+    screen_remap_applied: Option<(u64, ServerPlatform)>,
 }
 
 impl StageKeys {
@@ -118,6 +133,8 @@ impl StageKeys {
             ownership: KeyOwnership::new(),
             remap,
             remap_applied: None,
+            screen: OnScreenKeyboardInput::new(),
+            screen_remap_applied: None,
         }
     }
 
@@ -150,11 +167,7 @@ impl StageKeys {
                 title: key.cap_title(),
                 repeats: key.repeats(),
                 modifier: match &key.kind {
-                    PadBinding::Modifier(modifier) => Some(match self.palette.latch.state(*modifier) {
-                        LatchState::Off => ModifierCap::Off,
-                        LatchState::Once => ModifierCap::Once,
-                        LatchState::Locked => ModifierCap::Locked,
-                    }),
+                    PadBinding::Modifier(modifier) => Some(self.palette.latch.state(*modifier).into()),
                     _ => None,
                 },
                 mouse: if key.title.as_deref().unwrap_or("").is_empty() {
@@ -244,10 +257,72 @@ impl StageKeys {
         self.ownership.owner(facts, is_composing, forces_remote) == KeyOwner::Remote
     }
 
-    /// Lets go of what the keyboard holds and of the bar's locked modifiers (the window stops getting keys).
+    /// A key of the keyboard drawn on the screen went down (`usage`: the key's, or its `function_usage` while fn is on). The
+    /// bar's modifiers go on it as on a hardware key: what it held "once" is spent.
+    pub fn screen_key_down(&mut self, key: &Key, usage: i32, kind: Kind, platform: ServerPlatform) -> Vec<InputEvent> {
+        let wanted = (self.remap.revision(), platform);
+        if self.screen_remap_applied != Some(wanted) {
+            self.screen.set_remap_rules(&self.remap.rules(platform));
+            self.screen_remap_applied = Some(wanted);
+        }
+        self.screen.set_is_jis(kind == Kind::Jis);
+        let palette = &mut self.palette;
+        self.screen.down(key, usage, || palette.latch.apply(0))
+    }
+
+    /// A key of that keyboard went up (`is_cancelled`: the system took the touch). A modifier tapped by itself is one of the
+    /// bar's: it applies to the next key, or stays down when tapped twice. `time_seconds`: the clock of [`Self::press`].
+    pub fn screen_key_up(&mut self, usage: i32, is_cancelled: bool, time_seconds: f64) -> Vec<InputEvent> {
+        let up = self.screen.up(usage, is_cancelled, self.palette.latch.locked_flags());
+        let mut events = up.events;
+        if let Some(modifier) = up.tapped {
+            events.extend(self.palette.latch.tap(modifier, time_seconds));
+        }
+        events
+    }
+
+    /// The modifiers under a finger there were held long enough to be down on the remote machine.
+    pub fn screen_keys_hold(&mut self) -> Vec<InputEvent> {
+        self.screen.engage_held_modifiers()
+    }
+
+    /// One repeat of the key held there, or `None` when none repeats (any more).
+    pub fn screen_key_repeat(&mut self) -> Option<Vec<InputEvent>> {
+        let events = self.screen.repeat_tick();
+        self.screen.is_repeating().then_some(events)
+    }
+
+    /// Whether a key held there repeats.
+    pub fn is_screen_key_repeating(&self) -> bool {
+        self.screen.is_repeating()
+    }
+
+    /// The modifiers for a click or a scroll of the trackpad beside that keyboard: under a finger there, or locked.
+    pub fn screen_pointer_modifiers(&mut self) -> u64 {
+        self.screen.modifiers_for_pointer() | self.palette.latch.locked_flags()
+    }
+
+    /// What that keyboard shows of the modifiers and Caps Lock.
+    pub fn screen_keyboard_state(&self) -> crate::screen_keyboard::ScreenKeyboardState {
+        crate::screen_keyboard::ScreenKeyboardState {
+            control: self.palette.latch.state(PadModifier::Control).into(),
+            option: self.palette.latch.state(PadModifier::Option).into(),
+            shift: self.palette.latch.state(PadModifier::Shift).into(),
+            command: self.palette.latch.state(PadModifier::Command).into(),
+            is_caps_lock_on: self.screen.is_caps_lock_on(),
+        }
+    }
+
+    /// Lets go of the keys of that keyboard only (it goes, or the panel changes); the bar keeps its modifiers.
+    pub fn release_screen_keys(&mut self) -> Vec<InputEvent> {
+        self.screen.release_all()
+    }
+
+    /// Lets go of what the keyboards hold and of the bar's locked modifiers (the window stops getting keys).
     pub fn release_all(&mut self) -> Vec<InputEvent> {
         self.ownership.release_all();
         let mut events = self.keyboard.release_all();
+        events.extend(self.screen.release_all());
         events.extend(self.palette.latch.release_all());
         events
     }
@@ -449,6 +524,39 @@ mod tests {
         let lifted = floating_palette_center(at, 300.0, 50.0, area.0, area.1, 200.0);
         assert_eq!((lifted.x, lifted.y), (400.0, 200.0 - 8.0 - 25.0));
         assert_eq!(floating_palette_position(lifted, area.0, area.1).y, 167.0 / 400.0);
+    }
+
+    #[test]
+    fn a_modifier_tapped_on_the_screen_keyboard_is_the_bars_and_goes_on_the_next_key_there() {
+        use dm_client_core::on_screen_keyboard_layout::{OnScreenKeyboardLayout, Style};
+        let mut keys = stage_keys();
+        let layout = OnScreenKeyboardLayout::new(Kind::Jis, Style::Mac, false);
+        let key = |usage: i32| layout.keys.iter().find(|key| key.usage == usage).expect("key").clone();
+        let platform = ServerPlatform::MacOs;
+        // The left Shift (0xE1), tapped: nothing is sent, the bar shows it, B (0x05) has it and spends it.
+        assert!(keys.screen_key_down(&key(0xE1), 0xE1, Kind::Jis, platform).is_empty());
+        assert!(keys.screen_key_up(0xE1, false, 1.0).is_empty());
+        assert_eq!(keys.screen_keyboard_state().shift, ModifierCap::Once);
+        let sent = keys.screen_key_down(&key(0x05), 0x05, Kind::Jis, platform);
+        assert!(matches!(sent.as_slice(), [InputEvent::Key { key_code: 0x0B, is_down: true, modifiers, .. }] if *modifiers != 0), "{sent:?}");
+        assert_eq!(keys.screen_keyboard_state().shift, ModifierCap::Off);
+        // Held, it repeats until everything is let go.
+        assert!(keys.is_screen_key_repeating());
+        assert!(matches!(keys.screen_key_repeat().as_deref(), Some([InputEvent::Key { is_repeat: true, .. }])));
+        assert!(matches!(keys.release_all().as_slice(), [InputEvent::Key { key_code: 0x0B, is_down: false, .. }]));
+        assert!(keys.screen_key_repeat().is_none());
+    }
+
+    #[test]
+    fn a_modifier_under_a_finger_goes_on_the_trackpads_click_and_is_no_tap_then() {
+        use dm_client_core::on_screen_keyboard_layout::{OnScreenKeyboardLayout, Style};
+        let mut keys = stage_keys();
+        let layout = OnScreenKeyboardLayout::new(Kind::Ansi, Style::Mac, false);
+        let command = layout.keys.iter().find(|key| key.usage == 0xE3).expect("key").clone();
+        keys.screen_key_down(&command, 0xE3, Kind::Ansi, ServerPlatform::MacOs);
+        assert_eq!(keys.screen_pointer_modifiers(), PadModifier::Command.mask());
+        assert!(keys.screen_key_up(0xE3, false, 1.0).is_empty());
+        assert_eq!(keys.screen_keyboard_state().command, ModifierCap::Off);
     }
 
     #[test]

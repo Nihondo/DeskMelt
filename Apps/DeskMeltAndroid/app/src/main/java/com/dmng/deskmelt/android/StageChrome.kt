@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.FitScreen
+import androidx.compose.material.icons.filled.HorizontalSplit
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.IndeterminateCheckBox
@@ -123,8 +125,15 @@ fun StageToolbar(
     onResetZoom: () -> Unit,
     /** The key palette's "Manage Presets…" (also in the window options' Key Palette submenu, G-95). */
     onManagePresets: () -> Unit,
+    /** The keyboard button's menu: the two halves of the stage, or this device's keyboard (A-75). */
+    onChooseKeyboard: (split: Boolean) -> Unit = {},
+    /** In the lower half of the stage the buttons are in one row with these behind them, without the keyboard's. */
+    deckControls: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+    /** The trackpad in the lower half has its own way to point. */
+    showsTouchButton: Boolean = true,
 ) {
     val snapshot = model.snapshot
+    var isKeyboardMenuOpen by remember { mutableStateOf(false) }
     var isSwitcherOpen by remember { mutableStateOf(false) }
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
@@ -173,12 +182,46 @@ fun StageToolbar(
         IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = hasMenu, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.menus_title))
         }
-        IconButton(onClick = onToggleKeyboard, modifier = Modifier.size(48.dp)) {
-            Icon(
-                Icons.Filled.Keyboard,
-                contentDescription = stringResource(R.string.stage_keyboard),
-                tint = if (isPaletteDocked) MaterialTheme.brand.brand else LocalContentColorOrDefault(),
-            )
+        // A tap opens the way to type that was chosen last, or closes it; a long press chooses (the iPad's `keyInputModeButton`).
+        val keyboardLabel = stringResource(R.string.stage_keyboard)
+        if (deckControls == null) Box {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = keyboardLabel,
+                        onClick = onToggleKeyboard,
+                        onLongClick = { isKeyboardMenuOpen = true },
+                    )
+                    .semantics { contentDescription = keyboardLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.Keyboard,
+                    contentDescription = null,
+                    tint = if (isPaletteDocked) MaterialTheme.brand.brand else LocalContentColorOrDefault(),
+                )
+            }
+            // Not focusable, as the key palette's menu: the focus stays with the view that holds the software keyboard.
+            DropdownMenu(
+                expanded = isKeyboardMenuOpen, onDismissRequest = { isKeyboardMenuOpen = false },
+                properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.type_with_device_keyboard)) },
+                    leadingIcon = { Icon(if (isPaletteDocked) Icons.Filled.Check else Icons.Filled.TextFields, contentDescription = null) },
+                    onClick = { isKeyboardMenuOpen = false; onChooseKeyboard(false) },
+                )
+                if (model.canSplitStage) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.two_halves)) },
+                        leadingIcon = { Icon(Icons.Filled.HorizontalSplit, contentDescription = null) },
+                        onClick = { isKeyboardMenuOpen = false; onChooseKeyboard(true) },
+                    )
+                }
+            }
         }
         // Pastes this device's clipboard into the remote window (the iPad's paste button); the room is kept when the setting is
         // off, so that the bar does not change with it.
@@ -191,7 +234,7 @@ fun StageToolbar(
         // app's default (the iPad's `touchButton`).
         val touchName = stringResource(if (model.touchMode == TouchMode.Trackpad) R.string.touch_trackpad else R.string.touch_touch)
         val touchLabel = stringResource(R.string.touch_button) + ": " + touchName
-        Box {
+        if (showsTouchButton) Box {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -237,11 +280,24 @@ fun StageToolbar(
                 canResetZoom = canResetZoom(),
                 onResetZoom = onResetZoom,
                 onManagePresets = onManagePresets,
+                isInDeck = deckControls != null,
             )
         }
     }
 
-    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+    if (deckControls != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            ServersButton()
+            Switcher(isCompact = true, modifier = Modifier)
+            InputButtons()
+            OptionsButton()
+            deckControls()
+        }
+    } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val layout = when {
                 maxWidth >= FULL_BAR_MINIMUM_DP.dp -> BarLayout.Full
@@ -327,6 +383,7 @@ private fun StageOptionsMenu(
     canResetZoom: Boolean,
     onResetZoom: () -> Unit,
     onManagePresets: () -> Unit,
+    isInDeck: Boolean,
 ) {
     var submenu by remember { mutableStateOf<String?>(null) }
     // A menu opened again starts at the list.
@@ -359,8 +416,12 @@ private fun StageOptionsMenu(
                 profiles = profiles.map { StageMenuChoice(it.id, it.id == chosenProfile) },
                 hasWidgets = model.snapshot?.supportsWidgets == true,
                 hasChosenWidgets = model.snapshot?.widgets?.chosenKeys?.isNotEmpty() == true,
+                canSplitStage = model.canSplitStage,
+                isStageSplit = isInDeck,
             ),
         )
+        // In the lower half the toolbar has nothing to hide and the key palette its own place (the iPad's `withoutDeckRows`).
+        fun isShownHere(id: String) = !isInDeck || (id != "toolbar" && id != "floatKeyPalette")
         val isWide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
         val platform = stringResource(platformNameRes(model.snapshot?.platform))
         val defaultTouch = stringResource(if (model.defaultTouchMode == TouchMode.Trackpad) R.string.touch_trackpad else R.string.touch_touch)
@@ -380,6 +441,7 @@ private fun StageOptionsMenu(
                 "minimizeRemote" -> stringResource(R.string.menu_minimize_remote_on, platform)
                 "closeRemote" -> stringResource(R.string.menu_close_remote_on, platform)
                 "toolbar" -> stringResource(R.string.hide_toolbar)
+                "splitStage" -> stringResource(R.string.two_halves)
                 "keyboard" -> stringResource(R.string.settings_keyboard)
                 "touch" -> stringResource(R.string.touch_button)
                 "touchOneFinger" -> stringResource(R.string.touch_touch)
@@ -411,6 +473,7 @@ private fun StageOptionsMenu(
             "showWholeWindow" -> Icons.Filled.FitScreen
             "minimizeRemote" -> Icons.Filled.IndeterminateCheckBox
             "toolbar" -> Icons.Filled.ExpandLess
+            "splitStage" -> Icons.Filled.HorizontalSplit
             "touch" -> if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp
             "keyboard" -> Icons.Filled.Keyboard
             "keyPalette" -> Icons.Filled.KeyboardCommandKey
@@ -443,6 +506,7 @@ private fun StageOptionsMenu(
                     // first and the close would never be sent (see `closeFromButton`).
                     "closeRemote" -> model.closeFromButton(windowId, forced = true)
                     "toolbar" -> onHide()
+                    "splitStage" -> model.isSplitRequested = !model.isSplitRequested
                     "touchOneFinger" -> model.chooseAppTouchMode(TouchMode.Touch)
                     "touchTrackpad" -> model.chooseAppTouchMode(TouchMode.Trackpad)
                     "touchDefault" -> model.chooseAppTouchMode(null)
@@ -491,7 +555,7 @@ private fun StageOptionsMenu(
 
         val open = submenu?.let { id -> rows.firstOrNull { it.id == id && it.isSubmenu } }
         if (open == null) {
-            rows.forEach { row ->
+            rows.filter { isShownHere(it.id) }.forEach { row ->
                 when {
                     row.isSeparator -> HorizontalDivider()
                     row.isSubmenu -> SubmenuRow(icon(row.id) ?: Icons.Filled.Tune, title(row.id), isEnabled = row.isEnabled) { submenu = row.id }
@@ -500,7 +564,7 @@ private fun StageOptionsMenu(
             }
         } else {
             BackRow(title(open.id)) { submenu = null }
-            open.children.forEach { leaf ->
+            open.children.filter { isShownHere(it.id) }.forEach { leaf ->
                 if (leaf.isSeparator) HorizontalDivider() else leafRow(leaf.id, leaf.isEnabled, leaf.isChecked, leaf.isDestructive, isCheckable(leaf.id))
             }
         }
