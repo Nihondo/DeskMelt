@@ -7,6 +7,7 @@
 //! connection numbered them with.
 
 mod cursor;
+mod remote_pointer;
 mod drop;
 mod dragout;
 mod taskbar;
@@ -212,6 +213,8 @@ struct Scene {
     root: IDCompositionVisual2,
     _video_visual: IDCompositionVisual2,
     _overlay_visual: IDCompositionVisual2,
+    /// The server's pointer while another client moves it (W-137).
+    pointer: remote_pointer::RemotePointer,
     overlay: overlay::Overlay,
     decoder: decoder::Running,
 }
@@ -331,6 +334,13 @@ pub struct Viewer {
     frame_origin: Cell<(f64, f64)>,
     state: RefCell<State>,
     scene: RefCell<Option<Scene>>,
+}
+
+/// Where this PC's pointer is on the screen.
+fn screen_pointer() -> (i32, i32) {
+    let mut point = POINT::default();
+    let _ = unsafe { GetCursorPos(&mut point) };
+    (point.x, point.y)
 }
 
 fn swap_chain(factory: &IDXGIFactory2, device: &ID3D11Device, size: (u32, u32), premultiplied: bool) -> Result<IDXGISwapChain1> {
@@ -502,11 +512,13 @@ pub fn create(open: &OpenWindow, context: &Context) -> Result<Rc<Viewer>> {
     let overlay_chain = swap_chain(&factory, device, size, true)?;
     let video_visual = unsafe { dcomp.CreateVisual()? };
     let overlay_visual = unsafe { dcomp.CreateVisual()? };
+    let pointer = remote_pointer::RemotePointer::new(&dcomp)?;
     unsafe {
         video_visual.SetContent(&video_chain)?;
         overlay_visual.SetContent(&overlay_chain)?;
         root.AddVisual(&video_visual, false, None)?;
-        root.AddVisual(&overlay_visual, true, &video_visual)?;
+        root.AddVisual(pointer.visual(), true, &video_visual)?;
+        root.AddVisual(&overlay_visual, true, pointer.visual())?;
         target.SetRoot(&root)?;
         dcomp.Commit()?;
     }
@@ -607,6 +619,7 @@ pub fn create(open: &OpenWindow, context: &Context) -> Result<Rc<Viewer>> {
             root,
             _video_visual: video_visual,
             _overlay_visual: overlay_visual,
+            pointer,
             overlay,
             decoder: running,
         })),
@@ -949,6 +962,7 @@ impl Viewer {
         if let Some(scene) = self.scene.borrow().as_ref() {
             let _ = scene.decoder.sender.send(decoder::Message::Geometry(geometry));
         }
+        self.place_remote_pointer();
         self.redraw_overlay();
         self.place_candidates();
     }
@@ -960,6 +974,51 @@ impl Viewer {
         *self.cursor.borrow_mut() = made.map(|made| (image, made));
         // The new shape shows at once if the pointer is over this window.
         self.apply_cursor();
+        self.place_remote_pointer();
+    }
+
+    /// Another client moved the server's pointer over this window, or it went away.
+    fn set_remote_pointer(&self, position: Option<NormalizedPoint>) {
+        if let Some(scene) = self.scene.borrow_mut().as_mut() {
+            scene.pointer.set_position(position, screen_pointer());
+        }
+        self.place_remote_pointer();
+    }
+
+    /// This PC's own mouse does something here: the other client's pointer is not drawn until it moves again. False when the
+    /// mouse has not moved at all: Windows also reports it when a window changes under it, which must not move the server's
+    /// pointer away from where the other client has it.
+    fn takes_over_pointer(&self, is_move: bool) -> bool {
+        let mut scene = self.scene.borrow_mut();
+        let Some(scene) = scene.as_mut() else { return true };
+        if scene.pointer.position().is_none() {
+            return true;
+        }
+        let local = screen_pointer();
+        if is_move && scene.pointer.is_repeat(local) {
+            return false;
+        }
+        scene.pointer.set_position(None, local);
+        self.place_pointer_of(scene);
+        true
+    }
+
+    fn place_remote_pointer(&self) {
+        if let Some(scene) = self.scene.borrow_mut().as_mut() {
+            self.place_pointer_of(scene);
+        }
+    }
+
+    fn place_pointer_of(&self, scene: &mut Scene) {
+        let (geometry, client) = {
+            let state = self.state.borrow();
+            (state.geometry, state.client)
+        };
+        let cursor = self.cursor.borrow();
+        let placed = scene.pointer.place(&scene.device, cursor.as_ref().map(|(image, _)| image), |position, image| geometry.cursor_rect(client, position, image));
+        if let Err(error) = placed.and_then(|()| unsafe { scene.dcomp.Commit() }) {
+            dm_win::log!("window {}: cannot draw the server's pointer: {error}", self.key);
+        }
     }
 
     fn apply_cursor(&self) {
@@ -1054,6 +1113,7 @@ impl Viewer {
                 self.redraw_overlay();
             }
             WindowCommand::SetCursor(image) => self.set_cursor(image),
+            WindowCommand::SetRemotePointer(position) => self.set_remote_pointer(position),
             WindowCommand::ShowCaret { rect, font_size } => {
                 self.state.borrow_mut().caret = rect.map(|rect| (rect, font_size));
                 if self.state.borrow().composition.is_some() {
@@ -1075,6 +1135,7 @@ impl Viewer {
     /// this window's new one (A=1, B=2 becoming B=1, A=3).
     fn rebind(&self, started: StreamStarted) {
         self.state.borrow_mut().close_press.cancel();
+        self.set_remote_pointer(None);
         let geometry = VideoGeometry::new(started.window.frame.size, started.video_canvas_size);
         {
             let mut state = self.state.borrow_mut();
@@ -1245,6 +1306,7 @@ impl Viewer {
             scene.overlay.resize(width, height);
             let _ = scene.decoder.sender.send(decoder::Message::Resize(width, height));
         }
+        self.place_remote_pointer();
         self.redraw_overlay();
         if !self.programmatic.get() && !self.is_display && self.parent.is_none() {
             self.state.borrow_mut().last_user_resize = Some(Instant::now());
@@ -1764,6 +1826,7 @@ impl Viewer {
     }
 
     fn button_down(&self, bit: u8, button: MouseButton, lparam: LPARAM) {
+        self.takes_over_pointer(false);
         let (x, y) = self.mouse_position(lparam);
         if bit == 1 && self.popup_controls {
             let (rx, ry) = self.remote_point(x, y);
@@ -1875,6 +1938,7 @@ impl Viewer {
     }
 
     fn on_mouse_move(&self, lparam: LPARAM) {
+        if !self.takes_over_pointer(true) { return; }
         let (x, y) = self.mouse_position(lparam);
         let position = self.normalize(x, y);
         self.gamepad.pointer(position);
@@ -1973,6 +2037,7 @@ impl Viewer {
             let _ = ScreenToClient(self.hwnd, &mut point);
         }
         if !self.accepts_pointer(point.x, point.y) { return; }
+        self.takes_over_pointer(false);
         // A notched wheel scrolls by lines, as the Mac client's does; a touchpad or a wheel that reports finer steps scrolls by
         // points, and its messages make a gesture with a beginning and an end (the phases).
         let mut lines = DEFAULT_LINES_PER_NOTCH as u32;

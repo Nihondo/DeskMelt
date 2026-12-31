@@ -14,6 +14,7 @@ final class MacClientPlatform: ClientPlatform {
     var mainDisplayScale: Double { Double(NSScreen.main?.backingScaleFactor ?? 2) }
     var clipboard: (any ClipboardAccess)? { pasteboard }
     var acceptsVideoCanvas: Bool { true }
+    var drawsRemotePointer: Bool { true }
 
     func makeWindow(for started: StreamStarted, hostName: String, hostKey: String,
                     serverPlatform: ServerPlatform) -> any RemoteWindowSession {

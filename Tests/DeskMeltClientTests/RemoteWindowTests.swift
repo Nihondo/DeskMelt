@@ -47,6 +47,37 @@ final class RemoteWindowTests: XCTestCase {
         XCTAssertTrue(told.isEmpty)
     }
 
+    /// The pointer another client moves (G-118) is drawn on the picture until this Mac's own pointer does something there.
+    func testTheRemotePointerIsDrawnOnThePictureUntilTheMouseMovesHere() throws {
+        // A 400 × 300 window at double size, with bars of 100 on the left and right.
+        let view = RemoteContentView(frame: CGRect(x: 0, y: 0, width: 1000, height: 600))
+        view.videoAspectSize = CGSize(width: 400, height: 300)
+        let image = NSImage(size: CGSize(width: 10, height: 20), flipped: false) { NSColor.red.setFill(); $0.fill(); return true }
+        view.remoteCursor = NSCursor(image: image, hotSpot: CGPoint(x: 2, y: 3))
+        let pointer = try XCTUnwrap(view.layer?.sublayers?.compactMap { $0 as? RemotePointerLayer }.first)
+        XCTAssertTrue(pointer.isHidden)
+        view.remotePointer = NormalizedPoint(x: 0.5, y: 0.25)
+        XCTAssertFalse(pointer.isHidden)
+        // The hot spot is at (500, 450) from the bottom: the image begins 4 to the left of it and 6 above it.
+        XCTAssertEqual(pointer.frame, CGRect(x: 496, y: 416, width: 20, height: 40))
+        XCTAssertNotNil(pointer.contents)
+        view.setFrameSize(CGSize(width: 400, height: 300))
+        XCTAssertEqual(pointer.frame, CGRect(x: 198, y: 208, width: 10, height: 20), "it follows the picture's size")
+        let move = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved, location: CGPoint(x: 10, y: 10), modifierFlags: [], timestamp: 0,
+                                                    windowNumber: 0, context: nil, eventNumber: 0, clickCount: 0, pressure: 0))
+        view.mouseMoved(with: move)
+        XCTAssertTrue(pointer.isHidden)
+        XCTAssertNil(view.remotePointer)
+    }
+
+    func testTheRemotePointerGoesWithItsStream() {
+        let controller = RemoteWindowController(started: started(1, windowID: 10), hostName: "Test", serverPlatform: .macOS)
+        controller.setRemotePointer(NormalizedPoint(x: 0.5, y: 0.5))
+        XCTAssertNotNil(controller.contentView.remotePointer)
+        controller.rebind(to: started(2, windowID: 10))
+        XCTAssertNil(controller.contentView.remotePointer)
+    }
+
     /// The message over a window narrower than its card was cut off on both sides (W-136 check, 2026-12-30).
     func testTheStatusCardFitsANarrowWindow() throws {
         let view = RemoteContentView(frame: CGRect(x: 0, y: 0, width: 406, height: 292))

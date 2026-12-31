@@ -272,6 +272,7 @@ final class RemoteWindowController: NSWindowController, NSWindowDelegate, Remote
     /// The same remote window on a new stream (after a reconnect).
     func rebind(to started: StreamStarted) {
         contentView.resetRemoteCloseInput()
+        contentView.remotePointer = nil
         streamID = started.streamID
         encoding = started.encoding
         contentView.videoCanvasSize = started.videoCanvasSize
@@ -492,6 +493,10 @@ final class RemoteWindowController: NSWindowController, NSWindowDelegate, Remote
         guard let image = NSImage(data: cursor.png) else { return }
         image.size = cursor.size
         contentView.remoteCursor = NSCursor(image: image, hotSpot: cursor.hotSpot)
+    }
+
+    func setRemotePointer(_ position: NormalizedPoint?) {
+        contentView.remotePointer = position
     }
 
     func setStatisticsVisible(_ isVisible: Bool) {

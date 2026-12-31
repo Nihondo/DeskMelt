@@ -50,6 +50,7 @@ final class RemoteContentView: NSView {
             if videoAspectSize != oldValue {
                 cancelRemoteClosePress()
                 if videoCanvasSize != nil { updateVideoLayer() }
+                placeRemotePointer()
             }
         }
     }
@@ -62,6 +63,7 @@ final class RemoteContentView: NSView {
             if videoCanvasSize != oldValue {
                 cancelRemoteClosePress()
                 updateVideoLayer()
+                placeRemotePointer()
             }
         }
     }
@@ -83,8 +85,22 @@ final class RemoteContentView: NSView {
     }
     /// The server's cursor shape, shown while the pointer is over the video.
     var remoteCursor: NSCursor? {
-        didSet { window?.invalidateCursorRects(for: self) }
+        didSet {
+            window?.invalidateCursorRects(for: self)
+            remotePointerLayer.cursor = remoteCursor
+            placeRemotePointer()
+        }
     }
+    /// Where the server's pointer is while another client moves it (G-118), until this Mac's own pointer does something here.
+    var remotePointer: NormalizedPoint? {
+        get { remotePointerLayer.pointer }
+        set {
+            guard newValue != remotePointerLayer.pointer else { return }
+            remotePointerLayer.pointer = newValue
+            placeRemotePointer()
+        }
+    }
+    private let remotePointerLayer = RemotePointerLayer()
     var isStatisticsVisible = true {
         didSet { updateStatisticsVisibility() }
     }
@@ -175,6 +191,7 @@ final class RemoteContentView: NSView {
         displayLayer.frame = bounds
         displayLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         layer?.addSublayer(displayLayer)
+        layer?.addSublayer(remotePointerLayer)
 
         overlayView.autoresizingMask = [.maxXMargin, .maxYMargin]
         overlayView.isHidden = true
@@ -206,7 +223,12 @@ final class RemoteContentView: NSView {
         super.setFrameSize(newSize)
         if markedText != nil { positionMarkedText() }
         if videoCanvasSize != nil { updateVideoLayer() }
+        placeRemotePointer()
         placeStatus()
+    }
+
+    private func placeRemotePointer() {
+        remotePointerLayer.place(in: videoRect, windowSize: videoAspectSize, contentsScale: window?.backingScaleFactor ?? 2)
     }
 
     override func setBoundsSize(_ newSize: NSSize) {
@@ -651,6 +673,7 @@ final class RemoteContentView: NSView {
     }
 
     private func notePointer(_ event: NSEvent) {
+        remotePointer = nil
         notePointer(atViewPoint: convert(event.locationInWindow, from: nil))
     }
 

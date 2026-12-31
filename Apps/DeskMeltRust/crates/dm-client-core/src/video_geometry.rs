@@ -1,7 +1,7 @@
 //! Window-relative video geometry. An IME canvas contains the visible window at its top-left; its padding must not
 //! shrink or centre the content. See the Mac client's `RemoteContentView::updateVideoLayer`.
 
-use dm_protocol::{NormalizedPoint, Rect, Size};
+use dm_protocol::{CursorImage, NormalizedPoint, Rect, Size};
 
 /// A rectangle in physical pixels, suitable for a video processor's source or destination.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,6 +87,13 @@ impl VideoGeometry {
         Rect::new(f64::from(rect.left) + remote.origin.x * sx, f64::from(rect.top) + remote.origin.y * sy,
                   remote.size.width * sx, remote.size.height * sy)
     }
+
+    /// Where the server's cursor goes over the picture, in client pixels, with its hot spot on `pointer` and as large beside the
+    /// picture as it is on the server (W-137; the Mac's `RemotePointerLayer`).
+    pub fn cursor_rect(self, output: (u32, u32), pointer: NormalizedPoint, cursor: &CursorImage) -> Rect {
+        self.client_rect(output, Rect::new(pointer.x * self.window.width - cursor.hot_spot.x, pointer.y * self.window.height - cursor.hot_spot.y,
+                                           cursor.size.width, cursor.size.height))
+    }
 }
 
 fn fit(source: Size, output: (u32, u32), top_left: bool) -> PixelRect {
@@ -157,6 +164,15 @@ mod tests {
         let (x, y) = geometry.remote_point(output, -20, 220);
         assert!((x + 10.0).abs() < 1e-9 && (y - 110.0).abs() < 1e-9);
         assert_eq!(geometry.normalize(output, -20, 220), NormalizedPoint { x: 0.0, y: 1.0 });
+    }
+
+    #[test]
+    fn the_servers_cursor_has_its_hot_spot_on_the_pointer_and_the_pictures_scale() {
+        // A 400 × 300 window at double size, with bars of 100 on the left and right (as the Mac's `RemoteWindowTests`).
+        let geometry = VideoGeometry::new(Size::new(400.0, 300.0), None);
+        let cursor = CursorImage { png: Vec::new(), size: Size::new(10.0, 20.0), hot_spot: dm_protocol::Point { x: 2.0, y: 3.0 } };
+        let rect = geometry.cursor_rect((1000, 600), NormalizedPoint { x: 0.5, y: 0.25 }, &cursor);
+        assert_eq!(rect, Rect::new(496.0, 144.0, 20.0, 40.0));
     }
 
     #[test]
