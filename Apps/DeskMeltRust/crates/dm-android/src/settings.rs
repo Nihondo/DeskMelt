@@ -107,8 +107,6 @@ pub struct DeviceSettings {
     pub screen_keyboard_style: ScreenKeyboardStyle,
     /// The upper half's share of the stage, as the grip was left (`stageSplitShare`).
     pub stage_split_share: f64,
-    /// A tap on the keyboard button opens the two halves instead of this device's keyboard (`keyboardButtonOpensSplit`).
-    pub keyboard_button_opens_split: bool,
 }
 
 fn key_layout(layout: KeyboardLayout) -> KeyLayout {
@@ -173,7 +171,6 @@ impl From<&ClientSettings> for DeviceSettings {
             screen_keyboard_layout: key_layout(settings.screen_keyboard_layout),
             screen_keyboard_style: settings.screen_keyboard_style.into(),
             stage_split_share: settings.stage_split_share,
-            keyboard_button_opens_split: settings.keyboard_button_opens_split,
         }
     }
 }
@@ -222,7 +219,6 @@ impl DeviceSettings {
         settings.screen_keyboard_layout = keyboard_layout(self.screen_keyboard_layout);
         settings.screen_keyboard_style = self.screen_keyboard_style.into();
         settings.stage_split_share = dm_client_core::fold_layout::clamped_share(self.stage_split_share);
-        settings.keyboard_button_opens_split = self.keyboard_button_opens_split;
     }
 }
 

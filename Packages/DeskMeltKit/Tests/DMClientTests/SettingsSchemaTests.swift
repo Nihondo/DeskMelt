@@ -33,7 +33,7 @@ import Testing
             "longPressDuration": settings.longPressDuration, "windowSizeMode": settings.windowSizeMode.rawValue,
             "usesLocalInputMethod": settings.usesLocalInputMethod, "windowsTitleBar": settings.windowsTitleBar.rawValue,
             "rightCommandIsWindowsKey": settings.rightCommandIsWindowsKey,
-            "stageSplitShare": settings.stageSplitShare, "keyboardButtonOpensSplit": settings.keyboardButtonOpensSplit,
+            "stageSplitShare": settings.stageSplitShare,
             "screenKeyboardLayout": settings.screenKeyboardLayout.rawValue, "screenKeyboardStyle": settings.screenKeyboardStyle.rawValue,
             "showWelcomeOnLaunch": settings.showsWelcomeOnLaunch, "seenHints": settings.seenHints,
         ]

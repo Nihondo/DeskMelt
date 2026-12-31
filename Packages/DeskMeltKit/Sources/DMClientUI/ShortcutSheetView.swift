@@ -73,10 +73,19 @@ public struct ShortcutSheetSection: Identifiable, Sendable {
          ("macwindow.on.rectangle", L10n.text("Windows"), L10n.text("Switch to another window")),
          ("filemenu.and.selection", L10n.text("Menus"), L10n.text("Open the remote app's menus")),
          ("doc.on.clipboard", L10n.text("Paste"), L10n.text("Paste what this device copied into the remote window")),
-         ("keyboard", L10n.text("Keyboard"), L10n.text("Tap to type with this device's keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only")),
-         ("hand.point.up.left", L10n.text("Touch"), L10n.text("Tap to switch between Touch and Trackpad; touch and hold to choose one for this app")),
+         ("keyboard", L10n.text("Keyboard"), L10n.text("Start or stop typing with this device's keyboard"))]
+            + splitButton +
+        [("hand.point.up.left", L10n.text("Touch"), L10n.text("Tap to switch between Touch and Trackpad; touch and hold to choose one for this app")),
          ("ellipsis.circle", L10n.text("Window Options"), L10n.text("The window's commands, settings and this list")),
          ("chevron.compact.down", L10n.text("Handle at the top edge"), L10n.text("Bring back the hidden toolbar"))]
+    }
+
+    /// Only an iPad has the room for two halves.
+    private static var splitButton: [(symbol: String, name: String, action: String)] {
+        #if os(iOS)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return [] }
+        #endif
+        return [("rectangle.split.1x2", L10n.text("Two Halves"), L10n.text("Put a keyboard and a trackpad in the lower half, or go back to one screen"))]
     }
 }
 

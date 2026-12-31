@@ -158,7 +158,6 @@
 "Screen Recording permission is needed. On the server, allow DeskMelt Server in System Settings › Privacy & Security › Screen & System Audio Recording." = "Screen Recording permission is needed. On the server, allow DeskMelt Server in System Settings › Privacy & Security › Screen & System Audio Recording.";
 "Search Apps and Windows" = "Search Apps and Windows";
 "Security" = "Security";
-"Send Keys to the Remote Machine" = "Send Keys to the Remote Machine";
 "Server" = "Server";
 "Servers" = "Servers";
 "Settings" = "Settings";
@@ -581,12 +580,12 @@
 "Switch to another window" = "Switch to another window";
 "Open the remote app's menus" = "Open the remote app's menus";
 "Paste what this device copied into the remote window" = "Paste what this device copied into the remote window";
-"Tap to type with this device's keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only" = "Tap to type with this device's keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only";
+"Start or stop typing with this device's keyboard" = "Start or stop typing with this device's keyboard";
+"Put a keyboard and a trackpad in the lower half, or go back to one screen" = "Put a keyboard and a trackpad in the lower half, or go back to one screen";
 "Two Halves" = "Two Halves";
 "Controls Only" = "Controls Only";
 "Leave Controls Only" = "Leave Controls Only";
 "Window to Control" = "Window to Control";
-"Back to One Screen" = "Back to One Screen";
 "Divider Between the Halves" = "Divider Between the Halves";
 "Palette keys" = "Palette keys";
 "Sent with the next key you tap" = "Sent with the next key you tap";

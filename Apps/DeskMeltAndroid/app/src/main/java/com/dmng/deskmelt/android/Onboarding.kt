@@ -74,12 +74,17 @@ private val TOOLBAR_BUTTONS = listOf(
     Triple(Icons.AutoMirrored.Filled.ViewSidebar, R.string.stage_servers, R.string.gesture_servers_action),
     Triple(Icons.Filled.Window, R.string.windows_title, R.string.gesture_windows_action),
     Triple(Icons.Filled.Menu, R.string.menus_title, R.string.gesture_menus_action),
-    Triple(Icons.Filled.Keyboard, R.string.stage_keyboard, R.string.gesture_keyboard_action),
     Triple(Icons.Filled.ContentPaste, R.string.stage_paste, R.string.gesture_paste_action),
+    Triple(Icons.Filled.Keyboard, R.string.stage_keyboard, R.string.gesture_keyboard_action),
+    Triple(TwoHalvesIcon, R.string.two_halves, R.string.gesture_split_action),
     Triple(Icons.Filled.TouchApp, R.string.touch_button, R.string.gesture_touch_action),
     Triple(Icons.Filled.MoreVert, R.string.window_options, R.string.gesture_options_action),
     Triple(Icons.Filled.KeyboardArrowDown, R.string.gesture_handle, R.string.gesture_handle_action),
 )
+
+/** Only a tablet has the room for the two halves, and the button for them. */
+@Composable
+private fun isOnThisToolbar(name: Int?): Boolean = name != R.string.two_halves || LocalConfiguration.current.smallestScreenWidthDp >= 600
 
 /** The iPad's five pages (`WelcomeView` with the stage style), in its order and wording. */
 private val WELCOME_PAGES = listOf(
@@ -152,7 +157,7 @@ fun WelcomeDialog(showsAgainAtLaunch: Boolean, onAddServer: () -> Unit, onClose:
                         textAlign = TextAlign.Center,
                         minLines = 4,
                     )
-                    if (item.legend.isNotEmpty()) ToolbarPicture(item.legend)
+                    if (item.legend.isNotEmpty()) ToolbarPicture(item.legend.filter { (_, name) -> isOnThisToolbar(name) })
                     val pageLabel = stringResource(R.string.onboarding_page, page + 1, WELCOME_PAGES.size)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -329,7 +334,7 @@ fun ShortcutSheet(onDismiss: () -> Unit) {
                 ) {
                     GESTURE_SECTIONS.forEach { section ->
                         SettingsGroup(header = stringResource(section.title)) {
-                            section.rows.forEachIndexed { index, row ->
+                            section.rows.filter { isOnThisToolbar(it.name) }.forEachIndexed { index, row ->
                                 if (index > 0) RowDivider()
                                 Row(
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),

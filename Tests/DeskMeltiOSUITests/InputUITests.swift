@@ -366,7 +366,7 @@ final class InputUITests: XCTestCase {
         XCTAssertTrue(waitForKeyboardShift { $0 > raised })
         // Moving the view sends nothing to the remote window.
         XCTAssertEqual(log, logBefore)
-        app.buttons["Send Keys to the Remote Machine"].tap()
+        app.buttons["StageKeyboard"].tap()
         XCTAssertTrue(waitForKeyboardShift { $0 == 0 })
         XCTAssertTrue(navigator.waitForNonExistence(timeout: 5))
     }
@@ -466,7 +466,7 @@ final class InputUITests: XCTestCase {
         for letter in ["a", "b", "c", "d"] {
             XCTAssertEqual(log.components(separatedBy: ", ").filter { $0 == "text \(letter)" }.count, 1, log)
         }
-        app.buttons["Send Keys to the Remote Machine"].tap()
+        app.buttons["StageKeyboard"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 5))
         XCTAssertTrue(waitForKeyboardShift { $0 == 0 })
     }
@@ -531,7 +531,7 @@ final class InputUITests: XCTestCase {
         if app.keyboards.firstMatch.waitForExistence(timeout: 3) {
             XCTAssertEqual(settledCanvasFrame(), textFrame)
         }
-        app.buttons["Send Keys to the Remote Machine"].tap()
+        app.buttons["StageKeyboard"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 5))
         let roomGiven = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             MainActor.assumeIsolated { self.canvas.frame == keysFrame }

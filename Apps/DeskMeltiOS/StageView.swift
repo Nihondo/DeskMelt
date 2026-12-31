@@ -209,23 +209,8 @@ struct StageView: View {
     private func lowerHalf(_ surface: RemoteSurface, canLeave: Bool) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 2) {
-                Group {
-                    serversButton
-                    switcherButton(isCompact: true)
-                    RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44)
-                    if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
-                    if stage.deckPanel != .keyboard { touchButton }
-                    optionsButton
-                }
-                .font(.title3)
-                DeckPanelPicker(stage: stage, settings: manager.settings)
-                if canLeave {
-                    Button { stage.isSplitRequested = false } label: {
-                        Label(L10n.text("Back to One Screen"), systemImage: "rectangle.expand.vertical").frame(minWidth: 44, minHeight: 44)
-                    }
-                    .font(.title3)
-                    .accessibilityIdentifier("DeckClose")
-                }
+                stageButtons(isInDeck: true, canSplit: canLeave).font(.title3)
+                DeckPanelPicker(stage: stage, settings: manager.settings, panels: [.keyboard, .gamepad]).padding(.leading, 6)
                 paletteRow
             }
             .labelStyle(.iconOnly)
@@ -305,24 +290,62 @@ struct StageView: View {
     }
 
     private var bar: some View {
-        ViewThatFits(in: .horizontal) {
-            barRow(isCompact: false)
-            barRow(isCompact: true)
-            VStack(spacing: 4) {
-                HStack(spacing: 8) {
-                    serversButton
-                    switcherButton(isCompact: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    optionsButton
+        Group {
+            if canSplit {
+                splittableBar
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    barRow(isCompact: false)
+                    barRow(isCompact: true)
+                    VStack(spacing: 4) {
+                        HStack(spacing: 8) {
+                            serversButton
+                            switcherButton(isCompact: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            optionsButton
+                        }
+                        HStack(spacing: 12) { inputButtons }.frame(maxWidth: .infinity)
+                    }
+                    .padding(.horizontal, 8)
                 }
-                HStack(spacing: 12) { inputButtons }.frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 8)
         }
         .labelStyle(.iconOnly)
         .font(.title3)
         .padding(.vertical, 8)
         .background(.bar)
+    }
+
+    /// Where the stage can be split: its buttons as the lower half has them, and the window's title in the room that the panels
+    /// and the key palette take there.
+    private var splittableBar: some View {
+        HStack(spacing: 2) {
+            stageButtons(isInDeck: false, canSplit: true)
+            Button { showsSwitcher = true } label: {
+                windowTitle(alignment: .trailing)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .tint(.primary)
+            .padding(.horizontal, 8)
+            // The window switcher says it.
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 8)
+    }
+
+    /// The same buttons in the same order and at the same place in one piece and in the lower half (I-73).
+    @ViewBuilder private func stageButtons(isInDeck: Bool, canSplit: Bool) -> some View {
+        serversButton
+        switcherButton(isCompact: true)
+        RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44)
+        if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
+        keyInputModeButton(isInDeck: isInDeck)
+        if canSplit { splitButton }
+        // The trackpad in the lower half has its own way to point.
+        touchButton.disabled(isInDeck && stage.deckPanel == .keyboard)
+        optionsButton
     }
 
     private func barRow(isCompact: Bool) -> some View {
@@ -351,7 +374,7 @@ struct StageView: View {
     @ViewBuilder private var inputButtons: some View {
         if !showsMenuStrip { RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44) }
         if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
-        keyInputModeButton.frame(minWidth: 44, minHeight: 44)
+        keyInputModeButton(isInDeck: false)
         touchButton
     }
 
@@ -441,38 +464,34 @@ struct StageView: View {
         .frame(width: 44, height: 44)
     }
 
-    /// A tap opens the way to type that was chosen last, and closes the text bar while it is up; a long press chooses: this
-    /// device's keyboard, whose input method composes, or two halves with a keyboard below. Without either, hardware keys go to
-    /// the remote input method.
-    private var keyInputModeButton: some View {
-        let isTyping = stage.keyInputMode == .text
-        let opensSplit = !isTyping && stage.canSplit && manager.settings.keyboardButtonOpensSplit
-        return Menu {
-            Button { chooseKeyboard(split: false) } label: {
-                Label(DeckPanel.text.title, systemImage: isTyping ? "checkmark" : DeckPanel.text.image)
-            }
-            .accessibilityIdentifier("StageKeyboard.text")
-            if stage.canSplit {
-                Button { chooseKeyboard(split: true) } label: { Label(L10n.text("Two Halves"), systemImage: "rectangle.split.1x2") }
-                    .accessibilityIdentifier("StageKeyboard.split")
-            }
-            // Not what a tap does next: the picture goes.
-            Button { menuModel.perform(.controlsOnly, in: menuModel.snapshot()) } label: { Label(L10n.text("Controls Only"), systemImage: StageMenuModel.controlsOnlyImage) }
-                .accessibilityIdentifier("StageKeyboard.controlsOnly")
-        } label: {
-            Label(isTyping ? L10n.text("Send Keys to the Remote Machine") : opensSplit ? L10n.text("Two Halves") : DeckPanel.text.title,
-                  systemImage: isTyping ? "keyboard.fill" : "keyboard")
-                .frame(minWidth: 44, minHeight: 44)
-        } primaryAction: {
-            if isTyping { stage.keyInputMode = .keys } else if opensSplit { stage.isSplitRequested = true } else { stage.keyInputMode = .text }
+    /// This device's keyboard, whose input method composes: on and off, over the whole window and in the lower half, where the
+    /// drawn keyboard comes back. Without it, hardware keys go to the remote input method.
+    private func keyInputModeButton(isInDeck: Bool) -> some View {
+        let isTyping = isInDeck ? stage.deckPanel == .text : stage.keyInputMode == .text
+        return stageToggle(DeckPanel.text.title, image: DeckPanel.text.image, isOn: isTyping) {
+            if isInDeck { stage.deckPanel = isTyping ? .keyboard : .text } else { stage.keyInputMode = isTyping ? .keys : .text }
         }
-        .menuOrder(.fixed)
         .accessibilityIdentifier("StageKeyboard")
     }
 
-    private func chooseKeyboard(split: Bool) {
-        manager.settings.keyboardButtonOpensSplit = split
-        if split { stage.isSplitRequested = true } else { stage.keyInputMode = .text }
+    /// The two halves: on and off with the same button.
+    private var splitButton: some View {
+        stageToggle(L10n.text("Two Halves"), image: "rectangle.split.1x2", isOn: stage.isSplitRequested) { stage.isSplitRequested.toggle() }
+            .accessibilityIdentifier("StageSplit")
+    }
+
+    /// A button of the stage that stays filled while it is on, as the panels' buttons (`DeckPanelPicker`).
+    private func stageToggle(_ title: String, image: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: image)
+                .foregroundStyle(isOn ? Color.white : Color.accentColor)
+                .frame(width: 42, height: 36)
+                .background { if isOn { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .help(title)
     }
 
     private func switcherButton(isCompact: Bool) -> some View {
@@ -483,10 +502,7 @@ struct StageView: View {
                 if isCompact {
                     Image(systemName: "macwindow.on.rectangle")
                 } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(stage.current?.title ?? "").font(.headline)
-                        Text(subtitle).font(.caption).foregroundStyle(.secondary)
-                    }
+                    windowTitle(alignment: .leading)
                 }
             }
             .lineLimit(1)
@@ -503,6 +519,13 @@ struct StageView: View {
             WindowSwitcherView(stage: stage) { showsSwitcher = false }
                 .frame(minWidth: 320, minHeight: 360)
                 .presentationCompactAdaptation(.sheet)
+        }
+    }
+
+    private func windowTitle(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(stage.current?.title ?? "").font(.headline)
+            Text(subtitle).font(.caption).foregroundStyle(.secondary)
         }
     }
 

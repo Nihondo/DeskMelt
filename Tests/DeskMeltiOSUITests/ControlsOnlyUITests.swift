@@ -98,8 +98,7 @@ final class ControlsOnlyUITests: XCTestCase {
         let canvas = app.otherElements["RemoteCanvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForLog("resize Letter"), log)
-        // From the menu of the keyboard button; what a tap does next stays as it was.
-        app.buttons["StageKeyboard"].press(forDuration: 1)
+        element("WindowOptions").tap()
         app.buttons["Controls Only"].firstMatch.tap()
         XCTAssertTrue(waitForLog("suspended Letter"), log)
         XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
@@ -125,7 +124,7 @@ final class ControlsOnlyUITests: XCTestCase {
         showServer()
         app.staticTexts["Letter"].firstMatch.tap()
         XCTAssertTrue(waitForLog("active Settings"), log)
-        app.buttons["StageKeyboard"].press(forDuration: 1)
+        element("WindowOptions").tap()
         app.buttons["Controls Only"].firstMatch.tap()
         XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
         element("ControlTarget").tap()

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.IconButton
 import uniffi.dm_android.stageCanSplit
 import uniffi.dm_android.stageSplit
@@ -65,6 +64,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -427,19 +427,8 @@ fun StageScreen(model: ClientViewModel) {
             model = model,
             windowId = windowId,
             isPaletteDocked = isPaletteDocked,
-            // The iPad's keyboard button: the docked bar and the keyboard come and go together; the two halves where they were
-            // chosen last.
-            onToggleKeyboard = {
-                when {
-                    isPaletteDocked -> closeDeviceKeyboard()
-                    canSplit && model.settings?.keyboardButtonOpensSplit == true -> model.isSplitRequested = true
-                    else -> openDeviceKeyboard()
-                }
-            },
-            onChooseKeyboard = { split ->
-                model.updateSettings { it.copy(keyboardButtonOpensSplit = split) }
-                if (split) model.isSplitRequested = true else openDeviceKeyboard()
-            },
+            // The iPad's keyboard button: the docked bar and the keyboard come and go together.
+            onToggleKeyboard = { if (isPaletteDocked) closeDeviceKeyboard() else openDeviceKeyboard() },
             onHide = { isBarHidden = true },
             onManagePresets = manageKeyPalette,
             canResetZoom = { viewport.canResetZoom() },
@@ -701,8 +690,8 @@ fun StageScreen(model: ClientViewModel) {
             StageToolbar(
                 model = model,
                 windowId = windowId,
-                isPaletteDocked = isPaletteDocked,
-                onToggleKeyboard = {},
+                isPaletteDocked = deckPanel == DeckPanel.Text,
+                onToggleKeyboard = { chooseDeckPanel(if (deckPanel == DeckPanel.Text) DeckPanel.Keyboard else DeckPanel.Text) },
                 onHide = {},
                 onManagePresets = manageKeyPalette,
                 canResetZoom = { viewport.canResetZoom() },
@@ -710,12 +699,10 @@ fun StageScreen(model: ClientViewModel) {
                     viewport.resetZoom()
                     stageView.refresh(isMovedByUser = true)
                 },
-                showsTouchButton = deckPanel != DeckPanel.Keyboard,
+                isTouchButtonEnabled = deckPanel != DeckPanel.Keyboard,
                 deckControls = {
-                    DeckPanelPicker(model, deckPanel, onChoose = chooseDeckPanel)
-                    IconButton(onClick = { model.isSplitRequested = false }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Filled.UnfoldMore, contentDescription = stringResource(R.string.back_to_one_screen))
-                    }
+                    Spacer(Modifier.width(4.dp))
+                    DeckPanelPicker(model, deckPanel, panels = listOf(DeckPanel.Keyboard, DeckPanel.Gamepad), onChoose = chooseDeckPanel)
                     PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
                         MenuCap(onClick = open) {
                             Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)

@@ -376,7 +376,8 @@
     <string name="gesture_servers_action">Back to the server list</string>
     <string name="gesture_windows_action">Switch to another window</string>
     <string name="gesture_menus_action">Open the remote app\'s menus</string>
-    <string name="gesture_keyboard_action">Tap to type with this device\'s keyboard or to stop; touch and hold to choose that, Two Halves (wide screens only) or Controls Only</string>
+    <string name="gesture_keyboard_action">Start or stop typing with this device\'s keyboard</string>
+    <string name="gesture_split_action">Put a keyboard and a trackpad in the lower half, or go back to one screen</string>
     <string name="gesture_paste_action">Paste what this device copied into the remote window</string>
     <string name="gesture_touch_action">Tap to switch between Touch and Trackpad; touch and hold to choose one for this app</string>
     <string name="gesture_options_action">The window\'s commands, settings and this list</string>
@@ -441,7 +442,6 @@
     <string name="controls_only">Controls Only</string>
     <string name="leave_controls_only">Leave Controls Only</string>
     <string name="window_to_control">Window to Control</string>
-    <string name="back_to_one_screen">Back to One Screen</string>
     <string name="divider_between_halves">Divider Between the Halves</string>
     <string name="type_with_device_keyboard">Type with This Device\'s Keyboard</string>
     <string name="keyboard_and_trackpad">Keyboard and Trackpad</string>

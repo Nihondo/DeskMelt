@@ -296,7 +296,8 @@ final class ClientMenuUITests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(button.frame.height, 44)
             }
             let switcher = app.buttons["WindowSwitcher"]
-            if app.windows.firstMatch.frame.width < 500 {
+            // Where the stage can be split the title is at the other end of the bar.
+            if app.windows.firstMatch.frame.width < 500 || app.buttons["StageSplit"].exists {
                 XCTAssertEqual(switcher.frame.width, 44, accuracy: 1)
             } else {
                 XCTAssertGreaterThanOrEqual(switcher.frame.width, 160)

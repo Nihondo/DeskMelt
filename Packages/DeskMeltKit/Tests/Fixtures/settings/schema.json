@@ -99,9 +99,6 @@
   "stageSplitShare": {
    "all": 0.5
   },
-  "keyboardButtonOpensSplit": {
-   "all": false
-  },
   "screenKeyboardLayout": {
    "all": "automatic"
   },

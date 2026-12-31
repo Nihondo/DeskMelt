@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,8 +19,6 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.HorizontalSplit
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.IndeterminateCheckBox
@@ -68,6 +68,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -83,6 +84,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
@@ -118,7 +120,8 @@ private enum class BarLayout { Full, Compact, Stacked }
 fun StageToolbar(
     model: ClientViewModel,
     windowId: UInt,
-    /** Whether the key palette's bar is docked (A-52): the keyboard button is on while it is, keyboard shown or not. */
+    /** Whether the key palette's bar is docked (A-52), or its panel is in the lower half: the keyboard button is on while it
+     * is, keyboard shown or not. */
     isPaletteDocked: Boolean,
     onToggleKeyboard: () -> Unit,
     onHide: () -> Unit,
@@ -126,15 +129,14 @@ fun StageToolbar(
     onResetZoom: () -> Unit,
     /** The key palette's "Manage Presets…" (also in the window options' Key Palette submenu, G-95). */
     onManagePresets: () -> Unit,
-    /** The keyboard button's menu: the two halves of the stage, or this device's keyboard (A-75). */
-    onChooseKeyboard: (split: Boolean) -> Unit = {},
-    /** In the lower half of the stage the buttons are in one row with these behind them, without the keyboard's. */
-    deckControls: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+    /** In the lower half of the stage: the panels and the key palette, behind the same buttons as over the whole window (A-77). */
+    deckControls: (@Composable RowScope.() -> Unit)? = null,
     /** The trackpad in the lower half has its own way to point. */
-    showsTouchButton: Boolean = true,
+    isTouchButtonEnabled: Boolean = true,
 ) {
     val snapshot = model.snapshot
-    var isKeyboardMenuOpen by remember { mutableStateOf(false) }
+    val isInDeck = deckControls != null
+    val hasSplitButton = isInDeck || model.canSplitStage
     var isSwitcherOpen by remember { mutableStateOf(false) }
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
@@ -148,11 +150,18 @@ fun StageToolbar(
         }
     }
 
+    val subtitle = listOfNotNull(current?.appName, snapshot?.serverName?.ifEmpty { null }).joinToString(" — ")
+    val title = current?.title?.ifBlank { null } ?: current?.appName.orEmpty()
+
+    @Composable
+    fun WindowTitle() {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+
     // The window being shown: its title over "app — server", and a list of the server's other windows behind it.
     @Composable
     fun Switcher(isCompact: Boolean, modifier: Modifier) {
-        val subtitle = listOfNotNull(current?.appName, snapshot?.serverName?.ifEmpty { null }).joinToString(" — ")
-        val title = current?.title?.ifBlank { null } ?: current?.appName.orEmpty()
         Row(
             modifier = modifier
                 .heightIn(min = 48.dp)
@@ -168,10 +177,7 @@ fun StageToolbar(
                     Icon(Icons.Filled.Window, contentDescription = stringResource(R.string.windows_title))
                 }
             } else {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                }
+                Column(modifier = Modifier.weight(1f)) { WindowTitle() }
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.windows_title))
             }
         }
@@ -183,53 +189,6 @@ fun StageToolbar(
         IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = hasMenu, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.menus_title))
         }
-        // A tap opens the way to type that was chosen last, or closes it; a long press chooses (the iPad's `keyInputModeButton`).
-        val keyboardLabel = stringResource(R.string.stage_keyboard)
-        if (deckControls == null) Box {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = keyboardLabel,
-                        onClick = onToggleKeyboard,
-                        onLongClick = { isKeyboardMenuOpen = true },
-                    )
-                    .semantics { contentDescription = keyboardLabel },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.Keyboard,
-                    contentDescription = null,
-                    tint = if (isPaletteDocked) MaterialTheme.brand.brand else LocalContentColorOrDefault(),
-                )
-            }
-            // Not focusable, as the key palette's menu: the focus stays with the view that holds the software keyboard.
-            DropdownMenu(
-                expanded = isKeyboardMenuOpen, onDismissRequest = { isKeyboardMenuOpen = false },
-                properties = androidx.compose.ui.window.PopupProperties(focusable = false),
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.type_with_device_keyboard)) },
-                    leadingIcon = { Icon(if (isPaletteDocked) Icons.Filled.Check else Icons.Filled.TextFields, contentDescription = null) },
-                    onClick = { isKeyboardMenuOpen = false; onChooseKeyboard(false) },
-                )
-                if (model.canSplitStage) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.two_halves)) },
-                        leadingIcon = { Icon(Icons.Filled.HorizontalSplit, contentDescription = null) },
-                        onClick = { isKeyboardMenuOpen = false; onChooseKeyboard(true) },
-                    )
-                }
-                // Not remembered as the way to type: a tap that takes the picture away would surprise.
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.controls_only)) },
-                    leadingIcon = { Icon(Icons.Filled.SettingsRemote, contentDescription = null) },
-                    onClick = { isKeyboardMenuOpen = false; model.stageServerId?.let(model::startControlsOnly) },
-                )
-            }
-        }
         // Pastes this device's clipboard into the remote window (the iPad's paste button); the room is kept when the setting is
         // off, so that the bar does not change with it.
         if (model.settings?.sharesClipboard == true) {
@@ -237,16 +196,22 @@ fun StageToolbar(
                 Icon(Icons.Filled.ContentPaste, contentDescription = stringResource(R.string.stage_paste))
             }
         }
+        // This device's keyboard, on and off, over the whole window and in the lower half (the iPad's `keyInputModeButton`).
+        StageToggle(Icons.Filled.Keyboard, stringResource(R.string.type_with_device_keyboard), isPaletteDocked, onToggleKeyboard)
+        if (hasSplitButton) {
+            StageToggle(TwoHalvesIcon, stringResource(R.string.two_halves), isInDeck) { model.isSplitRequested = !model.isSplitRequested }
+        }
         // A tap switches between pointing with the finger and the cursor; a long press opens the menu, which also offers the
         // app's default (the iPad's `touchButton`).
         val touchName = stringResource(if (model.touchMode == TouchMode.Trackpad) R.string.touch_trackpad else R.string.touch_touch)
         val touchLabel = stringResource(R.string.touch_button) + ": " + touchName
-        if (showsTouchButton) Box {
+        Box {
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
                     .combinedClickable(
+                        enabled = isTouchButtonEnabled,
                         role = Role.Button,
                         onClickLabel = touchLabel,
                         onClick = { model.chooseAppTouchMode(model.touchMode.toggled()) },
@@ -255,7 +220,11 @@ fun StageToolbar(
                     .semantics { contentDescription = touchLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp, contentDescription = null)
+                Icon(
+                    if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp,
+                    contentDescription = null,
+                    tint = LocalContentColor.current.copy(alpha = if (isTouchButtonEnabled) 1f else 0.38f),
+                )
             }
             DropdownMenu(expanded = isTouchMenuOpen, onDismissRequest = { isTouchMenuOpen = false }) {
                 current?.appName?.takeIf { it.isNotEmpty() }?.let { app ->
@@ -287,22 +256,42 @@ fun StageToolbar(
                 canResetZoom = canResetZoom(),
                 onResetZoom = onResetZoom,
                 onManagePresets = onManagePresets,
-                isInDeck = deckControls != null,
+                isInDeck = isInDeck,
             )
         }
     }
 
+    // Where the stage can be split the buttons are the same, in the same order and at the same place, in one piece and in the
+    // lower half; behind them are the window's title, or the panels and the key palette (the iPad's `splittableBar`).
+    @Composable
+    fun SplittableRow(rest: @Composable RowScope.() -> Unit) = Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        ServersButton()
+        Switcher(isCompact = true, modifier = Modifier)
+        InputButtons()
+        OptionsButton()
+        rest()
+    }
+
     if (deckControls != null) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            ServersButton()
-            Switcher(isCompact = true, modifier = Modifier)
-            InputButtons()
-            OptionsButton()
-            deckControls()
+        SplittableRow(deckControls)
+    } else if (hasSplitButton) Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+        SplittableRow {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clip(BrandShapes.Medium)
+                    .clickable { isSwitcherOpen = true }
+                    // The window switcher says it.
+                    .clearAndSetSemantics {}
+                    .padding(horizontal = 8.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.Center,
+            ) { WindowTitle() }
         }
     } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -371,8 +360,23 @@ private fun TouchMenuItems(model: ClientViewModel, onDismiss: () -> Unit) {
     }
 }
 
+/** A button of the stage that stays filled while it is on, as the panels' buttons ([DeckPanelPicker]; the iPad's `stageToggle`). */
 @Composable
-private fun LocalContentColorOrDefault(): Color = androidx.compose.material3.LocalContentColor.current
+private fun StageToggle(icon: ImageVector, label: String, isOn: Boolean, onToggle: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .toggleable(value = isOn, role = Role.Button, onValueChange = { onToggle() })
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(width = 44.dp, height = 40.dp).background(if (isOn) MaterialTheme.brand.brand else Color.Transparent, BrandShapes.Medium),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, contentDescription = null, tint = if (isOn) Color.White else LocalContentColor.current) }
+    }
+}
 
 /**
  * The window's options (G-95): the rows, their order, submenus and states come from Rust (`stage_menu_rows`, the iPad's
@@ -484,7 +488,7 @@ internal fun StageOptionsMenu(
             "showWholeWindow" -> Icons.Filled.FitScreen
             "minimizeRemote" -> Icons.Filled.IndeterminateCheckBox
             "toolbar" -> Icons.Filled.ExpandLess
-            "splitStage" -> Icons.Filled.HorizontalSplit
+            "splitStage" -> TwoHalvesIcon
             "controlsOnly" -> Icons.Filled.SettingsRemote
             "touch" -> if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp
             "keyboard" -> Icons.Filled.Keyboard

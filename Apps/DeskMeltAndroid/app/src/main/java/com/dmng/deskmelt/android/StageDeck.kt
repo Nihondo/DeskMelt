@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -52,6 +51,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -83,16 +87,54 @@ import uniffi.dm_android.screenWheelNotchLength
 import uniffi.dm_android.stageSplitDefaultShare
 import uniffi.dm_android.stageSplitShare
 
+/** The stage's own line icons, drawn like the Material ones around them. */
+private fun ImageVector.Builder.line(width: Float, draw: PathBuilder.() -> Unit) = path(
+    stroke = SolidColor(Color.Black), strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+    pathBuilder = draw,
+)
+
+private fun ImageVector.Builder.box(left: Float, top: Float, right: Float, bottom: Float, radius: Float, width: Float) = line(width) {
+    moveTo(left + radius, top)
+    lineTo(right - radius, top)
+    quadTo(right, top, right, top + radius)
+    lineTo(right, bottom - radius)
+    quadTo(right, bottom, right - radius, bottom)
+    lineTo(left + radius, bottom)
+    quadTo(left, bottom, left, bottom - radius)
+    lineTo(left, top + radius)
+    quadTo(left, top, left + radius, top)
+    close()
+}
+
+/** The picture of the drawn keyboard: keys with a trackpad under them (the iPad's `KeyboardTrackpadShape`). */
+private val KeyboardTrackpadIcon: ImageVector = ImageVector.Builder(
+    name = "KeyboardTrackpad", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+).apply {
+    box(3f, 3f, 21f, 21f, 3f, width = 1.6f)
+    // The keys: dots, as a very short line with round ends.
+    for (x in listOf(7f, 10.33f, 13.67f, 17f)) line(1.6f) { moveTo(x, 7f); lineTo(x + 0.01f, 7f) }
+    line(1.6f) { moveTo(7f, 11f); lineTo(17f, 11f) }
+    box(8f, 14f, 16f, 18f, 1f, width = 1.6f)
+}.build()
+
+/** The two halves: a screen with a line across, as the iPad's. Material's filled one is too close to the menu button's bars. */
+val TwoHalvesIcon: ImageVector = ImageVector.Builder(
+    name = "TwoHalves", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+).apply {
+    box(3f, 4f, 21f, 20f, 2f, width = 2f)
+    line(2f) { moveTo(3f, 12f); lineTo(21f, 12f) }
+}.build()
+
 /** What is in the lower half of the stage while it is in two halves (A-75, the iPad's `DeckPanel`). */
 enum class DeckPanel(val title: Int, val icon: ImageVector) {
     /** Keys and a trackpad, as on a laptop. */
-    Keyboard(R.string.keyboard_and_trackpad, Icons.Filled.Keyboard),
+    Keyboard(R.string.keyboard_and_trackpad, KeyboardTrackpadIcon),
 
     /** The on-screen game pad, as on a handheld console. */
     Gamepad(R.string.on_screen_game_pad, Icons.Filled.SportsEsports),
 
-    /** This device's own keyboard. */
-    Text(R.string.type_with_device_keyboard, Icons.Filled.TextFields),
+    /** This device's own keyboard: the picture of a keyboard is this one, here and in the toolbar. */
+    Text(R.string.type_with_device_keyboard, Icons.Filled.Keyboard),
 }
 
 /** The room, in dp, of the lower half's buttons and its text row: what the software keyboard must leave in sight. */
@@ -185,14 +227,20 @@ fun DeckGrip(share: Double, stageHeightDp: Double, gripHeightDp: Double, modifie
 }
 
 /**
- * The three panels, side by side. The keyboard's button chooses the kind of keyboard while that is shown (the iPad's
- * `DeckPanelPicker`). [hasKeyboard] false: on a narrow screen the first panel is only the trackpad.
+ * The panels, side by side. The drawn keyboard's button chooses the kind of keyboard while that is shown (the iPad's
+ * `DeckPanelPicker`). The lower half leaves this device's keyboard to its button among the stage's. [hasKeyboard] false: on a narrow screen the first panel is only the trackpad.
  */
 @Composable
-fun DeckPanelPicker(model: ClientViewModel, shown: DeckPanel, hasKeyboard: Boolean = true, onChoose: (DeckPanel) -> Unit) {
+fun DeckPanelPicker(
+    model: ClientViewModel,
+    shown: DeckPanel,
+    panels: List<DeckPanel> = DeckPanel.entries,
+    hasKeyboard: Boolean = true,
+    onChoose: (DeckPanel) -> Unit,
+) {
     var isKindOpen by remember { mutableStateOf(false) }
     Row(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, BrandShapes.Medium)) {
-        DeckPanel.entries.forEach { panel ->
+        panels.forEach { panel ->
             val isShown = panel == shown
             val isTrackpad = panel == DeckPanel.Keyboard && !hasKeyboard
             val hasMenu = panel == DeckPanel.Keyboard && isShown && hasKeyboard
