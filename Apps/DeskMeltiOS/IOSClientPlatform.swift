@@ -17,7 +17,7 @@ final class IOSClientPlatform: ClientPlatform {
     var deviceName: String { UIDevice.current.name }
     /// The layout that applies now (the setting, what "Identify Keyboard" found, what the keys showed): the hello says it, and
     /// `HostConnection` tells a Mac server when it changes (protocol 26). Nil lets the server type with its own keyboard layout.
-    var keyboardType: UInt32? { stage.resolvedLayout.keyboardType }
+    var keyboardType: UInt32? { stage.screenKeyboard.keyboardType ?? stage.resolvedLayout.keyboardType }
     var mainDisplayScale: Double {
         let scale = UITraitCollection.current.displayScale
         return Double(scale > 0 ? scale : 2)

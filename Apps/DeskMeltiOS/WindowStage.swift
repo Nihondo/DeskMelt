@@ -38,7 +38,10 @@ final class WindowStage {
             guard isPresented != oldValue else { return }
             updateActivities()
             onClientMenusChanged?()
-            if !isPresented { keyPalette.releaseAll() }
+            if !isPresented {
+                screenKeyboard.releaseAll()
+                keyPalette.releaseAll()
+            }
             // Nil direct output means key mapping, so hiding the stage needs an explicit disabled state as well.
             keyPalette.gamepad.isEnabled = isPresented
             // A pad sent as a pad leaves the window with the stage, and comes back with it.
@@ -57,6 +60,47 @@ final class WindowStage {
     }
     /// Whether the bar above the window is hidden to give the window the room (`StageView`); a faint button brings it back.
     var isBarHidden = false
+    /// The stage is in two halves: the window above the fold, the buttons, the key palette and a panel to type, point or
+    /// play with below it (`StageDeck`). A device that types with its own input method comes in with the keyboard drawn there, and
+    /// has its text bar again when it leaves.
+    var isDeckShown = false {
+        didSet {
+            guard isDeckShown != oldValue else { return }
+            screenKeyboard.releaseAll()
+            screenKeyboard.noteHardwareKey()
+            if isDeckShown {
+                returnsToTextMode = keyInputMode == .text
+                if returnsToTextMode { keyInputMode = .keys }
+            } else if returnsToTextMode {
+                returnsToTextMode = false
+                keyInputMode = .text
+            }
+            onClientMenusChanged?()
+        }
+    }
+    @ObservationIgnored private var returnsToTextMode = false
+    /// The keyboard drawn below the fold.
+    @ObservationIgnored let screenKeyboard = ScreenKeyboard()
+
+    /// What is below the fold. The game pad is remembered per app, as over the window.
+    var deckPanel: DeckPanel {
+        get { keyPalette.showsVirtualGamepad ? .gamepad : keyInputMode == .text ? .text : .keyboard }
+        set {
+            guard newValue != deckPanel else { return }
+            screenKeyboard.releaseAll()
+            screenKeyboard.noteHardwareKey()
+            if keyPalette.showsVirtualGamepad != (newValue == .gamepad) { keyPalette.setShowsVirtualGamepad(newValue == .gamepad) }
+            let mode: KeyInputMode = newValue == .text ? .text : .keys
+            if keyInputMode != mode { keyInputMode = mode }
+        }
+    }
+
+    /// The modifiers of the keyboard below the fold for the fingers on the trackpad: held there, or locked.
+    var softPointerModifiers: UInt64 {
+        guard isDeckShown else { return 0 }
+        return screenKeyboard.input.modifiersForPointer() | keyPalette.latch.lockedFlags
+    }
+
     /// Top of the text bar in global coordinates while it is shown; the window is hidden below it.
     var textBarTop: CGFloat?
     /// The menus of the remote app whose window input goes to.
@@ -95,7 +139,10 @@ final class WindowStage {
     /// (`RemoteVideoView` sends nothing while they are up, I-62).
     var widgetOverlayHostKey: String? {
         didSet {
-            if widgetOverlayHostKey != nil, oldValue == nil { keySurface?.canvas.videoView.keyboard.releaseAll() }
+            if widgetOverlayHostKey != nil, oldValue == nil {
+                keySurface?.canvas.videoView.keyboard.releaseAll()
+                screenKeyboard.releaseAll()
+            }
             // The menu bar leaves out the remote menus while they are up (`AppDelegate.buildMenu`).
             if (widgetOverlayHostKey == nil) != (oldValue == nil) { UIMenuSystem.main.setNeedsRebuild() }
         }
@@ -144,6 +191,15 @@ final class WindowStage {
         keyRemapRules = { [settings] platform in settings.keyRemap.rules(for: platform == .windows ? .windowsServer : .macServer) }
         keyPalette = KeyPaletteController(settings: settings)
         observeKeyboards()
+        screenKeyboard.send = { [weak self] event in self?.keySurface?.send(event) }
+        screenKeyboard.keepsKeysOnDevice = { [weak self] in self.map { $0.widgetOverlayHostKey != nil || $0.isSomethingPresented } ?? true }
+        screenKeyboard.input.onModifierTap = { [weak self] in self?.keyPalette.tap($0) }
+        screenKeyboard.input.router.paletteModifiersForPress = { [weak self] in self?.keyPalette.modifiers(adding: 0) ?? 0 }
+        screenKeyboard.input.router.heldPaletteModifiers = { [weak self] in self?.keyPalette.latch.lockedFlags ?? 0 }
+        screenKeyboard.input.router.remapRules = { [weak self] in
+            guard let self else { return [] }
+            return keyRemapRules(keySurface?.serverPlatform ?? .macOS)
+        }
         keyPalette.gamepad.isEnabled = false
         keyPalette.send = { [weak self] event in self?.keySurface?.send(event) }
         keyPalette.pointerPosition = { [weak self] in self?.keySurface?.pointerPosition }
@@ -279,6 +335,7 @@ final class WindowStage {
     func focus(_ surface: RemoteSurface) {
         guard keySurface !== surface else { return }
         // Modifiers locked in the bar are let go on the window they were held on.
+        screenKeyboard.releaseAll()
         keyPalette.releaseAll()
         let previous = keySurface
         let previousStage = previous?.stageSurface
@@ -315,6 +372,7 @@ final class WindowStage {
             }
         }
         guard current === surface else { return }
+        screenKeyboard.releaseAll()
         keyPalette.releaseAll()
         current = nil
         keySurface = nil

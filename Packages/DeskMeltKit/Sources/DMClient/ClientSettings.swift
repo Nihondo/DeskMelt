@@ -80,6 +80,9 @@ public final class ClientSettings {
         static let touchMode = "touchMode"
         static let trackpadEdgeScroll = "trackpadEdgeScroll"
         static let longPressDuration = "longPressDuration"
+        static let laidFlatLayout = "laidFlatLayout"
+        static let screenKeyboardLayout = "screenKeyboardLayout"
+        static let screenKeyboardStyle = "screenKeyboardStyle"
         static let keyboardLayout = "keyboardLayout"
         static let identifiedKeyboard = "identifiedKeyboard"
         static let closeButtonAction = "closeButtonAction"
@@ -200,6 +203,23 @@ public final class ClientSettings {
         let rounded = (value * 10).rounded() / 10
         return min(max(rounded, longPressDurationRange.lowerBound), longPressDurationRange.upperBound)
     }
+
+    /// What an iPad does while it lies flat in portrait: off, or the layout of a half folded iPhone Duo.
+    public var laidFlatLayout: LaidFlatLayout {
+        didSet { defaults.set(laidFlatLayout.rawValue, forKey: Key.laidFlatLayout) }
+    }
+
+    /// The keyboard drawn below the fold: its layout (automatic: that of the attached keyboard, else by the device's language),
+    /// and whether it has a Mac's keys or a PC's.
+    public var screenKeyboardLayout: KeyboardLayout {
+        didSet { defaults.set(screenKeyboardLayout.rawValue, forKey: Key.screenKeyboardLayout) }
+    }
+    public var screenKeyboardStyle: OnScreenKeyboardLayout.Style {
+        didSet { defaults.set(screenKeyboardStyle.rawValue, forKey: Key.screenKeyboardStyle) }
+    }
+
+    /// What `hello` says about the right ⌘: the drawn keyboard's Win key is sent as it too.
+    public var sendsRightCommandAsWindowsKey: Bool { rightCommandIsWindowsKey || screenKeyboardStyle == .windows }
 
     public var closeButtonAction: CloseButtonAction {
         didSet { defaults.set(closeButtonAction.rawValue, forKey: Key.closeButtonAction) }
@@ -394,6 +414,9 @@ public final class ClientSettings {
         scrollsAtEdgesInTrackpadMode = defaults.object(forKey: Key.trackpadEdgeScroll) as? Bool ?? true
         longPressDuration = Self.clampedLongPressDuration(
             defaults.object(forKey: Key.longPressDuration) as? Double ?? Self.defaultLongPressDuration)
+        laidFlatLayout = defaults.string(forKey: Key.laidFlatLayout).flatMap(LaidFlatLayout.init(rawValue:)) ?? .off
+        screenKeyboardLayout = defaults.string(forKey: Key.screenKeyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
+        screenKeyboardStyle = defaults.string(forKey: Key.screenKeyboardStyle).flatMap(OnScreenKeyboardLayout.Style.init(rawValue:)) ?? .mac
         keyboardLayout = defaults.string(forKey: Key.keyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
         identifiedKeyboard = defaults.string(forKey: Key.identifiedKeyboard).flatMap(KeyboardIdentificationRecord.init(rawValue:))
         closeButtonAction = defaults.string(forKey: Key.closeButtonAction).flatMap(CloseButtonAction.init(rawValue:)) ?? .stopViewing

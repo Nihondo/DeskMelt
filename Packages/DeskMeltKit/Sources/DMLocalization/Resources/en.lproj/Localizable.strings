@@ -689,3 +689,16 @@
 "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps.";
 "Privacy Policy" = "Privacy Policy";
 "https://github.com/Nihondo/DeskMelt/blob/main/README.md#privacy" = "https://github.com/Nihondo/DeskMelt/blob/main/README.md#privacy";
+"Keyboard and Trackpad" = "Keyboard and Trackpad";
+"When iPad Lies Flat in Portrait" = "When iPad Lies Flat in Portrait";
+"Two Halves, iPhone Duo Size" = "Two Halves, iPhone Duo Size";
+"Two Halves, Full Screen" = "Two Halves, Full Screen";
+"As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen." = "As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen.";
+"Left Mouse Button" = "Left Mouse Button";
+"Right Mouse Button" = "Right Mouse Button";
+"Mouse Wheel" = "Mouse Wheel";
+"Key Arrangement" = "Key Arrangement";
+"Mac Style" = "Mac Style";
+"Windows Style" = "Windows Style";
+"On-Screen Keyboard" = "On-Screen Keyboard";
+"The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.";

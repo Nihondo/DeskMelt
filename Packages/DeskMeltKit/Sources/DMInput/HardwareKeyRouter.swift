@@ -76,6 +76,8 @@ public final class HardwareKeyRouter {
     public var keyboardIdentified: () -> UInt32? = { nil }
     /// The user's key remapping rules for the server's platform (I-44, `KeyRemap.swift`), read at each key press.
     public var remapRules: () -> [KeyRemapRule] = { [] }
+    /// Which shortcuts stay on this device.
+    public var forwardingPolicy = KeyForwardingPolicy.tablet
 
     /// The modifiers as of the last key event; a repeat sends these, so that a Shift pressed or let go while an arrow key is held
     /// changes the selection the way it does on a Mac.
@@ -134,7 +136,7 @@ public final class HardwareKeyRouter {
         let modifiers = HIDKeyMap.modifierFlags(fromUIKit: modifierFlags)
         // A key with a rule is sent (as its target) whatever the policy says about the key itself.
         if remapRules().contains(where: { $0.from == keyCode }) && !Self.isReservedPress(modifiers) { return true }
-        return !KeyForwardingPolicy.tablet.isLocal(keyCode: keyCode, modifiers: modifiers)
+        return !forwardingPolicy.isLocal(keyCode: keyCode, modifiers: modifiers)
     }
 
     /// ⌃⌥⌘ held: DeskMelt's own shortcuts, which no rule takes away.
@@ -187,7 +189,7 @@ public final class HardwareKeyRouter {
             }
             return outcome
         }
-        guard !KeyForwardingPolicy.tablet.isLocal(keyCode: keyCode, modifiers: modifiers) else { return .unhandled }
+        guard !forwardingPolicy.isLocal(keyCode: keyCode, modifiers: modifiers) else { return .unhandled }
         pressedKeyCodes.insert(keyCode)
         pressedCodes[usage] = keyCode
         currentModifiers = modifiers
@@ -250,7 +252,7 @@ public final class HardwareKeyRouter {
     /// this device (the key stops repeating; its release is still sent, since it was pressed).
     public func repeatTick() -> InputEvent? {
         guard let keyCode = repeatingKeyCode else { return nil }
-        guard repeatedModifiers != nil || !KeyForwardingPolicy.tablet.isLocal(keyCode: keyCode, modifiers: currentModifiers) else { return nil }
+        guard repeatedModifiers != nil || !forwardingPolicy.isLocal(keyCode: keyCode, modifiers: currentModifiers) else { return nil }
         let repeated = repeatedModifiers.map { ($0 | currentModifiers) & KeyRemap.ruleModifiers } ?? (currentModifiers | pressedPaletteModifiers)
         return .key(keyCode: keyCode, isDown: true, isRepeat: true, modifiers: repeated)
     }

@@ -13,16 +13,18 @@ import UIKit
 /// reach the window.
 struct VirtualGamepadOverlay: View {
     let stage: WindowStage
+    /// On a half of its own below the fold: as large as it allows, halfway up, where the thumbs of two hands are.
+    var hasOwnArea = false
 
     var body: some View {
         GeometryReader { geometry in
             let area = geometry.size
             // The text bar and the software keyboard cover the area from the bottom (global coordinates).
             let visibleHeight = min(area.height, (stage.textBarTop ?? .infinity) - geometry.frame(in: .global).minY)
-            let unit = Self.unit(for: area)
+            let unit = Self.unit(for: area, hasOwnArea: hasOwnArea)
             let width = VirtualGamepadLayout.width(unit: unit)
             let height = VirtualGamepadLayout.height(unit: unit)
-            let y = max(visibleHeight - Self.margin - height / 2, height / 2)
+            let y = hasOwnArea ? area.height / 2 : max(visibleHeight - Self.margin - height / 2, height / 2)
             ZStack {
                 VirtualGamepadGroup(group: .left, unit: unit)
                     .frame(width: width, height: height)
@@ -49,10 +51,13 @@ struct VirtualGamepadOverlay: View {
 
     /// The side of the D-pad (`VirtualGamepadLayout`'s unit): about a thumb's reach, smaller on a phone, and small enough
     /// that the two groups leave room between them and take at most half the height.
-    private static func unit(for area: CGSize) -> CGFloat {
-        let preferred: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 120 : 160
+    private static func unit(for area: CGSize, hasOwnArea: Bool) -> CGFloat {
+        let preferred: CGFloat = UIDevice.current.userInterfaceIdiom == .phone && !hasOwnArea ? 120 : 160
         let fitting = (area.width / 2 - margin - middle / 2 - VirtualGamepadLayout.gap) / (1 + VirtualGamepadLayout.stickScale)
-        return max(min(preferred, fitting, area.height / 2), 60)
+        // Its height is linear in the unit.
+        let base = VirtualGamepadLayout.height(unit: 0)
+        let high = hasOwnArea ? (area.height - margin - base) / (VirtualGamepadLayout.height(unit: 1) - base) : area.height / 2
+        return max(min(preferred, fitting, high), 60)
     }
 }
 

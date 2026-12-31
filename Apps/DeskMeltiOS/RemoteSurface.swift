@@ -143,6 +143,9 @@ final class RemoteSurface: RemoteWindowSession {
         // The user's key remapping rules for this server's platform (I-44).
         canvas.videoView.keyboard.remapRules = { [weak stage, serverPlatform] in stage?.keyRemapRules(serverPlatform) ?? [] }
         canvas.videoView.keyboard.serverPlatform = serverPlatform.rawValue
+        // From here on the keyboard type is the attached keyboard's again.
+        canvas.videoView.keyboard.onPress = { [weak stage] in stage?.screenKeyboard.noteHardwareKey() }
+        canvas.softModifiers = { [weak stage] in stage?.softPointerModifiers ?? 0 }
         // The window buttons and the dialogs follow the video (zoom, pan, the keyboard shift).
         canvas.onVideoFrameChange = { [weak self] in
             guard let self else { return }

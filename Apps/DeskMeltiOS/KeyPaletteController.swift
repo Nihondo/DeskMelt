@@ -136,6 +136,11 @@ final class KeyPaletteController {
         }
     }
 
+    /// A modifier tapped on the keyboard below the fold, as on the palette.
+    func tap(_ modifier: KeyPaletteModifier) {
+        latch.tap(modifier, at: ProcessInfo.processInfo.systemUptime).forEach { send?($0) }
+    }
+
     /// A modifier was double-tapped as one gesture: it stays down.
     func lock(_ modifier: KeyPaletteModifier) {
         latch.lock(modifier).forEach { send?($0) }

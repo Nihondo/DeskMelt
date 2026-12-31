@@ -689,3 +689,16 @@
 "%@ can control only some apps. In System Settings, click ⓘ next to it and turn on Control Your Entire Mac and All Apps." = "“%@”は一部のアプリだけを制御できます。「システム設定」で横のⓘをクリックし、“このMac全体とすべてのアプリを制御”をオンにしてください。";
 "Privacy Policy" = "プライバシーポリシー";
 "https://github.com/Nihondo/DeskMelt/blob/main/README.md#privacy" = "https://github.com/Nihondo/DeskMelt/blob/main/README_ja.md#%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC";
+"Keyboard and Trackpad" = "キーボードとトラックパッド";
+"When iPad Lies Flat in Portrait" = "iPadを縦向きで寝かせたとき";
+"Two Halves, iPhone Duo Size" = "上下2段（iPhone Duoの実寸）";
+"Two Halves, Full Screen" = "上下2段（画面全体）";
+"As on a half-folded iPhone Duo: the upper half shows only the remote window, and the lower half has the buttons, the key palette and a keyboard with a trackpad, or a game pad. Hold the iPad upright to return to the whole screen." = "半分に折ったiPhone Duoと同じ配置です。上段はリモートのウィンドウだけを表示し、下段にボタン、キーパレット、キーボードとトラックパッド（またはゲームパッド）を置きます。iPadを起こすと元の表示に戻ります。";
+"Left Mouse Button" = "マウスの左ボタン";
+"Right Mouse Button" = "マウスの右ボタン";
+"Mouse Wheel" = "マウスホイール";
+"Key Arrangement" = "キーの並び";
+"Mac Style" = "Mac式";
+"Windows Style" = "Windows式";
+"On-Screen Keyboard" = "画面上のキーボード";
+"The keyboard in the lower half of the screen. Automatic follows the layout of the attached keyboard, or this device's language. Windows Style has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "画面の下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。Windows式にはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバーのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。";
