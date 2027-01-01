@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="images/deskmelt/hero-demo-en.mp4"><img src="images/deskmelt/readme-demo-en.gif" alt="DeskMelt demo: remote windows side by side with local apps" width="720"></a><br>
-  <a href="images/deskmelt/hero-demo-en.mp4">Watch the full video (58 seconds, with sound)</a>
+  <a href="images/deskmelt/hero-demo-en.mp4">Watch the full video (66 seconds, with sound)</a>
 </p>
 
 DeskMelt is a remote desktop application that brings individual windows from another computer (a Mac or a Windows PC) onto your local Mac, Windows PC, iPad, iPhone, or Android device as if they were native local windows. Instead of mirroring and monopolizing an entire remote desktop, you can selectively open only the windows you need and place them side by side with your local applications.
@@ -242,6 +242,10 @@ You can use a mouse or trackpad, touch, and game controllers. On iPad, iPhone an
 
 ![Touch and Trackpad compared. Click: tap in both. Scroll: move one finger in Touch, two fingers in Trackpad. Right-click: tap with two fingers, or hold and lift, in both. Drag: hold, then move in Touch; in Trackpad, tap, then move at once, or hold, then move.](images/deskmelt/fig-touch-modes-en.jpg)
 
+An iPad, an iPhone or an Android device can also keep the window in a small window over other apps, or become the controls alone. An iPad or an Android tablet can split its screen, with the window above and the controls below. Each is described below.
+
+![Three ways to use a window on a tablet or a phone. Two Halves: the window in the upper half, and a keyboard with a trackpad in the lower half, on a tablet and on a half-folded phone that stands like a laptop. Picture in Picture: the remote window in a small window over another app. Controls Only: a tablet with no picture, used as the keyboard and trackpad in front of the remote Mac's own screen, or as a game pad beside another device that shows the picture.](images/deskmelt/fig-tablet-modes-en.jpg)
+
 - **Platform Specifics**:
   - **On Mac and Windows Clients**:
     - Clicks, dragging, secondary clicks, and scrolling work with full responsiveness.
@@ -268,6 +272,7 @@ You can use a mouse or trackpad, touch, and game controllers. On iPad, iPhone an
     - **Go Back**: Open DeskMelt again, or use the button in the small window.
     - **View Only**: It shows the whole window, and you cannot control the window from there. Dialogs are not shown, and small text in a large window is hard to read. The remote window keeps its size.
     - **Sound**: Remote sound plays only while the small window is shown.
+    - **Pause and Close**: On an iPad or iPhone, pausing the small window stops both the picture and the sound. When the remote window closes, the small window closes too. On Android it stays and says that the window was closed.
 - **Controls Only (iPad, iPhone and Android)**: The device becomes the remote machine's keyboard, trackpad and game pad, and shows no picture. Use it where you can see the remote machine's own screen, or beside another device that shows the picture.
     - **Open and Close**: Choose **Controls Only** on the server's screen or in the window options (⋯, or ⋮ on Android). The button at the top left goes back.
     - **By Itself**: The controls work the server's entire screen: keys go to the window in front, and the pointer moves on to the next monitor. The device shows no picture and plays no sound.
