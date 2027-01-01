@@ -1407,6 +1407,26 @@
       ]
     },
     {
+      "id": "P-stage-activity",
+      "title": "Stage: how much of each window's stream the iPad / iPhone and Android use, in the app, in Picture in Picture and in the background (G-119)",
+      "status": "fixture",
+      "fixtures": [
+        "stage/stage-activity.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMClient/StageActivity.swift",
+          "symbol": "StageActivity"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/stage_activity.rs",
+          "symbol": "level"
+        }
+      ]
+    },
+    {
       "id": "P-stage-menu",
       "title": "Stage: the rows of the \"…\" menu of the iPad / iPhone and Android, their order, submenus, enabled and checked states (G-95, the first part of A-62)",
       "status": "fixture",

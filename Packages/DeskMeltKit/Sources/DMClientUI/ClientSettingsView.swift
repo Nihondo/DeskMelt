@@ -493,6 +493,17 @@ private struct DisplaySettings: View {
             } footer: {
                 Text(L10n.text("Fit to Screen resizes the window on the remote machine to this screen while you view it, and puts it back afterwards. Keep Remote Size scales it down. Pinch to zoom in either. Window size can also be changed in the window options."))
             }
+            if PictureInPictureSupport.isSupported {
+                Section {
+                    Toggle(L10n.text("Start When Leaving the App"),
+                           isOn: Binding(get: { settings.startsPictureInPictureOnLeave }, set: { settings.startsPictureInPictureOnLeave = $0 }))
+                        .accessibilityIdentifier("StartsPictureInPictureOnLeave")
+                } header: {
+                    Text(L10n.text("Picture in Picture"))
+                } footer: {
+                    Text(L10n.text("Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen."))
+                }
+            }
             #endif
         }
         .formStyle(.grouped)

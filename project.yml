@@ -327,6 +327,8 @@ targets:
         # need not ask at every upload. Change this if the app starts to use TLS or CryptoKit.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # Picture in Picture of the window on the stage (I-76), with its sound; nothing is played in the background without it.
+        UIBackgroundModes: [audio]
         # Trackpad and mouse clicks arrive as pointer touches, not as simulated finger touches.
         UIApplicationSupportsIndirectInputEvents: true
         UIApplicationSceneManifest:

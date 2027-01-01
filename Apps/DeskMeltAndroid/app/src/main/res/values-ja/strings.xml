@@ -439,6 +439,10 @@
     <string name="two_halves">上下2段</string>
     <string name="controls_only">操作だけ</string>
     <string name="leave_controls_only">「操作だけ」を終わる</string>
+    <string name="picture_in_picture">ピクチャ・イン・ピクチャ</string>
+    <string name="picture_in_picture_on_leave">アプリを離れたときに始める</string>
+    <string name="picture_in_picture_footer">ウィンドウの「…」メニューからピクチャ・イン・ピクチャを始めると、ほかのアプリを使いながらウィンドウを見られます。見るだけで操作はできません。音は表示している間だけ鳴ります。オンにすると、ウィンドウを表示したままDeskMeltを離れたときにも始まります。</string>
+    <string name="picture_in_picture_closed">ウィンドウが閉じられました。</string>
     <string name="window_to_control">操作するウィンドウ</string>
     <string name="divider_between_halves">上下の境目</string>
     <string name="type_with_device_keyboard">この端末のキーボードで入力</string>

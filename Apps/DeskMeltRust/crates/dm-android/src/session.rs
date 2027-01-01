@@ -1682,6 +1682,12 @@ impl Session {
         self.refresh_activities();
     }
 
+    /// The app went into its Picture in Picture window (or left it): only the window on the stage is watched there.
+    pub fn set_in_picture_in_picture(&self, is_in: bool) {
+        self.stage.set_in_picture_in_picture(is_in);
+        self.refresh_activities();
+    }
+
     /// Restore the original size before minimizing remotely and ending this view.
     pub fn minimize_remote(&self, window_id: u32) {
         let restored = self.window_sizes.lock().ok().and_then(|mut sizes| sizes.restore(window_id, Instant::now()));

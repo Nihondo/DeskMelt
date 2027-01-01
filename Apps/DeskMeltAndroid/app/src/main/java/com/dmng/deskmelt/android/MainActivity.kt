@@ -3,6 +3,8 @@ package com.dmng.deskmelt.android
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.SystemClock
 import android.os.Bundle
@@ -62,10 +64,16 @@ class MainActivity : ComponentActivity() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     /** The documents to send (A-34): the system's picker; the answer goes to the window it was opened for. */
-    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> model.sendPickedFiles(uris) }
+    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        model.isSystemPickerOpen = false
+        model.sendPickedFiles(uris)
+    }
 
     /** Where to save a window picture. */
-    private val pictureSaver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri -> uri?.let { model.writePicture(it) } }
+    private val pictureSaver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        model.isSystemPickerOpen = false
+        uri?.let { model.writePicture(it) }
+    }
 
     private fun launchExtra(name: String): String? = if (honoursLaunchExtras) intent.getStringExtra(name) else null
 
@@ -93,8 +101,16 @@ class MainActivity : ComponentActivity() {
         model.clipboard = ClipboardBridge(applicationContext)
         model.notifier = RemoteNotifier(applicationContext)
         model.appContext = applicationContext
-        model.openFilePicker = { filePicker.launch(arrayOf("*/*")) }
-        model.openPictureSaver = { name -> pictureSaver.launch(name) }
+        model.openFilePicker = {
+            model.isSystemPickerOpen = true
+            filePicker.launch(arrayOf("*/*"))
+        }
+        model.openPictureSaver = { name ->
+            model.isSystemPickerOpen = true
+            pictureSaver.launch(name)
+        }
+        model.canUsePictureInPicture = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        model.enterPictureInPicture = { startPictureInPicture() }
         model.requestNotificationPermission = { notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
 
         val preferences = getSharedPreferences("probe", Context.MODE_PRIVATE)
@@ -142,8 +158,21 @@ class MainActivity : ComponentActivity() {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 }
+                // Picture in Picture (A-79): its shape and where it starts from, and whether leaving the app starts it. Without the
+                // device's feature there is nothing to tell.
+                val watched = model.watchedPicture
+                val startsOnLeave = model.canStartPictureInPicture && model.settings?.startsPictureInPictureOnLeave == true
+                LaunchedEffect(watched, startsOnLeave) {
+                    if (model.canUsePictureInPicture) {
+                        setPictureInPictureParams(pictureInPictureParams(watched ?: WatchedPicture(16.0, 9.0, null), startsOnLeave))
+                    }
+                }
+                // The stage stays where it is in the composition: made again, its surface would be black for a moment.
+                val isInPictureInPicture = model.isInPictureInPicture
                 // The stage ignores the software keyboard (a fitted window is never resized for it): it moves the video up.
-                val insets = if (isOnStage) {
+                val insets = if (isInPictureInPicture) {
+                    Modifier
+                } else if (isOnStage) {
                     Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 } else {
                     Modifier.safeDrawingPadding()
@@ -166,6 +195,8 @@ class MainActivity : ComponentActivity() {
                         ControlsOnlyScreen(model)
                     } else if (isOnStage) {
                         StageScreen(model)
+                    } else if (isInPictureInPicture) {
+                        PictureInPictureClosed()
                     } else {
                         when (model.screen) {
                             AppScreen.Servers, AppScreen.Server -> ServersHome(
@@ -203,6 +234,8 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
+                    // What came up meanwhile waits until the app has the screen again.
+                    if (isInPictureInPicture) return@Surface
                     if (model.isSettingsOverStage && isOnStage) StageSettingsDialog(model)
                     if (model.isAppControlsOpen && model.stageWindowId != null) {
                         AppControlsSheet(model, onDismiss = { model.isAppControlsOpen = false })
@@ -324,6 +357,20 @@ class MainActivity : ComponentActivity() {
         if (intent.action != Intent.ACTION_VIEW) return
         val link = intent.dataString?.let { parsePairingLink(it) } ?: return
         model.pendingPairingLink = link
+    }
+
+    /** The menu's "Picture in Picture". It does not start when the user turned it off for the app in the system's settings. */
+    private fun startPictureInPicture() {
+        val picture = model.watchedPicture
+        if (!model.canStartPictureInPicture || picture == null) return
+        val startsOnLeave = model.settings?.startsPictureInPictureOnLeave == true
+        val hasStarted = enterPictureInPictureMode(pictureInPictureParams(picture, startsOnLeave))
+        android.util.Log.i("DeskMelt", "picture in picture: started=$hasStarted")
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        model.pictureInPictureChanged(isInPictureInPictureMode)
     }
 
     override fun onStart() {

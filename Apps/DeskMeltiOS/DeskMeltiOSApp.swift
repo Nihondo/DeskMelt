@@ -19,8 +19,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     let stage: WindowStage
     let manager: ConnectionManager
     let menuModel: StageMenuModel
+    let pictureInPicture: StagePictureInPicture
     let pairingPrompt = PairingLinkPrompt()
     private var isAppInBackground = false
+    /// The app is coming back from the background: Picture in Picture ends once the app is active (`didBecomeActive`).
+    private var endsPictureInPicture = false
     /// Background time asked for while the app is away (I-54): iOS resets the sockets of a suspended app, so without it a
     /// short visit to another app always dropped the connections (`Connection reset by peer` on the server).
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
@@ -63,10 +66,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         #else
         let iconCache = AppIconCache()
         #endif
+        pictureInPicture = StagePictureInPicture(stage: stage)
         let manager = ConnectionManager(platform: IOSClientPlatform(stage: stage, settings: settings), settings: settings,
                                         servers: servers, iconCache: iconCache)
         self.manager = manager
-        menuModel = StageMenuModel(stage: stage, settings: settings) { [weak manager] in manager?.connection(hostKey: $0) }
+        menuModel = StageMenuModel(stage: stage, settings: settings, pictureInPicture: pictureInPicture) { [weak manager] in manager?.connection(hostKey: $0) }
         // The tutorial first (G-76): "Identify Keyboard" waits until no sheet is up.
         if OnboardingRule.showsWelcome(showsWelcomeOnLaunch: settings.showsWelcomeOnLaunch, isSuppressed: OnboardingRule.isSuppressedOnThisDevice) {
             menuModel.sheet = .welcome
@@ -76,8 +80,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         stage.menus.onMenusChanged = { UIMenuSystem.main.setNeedsRebuild() }
         stage.onClientMenusChanged = { [weak self] in
             self?.menuModel.stageDidChange()
+            self?.pictureInPicture.stageDidChange()
             UIMenuSystem.main.setNeedsRebuild()
         }
+        pictureInPicture.onChange = { [weak self] in self?.applyVisibility() }
+        followStartOnLeave()
+        #if DEBUG
+        PictureInPictureProbe.start(stage: stage, pictureInPicture: pictureInPicture)
+        #endif
         #if DEBUG
         if DemoWindow.isRequested {
             DemoWindow.present(on: stage, settings: settings)
@@ -227,10 +237,39 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func setAppInBackground(_ inBackground: Bool) {
         isAppInBackground = inBackground
-        stage.setAppInBackground(inBackground)
-        manager.setAppInBackground(inBackground)
+        #if DEBUG
+        PictureInPictureProbe.note("background=\(inBackground)")
+        #endif
+        applyVisibility()
         updateIdleTimer()
-        if inBackground { beginBackgroundTime() } else { endBackgroundTime() }
+        if !inBackground { endsPictureInPicture = true }
+    }
+
+    /// Back in the app the stage shows the window itself. Asked for before the app is active, the system does not stop it. Only
+    /// after the background: Picture in Picture started in the app stays when Control Center, say, comes and goes.
+    func didBecomeActive() {
+        guard endsPictureInPicture else { return }
+        endsPictureInPicture = false
+        pictureInPicture.stop()
+    }
+
+    /// What the app's place and Picture in Picture make of the streams, the sound and the background time. The scene and
+    /// Picture in Picture report in either order; each report ends here. Picture in Picture keeps the app running by itself.
+    private func applyVisibility() {
+        let isWatching = pictureInPicture.isWatching
+        stage.setVisibility(isAppInBackground: isAppInBackground, isWatchedInPictureInPicture: isWatching)
+        manager.setAppInBackground(isAppInBackground && !isWatching)
+        if isAppInBackground && !pictureInPicture.isActive { beginBackgroundTime() } else { endBackgroundTime() }
+    }
+
+    /// Leaving the app starts Picture in Picture when the setting says so, but not from a sheet or the widgets over the stage.
+    private func followStartOnLeave() {
+        pictureInPicture.startsOnLeave = withObservationTracking {
+            menuModel.settings.startsPictureInPictureOnLeave && menuModel.sheet == nil && !menuModel.isFilePickerPresented
+                && stage.widgetOverlayHostKey == nil
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followStartOnLeave() }
+        }
     }
 
     /// Keeps the app running for the time iOS grants (about 30 s), so that the connections live through a short visit to
@@ -328,6 +367,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidBecomeActive(_ scene: UIScene) {
         GamepadMonitor.shared.resume()
+        (UIApplication.shared.delegate as? AppDelegate)?.didBecomeActive()
     }
 }
 

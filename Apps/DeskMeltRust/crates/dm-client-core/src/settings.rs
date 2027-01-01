@@ -173,6 +173,8 @@ pub struct ClientSettings {
     pub long_press_duration: f64,
     /// Phone and tablet clients: the upper half's share of a stage in two halves (`fold_layout`).
     pub stage_split_share: f64,
+    /// Phone and tablet clients: leaving the app with a window on the stage shows its picture over the other apps (A-79).
+    pub starts_picture_in_picture_on_leave: bool,
     /// Phone and tablet clients: the keyboard drawn below the window, its layout and whose keys it has.
     pub screen_keyboard_layout: KeyboardLayout,
     pub screen_keyboard_style: crate::on_screen_keyboard_layout::Style,
@@ -216,6 +218,7 @@ impl Default for ClientSettings {
             trackpad_edge_scroll: true,
             long_press_duration: DEFAULT_LONG_PRESS_DURATION,
             stage_split_share: crate::fold_layout::DEFAULT_SHARE,
+            starts_picture_in_picture_on_leave: false,
             screen_keyboard_layout: KeyboardLayout::default(),
             screen_keyboard_style: crate::on_screen_keyboard_layout::Style::default(),
             shows_welcome_on_launch: true,
@@ -324,6 +327,7 @@ impl ClientSettings {
         take(&object, "longPressDuration", &mut settings.long_press_duration);
         take(&object, "stageSplitShare", &mut settings.stage_split_share);
         settings.stage_split_share = crate::fold_layout::clamped_share(settings.stage_split_share);
+        take(&object, "startsPictureInPictureOnLeave", &mut settings.starts_picture_in_picture_on_leave);
         take(&object, "screenKeyboardLayout", &mut settings.screen_keyboard_layout);
         take(&object, "screenKeyboardStyle", &mut settings.screen_keyboard_style);
         take(&object, "showWelcomeOnLaunch", &mut settings.shows_welcome_on_launch);
@@ -541,6 +545,7 @@ mod tests {
             window_size_mode: crate::viewport::SizeMode::Keep,
             touch_mode: crate::touch::TouchMode::Trackpad,
             trackpad_edge_scroll: false,
+            starts_picture_in_picture_on_leave: true,
             mac_modifier_mapping: MacModifierMapping::Physical,
             window_shortcuts_sent_to_remote: BTreeSet::from([SystemShortcut::AppSwitcher, SystemShortcut::WindowsKey]),
             display_shortcuts_sent_to_remote: BTreeSet::from([SystemShortcut::InputSource, SystemShortcut::AppSwitcher, SystemShortcut::WindowsKey]),

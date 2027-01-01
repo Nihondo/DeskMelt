@@ -86,7 +86,7 @@ final class RemoteSurface: RemoteWindowSession {
     private(set) var activity = StreamActivity.active
     /// Whether this window has told the server its activity. A child starts with its window's on the server, whatever
     /// it is here, so a child that is told its own (`WindowStage.updateActivities`) always tells the first one.
-    @ObservationIgnored private var hasToldActivity = false
+    @ObservationIgnored private(set) var hasToldActivity = false
     @ObservationIgnored var onDisplayScaleChange: ((Double) -> Void)?
     @ObservationIgnored var onUnlock: ((String) -> Void)?
     @ObservationIgnored var onStatusAction: (() -> Void)?

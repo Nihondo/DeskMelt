@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.IndeterminateCheckBox
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Widgets
@@ -402,6 +403,7 @@ internal fun StageOptionsMenu(
                 hasChosenWidgets = model.snapshot?.widgets?.chosenKeys?.isNotEmpty() == true,
                 canSplitStage = model.canSplitStage,
                 isStageSplit = isInDeck && !isControlsOnly,
+                canUsePictureInPicture = model.canUsePictureInPicture,
                 isControlsOnly = isControlsOnly,
             ),
         )
@@ -427,6 +429,7 @@ internal fun StageOptionsMenu(
                 "closeRemote" -> stringResource(R.string.menu_close_remote_on, platform)
                 "toolbar" -> stringResource(R.string.hide_toolbar)
                 "splitStage" -> stringResource(R.string.two_halves)
+                "pictureInPicture" -> stringResource(R.string.picture_in_picture)
                 "controlsOnly" -> stringResource(R.string.controls_only)
                 "keyboard" -> stringResource(R.string.settings_keyboard)
                 "touch" -> stringResource(R.string.touch_button)
@@ -460,6 +463,7 @@ internal fun StageOptionsMenu(
             "minimizeRemote" -> Icons.Filled.IndeterminateCheckBox
             "toolbar" -> Icons.Filled.ExpandLess
             "splitStage" -> TwoHalvesIcon
+            "pictureInPicture" -> Icons.Filled.PictureInPictureAlt
             "controlsOnly" -> Icons.Filled.SettingsRemote
             "touch" -> if (model.touchMode == TouchMode.Trackpad) Icons.Filled.Mouse else Icons.Filled.TouchApp
             "keyboard" -> Icons.Filled.Keyboard
@@ -494,6 +498,7 @@ internal fun StageOptionsMenu(
                     "closeRemote" -> windowId?.let { if (isControlsOnly) model.closeRemote(it) else model.closeFromButton(it, forced = true) }
                     "toolbar" -> onHide()
                     "splitStage" -> model.isSplitRequested = !model.isSplitRequested
+                    "pictureInPicture" -> model.enterPictureInPicture?.invoke()
                     "controlsOnly" -> if (isControlsOnly) model.leaveControlsOnly() else model.stageServerId?.let(model::startControlsOnly)
                     "touchOneFinger" -> model.chooseAppTouchMode(TouchMode.Touch)
                     "touchTrackpad" -> model.chooseAppTouchMode(TouchMode.Trackpad)

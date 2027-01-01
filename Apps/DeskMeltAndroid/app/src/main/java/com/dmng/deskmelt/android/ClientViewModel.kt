@@ -774,6 +774,48 @@ class ClientViewModel : ViewModel() {
     }
     private var resizeJob: kotlinx.coroutines.Job? = null
     private var lastStageSizeDp: Pair<Float, Float>? = null
+    /** The last size the stage kept (`resizeStage`): the size before one that only led into Picture in Picture. */
+    private var settledStageSizeDp: Pair<Float, Float>? = null
+
+    // MARK: Picture in Picture (A-79)
+
+    /** The device has Picture in Picture. */
+    var canUsePictureInPicture by mutableStateOf(false)
+
+    /** The app is in the system's Picture in Picture window: the stage shows its video only, and nothing asks for a size. */
+    var isInPictureInPicture by mutableStateOf(false)
+        private set
+
+    /** The picture on the stage as Picture in Picture would show it; null without one. */
+    var watchedPicture by mutableStateOf<WatchedPicture?>(null)
+
+    /** Puts the app into Picture in Picture (the activity does it). */
+    var enterPictureInPicture: (() -> Unit)? = null
+
+    /** The system's file picker or its "save as" screen is in front: leaving the app for it is no wish to watch the window. */
+    var isSystemPickerOpen by mutableStateOf(false)
+
+    /** Something is over the stage, or the stage has no picture of a window: Picture in Picture does not start there. */
+    val canStartPictureInPicture: Boolean
+        get() = canUsePictureInPicture && stageWindowId != null && controlsServerId == null && watchedPicture != null &&
+            !isSystemPickerOpen && !isSettingsOverStage && !isAppControlsOpen && !isScanningQr && picture == null && !isWelcomeShown &&
+            !isShortcutSheetShown && widgetPickerServerId == null && widgetOverlayServerId == null && keyboardIdentification == null &&
+            fileFailure == null && pendingPairingLink == null
+
+    fun pictureInPictureChanged(isIn: Boolean) {
+        if (isIn == isInPictureInPicture) return
+        isInPictureInPicture = isIn
+        if (isIn) {
+            // The stage may have been measured in the small window just before this was told: the remote window keeps its size.
+            if (resizeJob?.isActive == true) {
+                resizeJob?.cancel()
+                settledStageSizeDp?.let { lastStageSizeDp = it }
+            }
+            releaseKeys()
+        }
+        val sessions = connections.values.mapNotNull { it.session }
+        viewModelScope.launch(Dispatchers.IO) { sessions.forEach { it.setInPictureInPicture(isIn) } }
+    }
 
     /** The window the stage showed last, for the way back to it from the list ("Windows (n)"). */
     private var lastStageWindowId: UInt? = null
@@ -1596,11 +1638,14 @@ class ClientViewModel : ViewModel() {
      * the iPad (`size_ledger::SETTLE_DELAY`). A stage smaller than 200 x 200 dp asks for nothing (the Rust ledger).
      */
     fun resizeStage(widthDp: Float, heightDp: Float) {
+        // The small window's size is not one for the remote window.
+        if (isInPictureInPicture) return
         lastStageSizeDp = widthDp to heightDp
         val windowId = stageWindowId ?: return
         resizeJob?.cancel()
         resizeJob = viewModelScope.launch {
             kotlinx.coroutines.delay(150)
+            settledStageSizeDp = widthDp to heightDp
             session?.resizeWindow(windowId, widthDp.toDouble(), heightDp.toDouble())
         }
     }

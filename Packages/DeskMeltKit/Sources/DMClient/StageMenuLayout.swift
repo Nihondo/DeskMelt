@@ -49,6 +49,8 @@ public enum StageMenuLayout {
         /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
         public var canSplitStage = false
         public var isStageSplit = false
+        /// The device can show the window's picture over other apps (Picture in Picture, G-119).
+        public var canUsePictureInPicture = false
         /// The stage has the controls and no picture ("Controls Only", G-118): the rows about the picture and about where
         /// the controls are have nothing to act on.
         public var isControlsOnly = false
@@ -90,7 +92,7 @@ public enum StageMenuLayout {
     /// The rows' ids.
     public enum Row: String, CaseIterable, Sendable {
         case stopViewing, windowActions, picture, sendFiles, keepSize, showWholeWindow, minimizeRemote, closeRemote
-        case toolbar, splitStage, controlsOnly, touch, touchOneFinger, touchTrackpad, touchDefault
+        case toolbar, splitStage, pictureInPicture, controlsOnly, touch, touchOneFinger, touchTrackpad, touchDefault
         case keyPalette, floatKeyPalette, managePresets
         case gameController, showOnScreenGamepad, sendAsController
         case keyboard, localInput, widgets, chooseWidgets, servers, settings, help, shortcuts, tutorial
@@ -137,7 +139,8 @@ public enum StageMenuLayout {
         let first = context.isControlsOnly
             ? [submenu(.windowActions, enabled, window), controlsOnly]
             : [row(.stopViewing, enabled), submenu(.windowActions, enabled, window), row(.toolbar, enabled)]
-                + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : []) + [controlsOnly]
+                + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : [])
+                + (context.canUsePictureInPicture ? [row(.pictureInPicture, enabled)] : []) + [controlsOnly]
         return first
             + [.separator("topics"),
                 submenu(.keyboard, enabled, [row(.localInput, enabled, checked: context.usesLocalInputMethod)])]

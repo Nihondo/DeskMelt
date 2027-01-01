@@ -34,6 +34,7 @@ import Testing
             "usesLocalInputMethod": settings.usesLocalInputMethod, "windowsTitleBar": settings.windowsTitleBar.rawValue,
             "rightCommandIsWindowsKey": settings.rightCommandIsWindowsKey,
             "stageSplitShare": settings.stageSplitShare,
+            "startsPictureInPictureOnLeave": settings.startsPictureInPictureOnLeave,
             "screenKeyboardLayout": settings.screenKeyboardLayout.rawValue, "screenKeyboardStyle": settings.screenKeyboardStyle.rawValue,
             "showWelcomeOnLaunch": settings.showsWelcomeOnLaunch, "seenHints": settings.seenHints,
         ]

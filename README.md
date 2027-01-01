@@ -59,6 +59,7 @@ A client that cannot decode HEVC receives H.264. **Settings › About** on a Win
 - **Game Controllers**: Use a controller connected to your device with remote apps. Its buttons can send keys, and Windows games can receive it as a virtual Xbox 360 controller. On iPad, iPhone and Android you can also use the on-screen game pad.
 - **Made for iPad, iPhone and Android**: Pair by scanning a QR code, choose between two touch modes (Touch and Trackpad), and use key palettes chosen per app.
 - **Two Halves**: On an iPad or an Android tablet, tap the **Two Halves** button in the toolbar. The remote window stays in the upper half; the lower half has the same buttons, the key palette and a keyboard (JIS, US or ISO, with a Mac's keys or a PC's) with a trackpad, mouse buttons and a wheel, the on-screen game pad, or this device's own keyboard. A half-folded iPhone Duo (iOS 27.1 or later) shows them by itself.
+- **Picture in Picture**: On an iPad, an iPhone or an Android device, keep watching a remote window in a small floating window while you use other apps.
 - **Controls Only**: Turn an iPad, an iPhone or an Android device into a keyboard, trackpad and game pad for the remote machine, without a picture. Use it by itself in front of the remote screen, or beside a second device that shows the picture.
 
 ---
@@ -262,6 +263,11 @@ You can use a mouse or trackpad, touch, and game controllers. On iPad, iPhone an
     - **Mouse Buttons**: Hold one down and move a finger on the trackpad to drag.
     - **Size of the Halves**: Drag the grip between them. Tap it twice for equal halves.
     - **Room Needed**: The screen must be at least 600 points wide, with 240 points for each half. Smaller screens do not have the button.
+- **Picture in Picture (iPad, iPhone and Android)**:
+    - **Start**: Choose **Picture in Picture** in the window options (⋯, or ⋮ on Android), then switch to another app. To start it whenever you leave DeskMelt with a window open, turn on **Start When Leaving the App** in **Settings › Display**.
+    - **Go Back**: Open DeskMelt again, or use the button in the small window.
+    - **View Only**: It shows the whole window, and you cannot control the window from there. Dialogs are not shown, and small text in a large window is hard to read. The remote window keeps its size.
+    - **Sound**: Remote sound plays only while the small window is shown.
 - **Controls Only (iPad, iPhone and Android)**: The device becomes the remote machine's keyboard, trackpad and game pad, and shows no picture. Use it where you can see the remote machine's own screen, or beside another device that shows the picture.
     - **Open and Close**: Choose **Controls Only** on the server's screen or in the window options (⋯, or ⋮ on Android). The button at the top left goes back.
     - **By Itself**: The controls work the server's entire screen: keys go to the window in front, and the pointer moves on to the next monitor. The device shows no picture and plays no sound.
@@ -345,7 +351,7 @@ DeskMelt and DeskMelt Server support both English and Japanese, automatically ma
 - **Touch** (iPad, iPhone and Android): default touch mode, edge scrolling in trackpad mode, **Long Press Time**, the **On-Screen Keyboard** of the lower half, and the **Key Palette** with its presets.
 - **Game Controller**: the connected controllers, and the game controller profiles: make a new one, duplicate or delete one, and choose the key each control sends (a key combination, a special key, a modifier, a mouse click or wheel, or text). Built-in profiles cannot be changed; duplicate one to make your own.
 - **App Settings** (iPad, iPhone and Android): the apps that have settings of their own.
-- **Display**: Window size (**Fit to Screen** or **Keep Remote Size**, iPad, iPhone and Android), window border (**Off**, **Accent Color**, **Color per Server**), title bar of Windows servers' windows (**Windows Title Bar Only** or with a local title bar), remote apps in the Dock or taskbar, faded window opacity (20–90%), and **Menu Button Position** (Windows client).
+- **Display**: Window size (**Fit to Screen** or **Keep Remote Size**, iPad, iPhone and Android), **Picture in Picture** when you leave the app (iPad, iPhone and Android), window border (**Off**, **Accent Color**, **Color per Server**), title bar of Windows servers' windows (**Windows Title Bar Only** or with a local title bar), remote apps in the Dock or taskbar, faded window opacity (20–90%), and **Menu Button Position** (Windows client).
 - **Statistics**: **Show Statistics Overlay**, detail (**Compact** / **Detailed**), position, and **Show Diagnostics**.
 - **Servers**: Inspect saved server connections, view network addresses, and remove saved credentials (**Forget**).
 - **MCP** (Mac and Windows): Register the MCP server with AI tools, open its configuration file, and check it. See [Using DeskMelt from AI Tools (MCP)](#using-deskmelt-from-ai-tools-mcp).

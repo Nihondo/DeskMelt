@@ -107,6 +107,8 @@ pub struct DeviceSettings {
     pub screen_keyboard_style: ScreenKeyboardStyle,
     /// The upper half's share of the stage, as the grip was left (`stageSplitShare`).
     pub stage_split_share: f64,
+    /// Leaving the app with a window on the stage shows its picture over the other apps (`startsPictureInPictureOnLeave`).
+    pub starts_picture_in_picture_on_leave: bool,
 }
 
 fn key_layout(layout: KeyboardLayout) -> KeyLayout {
@@ -171,6 +173,7 @@ impl From<&ClientSettings> for DeviceSettings {
             screen_keyboard_layout: key_layout(settings.screen_keyboard_layout),
             screen_keyboard_style: settings.screen_keyboard_style.into(),
             stage_split_share: settings.stage_split_share,
+            starts_picture_in_picture_on_leave: settings.starts_picture_in_picture_on_leave,
         }
     }
 }
@@ -219,6 +222,7 @@ impl DeviceSettings {
         settings.screen_keyboard_layout = keyboard_layout(self.screen_keyboard_layout);
         settings.screen_keyboard_style = self.screen_keyboard_style.into();
         settings.stage_split_share = dm_client_core::fold_layout::clamped_share(self.stage_split_share);
+        settings.starts_picture_in_picture_on_leave = self.starts_picture_in_picture_on_leave;
     }
 }
 

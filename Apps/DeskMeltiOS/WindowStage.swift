@@ -28,6 +28,8 @@ final class WindowStage {
     }
     /// Whether the app is in the background: no window is watched then (`StreamActivity.suspended`).
     private var isAppInBackground = false
+    /// The window on the stage is watched in the Picture in Picture window (I-76), which goes on in the background.
+    private var isWatchedInPictureInPicture = false
     /// The window input goes to: `current` or one of its dialogs.
     private(set) var keySurface: RemoteSurface?
     /// Target/visibility changes that need a new native client menu and app-sheet scope check.
@@ -294,22 +296,25 @@ final class WindowStage {
         var told: Set<ObjectIdentifier> = []
         func isRetold(_ surface: RemoteSurface) -> Bool { surface.parent.map { told.contains(ObjectIdentifier($0)) } ?? false }
         for surface in surfaces {
-            let wanted = activity(of: surface)
+            let wanted = activity(of: surface, as: surface === current ? .shown : .other)
             if surface.setActivity(wanted, force: isRetold(surface)) { told.insert(ObjectIdentifier(surface)) }
-            for child in surface.children where child.parent !== surface {
-                child.setActivity(wanted, force: isRetold(child))
+            let childLevel = activity(of: surface, as: surface === current ? .dialog : .other)
+            // A dialog of this very window has its level from the server until it needs one of its own (Picture in Picture).
+            for child in surface.children where child.parent !== surface || childLevel != wanted || child.hasToldActivity {
+                child.setActivity(childLevel, force: isRetold(child))
             }
         }
     }
 
-    private func activity(of surface: RemoteSurface) -> StreamActivity {
-        if isAppInBackground || isControlled(surface) { return .suspended }
-        return isPresented && surface === current ? .active : .background
+    private func activity(of surface: RemoteSurface, as place: StageActivity.Place) -> StreamActivity {
+        let viewing: StageActivity.Viewing = !isAppInBackground ? .stage : isWatchedInPictureInPicture ? .pictureInPicture : .nothing
+        return StageActivity.level(viewing: viewing, place: place, isStageVisible: isPresented, isControlsOnly: isControlled(surface))
     }
 
-    func setAppInBackground(_ isInBackground: Bool) {
-        guard isInBackground != isAppInBackground else { return }
-        isAppInBackground = isInBackground
+    func setVisibility(isAppInBackground: Bool, isWatchedInPictureInPicture: Bool) {
+        guard isAppInBackground != self.isAppInBackground || isWatchedInPictureInPicture != self.isWatchedInPictureInPicture else { return }
+        self.isAppInBackground = isAppInBackground
+        self.isWatchedInPictureInPicture = isWatchedInPictureInPicture
         updateActivities()
     }
 
@@ -395,7 +400,7 @@ final class WindowStage {
                 surface.removeChild(child)
                 child.overlayHost = parent
                 parent.addChild(child)
-                _ = child.setActivity(activity(of: parent))
+                _ = child.setActivity(activity(of: parent, as: parent === current ? .dialog : .other))
             }
         }
         guard current === surface else { return }

@@ -65,7 +65,8 @@ public final class ConnectionManager {
         connections.forEach { $0.reconnectNow() }
     }
 
-    /// iOS stops the app's audio in the background; nothing may be played there (`AudioOutput`).
+    /// iOS stops the app's audio in the background; nothing may be played there (`AudioOutput`). Picture in Picture keeps it
+    /// running: with a window watched there the app does not count as in the background (I-76).
     public func setAppInBackground(_ isInBackground: Bool) {
         AudioOutput.shared.setInBackground(isInBackground)
     }

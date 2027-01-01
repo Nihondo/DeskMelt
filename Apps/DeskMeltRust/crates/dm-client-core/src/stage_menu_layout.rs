@@ -50,6 +50,8 @@ pub struct Context {
     /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
     pub can_split_stage: bool,
     pub is_stage_split: bool,
+    /// The device can show the window's picture over other apps (Picture in Picture, G-119).
+    pub can_use_picture_in_picture: bool,
     /// The stage has the controls and no picture ("Controls Only", G-118): the rows about the picture and about where the
     /// controls are have nothing to act on.
     pub is_controls_only: bool,
@@ -157,6 +159,9 @@ pub fn items(context: &Context) -> Vec<Item> {
         rows.push(Item::row("toolbar", enabled));
         if context.can_split_stage {
             rows.push(Item::checked("splitStage", enabled, context.is_stage_split));
+        }
+        if context.can_use_picture_in_picture {
+            rows.push(Item::row("pictureInPicture", enabled));
         }
     }
     rows.push(Item::checked("controlsOnly", enabled, context.is_controls_only));

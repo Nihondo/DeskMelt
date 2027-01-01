@@ -69,13 +69,20 @@ import Testing
         var controlsOfDisplay = display
         controlsOfDisplay.isControlsOnly = true
 
+        var canFloat = canSplit
+        canFloat.canUsePictureInPicture = true
+
+        var controlsOfFloating = canFloat
+        controlsOfFloating.isControlsOnly = true
+
         return [("a window", window), ("everything chosen", chosen), ("touch, no virtual controller", touch),
                 ("an entire screen", display), ("a sheet is open", modal), ("no window", noWindow),
                 ("no picture or files", busy), ("a settings window on its own stage", child),
                 ("a server with chosen widgets", widgets), ("a server with widgets, none chosen", noChosenWidgets),
                 ("widgets under a sheet", widgetsUnderSheet),
                 ("a stage with room for two halves", canSplit), ("a stage in two halves", split),
-                ("the controls only", controls), ("the controls only, of an entire screen", controlsOfDisplay)]
+                ("the controls only", controls), ("the controls only, of an entire screen", controlsOfDisplay),
+                ("a device with Picture in Picture", canFloat), ("the controls only, with Picture in Picture", controlsOfFloating)]
     }
 
     private static func touchName(_ mode: TouchMode?) -> Any {
@@ -101,6 +108,7 @@ import Testing
          "sendsAsController": context.sendsAsController, "profiles": json(context.profiles),
          "hasWidgets": context.hasWidgets, "hasChosenWidgets": context.hasChosenWidgets,
          "canSplitStage": context.canSplitStage, "isStageSplit": context.isStageSplit,
+         "canUsePictureInPicture": context.canUsePictureInPicture,
          "isControlsOnly": context.isControlsOnly]
     }
 
@@ -161,6 +169,13 @@ import Testing
                                     "separator:navigation", "servers", "settings", "help"])
         #expect(Self.find("controlsOnly", in: items)?.isChecked == true)
         #expect(Self.ids(Self.find("windowActions", in: items)?.children ?? []) == ["picture", "sendFiles", "separator:remote", "closeRemote"])
+    }
+
+    @Test func pictureInPictureIsOfferedWhereThereIsAPictureToShow() {
+        #expect(Self.find("pictureInPicture", in: Layout.items(Self.cases[0].context)) == nil)
+        let items = Layout.items(Self.cases[15].context)
+        #expect(Self.ids(items).prefix(6) == ["stopViewing", "windowActions", "toolbar", "splitStage", "pictureInPicture", "controlsOnly"])
+        #expect(Self.find("pictureInPicture", in: Layout.items(Self.cases[16].context)) == nil)
     }
 
     @Test func theWidgetsRowComesOnlyFromAServerThatOffersThem() {

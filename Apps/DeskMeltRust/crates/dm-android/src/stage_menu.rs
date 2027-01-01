@@ -34,6 +34,8 @@ pub struct StageMenuContext {
     /// The stage has room for two halves, the window above and the controls below (A-75).
     pub can_split_stage: bool,
     pub is_stage_split: bool,
+    /// The device can show the window's picture over other apps (A-79).
+    pub can_use_picture_in_picture: bool,
     /// This device only works the server and shows no picture (A-76).
     pub is_controls_only: bool,
     /// The window's server offers its desktop widgets (G-102).
@@ -101,6 +103,7 @@ pub fn stage_menu_rows(context: StageMenuContext) -> Vec<StageMenuRow> {
         profiles: choices(context.profiles),
         can_split_stage: context.can_split_stage,
         is_stage_split: context.is_stage_split,
+        can_use_picture_in_picture: context.can_use_picture_in_picture,
         is_controls_only: context.is_controls_only,
         has_widgets: context.has_widgets,
         has_chosen_widgets: context.has_chosen_widgets,
@@ -144,6 +147,7 @@ mod tests {
             profiles: vec![],
             can_split_stage: true,
             is_stage_split: true,
+            can_use_picture_in_picture: true,
             is_controls_only: false,
             has_widgets: true,
             has_chosen_widgets: false,
@@ -151,6 +155,7 @@ mod tests {
         let rows = stage_menu_rows(context);
         assert!(rows.iter().any(|row| row.id == "chooseWidgets" && row.is_enabled));
         assert!(rows.iter().any(|row| row.id == "splitStage" && row.is_checked));
+        assert!(rows.iter().any(|row| row.id == "pictureInPicture" && row.is_enabled));
         assert!(rows.iter().any(|row| row.id == "controlsOnly" && !row.is_checked));
         assert_eq!(rows[0].id, "stopViewing");
         let touch = rows.iter().find(|row| row.id == "touch").unwrap();

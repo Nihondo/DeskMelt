@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -92,7 +93,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -101,6 +104,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.platform.LocalConfiguration
@@ -155,12 +159,33 @@ fun StageScreen(model: ClientViewModel) {
 
     // Where the video is on the stage (dp → px), for the surface, the touches and the trackpad's cursor.
     val frame = stageView.frame
-    val content = StageRect(
-        (frame.left * density.density).roundToInt(),
-        (frame.top * density.density).roundToInt(),
-        (frame.width * density.density).roundToInt().coerceAtLeast(1),
-        (frame.height * density.density).roundToInt().coerceAtLeast(1),
-    )
+    // In Picture in Picture (A-79) the whole window, whatever part of it the stage was zoomed in to; the view stays as it is
+    // for the way back.
+    val isInPictureInPicture = model.isInPictureInPicture
+    val content = if (isInPictureInPicture) {
+        wholePictureRect(windowSize?.width ?: 0.0, windowSize?.height ?: 0.0, stageSize.width, stageSize.height)
+    } else {
+        StageRect(
+            (frame.left * density.density).roundToInt(),
+            (frame.top * density.density).roundToInt(),
+            (frame.width * density.density).roundToInt().coerceAtLeast(1),
+            (frame.height * density.density).roundToInt().coerceAtLeast(1),
+        )
+    }
+    // Where the picture is on the screen, for the system's animation into Picture in Picture.
+    var stageOrigin by remember { mutableStateOf(IntOffset.Zero) }
+    LaunchedEffect(windowSize?.width, windowSize?.height, hasStream, content, stageOrigin, stageSize, isInPictureInPicture) {
+        model.watchedPicture = if (windowSize == null || !hasStream) {
+            // A window whose stream is being made again keeps its place.
+            model.watchedPicture?.takeIf { isInPictureInPicture }
+        } else {
+            val place = android.graphics.Rect(content.left, content.top, content.left + content.width, content.top + content.height)
+            val isVisible = place.intersect(0, 0, stageSize.width, stageSize.height)
+            place.offset(stageOrigin.x, stageOrigin.y)
+            WatchedPicture(windowSize.width, windowSize.height, place.takeIf { isVisible && !isInPictureInPicture })
+        }
+    }
+    DisposableEffect(Unit) { onDispose { model.watchedPicture = null } }
     val layout = StageLayout(
         content = content,
         remotePointsPerPixel = if (windowSize != null && content.width > 0) windowSize.width / content.width else 1.0 / density.density,
@@ -188,9 +213,9 @@ fun StageScreen(model: ClientViewModel) {
     val areaWidthDp = areaSize.width / density.density.toDouble()
     val areaHeightDp = areaSize.height / density.density.toDouble()
     val canSplit = stageCanSplit(areaWidthDp, areaHeightDp)
-    SideEffect { model.canSplitStage = canSplit }
+    SideEffect { if (!isInPictureInPicture) model.canSplitStage = canSplit }
     val upperShare = draggedShare ?: model.settings?.stageSplitShare ?: stageSplitDefaultShare()
-    val deck = if (model.isSplitRequested) stageSplit(areaWidthDp, areaHeightDp, upperShare) else null
+    val deck = if (model.isSplitRequested && !isInPictureInPicture) stageSplit(areaWidthDp, areaHeightDp, upperShare) else null
     val isInDeck = deck != null
     val deckPanel = when {
         model.showsVirtualGamepad -> DeckPanel.Gamepad
@@ -202,11 +227,11 @@ fun StageScreen(model: ClientViewModel) {
     } else {
         0f
     }
-    val obscuredPx = if (deck != null) (deckLiftDp * density.density).roundToInt() else keyboardPx
+    val obscuredPx = if (isInPictureInPicture) 0 else if (deck != null) (deckLiftDp * density.density).roundToInt() else keyboardPx
     // The dialogs over this window (A-35): each is a surface of its own placed over the picture, and the touches over it go to it.
     // They stay above what the keyboard and the key palette cover, as on the iPad (`StageView.dialogFrame`'s `visible`).
     // Before the stage has its size there is no room to place them in.
-    val dialogPlacements = if (windowSize != null && stageSize.height > 0) {
+    val dialogPlacements = if (windowSize != null && stageSize.height > 0 && !isInPictureInPicture) {
         val roomHeight = (stageSize.height - obscuredPx).coerceAtLeast(1)
         model.stageDialogs().mapNotNull { info ->
             dialogRect(info, windowSize.width, content, stageSize.width, roomHeight)?.let { DialogPlacement(info.windowId, it) }
@@ -289,8 +314,8 @@ fun StageScreen(model: ClientViewModel) {
     // The stage's and the window's sizes, and the mode: where the video goes. Also when another window is put on the stage
     // (`stageView` is new then): two windows fitted to the stage have the same sizes, so nothing else would change, and the
     // new view would never be told where the video goes (the picture was decoded and not seen, 1x1).
-    LaunchedEffect(stageView, stageSize, windowSize?.width, windowSize?.height, keeps) {
-        if (stageSize.width == 0 || stageSize.height == 0) return@LaunchedEffect
+    LaunchedEffect(stageView, stageSize, windowSize?.width, windowSize?.height, keeps, isInPictureInPicture) {
+        if (stageSize.width == 0 || stageSize.height == 0 || isInPictureInPicture) return@LaunchedEffect
         viewport.setKeepsSize(keeps)
         viewport.setSizes(stageWidthDp, stageHeightDp, windowSize?.width ?: stageWidthDp, windowSize?.height ?: stageHeightDp)
         stageView.refresh()
@@ -321,8 +346,8 @@ fun StageScreen(model: ClientViewModel) {
     }
     val caret = model.snapshot?.carets?.firstOrNull { it.windowId == windowId }
     val lastPointer = model.lastPointer
-    LaunchedEffect(obscuredPx, caret, lastPointer, stageSize, hasStream) {
-        if (stageSize.width == 0) return@LaunchedEffect
+    LaunchedEffect(obscuredPx, caret, lastPointer, stageSize, hasStream, isInPictureInPicture) {
+        if (stageSize.width == 0 || isInPictureInPicture) return@LaunchedEffect
         viewport.setObscuredBottom(obscuredPx / density.density.toDouble())
         model.setCaretTracking(obscuredPx > 0)
         val moved = viewport.updateKeyboardShift(caret?.let { ViewFrame(it.left, it.top, it.width, it.height) }, lastPointer)
@@ -403,8 +428,8 @@ fun StageScreen(model: ClientViewModel) {
     var returnsToDeviceKeyboard by rememberSaveable { mutableStateOf(false) }
     // Turning the device makes this screen again, without a size at first: that is not leaving the two halves.
     val isAreaKnown = areaSize != IntSize.Zero
-    LaunchedEffect(isInDeck, isAreaKnown) {
-        if (!isAreaKnown || isInDeck == wasInDeck) return@LaunchedEffect
+    LaunchedEffect(isInDeck, isAreaKnown, isInPictureInPicture) {
+        if (!isAreaKnown || isInDeck == wasInDeck || isInPictureInPicture) return@LaunchedEffect
         wasInDeck = isInDeck
         if (isInDeck) {
             returnsToDeviceKeyboard = isPaletteDocked
@@ -427,7 +452,7 @@ fun StageScreen(model: ClientViewModel) {
     // The stage, with the server's widgets over all of it, the bars too (A-66).
     Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize().background(Color.Black).onSizeChanged { areaSize = it }) {
-    if (!isBarHidden && !isInDeck) {
+    if (!isBarHidden && !isInDeck && !isInPictureInPicture) {
         StageToolbar(
             model = model,
             windowId = windowId,
@@ -460,6 +485,7 @@ fun StageScreen(model: ClientViewModel) {
                     model.forgetStagePointer()
                 }
             }
+            .onGloballyPositioned { stageOrigin = it.positionInWindow().round() }
             .onSizeChanged { size ->
                 stageSize = size
                 model.resizeStage(size.width / density.density, size.height / density.density)
@@ -560,6 +586,20 @@ fun StageScreen(model: ClientViewModel) {
                     .border(1.dp, Color.White.copy(alpha = 0.35f)),
             )
         }
+        // The view that takes the keyboard's input: it has no picture, only the connection to the keyboard.
+        AndroidView(
+            modifier = Modifier.size(1.dp).align(Alignment.BottomStart),
+            // No logging callback: what is typed here (a password too) must not reach logcat or the screen. Only the S-A5 test
+            // box on the probe screen reports its input.
+            factory = { viewContext ->
+                RemoteTextInputView(viewContext, onEvent = {}, sink = sink).also {
+                    textInput = it
+                    it.requestFocus()
+                }
+            },
+        )
+        // Picture in Picture shows the picture and nothing over it.
+        if (!isInPictureInPicture) {
         // Under a status the buttons are drawn once, above it (below).
         val hasWindowStatus = model.snapshot?.windowStatuses?.any { it.windowId == windowId } == true
         if (!hasWindowStatus) {
@@ -622,18 +662,6 @@ fun StageScreen(model: ClientViewModel) {
                 onManage = manageKeyPalette,
             )
         }
-        // The view that takes the keyboard's input: it has no picture, only the connection to the keyboard.
-        AndroidView(
-            modifier = Modifier.size(1.dp).align(Alignment.BottomStart),
-            // No logging callback: what is typed here (a password too) must not reach logcat or the screen. Only the S-A5 test
-            // box on the probe screen reports its input.
-            factory = { viewContext ->
-                RemoteTextInputView(viewContext, onEvent = {}, sink = sink).also {
-                    textInput = it
-                    it.requestFocus()
-                }
-            },
-        )
         if (composingText.isNotEmpty() && !isInDeck) ComposingPill(composingText, bottomDp = obscuredDp)
         if (isBarHidden && !isInDeck) ToolbarHandle { isBarHidden = false }
         // The on-screen game pad over the window (A-38): under the palette, above the video, clear of the keyboard.
@@ -669,6 +697,7 @@ fun StageScreen(model: ClientViewModel) {
                 onDismiss = { model.dismissHint() },
                 modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
             )
+        }
         }
     }
     if (deck != null) {
@@ -743,9 +772,9 @@ fun StageScreen(model: ClientViewModel) {
                 DeckPanel.Text -> DeckTextPanel(composingText, isKeyboardShown) { if (isKeyboardShown) hideKeyboard() else showKeyboard() }
             }
         }
-    } else if (isPaletteDocked) Spacer(modifier = Modifier.fillMaxWidth().height(PALETTE_BAR_DP.dp))
+    } else if (isPaletteDocked && !isInPictureInPicture) Spacer(modifier = Modifier.fillMaxWidth().height(PALETTE_BAR_DP.dp))
     }
-    if (isPaletteDocked && !isInDeck) {
+    if (isPaletteDocked && !isInDeck && !isInPictureInPicture) {
         PaletteBar(
             model,
             keyboardDp = keyboardPx / density.density,
@@ -757,7 +786,7 @@ fun StageScreen(model: ClientViewModel) {
     }
     }
     }
-    WidgetOverlay(model)
+    if (!isInPictureInPicture) WidgetOverlay(model)
     }
 }
 

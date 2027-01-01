@@ -469,6 +469,13 @@ private fun DisplayPage(model: ClientViewModel) {
                 tagPrefix = "WindowSize",
             )
         }
+        if (model.canUsePictureInPicture) {
+            SettingsGroup(header = stringResource(R.string.picture_in_picture), footer = stringResource(R.string.picture_in_picture_footer)) {
+                SwitchRow(stringResource(R.string.picture_in_picture_on_leave), settings.startsPictureInPictureOnLeave) { on ->
+                    model.updateSettings { it.copy(startsPictureInPictureOnLeave = on) }
+                }
+            }
+        }
     }
 }
 

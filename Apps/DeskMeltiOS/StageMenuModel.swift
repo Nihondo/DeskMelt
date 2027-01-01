@@ -18,7 +18,7 @@ enum StageMenuAction: Hashable {
     static let showWholeWindow = row(.showWholeWindow), minimizeRemote = row(.minimizeRemote), closeRemote = row(.closeRemote)
     static let toolbar = row(.toolbar), splitStage = row(.splitStage), touchOneFinger = row(.touchOneFinger), touchTrackpad = row(.touchTrackpad)
     static let touchDefault = row(.touchDefault), localInput = row(.localInput), servers = row(.servers), settings = row(.settings)
-    static let controlsOnly = row(.controlsOnly)
+    static let controlsOnly = row(.controlsOnly), pictureInPicture = row(.pictureInPicture)
     static let shortcuts = row(.shortcuts), tutorial = row(.tutorial), widgets = row(.widgets), chooseWidgets = row(.chooseWidgets)
 
     var key: String {
@@ -95,6 +95,7 @@ final class StageMenuModel {
     let settings: ClientSettings
     /// The connection to a server by its `hostKey`.
     let connection: (String) -> HostConnection?
+    let pictureInPicture: StagePictureInPicture
     let pictures = WindowPictureModel()
     var sheet: Sheet? {
         didSet {
@@ -116,9 +117,10 @@ final class StageMenuModel {
     @ObservationIgnored private var nativeSnapshots: [String: Snapshot] = [:]
     @ObservationIgnored private var nativeSnapshotOrder: [String] = []
 
-    init(stage: WindowStage, settings: ClientSettings, connection: @escaping (String) -> HostConnection?) {
+    init(stage: WindowStage, settings: ClientSettings, pictureInPicture: StagePictureInPicture, connection: @escaping (String) -> HostConnection?) {
         self.stage = stage
         self.settings = settings
+        self.pictureInPicture = pictureInPicture
         self.connection = connection
         stage.onWidgetGesture = { [weak self] in self?.toggleWidgets() }
     }
@@ -229,6 +231,7 @@ final class StageMenuModel {
         context.usesLocalInputMethod = stage.keyInputMode == .text
         context.canSplitStage = stage.canSplit
         context.isStageSplit = stage.isDeckShown
+        context.canUsePictureInPicture = StagePictureInPicture.isSupported
         context.isControlsOnly = stage.isControlsOnly
         if let surface = snapshot.surface {
             context.isDisplay = surface.remoteWindow.isDisplay
@@ -305,6 +308,7 @@ final class StageMenuModel {
             case .toolbar:
                 return stage.isBarHidden ? (L10n.text("Show Toolbar"), "chevron.down") : (L10n.text("Hide Toolbar"), "chevron.up")
             case .splitStage: return (L10n.text("Two Halves"), "rectangle.split.1x2")
+            case .pictureInPicture: return (L10n.text("Picture in Picture"), "pip.enter")
             case .controlsOnly: return (L10n.text("Controls Only"), Self.controlsOnlyImage)
             case .touch:
                 let mode = snapshot.appKey.map { library.touchMode(forApp: $0, default: settings.touchMode) } ?? settings.touchMode
@@ -368,6 +372,7 @@ final class StageMenuModel {
         case .showWholeWindow: surface.canvas.resetZoom()
         case .toolbar: stage.isBarHidden.toggle()
         case .splitStage: stage.isSplitRequested.toggle()
+        case .pictureInPicture: if surface === stage.current { pictureInPicture.start() }
         case .controlsOnly:
             if stage.isControlsOnly { stage.leaveControlsOnly() } else if let connection = connection(surface.hostKey) { stage.enterControlsOnly(connection) }
         case .appSettings:

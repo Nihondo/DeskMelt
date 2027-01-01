@@ -584,6 +584,9 @@
 "Put a keyboard and a trackpad in the lower half, or go back to one screen" = "下段にキーボードとトラックパッドを出す・1画面に戻す";
 "Two Halves" = "上下2段";
 "Controls Only" = "操作だけ";
+"Picture in Picture" = "ピクチャ・イン・ピクチャ";
+"Start When Leaving the App" = "アプリを離れたときに始める";
+"Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen." = "ウィンドウの「…」メニューからピクチャ・イン・ピクチャを始めると、ほかのアプリを使いながらウィンドウを見られます。見るだけで操作はできません。音は表示している間だけ鳴ります。オンにすると、ウィンドウを表示したままDeskMeltを離れたときにも始まります。";
 "Leave Controls Only" = "「操作だけ」を終わる";
 "Window to Control" = "操作するウィンドウ";
 "Divider Between the Halves" = "上下の境目";

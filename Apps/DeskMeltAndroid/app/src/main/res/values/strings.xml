@@ -441,6 +441,10 @@
     <string name="two_halves">Two Halves</string>
     <string name="controls_only">Controls Only</string>
     <string name="leave_controls_only">Leave Controls Only</string>
+    <string name="picture_in_picture">Picture in Picture</string>
+    <string name="picture_in_picture_on_leave">Start When Leaving the App</string>
+    <string name="picture_in_picture_footer">Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen.</string>
+    <string name="picture_in_picture_closed">The window was closed.</string>
     <string name="window_to_control">Window to Control</string>
     <string name="divider_between_halves">Divider Between the Halves</string>
     <string name="type_with_device_keyboard">Type with This Device\'s Keyboard</string>

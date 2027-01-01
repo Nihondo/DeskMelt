@@ -81,6 +81,7 @@ public final class ClientSettings {
         static let trackpadEdgeScroll = "trackpadEdgeScroll"
         static let longPressDuration = "longPressDuration"
         static let stageSplitShare = "stageSplitShare"
+        static let startsPictureInPictureOnLeave = "startsPictureInPictureOnLeave"
         static let screenKeyboardLayout = "screenKeyboardLayout"
         static let screenKeyboardStyle = "screenKeyboardStyle"
         static let keyboardLayout = "keyboardLayout"
@@ -207,6 +208,11 @@ public final class ClientSettings {
     /// The upper half's share of a stage in two halves (`FoldLayout`), as the grip between them was left.
     public var stageSplitShare: Double {
         didSet { defaults.set(stageSplitShare, forKey: Key.stageSplitShare) }
+    }
+
+    /// Leaving the app with a window on the stage shows its picture over the other apps (iPad, iPhone; I-76).
+    public var startsPictureInPictureOnLeave: Bool {
+        didSet { defaults.set(startsPictureInPictureOnLeave, forKey: Key.startsPictureInPictureOnLeave) }
     }
 
     /// The keyboard drawn below the window: its layout (automatic: that of the attached keyboard, else by the device's language),
@@ -416,6 +422,7 @@ public final class ClientSettings {
             defaults.object(forKey: Key.longPressDuration) as? Double ?? Self.defaultLongPressDuration)
         stageSplitShare = Double(FoldLayout.clampedShare(
             CGFloat(defaults.object(forKey: Key.stageSplitShare) as? Double ?? Double(FoldLayout.defaultShare))))
+        startsPictureInPictureOnLeave = defaults.object(forKey: Key.startsPictureInPictureOnLeave) as? Bool ?? false
         screenKeyboardLayout = defaults.string(forKey: Key.screenKeyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic
         screenKeyboardStyle = defaults.string(forKey: Key.screenKeyboardStyle).flatMap(OnScreenKeyboardLayout.Style.init(rawValue:)) ?? .mac
         keyboardLayout = defaults.string(forKey: Key.keyboardLayout).flatMap(KeyboardLayout.init(rawValue:)) ?? .automatic

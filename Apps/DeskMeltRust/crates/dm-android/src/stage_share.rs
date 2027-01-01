@@ -9,20 +9,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use dm_protocol::StreamActivity;
 
+use dm_client_core::stage_activity::{self, Place, Viewing};
 use dm_client_core::stats_meter::StatsMeter;
-
-/// How much of a window's stream is used (`setStreamActivity`, protocol 24): the window on the visible stage is shown,
-/// every other open window is in the background, and none is watched while the app is in the background or has only the
-/// controls.
-pub fn activity_for(is_unwatched: bool, is_stage_visible: bool, is_on_stage: bool) -> StreamActivity {
-    if is_unwatched {
-        StreamActivity::Suspended
-    } else if is_stage_visible && is_on_stage {
-        StreamActivity::Active
-    } else {
-        StreamActivity::Background
-    }
-}
 
 /// How a stream is shown in the counters and the statistics.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -103,6 +91,8 @@ pub struct StageShare {
     /// Whether the stage is on screen (false while the server list is shown), and whether the app is in the background.
     is_stage_visible: AtomicBool,
     is_app_in_background: AtomicBool,
+    /// The app is in its Picture in Picture window (A-79): only the window on the stage is watched.
+    is_in_picture_in_picture: AtomicBool,
     /// This device only works the server ("Controls Only", A-76): no picture is watched.
     is_controls_only: AtomicBool,
     /// What each window was last told (a window not here is `Active`, the server's default).
@@ -181,6 +171,10 @@ impl StageShare {
         self.is_app_in_background.store(is_in_background, Ordering::Relaxed);
     }
 
+    pub fn set_in_picture_in_picture(&self, is_in: bool) {
+        self.is_in_picture_in_picture.store(is_in, Ordering::Relaxed);
+    }
+
     pub fn set_controls_only(&self, is_on: bool) {
         self.is_controls_only.store(is_on, Ordering::Relaxed);
     }
@@ -194,7 +188,14 @@ impl StageShare {
     /// given it the parent's level), and always the first time (it started with its parent's level, not the default).
     pub fn activity_changes(&self, open_windows: &[u32]) -> Vec<(u32, StreamActivity)> {
         let shown = self.shown_window();
-        let is_unwatched = self.is_app_in_background.load(Ordering::Relaxed) || self.is_controls_only();
+        let viewing = if self.is_app_in_background.load(Ordering::Relaxed) {
+            Viewing::Nothing
+        } else if self.is_in_picture_in_picture.load(Ordering::Relaxed) {
+            Viewing::PictureInPicture
+        } else {
+            Viewing::Stage
+        };
+        let is_controls_only = self.is_controls_only();
         let is_stage_visible = self.is_stage_visible.load(Ordering::Relaxed);
         let parents = self.parents.lock().map(|parents| parents.clone()).unwrap_or_default();
         let server_parents = self.server_parents.lock().map(|parents| parents.clone()).unwrap_or_default();
@@ -203,9 +204,14 @@ impl StageShare {
         let mut changes = Vec::new();
         let mut sent = HashSet::new();
         for window_id in windows.into_iter().chain(children) {
-            // A dialog of the window on the stage is shown with it.
-            let is_on_stage = shown == Some(window_id) || (shown.is_some() && parents.get(&window_id).copied() == shown);
-            let activity = activity_for(is_unwatched, is_stage_visible, is_on_stage);
+            let place = if shown == Some(window_id) {
+                Place::Shown
+            } else if shown.is_some() && parents.get(&window_id).copied() == shown {
+                Place::Dialog
+            } else {
+                Place::Other
+            };
+            let activity = stage_activity::level(viewing, place, is_stage_visible, is_controls_only);
             let before = told.get(&window_id).copied();
             let must_tell = server_parents.get(&window_id).is_some_and(|parent| before.is_none() || sent.contains(parent));
             if must_tell || activity != before.unwrap_or_default() {
@@ -311,12 +317,24 @@ mod tests {
     }
 
     #[test]
-    fn the_window_on_the_visible_stage_is_active_and_the_others_are_in_the_background() {
-        assert_eq!(activity_for(false, true, true), StreamActivity::Active);
-        assert_eq!(activity_for(false, true, false), StreamActivity::Background);
-        assert_eq!(activity_for(false, false, true), StreamActivity::Background, "the stage is hidden");
-        assert_eq!(activity_for(true, true, true), StreamActivity::Suspended, "the app is in the background");
-        assert_eq!(activity_for(true, false, false), StreamActivity::Suspended);
+    fn picture_in_picture_watches_only_the_window_on_the_stage() {
+        let share = StageShare::default();
+        share.set_stage_visible(true);
+        share.set_shown_window(10);
+        share.set_parent(12, 10);
+        share.set_server_parent(12, 10);
+        share.activity_changes(&[10, 11, 12]);
+        share.set_in_picture_in_picture(true);
+        assert_eq!(share.activity_changes(&[10, 11, 12]), [(11, StreamActivity::Suspended), (12, StreamActivity::Suspended)]);
+        // Closed there, or the screen was locked: the app stops.
+        share.set_app_in_background(true);
+        assert_eq!(share.activity_changes(&[10, 11, 12]), [(10, StreamActivity::Suspended), (12, StreamActivity::Suspended)]);
+        share.set_in_picture_in_picture(false);
+        share.set_app_in_background(false);
+        assert_eq!(
+            share.activity_changes(&[10, 11, 12]),
+            [(10, StreamActivity::Active), (11, StreamActivity::Background), (12, StreamActivity::Active)]
+        );
     }
 
     #[test]

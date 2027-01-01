@@ -12,7 +12,7 @@ import Synchronization
 
 /// The client's one audio engine; the player of every connected server is mixed into its main mixer.
 /// The engine runs only while some server plays, so DeskMelt does not hold the output device otherwise, and never while
-/// the app is in the background (iOS) or another app's sound interrupts it: iOS stops the IO then, and playing a node
+/// the app is in the background (iOS, without Picture in Picture) or another app's sound interrupts it: iOS stops the IO then, and playing a node
 /// without it raises an exception ("player did not see an IO cycle") that crashed the iPad app (I-69).
 ///
 /// Lock order: a player's queue may wait for this one (`queue.sync`); this one reaches the players only with `async`.

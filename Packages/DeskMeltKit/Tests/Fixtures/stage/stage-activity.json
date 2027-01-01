@@ -1,0 +1,256 @@
+{
+  "cases" : [
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "active",
+      "place" : "shown",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "background",
+      "place" : "shown",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "active",
+      "place" : "dialog",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "background",
+      "place" : "dialog",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "background",
+      "place" : "other",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "background",
+      "place" : "other",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "stage"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "active",
+      "place" : "shown",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "pictureInPicture"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "shown",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "dialog",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : true,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : false,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "nothing"
+    },
+    {
+      "isControlsOnly" : true,
+      "isStageVisible" : false,
+      "level" : "suspended",
+      "place" : "other",
+      "viewing" : "nothing"
+    }
+  ]
+}

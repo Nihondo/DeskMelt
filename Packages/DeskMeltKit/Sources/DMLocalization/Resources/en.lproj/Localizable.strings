@@ -584,6 +584,9 @@
 "Put a keyboard and a trackpad in the lower half, or go back to one screen" = "Put a keyboard and a trackpad in the lower half, or go back to one screen";
 "Two Halves" = "Two Halves";
 "Controls Only" = "Controls Only";
+"Picture in Picture" = "Picture in Picture";
+"Start When Leaving the App" = "Start When Leaving the App";
+"Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen." = "Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen.";
 "Leave Controls Only" = "Leave Controls Only";
 "Window to Control" = "Window to Control";
 "Divider Between the Halves" = "Divider Between the Halves";

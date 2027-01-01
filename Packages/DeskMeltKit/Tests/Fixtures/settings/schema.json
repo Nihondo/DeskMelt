@@ -99,6 +99,9 @@
   "stageSplitShare": {
    "all": 0.5
   },
+  "startsPictureInPictureOnLeave": {
+   "all": false
+  },
   "screenKeyboardLayout": {
    "all": "automatic"
   },
