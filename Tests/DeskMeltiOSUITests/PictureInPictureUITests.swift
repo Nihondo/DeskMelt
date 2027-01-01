@@ -106,4 +106,79 @@ final class PictureInPictureUITests: XCTestCase {
         sleep(4)
         shot("returned")
     }
+
+    /// Paused and played while the app stays in front: the probe's log tells that the stream is suspended in between.
+    @MainActor
+    func testPausedWhileTheAppStaysInFront() throws {
+        try openWindow((ProcessInfo.processInfo.environment["DM_PIP_ARGUMENTS"] ?? "").split(separator: " ").map(String.init))
+        startFromMenu()
+        XCTAssertTrue(systemWindow.waitForExistence(timeout: 5))
+        sleep(4)
+        systemWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.85)).tap()
+        for name in ["pause", "play"] {
+            systemWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            sleep(6)
+            shot(name)
+            XCTAssertTrue(systemWindow.exists, "after \(name)")
+            XCTAssertEqual(app.state, .runningForeground)
+        }
+    }
+
+    /// With the window switcher up over the stage, leaving the app does not start it; with the switcher closed it does.
+    @MainActor
+    func testDoesNotStartWithTheWindowSwitcherOpen() throws {
+        try openWindow(["-startsPictureInPictureOnLeave", "<true/>"])
+        let switcher = app.buttons["WindowSwitcher"].firstMatch
+        for isSwitcherOpen in [true, false] {
+            if isSwitcherOpen { switcher.tap() }
+            sleep(2)
+            shot("switcher open \(isSwitcherOpen)")
+            XCUIDevice.shared.press(.home)
+            sleep(4)
+            shot("left, switcher open \(isSwitcherOpen)")
+            XCTAssertEqual(systemWindow.exists, !isSwitcherOpen)
+            app.activate()
+            sleep(3)
+            // Outside the popover and above the software keyboard.
+            if isSwitcherOpen { app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.25)).tap() }
+        }
+    }
+
+    /// Without the setting, leaving the app starts nothing, and the menu still does.
+    @MainActor
+    func testDoesNotStartOnLeavingWithoutTheSetting() throws {
+        try openWindow(["-startsPictureInPictureOnLeave", "<false/>"])
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        shot("left")
+        XCTAssertFalse(systemWindow.exists)
+        app.activate()
+        sleep(3)
+        startFromMenu()
+        XCTAssertTrue(systemWindow.waitForExistence(timeout: 5))
+    }
+
+    /// The window it shows closes while another app is in front, with its parent's stream still open: it ends, and the parent
+    /// is not shown or heard in its place (the probe's log). Needs a server window that opens a window of its own at a tap and
+    /// closes that about 20 seconds later (`DM_PIP_CHILD`).
+    @MainActor
+    func testEndsWhenItsWindowCloses() throws {
+        guard ProcessInfo.processInfo.environment["DM_PIP_CHILD"] != nil else { throw XCTSkip("needs a window that opens another") }
+        try openWindow((ProcessInfo.processInfo.environment["DM_PIP_ARGUMENTS"] ?? "").split(separator: " ").map(String.init))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.25)).tap()
+        sleep(4)
+        shot("child")
+        startFromMenu()
+        XCTAssertTrue(systemWindow.waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        XCTAssertTrue(systemWindow.exists)
+        XCTAssertTrue(systemWindow.waitForNonExistence(timeout: 25))
+        sleep(4)
+        shot("ended")
+        app.activate()
+        sleep(4)
+        shot("parent")
+        XCTAssertFalse(systemWindow.exists)
+    }
 }

@@ -35,8 +35,14 @@ final class StagePictureInPicture: NSObject {
     var onChange: (() -> Void)?
     /// The system starts it by itself when the user leaves the app with a window on the stage.
     var startsOnLeave = false {
-        didSet { controller?.canStartPictureInPictureAutomaticallyFromInline = startsOnLeave }
+        didSet {
+            guard startsOnLeave != oldValue else { return }
+            note("starts on leave: \(startsOnLeave)")
+            updateSource()
+        }
     }
+    /// The user chose the menu item, and the system has not started it yet.
+    private var isStartRequested = false
 
     init(stage: WindowStage) {
         self.stage = stage
@@ -57,11 +63,24 @@ final class StagePictureInPicture: NSObject {
             return
         }
         surface = wanted
-        guard Self.isSupported, let wanted else {
-            controller = nil
+        updateSource(isNewSurface: true)
+    }
+
+    /// The controller has a source only while the picture may start, or is shown. `canStartPictureInPictureAutomaticallyFromInline`
+    /// alone does not keep the system from starting it when the user leaves the app: it did so with the property false too
+    /// (iPadOS 27, the stage fills the screen), so without a source there is nothing to start.
+    private func updateSource(isNewSurface: Bool = false) {
+        guard Self.isSupported, let surface else {
+            if !isActive { controller = nil }
             return
         }
-        let source = AVPictureInPictureController.ContentSource(sampleBufferDisplayLayer: wanted.canvas.videoView.displayLayer, playbackDelegate: self)
+        guard startsOnLeave || isStartRequested || isActive else {
+            controller?.contentSource = nil
+            return
+        }
+        controller?.canStartPictureInPictureAutomaticallyFromInline = startsOnLeave
+        guard isNewSurface || controller?.contentSource == nil else { return }
+        let source = AVPictureInPictureController.ContentSource(sampleBufferDisplayLayer: surface.canvas.videoView.displayLayer, playbackDelegate: self)
         if let controller {
             controller.contentSource = source
         } else {
@@ -75,12 +94,29 @@ final class StagePictureInPicture: NSObject {
         note("source: possible=\(controller?.isPictureInPicturePossible ?? false)")
     }
 
-    var canStart: Bool { controller?.isPictureInPicturePossible == true && !isActive }
+    var canStart: Bool { Self.isSupported && surface != nil && !isActive }
 
-    /// Only for a menu item the user chose: iOS apps must not start it by themselves.
+    /// Only for a menu item the user chose: iOS apps must not start it by themselves. With a source that was just set the system
+    /// says that it is possible and ignores the start without a word, so it is asked again until it starts (`will start`).
     func start() {
-        note("start: possible=\(controller?.isPictureInPicturePossible ?? false)")
-        controller?.startPictureInPicture()
+        guard canStart, !isStartRequested else { return }
+        isStartRequested = true
+        updateSource()
+        Task { [weak self] in
+            for attempt in 1...15 {
+                guard let self, self.isStartRequested else { return }
+                self.note("start \(attempt): possible=\(self.controller?.isPictureInPicturePossible ?? false)")
+                if self.controller?.isPictureInPicturePossible == true { self.controller?.startPictureInPicture() }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+            self?.endRequest()
+        }
+    }
+
+    private func endRequest() {
+        guard isStartRequested else { return }
+        isStartRequested = false
+        updateSource()
     }
 
     func stop() {
@@ -92,6 +128,8 @@ final class StagePictureInPicture: NSObject {
     private func ended() {
         isPausedValue.withLock { $0 = false }
         isActive = false
+        isStartRequested = false
+        updateSource()
         stageDidChange()
     }
 
@@ -110,7 +148,7 @@ final class StagePictureInPicture: NSObject {
 
 extension StagePictureInPicture: AVPictureInPictureControllerDelegate {
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
-        onMain { self.note("will start"); self.isActive = true }
+        onMain { self.note("will start"); self.isActive = true; self.endRequest() }
     }
 
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
