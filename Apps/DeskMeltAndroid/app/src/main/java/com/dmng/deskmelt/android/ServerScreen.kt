@@ -534,7 +534,7 @@ private fun WindowCard(model: ClientViewModel, window: WindowSummary) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(BrandShapes.Card)
-                .combinedClickable(onClick = { model.enterStage(window.windowId) }, onLongClick = { isMenuOpen = true }),
+                .combinedClickable(onClick = { model.enterStage(window.stageId) }, onLongClick = { isMenuOpen = true }),
             borderColor = if (window.isOpen) MaterialTheme.brand.brand.copy(alpha = 0.6f) else MaterialTheme.brand.cardBorder,
             borderWidth = if (window.isOpen) 1.5.dp else 1.dp,
             contentPadding = 10.dp,
@@ -580,11 +580,11 @@ private fun WindowCard(model: ClientViewModel, window: WindowSummary) {
                 window.isOpen -> R.string.menu_show
                 else -> R.string.menu_open
             }
-            DropdownMenuItem(text = { Text(stringResource(openLabel)) }, onClick = { isMenuOpen = false; model.enterStage(window.windowId) })
+            DropdownMenuItem(text = { Text(stringResource(openLabel)) }, onClick = { isMenuOpen = false; model.enterStage(window.stageId) })
             if (window.isOpen) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.menu_stop_viewing)) },
-                    onClick = { isMenuOpen = false; model.stopViewing(window.windowId) },
+                    onClick = { isMenuOpen = false; model.stopViewing(window.stageId) },
                 )
             }
             if (!window.isDisplay) {

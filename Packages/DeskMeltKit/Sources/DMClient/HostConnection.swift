@@ -1491,8 +1491,9 @@ public final class HostConnection: Identifiable {
     /// they work on already, if any. `onEnd` is called when the mode is over: `endControlsOnly()`, or the connection is gone.
     public func startControlsOnly(showing windowID: UInt32?, onEnd: @escaping () -> Void) {
         guard state == .connected, controls == nil else { return onEnd() }
-        controls = ControlFollow(open: windowSessions.values.filter { $0.parentStreamID == nil }.map(\.windowID).sorted(), shown: windowID,
-                                 followsOthers: supportsControlsOnly)
+        // Also the windows that wait for their stream after a reconnect: they are open here, and come back without `opened`.
+        let open = (Array(windowSessions.values) + Array(pendingReattach.values)).filter { $0.parentStreamID == nil }.map(\.windowID)
+        controls = ControlFollow(open: open.sorted(), shown: windowID, followsOthers: supportsControlsOnly)
         onControlsOnlyEnd = onEnd
         if supportsControlsOnly { send(.setControlsOnly(isEnabled: true)) }
         applyAudioMode()
@@ -1557,7 +1558,7 @@ public final class HostConnection: Identifiable {
         for action in actions {
             switch action {
             case .open(let id): openWindow(windowID: id, isForControls: true)
-            case .show(let id): windowSessions.values.first { $0.windowID == id && $0.parentStreamID == nil }?.present()
+            case .show(let id): (windowSessions.values.first { $0.windowID == id && $0.parentStreamID == nil } ?? pendingReattach[id])?.present()
             case .close(let id): stopViewing(windowID: id)
             }
         }

@@ -89,6 +89,9 @@ impl From<&State> for ConnectionState {
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct WindowSummary {
     pub window_id: u32,
+    /// The ID the stage has this window under when it is open: the one it was opened with, also after a native tab took its
+    /// place and the tab of before became a window of its own (then `window_id` is the tab's). Otherwise `window_id`.
+    pub stage_id: u32,
     pub app_name: String,
     pub title: String,
     pub is_minimized: bool,
@@ -522,6 +525,8 @@ pub struct Session {
     window_keys: Arc<Mutex<HashMap<u32, WindowKey>>>,
     /// The stream of each window being viewed, for the game controller's packets.
     window_streams: Arc<Mutex<HashMap<u32, u32>>>,
+    /// The windows a native tab took the place of: the server's ID now → the ID the stage has the window under.
+    renamed: Arc<Mutex<HashMap<u32, u32>>>,
     pad: Arc<PadPump>,
     /// The controller as keys, for a server without a virtual controller (A-08).
     pad_keys: Arc<Mutex<PadKeys>>,
@@ -582,6 +587,24 @@ pub struct Session {
     forget_window: Arc<dyn Fn(u32) + Send + Sync>,
     /// The app's private files folder and this server's `host:port`: where its chosen widgets are kept (`widgets.json`).
     widget_store: (String, String),
+}
+
+/// The window the stage has under `opened` is the server's `current` now (the same ID: no native tab took its place).
+fn note_renamed(renamed: &Mutex<HashMap<u32, u32>>, opened: u32, current: u32) {
+    if let Ok(mut renamed) = renamed.lock() {
+        renamed.retain(|_, stage| *stage != opened);
+        if current != opened {
+            renamed.insert(current, opened);
+        }
+    }
+}
+
+/// The ID the stage has the server's window `window_id` under (`WindowSummary::stage_id`).
+fn stage_id(streams: &Mutex<HashMap<u32, u32>>, renamed: &Mutex<HashMap<u32, u32>>, window_id: u32) -> u32 {
+    if streams.lock().is_ok_and(|streams| streams.contains_key(&window_id)) {
+        return window_id;
+    }
+    renamed.lock().ok().and_then(|renamed| renamed.get(&window_id).copied()).unwrap_or(window_id)
 }
 
 /// Applies `change` to the latest chosen widget keys of the session's connection and keeps the result (`widgets.json`).
@@ -709,6 +732,8 @@ impl Session {
         let event_keys = Arc::clone(&window_keys);
         let window_streams: Arc<Mutex<HashMap<u32, u32>>> = Arc::default();
         let event_streams = Arc::clone(&window_streams);
+        let renamed: Arc<Mutex<HashMap<u32, u32>>> = Arc::default();
+        let event_renamed = Arc::clone(&renamed);
         let window_sizes: Arc<Mutex<WindowSizes>> = Arc::default();
         let event_sizes = Arc::clone(&window_sizes);
         let remap = settings_store.as_ref().map(|store| store.key_remap()).unwrap_or_else(|| Arc::new(crate::key_remap_store::KeyRemapStore::in_memory()));
@@ -728,6 +753,7 @@ impl Session {
             let statuses = Arc::clone(&statuses);
             let keys = Arc::clone(&window_keys);
             let streams = Arc::clone(&window_streams);
+            let renamed = Arc::clone(&renamed);
             let sizes = Arc::clone(&window_sizes);
             let window_carets = Arc::clone(&carets);
             let window_menus = Arc::clone(&menus);
@@ -748,6 +774,7 @@ impl Session {
                     keys.remove(&window_id);
                 }
                 let stream_id = streams.lock().ok().and_then(|mut streams| streams.remove(&window_id));
+                note_renamed(&renamed, window_id, window_id);
                 if let Ok(mut sizes) = sizes.lock() {
                     sizes.remove(window_id);
                 }
@@ -915,6 +942,7 @@ impl Session {
                         .ok()
                         .and_then(|keys| keys.iter().find(|&(_, &k)| k == key).map(|(&id, _)| id))
                         .unwrap_or(change.window.window_id);
+                    note_renamed(&event_renamed, window_id, change.window.window_id);
                     if let Ok(mut dialogs) = event_dialogs.lock() {
                         dialogs.note_frame(window_id, frame_of(&change.window.frame));
                     }
@@ -933,6 +961,7 @@ impl Session {
                 DriverEvent::Output(Output::Window { command: WindowCommand::Rebind(started), .. }) => {
                     // The window's stream came back after a reconnect: what was asked of the old one is forgotten, and the
                     // window goes on with the new stream (on the stage if it was on it).
+                    note_renamed(&event_renamed, started.window.window_id, started.window.window_id);
                     if let Ok(mut sizes) = event_sizes.lock() {
                         sizes.reconnected(started.window.window_id, started.window.frame.size, Instant::now());
                         sizes.set_close_bounds(started.window.window_id, started.window.close_button_bounds.as_deref().copied());
@@ -1144,7 +1173,7 @@ impl Session {
                 }
                 DriverEvent::Output(Output::NotificationOpened { window_id, .. }) => {
                     if let Ok(mut inbox) = event_inbox.lock() {
-                        inbox.put_opened(window_id);
+                        inbox.put_opened(window_id.map(|id| stage_id(&event_streams, &event_renamed, id)));
                     }
                     listener.changed();
                 }
@@ -1152,7 +1181,7 @@ impl Session {
                 // stage as a tapped notification's window does (A-64), also over the window shown there.
                 DriverEvent::Output(Output::WindowOpenedByInput { window_id }) => {
                     if let Ok(mut inbox) = event_inbox.lock() {
-                        inbox.put_opened(Some(window_id));
+                        inbox.put_opened(Some(stage_id(&event_streams, &event_renamed, window_id)));
                     }
                     listener.changed();
                 }
@@ -1194,7 +1223,7 @@ impl Session {
         .map_err(|error| SessionError::Start(error.to_string()))?;
         let handle = driver.handle();
         let _ = handle_cell.set(handle.clone());
-        Ok(Arc::new(Self { handle, driver: Mutex::new(Some(driver)), counters, sink, audio, window_keys, window_streams, pad, pad_keys: Arc::default(), pointers, window_sizes, keys: Mutex::new(StageKeys::new(Arc::clone(&palette), remap)), windows_server, palette, carets, keeps_size_by_default, data, settings_store, noted_keyboard_type: Mutex::new(initial_keyboard_type), key_record: Mutex::default(), recorded_context: Mutex::default(), menus, overlays, language, statuses, requested_opens, auto_opened, rebind_seq, inbox, transfers, dialogs, staged, staged_opened, cursors, remote_pointers, stage, forget_window, widget_store }))
+        Ok(Arc::new(Self { handle, driver: Mutex::new(Some(driver)), counters, sink, audio, window_keys, window_streams, renamed, pad, pad_keys: Arc::default(), pointers, window_sizes, keys: Mutex::new(StageKeys::new(Arc::clone(&palette), remap)), windows_server, palette, carets, keeps_size_by_default, data, settings_store, noted_keyboard_type: Mutex::new(initial_keyboard_type), key_record: Mutex::default(), recorded_context: Mutex::default(), menus, overlays, language, statuses, requested_opens, auto_opened, rebind_seq, inbox, transfers, dialogs, staged, staged_opened, cursors, remote_pointers, stage, forget_window, widget_store }))
     }
 
     /// What to draw now. Blocks until the driver's thread answers: call it off the main thread. After `stop` it
@@ -1277,9 +1306,13 @@ impl Session {
                     Err(_) => (connection.windows().to_vec(), connection.apps().to_vec()),
                 };
                 let open_windows = connection.open_window_ids();
+                let renamed = connection.renamed_windows();
                 // `id` is the one the stage knows the window by: the one it was opened with (`renamed_windows`).
-                let summarize = |window: &dm_protocol::WindowInfo, id: u32, is_listed: bool| WindowSummary {
+                let summarize = |window: &dm_protocol::WindowInfo, id: u32, is_listed: bool| {
+                    let stage_id = renamed.iter().find(|&&(_, current)| current == window.window_id).map_or(id, |&(opened, _)| opened);
+                    WindowSummary {
                         window_id: id,
+                        stage_id,
                         app_name: window.app_name.clone(),
                         title: window.title.clone(),
                         is_minimized: window.is_minimized == Some(true),
@@ -1293,8 +1326,8 @@ impl Session {
                         button_y: window.close_button_origin.map(|p| p.y),
                         button_background: window.button_background.map(|c| vec![c.red, c.green, c.blue]),
                         close_bounds: dm_client_core::window_controls::remote_close_target(
-                            close_buttons.get(&id).map(|&(bounds, _)| bounds).or(window.close_button_bounds.as_deref().copied()),
-                            close_buttons.get(&id).map_or(window.frame.size, |&(_, size)| size),
+                            close_buttons.get(&stage_id).map(|&(bounds, _)| bounds).or(window.close_button_bounds.as_deref().copied()),
+                            close_buttons.get(&stage_id).map_or(window.frame.size, |&(_, size)| size),
                             connection.server_platform() == ServerPlatform::Windows,
                             window.display_id.is_some(),
                             false,
@@ -1302,7 +1335,8 @@ impl Session {
                         .map(|b| vec![b.origin.x, b.origin.y, b.size.width, b.size.height]),
                         parent_window_id: None,
                         is_listed,
-                    };
+                    }
+                };
                 // A child window on a stage of its own is described by its stream (the list has no close button, or no
                 // such window) and belongs to its parent's app; one the list lacks comes after its parent.
                 let staged_summary = |child: &StagedChild, is_listed: bool| {
@@ -1331,7 +1365,7 @@ impl Session {
                 // A window that a native tab took the place of has one entry too: under the ID it was opened with, which the
                 // stage goes on with, unless the list has a window of that ID again (the tab was dragged out).
                 let mut chosen_window = connection.controlled_choice();
-                for (opened, current) in connection.renamed_windows() {
+                for (opened, current) in renamed.iter().copied() {
                     if !summaries.iter().any(|summary| summary.window_id == opened)
                         && let Some(window) = windows.iter().find(|window| window.window_id == current)
                         && let Some(summary) = summaries.iter_mut().find(|summary| summary.window_id == current)
@@ -1636,14 +1670,15 @@ impl Session {
     /// Puts a window on the stage: it is opened when it is not open yet (the connection brings one that is open to the
     /// front, without a new stream). Windows that were open stay open when another is shown.
     pub fn open_window(&self, window_id: u32) {
-        let is_open = self.window_streams.lock().is_ok_and(|streams| streams.contains_key(&window_id));
+        let stage_id = stage_id(&self.window_streams, &self.renamed, window_id);
+        let is_open = self.window_streams.lock().is_ok_and(|streams| streams.contains_key(&stage_id));
         if !is_open {
             if let Ok(mut requested) = self.requested_opens.lock() {
                 requested.insert(window_id);
             }
             self.sink.opening();
         }
-        self.show_window(window_id);
+        self.show_window(stage_id);
         self.handle.call(move |connection| connection.open_window_id(window_id, false));
     }
 
@@ -1676,9 +1711,11 @@ impl Session {
         self.refresh_activities();
     }
 
-    /// The app went to the background (or came back): no window is watched in between, so the servers send nothing.
+    /// The app went to the background, or its Picture in Picture window has no window any more (or it came back): no window is
+    /// watched in between, so the servers send nothing, and the sound stops here as on the iPad.
     pub fn set_app_in_background(&self, is_in_background: bool) {
         self.stage.set_app_in_background(is_in_background);
+        self.audio.set_silent(is_in_background);
         self.refresh_activities();
     }
 
@@ -1690,6 +1727,7 @@ impl Session {
 
     /// Restore the original size before minimizing remotely and ending this view.
     pub fn minimize_remote(&self, window_id: u32) {
+        let window_id = stage_id(&self.window_streams, &self.renamed, window_id);
         let restored = self.window_sizes.lock().ok().and_then(|mut sizes| sizes.restore(window_id, Instant::now()));
         if let Some(size) = restored { self.window_event(window_id, WindowEvent::Resized(size)); }
         self.window_event(window_id, WindowEvent::Minimized(true));
@@ -1697,6 +1735,7 @@ impl Session {
     }
 
     pub fn stop_viewing(&self, window_id: u32) {
+        let window_id = stage_id(&self.window_streams, &self.renamed, window_id);
         self.detach_pad(window_id);
         // The window gets its own size back before the stream ends (when this device had resized it).
         let restored = self.window_sizes.lock().ok().and_then(|mut sizes| sizes.restore(window_id, Instant::now()));
@@ -2757,6 +2796,41 @@ mod tests {
         // The tab of before is a window of its own again: two cards.
         send(ControlMessage::WindowList { value: vec![window(12, "Two", 800), window(7, "One", 640)] });
         wait_for("both windows", &|snapshot| snapshot.windows.iter().map(|w| w.window_id).eq([12, 7]) || snapshot.windows.iter().map(|w| w.window_id).eq([7, 12]));
+        // The review 1230eaa..ba6c972 (codex R2, R3): the card of the tab on the stage is the stage's window, whatever asks for it.
+        let stage_ids = |snapshot: &Snapshot| {
+            let mut ids: Vec<_> = snapshot.windows.iter().map(|w| (w.window_id, w.stage_id, w.is_open)).collect();
+            ids.sort_unstable();
+            ids
+        };
+        assert_eq!(stage_ids(&session.snapshot()), [(7, 7, false), (12, 7, true)]);
+        send(ControlMessage::StreamStarted { value: StreamStarted { stream_id: 2, window: window(20, "Other", 640), encoding, parent_stream_id: None, video_canvas_size: None } });
+        wait_for("the other window", &|_| session.key_of(20).is_some());
+        session.open_window(20);
+        assert_eq!(session.stage.shown_stream(), 2);
+        session.open_window(12);
+        assert_eq!((session.stage.shown_window(), session.stage.shown_stream()), (Some(7), 1));
+        session.open_window(20);
+        // The server answers with the ID it has.
+        send(ControlMessage::NotificationOpened { id: 1, window_id: Some(12) });
+        wait_for("the notification's window", &|snapshot| snapshot.notification_opened_seq == 1);
+        assert_eq!(session.snapshot().notification_opened_window, Some(7));
+        send(ControlMessage::WindowOpenedByInput { window: window(12, "Two", 800) });
+        wait_for("the window of the user's operation", &|snapshot| snapshot.notification_opened_seq == 2);
+        assert_eq!(session.snapshot().notification_opened_window, Some(7));
+        // None of this asked for another stream, and the view that ends is the stage's.
+        session.stop_viewing(12);
+        loop {
+            match read_control(&mut reader) {
+                ControlMessage::OpenStream { value } => panic!("asked for window {}", value.window_id),
+                ControlMessage::CloseStream { stream_id } => {
+                    assert_eq!(stream_id, 1);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        assert!(session.key_of(7).is_none());
+        wait_for("no view of it", &|snapshot| !snapshot.windows.iter().any(|w| w.is_open));
         session.stop();
     }
 

@@ -603,7 +603,7 @@ fun StageScreen(model: ClientViewModel) {
         // Under a status the buttons are drawn once, above it (below).
         val hasWindowStatus = model.snapshot?.windowStatuses?.any { it.windowId == windowId } == true
         if (!hasWindowStatus) {
-            model.snapshot?.windows?.firstOrNull { it.windowId == windowId }?.let {
+            model.snapshot?.windows?.onStage(windowId)?.let {
                 RemoteWindowButtons(
                     model, it, content.left, content.top, content.width, content.height,
                     showsCloseArea = mode != TouchMode.Trackpad && dialogPlacements.isEmpty(),
@@ -671,7 +671,7 @@ fun StageScreen(model: ClientViewModel) {
         // as on the iPad: `closeFromButton` only stops viewing while the server cannot be reached. Above the status it was
         // out of reach (2026-11-30). The status takes every touch, so the close area is shown in trackpad mode too.
         if (hasWindowStatus) {
-            model.snapshot?.windows?.firstOrNull { it.windowId == windowId }?.let {
+            model.snapshot?.windows?.onStage(windowId)?.let {
                 RemoteWindowButtons(model, it, content.left, content.top, content.width, content.height, showsCloseArea = true, closeOnly = true)
             }
             mouseCursor()

@@ -26,10 +26,12 @@ final class WindowStage {
     private(set) var current: RemoteSurface? {
         didSet { if current !== oldValue { updateActivities() } }
     }
-    /// Whether the app is in the background: no window is watched then (`StreamActivity.suspended`).
-    private var isAppInBackground = false
-    /// The window on the stage is watched in the Picture in Picture window (I-76), which goes on in the background.
-    private var isWatchedInPictureInPicture = false
+    /// Where the stage is watched: in the app, in the Picture in Picture window (I-76), or nowhere (the app is in the background).
+    var viewing = StageActivity.Viewing.stage {
+        didSet { if viewing != oldValue { updateActivities() } }
+    }
+    /// The window switcher or Unlock is up over the stage (`StageView`).
+    var isStageSheetShown = false
     /// The window input goes to: `current` or one of its dialogs.
     private(set) var keySurface: RemoteSurface?
     /// Target/visibility changes that need a new native client menu and app-sheet scope check.
@@ -307,15 +309,7 @@ final class WindowStage {
     }
 
     private func activity(of surface: RemoteSurface, as place: StageActivity.Place) -> StreamActivity {
-        let viewing: StageActivity.Viewing = !isAppInBackground ? .stage : isWatchedInPictureInPicture ? .pictureInPicture : .nothing
-        return StageActivity.level(viewing: viewing, place: place, isStageVisible: isPresented, isControlsOnly: isControlled(surface))
-    }
-
-    func setVisibility(isAppInBackground: Bool, isWatchedInPictureInPicture: Bool) {
-        guard isAppInBackground != self.isAppInBackground || isWatchedInPictureInPicture != self.isWatchedInPictureInPicture else { return }
-        self.isAppInBackground = isAppInBackground
-        self.isWatchedInPictureInPicture = isWatchedInPictureInPicture
-        updateActivities()
+        StageActivity.level(viewing: viewing, place: place, isStageVisible: isPresented, isControlsOnly: isControlled(surface))
     }
 
     func add(_ surface: RemoteSurface) {

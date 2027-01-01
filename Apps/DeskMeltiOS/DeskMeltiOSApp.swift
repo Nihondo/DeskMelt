@@ -256,17 +256,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     /// What the app's place and Picture in Picture make of the streams, the sound and the background time. The scene and
     /// Picture in Picture report in either order; each report ends here. Picture in Picture keeps the app running by itself.
     private func applyVisibility() {
-        let isWatching = pictureInPicture.isWatching
-        stage.setVisibility(isAppInBackground: isAppInBackground, isWatchedInPictureInPicture: isWatching)
-        manager.setAppInBackground(isAppInBackground && !isWatching)
+        let viewing = StageActivity.viewing(isAppInBackground: isAppInBackground, pictureInPicture: pictureInPicture.state)
+        stage.viewing = viewing
+        manager.setAppInBackground(viewing == .nothing)
         if isAppInBackground && !pictureInPicture.isActive { beginBackgroundTime() } else { endBackgroundTime() }
     }
 
-    /// Leaving the app starts Picture in Picture when the setting says so, but not from a sheet or the widgets over the stage.
+    /// Leaving the app starts Picture in Picture when the setting says so, but not from a sheet, an alert or the widgets
+    /// over the stage.
     private func followStartOnLeave() {
         pictureInPicture.startsOnLeave = withObservationTracking {
             menuModel.settings.startsPictureInPictureOnLeave && menuModel.sheet == nil && !menuModel.isFilePickerPresented
-                && stage.widgetOverlayHostKey == nil
+                && stage.widgetOverlayHostKey == nil && !stage.isStageSheetShown && pairingPrompt.pending == nil
+                && menuModel.pictures.pending == nil && menuModel.pictures.error == nil
         } onChange: { [weak self] in
             Task { @MainActor in self?.followStartOnLeave() }
         }

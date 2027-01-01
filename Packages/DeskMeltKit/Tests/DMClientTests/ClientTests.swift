@@ -2276,6 +2276,44 @@ private final class TestServer: @unchecked Sendable {
         #expect(otherPlatform.windows.count == 1 && otherPlatform.windows[0].isClosed)
     }
 
+    /// The review 1230eaa..ba6c972 (codex R1, antigravity R2): the mode starts while the user's own window waits for its stream.
+    @Test func theControlsStartedWhileAWindowWaitsKnowIt() throws {
+        for comesBack in [true, false] {
+            let platform = FakePlatform()
+            let connection = HostConnection(host: "localhost", port: 1, pairingCode: "X", platform: platform,
+                                            settings: ClientSettings(defaults: temporaryDefaults()),
+                                            servers: SavedServerStore(defaults: temporaryDefaults()))
+            let ack = ControlMessage.helloAck(HelloAck(serverID: UUID(), serverName: "Test",
+                defaultEncoding: started(streamID: 1, windowID: 10).encoding, supportedCodecs: [.hevc], serverInstanceID: UUID(), supportsControlsOnly: true))
+            connection.handle(ack)
+            connection.open(started(streamID: 1, windowID: 10).window)
+            connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+            let window = try #require(platform.windows.first)
+            connection.handle(MessageConnection.Event.closed(reason: "network lost"))
+            connection.handle(ack)
+            connection.startControlsOnly(showing: nil) {}
+            let presentations = window.presentationCount
+            connection.chooseControlled(.window(10))
+            #expect(connection.controls?.shown == 10 && window.presentationCount == presentations + 1)
+            if comesBack {
+                connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
+            } else {
+                connection.handle(.error(message: "gone", windowID: 10))
+                #expect(window.isClosed && connection.controls?.shown == nil)
+            }
+            // Another window, then the first again: it can be chosen either way.
+            connection.chooseControlled(.window(11))
+            connection.handle(.streamStarted(started(streamID: 2, windowID: 11)))
+            #expect(connection.controls?.shown == 11)
+            connection.chooseControlled(.window(10))
+            if !comesBack { connection.handle(.streamStarted(started(streamID: 3, windowID: 10))) }
+            #expect(connection.controls?.shown == 10)
+            // The user's own window stays after the mode; one opened for it goes.
+            connection.endControlsOnly()
+            #expect(connection.openWindowIDs == (comesBack ? [10] : []))
+        }
+    }
+
     /// Codex R4: the server started the window's dialog before it heard that the window is closed.
     @Test func aDialogThatComesAfterItsWindowWasClosedIsClosed() throws {
         let (connection, platform, ack) = controlsWaitingForWindow10()

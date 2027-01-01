@@ -47,13 +47,22 @@ final class PictureInPictureUITests: XCTestCase {
         row.tap()
     }
 
-    /// Started from the "…" menu; the seconds away come from `DM_PIP_SECONDS`, with a picture of the screen at the start and the end.
+    /// The system's Picture in Picture window, over whatever app is in front.
+    @MainActor
+    private var systemWindow: XCUIElement {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard").descendants(matching: .any)
+            .matching(identifier: "PIP-SBInteractionPassThroughView").firstMatch
+    }
+
+    /// Started from the "…" menu (or by leaving the app, with `DM_PIP_ON_LEAVE`); the seconds away come from `DM_PIP_SECONDS`, with a picture of the screen at the start and the end.
     @MainActor
     func testStaysWhileAnotherAppIsUsed() throws {
         let environment = ProcessInfo.processInfo.environment
-        try openWindow((environment["DM_PIP_ARGUMENTS"] ?? "").split(separator: " ").map(String.init))
+        let startsOnLeave = environment["DM_PIP_ON_LEAVE"] != nil
+        try openWindow((startsOnLeave ? ["-startsPictureInPictureOnLeave", "<true/>"] : [])
+            + (environment["DM_PIP_ARGUMENTS"] ?? "").split(separator: " ").map(String.init))
         shot("stage")
-        if environment["DM_PIP_ON_LEAVE"] == nil { startFromMenu(); sleep(3); shot("started") }
+        if !startsOnLeave { startFromMenu(); sleep(3); shot("started") }
         XCUIDevice.shared.press(.home)
         sleep(3)
         shot("home")
@@ -61,14 +70,15 @@ final class PictureInPictureUITests: XCTestCase {
         other.launch()
         sleep(3)
         shot("other app")
+        XCTAssertTrue(systemWindow.exists, "not in Picture in Picture over another app")
         sleep(UInt32(environment["DM_PIP_SECONDS"] ?? "20")!)
         shot("other app later")
+        XCTAssertTrue(systemWindow.exists, "Picture in Picture ended by itself")
         app.activate()
         sleep(4)
         shot("back")
         // The stage shows the window itself again.
-        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").descendants(matching: .any)
-            .matching(identifier: "PIP-SBInteractionPassThroughView").firstMatch.exists)
+        XCTAssertFalse(systemWindow.exists)
     }
 
     /// Started by leaving the app; paused, played and closed with the buttons of the system's window.
@@ -78,8 +88,7 @@ final class PictureInPictureUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(4)
         shot("left")
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let window = springboard.descendants(matching: .any).matching(identifier: "PIP-SBInteractionPassThroughView").firstMatch
+        let window = systemWindow
         XCTAssertTrue(window.waitForExistence(timeout: 3))
         // The buttons are in the tree also while they are hidden: a tap shows them, and they are pressed where they are.
         for (name, x, y) in [("pause", 0.5, 0.5), ("play", 0.5, 0.5), ("close", 0.067, 0.13)] {
@@ -89,6 +98,8 @@ final class PictureInPictureUITests: XCTestCase {
             window.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
             sleep(6)
             shot(name)
+            // Closed there, before the app is back: the app's return would end it too.
+            XCTAssertEqual(window.exists, name != "close", "after \(name)")
         }
         sleep(5)
         app.activate()

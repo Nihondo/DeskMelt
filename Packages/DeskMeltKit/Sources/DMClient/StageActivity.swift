@@ -16,6 +16,21 @@ public enum StageActivity {
         case nothing
     }
 
+    /// What iOS's Picture in Picture window does. Android's has no pause button, and its app says by itself when it stops.
+    public enum PictureInPicture: CaseIterable, Sendable {
+        /// Not there, or it shows nothing any more.
+        case off
+        case playing
+        /// The user's pause button: the picture is there but not wanted, also while the app is in front.
+        case paused
+    }
+
+    public static func viewing(isAppInBackground: Bool, pictureInPicture: PictureInPicture) -> Viewing {
+        if pictureInPicture == .paused { return .nothing }
+        guard isAppInBackground else { return .stage }
+        return pictureInPicture == .playing ? .pictureInPicture : .nothing
+    }
+
     /// What a window is to the stage.
     public enum Place: String, CaseIterable, Sendable {
         /// The window on the stage.

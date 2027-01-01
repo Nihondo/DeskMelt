@@ -54,6 +54,14 @@ import Testing
         #expect(level(.pictureInPicture, .other) == .suspended)
     }
 
+    @Test func pausedPictureInPictureIsNotWatchedInTheAppEither() {
+        func viewing(_ isAppInBackground: Bool, _ pictureInPicture: StageActivity.PictureInPicture) -> StageActivity.Viewing {
+            StageActivity.viewing(isAppInBackground: isAppInBackground, pictureInPicture: pictureInPicture)
+        }
+        #expect(StageActivity.PictureInPicture.allCases.map { viewing(false, $0) } == [.stage, .stage, .nothing])
+        #expect(StageActivity.PictureInPicture.allCases.map { viewing(true, $0) } == [.nothing, .pictureInPicture, .nothing])
+    }
+
     @Test func nothingIsSentForWhatNobodyLooksAt() {
         for place in StageActivity.Place.allCases {
             #expect(level(.nothing, place) == .suspended)

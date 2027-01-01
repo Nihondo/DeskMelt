@@ -330,7 +330,7 @@ private fun ControlButtons(model: ClientViewModel, windowId: UInt?, onManagePres
         StageOptionsMenu(
             model = model,
             windowId = windowId,
-            window = model.snapshot?.windows?.firstOrNull { it.windowId == windowId },
+            window = model.snapshot?.windows?.onStage(windowId),
             isOpen = isOptionsOpen,
             onDismiss = { isOptionsOpen = false },
             onHide = {},
@@ -353,7 +353,7 @@ private fun ControlTarget(model: ClientViewModel, windowId: UInt?, modifier: Mod
     var isOpen by remember { mutableStateOf(false) }
     val chosen = snapshot?.controls?.chosenWindow
     val automatic = stringResource(R.string.layout_automatic)
-    val current = snapshot?.windows?.firstOrNull { it.windowId == windowId }
+    val current = snapshot?.windows?.onStage(windowId)
     val title = current?.let { it.title.ifBlank { it.appName } } ?: stringResource(R.string.controls_only)
     val subtitle = listOfNotNull(if (chosen == null) automatic else current?.appName, snapshot?.serverName?.ifEmpty { null }).joinToString(" — ")
     val label = stringResource(R.string.window_to_control) + ": $title — $subtitle"

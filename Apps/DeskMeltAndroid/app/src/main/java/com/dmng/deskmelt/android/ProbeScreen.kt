@@ -150,7 +150,7 @@ fun ProbeScreen(
                         )
                         Text("#${window.windowId}  ${window.title}", style = MaterialTheme.typography.bodySmall)
                     }
-                    OutlinedButton(onClick = { model.openWindow(window.windowId) }) { Text("Open") }
+                    OutlinedButton(onClick = { model.openWindow(window.stageId) }) { Text("Open") }
                 }
             }
         }

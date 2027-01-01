@@ -75,12 +75,12 @@ fun BoxScope.RemoteWindowButtons(
                         .combinedClickable(
                             onClick = {
                                 when (index) {
-                                    0 -> model.closeFromButton(window.windowId, forced = false)
-                                    1 -> model.minimizeRemote(window.windowId)
+                                    0 -> model.closeFromButton(window.stageId, forced = false)
+                                    1 -> model.minimizeRemote(window.stageId)
                                     else -> model.setStageWindowKeepsSize(!model.stageWindowKeepsSize())
                                 }
                             },
-                            onLongClick = if (index == 0) ({ model.closeFromButton(window.windowId, forced = true) }) else null,
+                            onLongClick = if (index == 0) ({ model.closeFromButton(window.stageId, forced = true) }) else null,
                         ),
                 ),
             contentAlignment = Alignment.Center,
@@ -110,8 +110,8 @@ private fun BoxScope.RemoteCloseButtonArea(
             .size((bounds[2] * scaleX / density).toFloat().dp, (bounds[3] * scaleY / density).toFloat().dp)
             .semantics { contentDescription = label }
             .combinedClickable(
-                onClick = { model.closeFromButton(window.windowId, forced = false) },
-                onLongClick = { model.closeFromButton(window.windowId, forced = true) },
+                onClick = { model.closeFromButton(window.stageId, forced = false) },
+                onLongClick = { model.closeFromButton(window.stageId, forced = true) },
             ),
     )
 }
@@ -155,5 +155,8 @@ fun BoxScope.StageStatus(model: ClientViewModel, windowId: UInt) {
             } else if (status.canDismiss) BrandButton(onClick = { model.statusAction(windowId) }) { Text(stringResource(R.string.ok)) }
         }
     }
-    if (unlocking) UnlockDialog(model.snapshot?.serverName.orEmpty(), onUnlock = { model.unlock(it) }, onDismiss = { unlocking = false })
+    if (unlocking) {
+        StageSheetMark(model)
+        UnlockDialog(model.snapshot?.serverName.orEmpty(), onUnlock = { model.unlock(it) }, onDismiss = { unlocking = false })
+    }
 }

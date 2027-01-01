@@ -685,6 +685,7 @@ class ClientViewModel : ViewModel() {
         if (stageWindowId != windowId) chooseLocalInputMethod(windowId != null && settings?.usesLocalInputMethod == true)
         stageWindowId = windowId
         stageServerId = if (windowId == null) null else serverId
+        updateWatching()
         // The widgets belong to the server of the window they were asked over (G-102).
         if (widgetOverlayServerId != null && widgetOverlayServerId != stageServerId) closeWidgets()
         // The settings opened over the stage go with it ("Add Server…" in the tutorial opened from them leaves the stage).
@@ -763,6 +764,8 @@ class ClientViewModel : ViewModel() {
      * or the window was resized while away) and the stage's has not changed, so it asks for the stage's size again.
      */
     fun refitStage() {
+        // The stage asks for its size again when the app is back ([resizeStage]).
+        if (isInPictureInPicture) return
         val windowId = stageWindowId ?: return
         lastStageSizeDp?.let { (width, height) -> session?.resizeWindow(windowId, width.toDouble(), height.toDouble()) }
     }
@@ -800,7 +803,7 @@ class ClientViewModel : ViewModel() {
         get() = canUsePictureInPicture && stageWindowId != null && controlsServerId == null && watchedPicture != null &&
             !isSystemPickerOpen && !isSettingsOverStage && !isAppControlsOpen && !isScanningQr && picture == null && !isWelcomeShown &&
             !isShortcutSheetShown && widgetPickerServerId == null && widgetOverlayServerId == null && keyboardIdentification == null &&
-            fileFailure == null && pendingPairingLink == null
+            fileFailure == null && pendingPairingLink == null && stageSheetCount == 0
 
     fun pictureInPictureChanged(isIn: Boolean) {
         if (isIn == isInPictureInPicture) return
@@ -809,13 +812,48 @@ class ClientViewModel : ViewModel() {
             // The stage may have been measured in the small window just before this was told: the remote window keeps its size.
             if (resizeJob?.isActive == true) {
                 resizeJob?.cancel()
-                settledStageSizeDp?.let { lastStageSizeDp = it }
+                // None when no size has settled yet: the stage is measured again after Picture in Picture.
+                lastStageSizeDp = settledStageSizeDp
             }
             releaseKeys()
         }
         val sessions = connections.values.mapNotNull { it.session }
-        viewModelScope.launch(Dispatchers.IO) { sessions.forEach { it.setInPictureInPicture(isIn) } }
+        viewModelScope.launch(watchDispatcher) { sessions.forEach { it.setInPictureInPicture(isIn) } }
+        updateWatching()
+        if (!isIn) {
+            if (isStageFocusPending) focusStage()
+            // What opened meanwhile, or the parent of a window that closed, goes on the stage now.
+            refresh.trySend(Unit)
+        }
     }
+
+    /** The app is not on screen at all (stopped): neither itself nor as Picture in Picture. */
+    private var isAppStopped = false
+
+    /** What the sessions were last told: nobody watches or hears any window ([isNothingWatched]). */
+    private var wasNothingWatched = false
+
+    /** The order in which the sessions are told who watches is the order it changed in. */
+    private val watchDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    /** Tells every session when nobody watches it any more, or somebody does again: no video, and no sound either (A-79). */
+    private fun updateWatching() {
+        val isNow = isNothingWatched(isAppStopped, isInPictureInPicture, stageWindowId != null)
+        if (isNow == wasNothingWatched) return
+        wasNothingWatched = isNow
+        val sessions = connections.values.mapNotNull { it.session }
+        viewModelScope.launch(watchDispatcher) { sessions.forEach { it.setAppInBackground(isNow) } }
+    }
+
+    /** The sheets and dialogs over the stage that the stage's views keep to themselves ([StageSheetMark]). */
+    private var stageSheetCount by mutableIntStateOf(0)
+
+    fun noteStageSheet(isShown: Boolean) {
+        stageSheetCount += if (isShown) 1 else -1
+    }
+
+    /** The stage's window came up while nobody could use it: it comes to the front on the server when the app is back. */
+    private var isStageFocusPending = false
 
     /** The window the stage showed last, for the way back to it from the list ("Windows (n)"). */
     private var lastStageWindowId: UInt? = null
@@ -833,9 +871,9 @@ class ClientViewModel : ViewModel() {
     /** Back to the stage with a window that is still open: the one shown last, else the first one open. */
     fun returnToStage() {
         val open = openWindows()
-        val target = open.firstOrNull { it.serverId == lastStageServerId && it.window.windowId == lastStageWindowId }
+        val target = open.firstOrNull { it.serverId == lastStageServerId && it.window.stageId == lastStageWindowId }
             ?: open.firstOrNull() ?: return
-        enterStage(target.window.windowId, target.serverId)
+        enterStage(target.window.stageId, target.serverId)
     }
 
     /** The server's screen is shown: it is the one the screen is about, and the list takes you back to it. */
@@ -887,9 +925,9 @@ class ClientViewModel : ViewModel() {
         val isOnStage = windowId == stageWindowId && serverId == stageServerId
         val next = if (isOnStage) {
             // The window's child windows on stages of their own end with it; a child goes back to its parent (A-65).
-            val others = openWindows().filter { !(it.serverId == serverId && (it.window.windowId == windowId || it.window.parentWindowId == windowId)) }
-            val parent = connections[serverId]?.snapshot?.windows?.firstOrNull { it.windowId == windowId }?.parentWindowId
-            others.firstOrNull { it.serverId == serverId && it.window.windowId == parent }
+            val others = openWindows().filter { !(it.serverId == serverId && (it.window.stageId == windowId || it.window.parentWindowId == windowId)) }
+            val parent = connections[serverId]?.snapshot?.windows?.onStage(windowId)?.parentWindowId
+            others.firstOrNull { it.serverId == serverId && it.window.stageId == parent }
                 ?: others.firstOrNull { it.serverId == serverId } ?: others.firstOrNull()
         } else {
             null
@@ -902,7 +940,7 @@ class ClientViewModel : ViewModel() {
         val stop = { if (minimizesRemote) current.minimizeRemote(windowId) else current.stopViewing(windowId) }
         // The window is let go before the next one opens, in one coroutine (agy R23): two would run in either order, and
         // a child's stop coming after its parent's open would leave the server's stage activity on the child.
-        if (next != null && switchStage(next.serverId, next.window.windowId, from = null, first = stop)) return
+        if (next != null && switchStage(next.serverId, next.window.stageId, from = null, first = stop)) return
         viewModelScope.launch(Dispatchers.IO) { stop() }
     }
 
@@ -931,7 +969,7 @@ class ClientViewModel : ViewModel() {
         if (controlsServerId != null || connection.snapshot?.state !is ConnectionState.Connected) return
         val origin = stageWindowId?.takeIf { stageServerId == serverId }
         // A child window with a stage of its own is a dialog over its parent here: the cursor goes over it.
-        val worked = origin?.let { id -> connection.snapshot?.windows?.firstOrNull { it.windowId == id }?.parentWindowId ?: id }
+        val worked = origin?.let { id -> connection.snapshot?.windows?.onStage(id)?.parentWindowId ?: id }
         resetPad()
         closeWidgets()
         resizeJob?.cancel()
@@ -960,7 +998,7 @@ class ClientViewModel : ViewModel() {
         val current = connection?.session
         resetPad()
         val worked = stageWindowId
-        val origin = controlsOriginWindowId?.takeIf { id -> connection?.snapshot?.windows?.any { it.windowId == id && it.isOpen } == true }
+        val origin = controlsOriginWindowId?.takeIf { id -> connection?.snapshot?.windows?.isOpenOnStage(id) == true }
         controlsServerId = null
         controlsOriginWindowId = null
         val shown = origin.takeIf { returnsToWindow }
@@ -1098,7 +1136,7 @@ class ClientViewModel : ViewModel() {
     private fun isOnCloseButton(windowId: UInt, isOnStage: Boolean, x: Double, y: Double): Boolean {
         // A dialog over the window has no button drawn over it: a Mac server's child window with one has a stage of its own.
         if (!isOnStage) return false
-        val window = snapshot?.windows?.firstOrNull { it.windowId == windowId } ?: return false
+        val window = snapshot?.windows?.onStage(windowId) ?: return false
         val px = x * window.frameWidth
         val py = y * window.frameHeight
         window.closeBounds?.takeIf { it.size == 4 }?.let { bounds ->
@@ -1158,7 +1196,7 @@ class ClientViewModel : ViewModel() {
     /** The app of the window on the stage: its bar is the one the app was given (A-18a), the standard one at first. */
     private fun stageApp(): Pair<String, String>? {
         val windowId = stageWindowId ?: return null
-        val window = snapshot?.windows?.firstOrNull { it.windowId == windowId } ?: return null
+        val window = snapshot?.windows?.onStage(windowId) ?: return null
         return paletteAppKey(window.appId, window.appName, window.isDisplay) to window.appName
     }
 
@@ -1473,11 +1511,11 @@ class ClientViewModel : ViewModel() {
             uniffi.dm_android.StageShortcut.STOP_VIEWING -> stopViewing(windowId)
             uniffi.dm_android.StageShortcut.PREVIOUS_WINDOW, uniffi.dm_android.StageShortcut.NEXT_WINDOW -> {
                 val open = openWindows()
-                val index = open.indexOfFirst { it.serverId == stageServerId && it.window.windowId == windowId }
+                val index = open.indexOfFirst { it.serverId == stageServerId && it.window.stageId == windowId }
                 if (index < 0 || open.size < 2) return
                 val step = if (shortcut == uniffi.dm_android.StageShortcut.NEXT_WINDOW) 1 else open.size - 1
                 val target = open[(index + step) % open.size]
-                switchStage(target.serverId, target.window.windowId)
+                switchStage(target.serverId, target.window.stageId)
             }
         }
     }
@@ -1628,6 +1666,9 @@ class ClientViewModel : ViewModel() {
 
     /** The window's stream is up: it comes to the front and gets the stage's size (asked for before, it was not known yet). */
     fun focusStage() {
+        // Watching changes nothing on the server.
+        isStageFocusPending = isInPictureInPicture
+        if (isInPictureInPicture) return
         val windowId = stageWindowId ?: return
         session?.focusWindow(windowId)
         lastStageSizeDp?.let { (width, height) -> session?.resizeWindow(windowId, width.toDouble(), height.toDouble()) }
@@ -1711,11 +1752,20 @@ class ClientViewModel : ViewModel() {
             connection.expectedDisplayWindow = null
             return
         }
+        // Picture in Picture stays with its window: what opens meanwhile goes on the stage when the app is back.
+        if (isInPictureInPicture) {
+            val opened = current.autoOpenedWindow?.takeIf { previous != null && previous != seq } ?: return
+            if (opened == connection.expectedDisplayWindow) {
+                connection.expectedDisplayWindow = null
+                connection.expectedNotificationWindow = opened
+            }
+            return
+        }
         // The window expected by a notification or the server (see [ServerConnection.expectedNotificationWindow]) once its
         // stream is up, also when another window's arrival took its place in the snapshot (only the latest is in it).
         connection.expectedNotificationWindow?.let { expected ->
             val hasArrived = (previous != null && previous != seq && current.autoOpenedWindow == expected) ||
-                current.windows.any { it.windowId == expected && it.isOpen }
+                current.windows.isOpenOnStage(expected)
             if (hasArrived) showNotificationWindow(connection, session, expected)
         }
         // The first look (a new session) only records the count.
@@ -1742,11 +1792,12 @@ class ClientViewModel : ViewModel() {
         connection.seenStagedOpen = seq
         if (previous == null || previous == seq) return
         val windowId = current.stagedOpenedWindow ?: return
-        val parent = current.windows.firstOrNull { it.windowId == windowId }?.parentWindowId ?: return
+        val parent = current.windows.onStage(windowId)?.parentWindowId ?: return
         if (connection.serverId != stageServerId || controlsServerId != null) return
         val shown = stageWindowId ?: return
-        val shownParent = current.windows.firstOrNull { it.windowId == shown }?.parentWindowId
-        if (shown == parent || shownParent == parent) putOnStage(connection, session, windowId)
+        val shownParent = current.windows.onStage(shown)?.parentWindowId
+        if (shown != parent && shownParent != parent) return
+        if (isInPictureInPicture) connection.expectedNotificationWindow = windowId else putOnStage(connection, session, windowId)
     }
 
     /**
@@ -1786,7 +1837,7 @@ class ClientViewModel : ViewModel() {
             val windowId = current.notificationOpenedWindow
             if (windowId == null) {
                 connection.expectedNotificationWindow = null
-            } else if (current.windows.any { it.windowId == windowId && it.isOpen }) {
+            } else if (current.windows.isOpenOnStage(windowId) && !isInPictureInPicture) {
                 // Already open: no new window arrives as an auto-open.
                 showNotificationWindow(connection, session, windowId)
             } else {
@@ -1863,7 +1914,7 @@ class ClientViewModel : ViewModel() {
         val windowId = stageWindowId ?: return
         val connection = stageConnection ?: return
         val session = connection.session ?: return
-        val window = snapshot?.windows?.firstOrNull { it.windowId == windowId }
+        val window = snapshot?.windows?.onStage(windowId)
         val name = window?.title?.ifBlank { null } ?: window?.appName.orEmpty()
         val attempt = ++pictureAttempt
         // An earlier wait is over, also one of another server.
@@ -1977,13 +2028,19 @@ class ClientViewModel : ViewModel() {
         val previous = connection.seenClosed
         connection.seenClosed = seq
         if (previous == null || previous == seq) return
+        // One that was to go on the stage after Picture in Picture closed before that.
+        if (current.closedWindows.any { it.seq > previous && it.windowId == connection.expectedNotificationWindow } &&
+            connection.expectedNotificationWindow?.let { current.windows.isOpenOnStage(it) } == false
+        ) connection.expectedNotificationWindow = null
         if (connection.serverId != stageServerId || controlsServerId != null) return
         val stage = stageWindowId ?: return
         val gone = current.closedWindows.firstOrNull { it.seq > previous && it.windowId == stage } ?: return
         resizeJob?.cancel()
-        val parent = gone.parentWindowId?.takeIf { id -> current.windows.any { it.windowId == id && it.isOpen } }
-        if (parent == null) {
+        val parent = gone.parentWindowId?.takeIf { id -> current.windows.isOpenOnStage(id) }
+        if (parent == null || isInPictureInPicture) {
             setStage(null)
+            // Picture in Picture ends with its window; the parent is on the stage when the app is back.
+            if (parent != null && connection.expectedNotificationWindow == null) connection.expectedNotificationWindow = parent
         } else {
             setStage(parent, connection.serverId)
             session.showWindow(parent)
@@ -2001,9 +2058,9 @@ class ClientViewModel : ViewModel() {
             ?: return
         openWhenListed = null
         Log.i(TAG, "opening window #${window.windowId} of ${window.appName}")
-        setStage(window.windowId)
+        setStage(window.stageId)
         session.setKeepsSizeByDefault(keepsWindowSize)
-        session.openWindow(window.windowId)
+        session.openWindow(window.stageId)
     }
 
     private var listedApps = false
@@ -2102,6 +2159,8 @@ class ClientViewModel : ViewModel() {
                 return@launch
             }
             connection.session = session
+            // The app was left while it was being made.
+            if (wasNothingWatched) viewModelScope.launch(watchDispatcher) { session.setAppInBackground(true) }
             // Settings may have changed while the session was being constructed.
             settings?.let { session.applySettings(it.copy(sound = connection.soundOverride ?: it.sound)) }
             // A tap on a notification that started this connection (the app was gone): the server is asked once it is up.
@@ -2193,7 +2252,12 @@ class ClientViewModel : ViewModel() {
         // Closing on the remote side is the whole action: the window leaves the stage when the server reports that it is
         // gone (an app may ask to save first, and that dialog has to stay reachable). Stopping to view it as well would end
         // the stream before the dialog shows, and a stop that runs first drops the window's key, so the close is never sent.
-        if (closeButtonClosesRemote(settings?.closesRemoteWindow == true, reachable, forced)) closeRemote(windowId) else stopViewing(windowId)
+        if (closeButtonClosesRemote(settings?.closesRemoteWindow == true, reachable, forced)) {
+            // The server's ID: the one the stage has may be another window's now (a native tab dragged out of this one).
+            closeRemote(snapshot?.windows?.onStage(windowId)?.windowId ?: windowId)
+        } else {
+            stopViewing(windowId)
+        }
     }
 
     fun minimizeRemote(windowId: UInt) {
@@ -2320,21 +2384,16 @@ class ClientViewModel : ViewModel() {
     /** The app is in front again (A-06): connections that dropped while it was away are made again at once. */
     fun onForeground() {
         writePendingClipboard()
+        isAppStopped = false
         val sessions = connections.values.mapNotNull { it.session }
-        if (sessions.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            sessions.forEach {
-                it.reconnectNow()
-                it.setAppInBackground(false)
-            }
-        }
+        viewModelScope.launch(watchDispatcher) { sessions.forEach { it.reconnectNow() } }
+        updateWatching()
     }
 
     /** The app is no longer on screen: the servers stop sending frames of every window until it is back. */
     fun onBackground() {
-        val sessions = connections.values.mapNotNull { it.session }
-        if (sessions.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) { sessions.forEach { it.setAppInBackground(true) } }
+        isAppStopped = true
+        updateWatching()
     }
 
     /** The password is sent as it is and not kept anywhere. */

@@ -8,7 +8,7 @@ import UIKit
 /// The picture of the window on the stage in the system's Picture in Picture window (I-76): only the video, to watch. The
 /// system starts it when the user asks (`start`), or when the user leaves the app and `startsOnLeave` is set.
 ///
-/// The stream goes on while it is shown (`WindowStage.isWatchedInPictureInPicture`); paused there, or closed, nothing is sent.
+/// The stream goes on while it is shown (`WindowStage.viewing`); paused there, or closed, nothing is sent.
 @MainActor
 final class StagePictureInPicture: NSObject {
     static var isSupported: Bool { PictureInPictureSupport.isSupported }
@@ -26,9 +26,12 @@ final class StagePictureInPicture: NSObject {
     private(set) var isActive = false {
         didSet { if isActive != oldValue { onChange?() } }
     }
-    /// The picture is shown and wanted: the stream goes on also in the background.
-    var isWatching: Bool { isActive && !isPausedValue.withLock { $0 } }
-    /// `isActive` or `isWatching` changed.
+    /// What the streams and the sound go by. Once its window is gone it shows nothing, though the system says so only later.
+    var state: StageActivity.PictureInPicture {
+        guard isActive, surface != nil else { return .off }
+        return isPausedValue.withLock { $0 } ? .paused : .playing
+    }
+    /// `isActive` or `state` changed.
     var onChange: (() -> Void)?
     /// The system starts it by itself when the user leaves the app with a window on the stage.
     var startsOnLeave = false {
@@ -50,6 +53,7 @@ final class StagePictureInPicture: NSObject {
             note("the window is gone")
             surface = nil
             controller?.contentSource = nil
+            onChange?()
             return
         }
         surface = wanted

@@ -52,6 +52,7 @@ mod stub {
         }
         pub fn started(&self, _format: AudioFormat) {}
         pub fn ended(&self) {}
+        pub fn set_silent(&self, _is_silent: bool) {}
         pub fn packet(&self, _packet: &AudioPacket) -> Option<dm_client_core::overlay::AudioStats> { None }
         pub fn set_clock_offset(&self, _offset: Option<i64>) {}
         pub fn summary(&self) -> AudioSummary {
@@ -97,7 +98,17 @@ mod imp {
     // SAFETY: AAudio documents its stream functions as thread safe; the callbacks it holds are `Send`.
     unsafe impl Send for Stream {}
 
+    /// What decides whether there is an output. Its lock is held while the output is opened or closed: the driver's thread
+    /// (`started`, `packet`) and the app (`set_silent`) both do that.
+    #[derive(Default)]
+    struct Wanted {
+        /// The format the server announced, while it sends sound.
+        format: Option<AudioFormat>,
+        is_silent: bool,
+    }
+
     pub struct AudioOut {
+        wanted: Mutex<Wanted>,
         shared: Arc<Shared>,
         stream: Mutex<Option<Stream>>,
         description: Mutex<Option<String>>,
@@ -112,11 +123,34 @@ mod imp {
 
     impl AudioOut {
         pub fn new() -> Self {
-            Self { shared: Arc::default(), stream: Mutex::new(None), description: Mutex::new(None), clock_offset: Mutex::new(None) }
+            Self { wanted: Mutex::default(), shared: Arc::default(), stream: Mutex::new(None), description: Mutex::new(None), clock_offset: Mutex::new(None) }
         }
 
         /// The server announced its sound (again): a fresh source, and the output starts if it has not.
         pub fn started(&self, format: AudioFormat) {
+            let mut wanted = self.wanted.lock().expect("wanted");
+            wanted.format = Some(format);
+            if !wanted.is_silent {
+                self.start(format);
+            }
+        }
+
+        /// Nobody watches or hears the app (or somebody does again): the output is closed and the packets are dropped in
+        /// between, so that nothing old is played afterwards.
+        pub fn set_silent(&self, is_silent: bool) {
+            let mut wanted = self.wanted.lock().expect("wanted");
+            if wanted.is_silent == is_silent {
+                return;
+            }
+            wanted.is_silent = is_silent;
+            if is_silent {
+                self.close();
+            } else if let Some(format) = wanted.format {
+                self.start(format);
+            }
+        }
+
+        fn start(&self, format: AudioFormat) {
             match AudioSource::new(format) {
                 Ok(source) => {
                     log::info!("sound {:?} {} Hz {} ch, {} frames per packet", format.codec, format.sample_rate, format.channel_count, format.frames_per_packet);
@@ -136,16 +170,26 @@ mod imp {
 
         /// The server's sound ended, or the connection dropped: the output stops.
         pub fn ended(&self) {
+            let mut wanted = self.wanted.lock().expect("wanted");
+            wanted.format = None;
+            self.close();
+        }
+
+        fn close(&self) {
             *self.shared.source.lock().expect("source") = None;
             self.close_stream();
         }
 
-        /// One packet of sound, on the driver's thread.
         pub fn set_clock_offset(&self, offset: Option<i64>) {
             if let Ok(mut current) = self.clock_offset.lock() { *current = offset; }
         }
 
+        /// One packet of sound, on the driver's thread.
         pub fn packet(&self, packet: &AudioPacket) -> Option<dm_client_core::overlay::AudioStats> {
+            let wanted = self.wanted.lock().expect("wanted");
+            if wanted.is_silent {
+                return None;
+            }
             if self.shared.is_stream_lost.load(Ordering::Acquire) {
                 self.shared.restarts.fetch_add(1, Ordering::Relaxed);
                 self.close_stream();

@@ -3154,6 +3154,44 @@ fn start_controls_on_10(c: &mut HostConnection) {
     c.message(ControlMessage::WindowList { value: vec![window_info(10, None)] });
 }
 
+/// The review 1230eaa..ba6c972 (codex R1, antigravity R2; the Swift client had it): the mode starts while the user's own
+/// window waits for its stream.
+#[test]
+fn the_controls_started_while_a_window_waits_know_it() {
+    for comes_back in [true, false] {
+        let mut c = connection();
+        c.message(ack_with_controls(Uuid::from_u128(1)));
+        c.open_window_id(10, false);
+        c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+        let key = c.window_of_stream(1).unwrap();
+        c.closed(None);
+        c.message(ack_with_controls(Uuid::from_u128(1)));
+        c.start_controls_only(None);
+        c.take_outputs();
+        c.choose_controlled(Choice::Window(10));
+        let outputs = c.take_outputs();
+        assert_eq!(c.controlled_window(), Some(10));
+        assert!(commands(&outputs, key).contains(&&WindowCommand::Present) && streams_asked_for(&outputs).is_empty());
+        if comes_back {
+            c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+        } else {
+            c.message(ControlMessage::Error { message: "gone".into(), window_id: Some(10) });
+            assert_eq!(c.controlled_window(), None);
+        }
+        c.choose_controlled(Choice::Window(11));
+        c.message(ControlMessage::StreamStarted { value: started(2, 11) });
+        assert_eq!(c.controlled_window(), Some(11));
+        c.choose_controlled(Choice::Window(10));
+        if !comes_back {
+            c.message(ControlMessage::StreamStarted { value: started(3, 10) });
+        }
+        assert_eq!(c.controlled_window(), Some(10));
+        // The user's own window stays after the mode; one opened for it goes.
+        c.end_controls_only();
+        assert_eq!(c.open_window_ids().contains(&10), comes_back);
+    }
+}
+
 /// Codex R1: a stream that was given up serves the controls that want the window again.
 #[test]
 fn the_controls_started_again_take_the_stream_that_was_on_its_way() {

@@ -1,6 +1,7 @@
 package com.dmng.deskmelt.android
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.dm_android.StageRect
@@ -34,5 +35,14 @@ class PictureInPictureTest {
         assertEquals(StageRect(0, 50, 400, 200), wholePictureRect(1000.0, 500.0, 400, 300))
         assertEquals(StageRect(100, 0, 200, 300), wholePictureRect(200.0, 300.0, 400, 300))
         assertEquals(StageRect(0, 0, 400, 300), wholePictureRect(0.0, 0.0, 400, 300))
+    }
+
+    @Test
+    fun nothingIsWatchedOnceTheAppIsAwayOrItsPictureIsGone() {
+        assertFalse(isNothingWatched(isAppStopped = false, isInPictureInPicture = false, hasStageWindow = false))
+        assertFalse(isNothingWatched(isAppStopped = false, isInPictureInPicture = true, hasStageWindow = true))
+        assertTrue(isNothingWatched(isAppStopped = false, isInPictureInPicture = true, hasStageWindow = false))
+        assertTrue(isNothingWatched(isAppStopped = true, isInPictureInPicture = false, hasStageWindow = true))
+        assertTrue(isNothingWatched(isAppStopped = true, isInPictureInPicture = true, hasStageWindow = true))
     }
 }

@@ -28,6 +28,13 @@ import kotlin.math.roundToInt
  */
 data class WatchedPicture(val width: Double, val height: Double, val place: Rect?)
 
+/**
+ * Nobody watches (or hears) any window: the app is stopped, or only its Picture in Picture window is left and that window's
+ * remote window is gone.
+ */
+internal fun isNothingWatched(isAppStopped: Boolean, isInPictureInPicture: Boolean, hasStageWindow: Boolean): Boolean =
+    isAppStopped || (isInPictureInPicture && !hasStageWindow)
+
 /** Android refuses a shape beyond these with an exception. */
 private const val WIDEST_SHAPE = 2.39
 

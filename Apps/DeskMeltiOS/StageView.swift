@@ -169,6 +169,8 @@ struct StageView: View {
             UnlockView(serverName: surface.hostName, unlock: { surface.unlock(password: $0) },
                        close: { unlockingSurface = nil })
         }
+        .onChange(of: showsSwitcher || unlockingSurface != nil) { _, isShown in stage.isStageSheetShown = isShown }
+        .onDisappear { stage.isStageSheetShown = false }
     }
 
     // MARK: Below the fold

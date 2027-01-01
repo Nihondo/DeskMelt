@@ -145,7 +145,7 @@ fun StageToolbar(
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
     var isTouchMenuOpen by remember { mutableStateOf(false) }
-    val current = snapshot?.windows?.firstOrNull { it.windowId == windowId }
+    val current = snapshot?.windows?.onStage(windowId)
 
     @Composable
     fun ServersButton() {
@@ -602,6 +602,15 @@ private fun CheckedItem(label: String, isChecked: Boolean, onClick: () -> Unit) 
 /** The width, in dp, from which a sheet of the stage is a dialog of limited width instead of a sheet over the whole width. */
 private const val WIDE_SCREEN_DP = 600
 
+/** While this is in the composition a sheet or a dialog is over the stage: Picture in Picture does not start by itself. */
+@Composable
+internal fun StageSheetMark(model: ClientViewModel) {
+    DisposableEffect(model) {
+        model.noteStageSheet(true)
+        onDispose { model.noteStageSheet(false) }
+    }
+}
+
 /**
  * What the iPad shows as a popover or a sheet: on a wide screen a dialog no wider than a phone, in the middle (a sheet
  * over the whole width of a tablet is a long way from the button that opened it), elsewhere a bottom sheet.
@@ -630,6 +639,7 @@ internal fun AdaptiveSheet(onDismiss: () -> Unit, content: @Composable () -> Uni
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
+    StageSheetMark(model)
     AdaptiveSheet(onDismiss) {
         val open = model.openWindows()
         val groups = open.groupBy { it.serverId to it.window.appName }
@@ -655,7 +665,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
                     val window = entry.window
                     var isRowMenuOpen by remember { mutableStateOf(false) }
                     val stop = {
-                        model.stopViewing(window.windowId, entry.serverId)
+                        model.stopViewing(window.stageId, entry.serverId)
                         // The last open window going away leaves nothing to switch between.
                         if (open.size <= 1) onDismiss()
                     }
@@ -680,7 +690,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
                                 .heightIn(min = 52.dp)
                                 .background(BottomSheetDefaults.ContainerColor)
                                 .combinedClickable(
-                                    onClick = { onDismiss(); model.switchStage(entry.serverId, window.windowId) },
+                                    onClick = { onDismiss(); model.switchStage(entry.serverId, window.stageId) },
                                     onLongClick = { isRowMenuOpen = true },
                                 )
                                 .padding(horizontal = 16.dp),
@@ -692,7 +702,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
                                 maxLines = 1,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (entry.serverId == model.stageServerId && window.windowId == model.stageWindowId) {
+                            if (entry.serverId == model.stageServerId && window.stageId == model.stageWindowId) {
                                 Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.brand.brand)
                             }
                             DropdownMenu(expanded = isRowMenuOpen, onDismissRequest = { isRowMenuOpen = false }) {
@@ -719,6 +729,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RemoteMenuSheet(model: ClientViewModel, onDismiss: () -> Unit) {
+    StageSheetMark(model)
     var path by remember { mutableStateOf(listOf<MenuStep>()) }
     // Read again whenever the server sends a menu.
     val revision = model.snapshot?.menuRevision
