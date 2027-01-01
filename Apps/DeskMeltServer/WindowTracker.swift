@@ -67,6 +67,8 @@ final class WindowTracker {
     private static let placeAttempts = 3
     /// How long the app gets to take a new position before the size is set (see `place(requested:)`).
     private static let settleAfterMove: Duration = .milliseconds(150)
+    /// How long the window's frame must stay the same before a window that grew past the screen's edge is brought back.
+    private static let settleAfterGrowth: Duration = .milliseconds(300)
     private static let logger = Logger(subsystem: "com.dmng.deskmelt", category: "window")
 
     private let processID: pid_t
@@ -84,6 +86,10 @@ final class WindowTracker {
     /// returned, so a count, not a flag). While one is, moves of the window are the app answering our own position and
     /// size calls (CotEditor puts the window back after a size): they do not make it somebody else's window.
     private var placingCount = 0
+    /// The window's frame before the changes that have not settled yet (a size and a position change come one by one), and
+    /// the check that runs once they have (G-120).
+    private var frameBeforeChange: CGRect?
+    private var growthCheck: Task<Void, Never>?
     private var observer: AXObserver?
     private var tabSwitchCheck: Task<Void, Never>?
     private var resizeTask: Task<Void, Never>?
@@ -154,6 +160,7 @@ final class WindowTracker {
     /// Must be called before the tracker is released: the observer holds an unretained pointer to it.
     func stop() {
         resizeTask?.cancel()
+        cancelGrowthCheck()
         tabSwitchCheck?.cancel()
         hiddenTabCheck?.cancel()
         guard let observer else { return }
@@ -232,7 +239,33 @@ final class WindowTracker {
     /// Brings the window back onto the screen when part of it is past the screen's edge (M-24): there the capture shows
     /// black and clicks reach nothing. Called when the stream opens; the move comes back as a frame change like any other.
     func bringOnScreen() {
-        Self.bringOnScreen(window)
+        guard Self.bringOnScreen(window), let frame = AXWindowController.frame(of: window) else { return }
+        // The place the window grows from, if it does before the notification of this move is here.
+        lastFrame = frame
+    }
+
+    /// The window's frame changed from `previous`, not by a placement of ours: once the changes have settled, and nobody
+    /// holds the mouse button (an edge or the title bar being dragged), a window that grew past the screen's edge is
+    /// brought back, once. Apps that make their own window larger leave the new part black otherwise (G-120).
+    private func checkGrowth(from previous: CGRect) {
+        if frameBeforeChange == nil { frameBeforeChange = previous }
+        growthCheck?.cancel()
+        growthCheck = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: Self.settleAfterGrowth)
+                if Task.isCancelled { return }
+            } while CGEventSource.buttonState(.combinedSessionState, button: .left)
+            guard let self, self.observer != nil, let before = self.frameBeforeChange else { return }
+            self.frameBeforeChange = nil
+            guard let frame = AXWindowController.frame(of: self.window),
+                  OffscreenPlacement.isPastEdgeByGrowth(from: before, to: frame, among: Self.screens()) else { return }
+            self.bringOnScreen()
+        }
+    }
+
+    private func cancelGrowthCheck() {
+        growthCheck?.cancel()
+        frameBeforeChange = nil
     }
 
     /// `bringOnScreen()` for any window (the input injector calls it before a press on the part that is off the screen).
@@ -287,10 +320,17 @@ final class WindowTracker {
         switch notification {
         case kAXMovedNotification, kAXResizedNotification:
             guard isOwnWindow, let frame = AXWindowController.frame(of: window) else { return }
+            let previous = lastFrame
             lastFrame = frame
             // The user or the app moved it: the place it was moved from is not to be restored. Not while a placement is
             // running: the retries set the position again, and an app that put the window back meanwhile is not a user.
-            if placingCount == 0 { forgetHomeIfMoved(to: frame) }
+            if placingCount == 0 {
+                forgetHomeIfMoved(to: frame)
+                checkGrowth(from: previous)
+            } else {
+                // The placement keeps the window on the screen.
+                cancelGrowthCheck()
+            }
             handler(.frame(frame))
         case kAXTitleChangedNotification:
             guard isOwnWindow else { return }
@@ -409,6 +449,7 @@ final class WindowTracker {
     private func retarget(to element: AXUIElement) {
         guard let id = AXWindowController.windowID(of: element), let frame = AXWindowController.frame(of: element) else { return }
         unobserve(window)
+        cancelGrowthCheck()
         window = element
         windowID = id
         lastFrame = frame
