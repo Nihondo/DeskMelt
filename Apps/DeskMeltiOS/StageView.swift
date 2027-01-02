@@ -219,6 +219,7 @@ struct StageView: View {
             HStack(spacing: 2) {
                 stageButtons(isInDeck: true).font(.title3)
                 paletteRow
+                stopViewingButton.font(.title3)
             }
             .labelStyle(.iconOnly)
             .padding(.horizontal, 8)
@@ -301,17 +302,19 @@ struct StageView: View {
     private var bar: some View {
         Group {
             if canSplit {
-                barRow(showsTitle: true)
+                barRow(.title)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    barRow(showsTitle: true)
-                    barRow(showsTitle: false)
+                    barRow(.title)
+                    barRow(.buttons)
+                    barRow(.tightButtons)
                     VStack(spacing: 4) {
                         HStack(spacing: 2) {
                             serversButton
                             switcherButton
                             optionsButton
                             titleButton
+                            stopViewingButton
                         }
                         HStack(spacing: 12) { inputButtons(isInDeck: false) }.frame(maxWidth: .infinity)
                     }
@@ -325,19 +328,61 @@ struct StageView: View {
         .background(.bar)
     }
 
-    /// The stage's buttons from the left, as the lower half has them, and the window's title at the right end, in the room that
-    /// the panels and the key palette take there (I-73, I-74). A screen without the room for a title, such as an iPhone held
-    /// upright, has only the buttons.
-    private func barRow(showsTitle: Bool) -> some View {
-        // Budget for Paste even when sharing is off, so that toggling it does not change the chosen row layout.
-        let itemCount = CGFloat((showsMenuButton ? 6 : 5) + keyboardButtons.count)
-        let buttonsWidth = itemCount * 44 + (itemCount - 1) * 2
-        return HStack(spacing: 2) {
+    private enum BarRow {
+        /// The buttons, the window's title, and what puts the bar and the window away at the right end.
+        case title
+        /// No room for a title, such as an iPhone held upright.
+        case buttons
+        /// The same on a narrow iPhone: the buttons side by side without gaps.
+        case tightButtons
+    }
+
+    /// The stage's buttons from the left, as the lower half has them, and at the right end the window's title, in the room that
+    /// the key palette takes there, and its × (I-73, I-74, I-77).
+    private func barRow(_ row: BarRow) -> some View {
+        let spacing: CGFloat = row == .tightButtons ? 0 : 2
+        let count = CGFloat(stageButtonCount + 1)
+        let buttonsWidth = count * 44 + (count - 1) * spacing
+        return HStack(spacing: spacing) {
             stageButtons(isInDeck: false)
-            if showsTitle { titleButton }
+            if row == .title {
+                titleButton
+                if hasRoomForHideButton { hideBarButton }
+            } else {
+                Spacer(minLength: 0)
+            }
+            stopViewingButton
         }
-        .frame(minWidth: buttonsWidth + (showsTitle ? 2 + Self.minimumTitleWidth : 0), maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8)
+        .frame(minWidth: buttonsWidth + (row == .title ? 2 + Self.minimumTitleWidth : 0), maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, row == .tightButtons ? 4 : 8)
+    }
+
+    /// The buttons at the left. Budget for Paste even when sharing is off, so that toggling it does not change the chosen row.
+    private var stageButtonCount: Int { (showsMenuButton ? 6 : 5) + keyboardButtons.count }
+
+    /// Only where the title keeps its width; the "…" menu has the row everywhere.
+    private var hasRoomForHideButton: Bool { area.size.width >= CGFloat(stageButtonCount + 2) * 46 + 16 + Self.minimumTitleWidth }
+
+    private var hideBarButton: some View {
+        Button { stage.isBarHidden = true } label: { Image(systemName: "chevron.up").frame(minWidth: 44, minHeight: 44) }
+            .tint(.primary)
+            .accessibilityLabel(L10n.text("Hide Toolbar"))
+            .help(L10n.text("Hide Toolbar"))
+            .accessibilityIdentifier("StageHideToolbar")
+    }
+
+    /// Ends the viewing only, whatever the setting "Close Button" says: the window stays open on the remote machine. The window
+    /// is the one that was shown when the button was drawn.
+    private var stopViewingButton: some View {
+        let surface = stage.current
+        return Button { if let surface { stage.stopViewing(surface) } } label: {
+            Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .tint(.primary)
+        .accessibilityLabel(L10n.text("Stop Viewing Window"))
+        .accessibilityValue(surface?.title ?? "")
+        .help(L10n.text("Stop Viewing Window"))
+        .accessibilityIdentifier("StageStopViewing")
     }
 
     private static let minimumTitleWidth: CGFloat = 100

@@ -126,6 +126,16 @@ final class WindowStage {
         take(new)
     }
 
+    @ObservationIgnored private var lastStop: ContinuousClock.Instant?
+
+    /// The × of the bar. The next window comes under it at once: the second of two quick taps does not end that one too.
+    func stopViewing(_ surface: RemoteSurface) {
+        let now = ContinuousClock.now
+        if let lastStop, now - lastStop < .milliseconds(500) { return }
+        lastStop = now
+        surface.close()
+    }
+
     private func take(_ state: StageInputState) {
         returnsToTextMode = state.returnsToTyping
         if keyPalette.showsVirtualGamepad != state.showsGamepad { keyPalette.setShowsVirtualGamepad(state.showsGamepad) }

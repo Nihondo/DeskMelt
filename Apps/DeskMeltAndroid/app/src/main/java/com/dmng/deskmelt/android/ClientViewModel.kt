@@ -944,6 +944,19 @@ class ClientViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) { stop() }
     }
 
+    private var lastBarStop = 0L
+
+    /**
+     * The × of the stage's bar. The next window comes under it at once: the second of two quick taps does not end that one too
+     * (the iPad's `WindowStage.stopViewing`).
+     */
+    fun stopViewingFromBar(windowId: UInt) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastBarStop < 500) return
+        lastBarStop = now
+        stopViewing(windowId)
+    }
+
     // MARK: Controls Only (A-76, the iPad's `WindowStage.enterControlsOnly`)
 
     /**

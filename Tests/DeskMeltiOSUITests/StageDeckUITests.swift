@@ -68,13 +68,17 @@ final class StageDeckUITests: XCTestCase {
             defer { XCUIDevice.shared.orientation = .portrait }
             XCTAssertTrue(app.buttons["DeckKeyboard"].waitForExistence(timeout: 5))
             sleep(1)
-            let whole = buttons.map { element($0).frame }
+            let whole = buttons.map { element($0).frame }, cross = element("StageStopViewing").frame
             for (left, right) in zip(whole, whole.dropFirst()) { XCTAssertLessThan(left.midX, right.midX) }
             attach("one screen \(orientation.rawValue)")
             chooseHalves()
             assertHalves()
             sleep(1)
             for (identifier, frame) in zip(buttons, whole) { XCTAssertEqual(element(identifier).frame.midX, frame.midX, accuracy: 1, identifier) }
+            // The × keeps its place at the right end, beside the key palette, and the bar cannot be hidden there.
+            XCTAssertEqual(element("StageStopViewing").frame.midX, cross.midX, accuracy: 1)
+            XCTAssertLessThanOrEqual(element("StageStopViewing").frame.maxX, app.frame.maxX)
+            XCTAssertFalse(element("StageHideToolbar").exists)
             // The trackpad below has its own way to point.
             XCTAssertFalse(element("TouchMode").isEnabled)
             attach("two halves \(orientation.rawValue)")

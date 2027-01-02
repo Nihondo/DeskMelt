@@ -171,7 +171,9 @@ final class ClientMenuUITests: XCTestCase {
             actions.tap()
             XCTAssertTrue(app.buttons["Window Picture…"].firstMatch.waitForExistence(timeout: 3))
             // The keyboard shortcut's hidden button under the menu has the same words.
-            let sameWords = app.buttons.matching(NSPredicate(format: "label == %@", "Stop Viewing Window")).allElementsBoundByIndex
+            // So has the bar's ×.
+            let sameWords = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Stop Viewing Window", "StageStopViewing"))
+                .allElementsBoundByIndex
             guard let stop = sameWords.first(where: \.isHittable) else {
                 XCTFail("no swipe or scroll is required")
                 return
@@ -187,6 +189,46 @@ final class ClientMenuUITests: XCTestCase {
             XCTAssertFalse(app.staticTexts["InputLog"].label.contains("close remote"))
             app.terminate()
         }
+    }
+
+    /// The × at the bar's right end ends the viewing only, whatever the setting of the close button says, and the second of two
+    /// quick taps does not end the window that came under it (I-77).
+    @MainActor
+    func testTheBarsCrossStopsViewingOneWindowAndDoesNotCloseRemote() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-DMDemoWindow", "-DMMenuTestWindows", "-closeButtonAction", "closeRemote"]
+        app.launchInEnglish()
+        let cross = app.buttons["StageStopViewing"], switcher = app.buttons["WindowSwitcher"]
+        XCTAssertTrue(cross.waitForExistence(timeout: 5))
+        XCTAssertEqual(cross.value as? String, "Demo")
+        func windowCount() -> Int {
+            switcher.tap()
+            let crosses = app.buttons.matching(identifier: "SwitcherStopViewing")
+            XCTAssertTrue(crosses.firstMatch.waitForExistence(timeout: 3))
+            let count = crosses.count
+            let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screenshot.name = "window switcher \(count)"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            return count
+        }
+        func closeSwitcher() {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.06)).tap()
+            XCTAssertTrue(app.buttons["SwitcherStopViewing"].firstMatch.waitForNonExistence(timeout: 3))
+        }
+        let before = windowCount()
+        XCTAssertGreaterThanOrEqual(before, 4)
+        // The ×s of the list: each ends its own window, and the list stays.
+        app.buttons.matching(identifier: "SwitcherStopViewing").matching(NSPredicate(format: "value == %@", "DemoOtherHost")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["DemoOtherHost"].waitForNonExistence(timeout: 3))
+        XCTAssertEqual(app.buttons.matching(identifier: "SwitcherStopViewing").count, before - 1)
+        app.buttons["Demo"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["SwitcherStopViewing"].firstMatch.waitForNonExistence(timeout: 3))
+        cross.doubleTap()
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 3))
+        XCTAssertNotEqual(cross.value as? String, "Demo")
+        XCTAssertEqual(windowCount(), before - 2)
+        XCTAssertFalse(app.staticTexts["InputLog"].label.contains("close remote"))
     }
 
     /// G-95: the stage's … › Keyboard submenu holds "Use This Device's Input Method", the same switch as the bar's keyboard button.
@@ -306,6 +348,14 @@ final class ClientMenuUITests: XCTestCase {
             let row = buttons.sorted { $0.frame.minX < $1.frame.minX }
             XCTAssertEqual(row.prefix(2).map(\.identifier), ["StageServers", "WindowSwitcher"])
             XCTAssertEqual(row.last?.identifier, "WindowOptions")
+            // The × is at the other end, with the bar's own button beside it where the title keeps its width (I-77).
+            let cross = app.buttons["StageStopViewing"]
+            XCTAssertEqual(cross.frame.midY, options.frame.midY, accuracy: 2)
+            XCTAssertGreaterThanOrEqual(cross.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(cross.frame.minX, options.frame.maxX)
+            let hide = app.buttons["StageHideToolbar"]
+            XCTAssertEqual(hide.exists, UIDevice.current.userInterfaceIdiom == .pad || orientation != .portrait)
+            if hide.exists { XCTAssertLessThanOrEqual(hide.frame.maxX, cross.frame.minX) }
             XCTAssertLessThan(options.frame.maxX - app.buttons["StageServers"].frame.minX, 9 * 46 + 8)
             XCTAssertTrue((switcher.value as? String)?.contains("Demo") == true)
             let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

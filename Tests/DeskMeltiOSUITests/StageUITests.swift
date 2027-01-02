@@ -381,7 +381,7 @@ final class ToolbarVisibilityUITests: XCTestCase {
         XCTAssertTrue(options.exists)
         let heightWithBar = canvas.frame.height
         options.tap()
-        app.buttons["Hide Toolbar"].tap()
+        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Hide Toolbar", "StageHideToolbar")).firstMatch.tap()
         let handle = app.buttons["ShowToolbar"]
         XCTAssertTrue(handle.waitForExistence(timeout: 5))
         XCTAssertFalse(options.exists)
@@ -389,6 +389,12 @@ final class ToolbarVisibilityUITests: XCTestCase {
         handle.tap()
         XCTAssertTrue(options.waitForExistence(timeout: 5))
         XCTAssertFalse(handle.exists)
+        // The bar's own button does the same, where there is room for it.
+        let hide = app.buttons["StageHideToolbar"]
+        guard hide.exists else { return }
+        hide.tap()
+        XCTAssertTrue(handle.waitForExistence(timeout: 5))
+        XCTAssertFalse(options.exists)
     }
 }
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.Image
@@ -89,6 +90,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -111,8 +113,8 @@ import uniffi.dm_android.StatisticsCorner
 import uniffi.dm_android.WindowSummary
 import uniffi.dm_android.stageInputButtons
 
-/** The room, in dp, a row of the bar needs for [count] buttons, and for the window's title after them (the iPad's `barRow`). */
-private fun buttonsBarMinimumDp(count: Int) = count * 44 + (count - 1) * 2 + 8
+/** The room, in dp, a row of the bar needs for [count] buttons, and for the window's title beside them (the iPad's `barRow`). */
+private fun buttonsBarMinimumDp(count: Int, spacing: Int = 2) = count * 44 + (count - 1) * spacing + 8
 private const val TITLE_MINIMUM_DP = 2 + 100
 
 /** A button of the bar: as wide as the iPad's, so that they stand as close, and as high as Android's targets. */
@@ -121,8 +123,8 @@ private val StageButtonSize = DpSize(44.dp, 48.dp)
 /**
  * The bar above the stage, as the iPad's (`StageView`): Servers, the window switcher, the remote app's menus, paste, the
  * three inputs ([StageInputButtons]), the touch mode and the window's options from the left, and the window's title at
- * the right end (A-78). Without the room for a title there are only the buttons, and with still less the
- * buttons of the input go to a second row. The menus button is always there (dimmed when the app has no menu), so that the
+ * the right end (A-78), with what hides the bar and the × that ends the viewing (A-80). Without the room for a title there are
+ * only the buttons, and with still less the buttons of the input go to a second row. The menus button is always there (dimmed when the app has no menu), so that the
  * bar does not change with the app.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -269,37 +271,62 @@ fun StageToolbar(
         }
     }
 
+    // Only where the title keeps its width; the options' menu has the row everywhere.
+    @Composable
+    fun HideButton() = IconButton(onClick = onHide, modifier = Modifier.size(StageButtonSize)) {
+        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.hide_toolbar), tint = MaterialTheme.colorScheme.onSurface)
+    }
+
+    // Ends the viewing only, whatever the setting "Close Button" says: the window stays open on the remote machine.
+    @Composable
+    fun StopButton() {
+        val label = stringResource(R.string.stop_viewing)
+        IconButton(onClick = { model.stopViewingFromBar(windowId) }, modifier = Modifier.size(StageButtonSize).semantics { stateDescription = title }) {
+            Icon(Icons.Filled.Close, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+
     // The buttons are the same, in the same order and at the same place, in one piece and in the lower half; behind them are the
     // window's title, or the key palette.
     @Composable
-    fun ButtonsRow(buttons: List<StageInputButton>, rest: @Composable RowScope.() -> Unit) = Row(
+    fun ButtonsRow(buttons: List<StageInputButton>, spacing: Int = 2, rest: @Composable RowScope.() -> Unit) = Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing.dp),
     ) {
         ServersButton()
         Switcher()
         InputButtons(buttons)
         OptionsButton()
         rest()
+        StopButton()
     }
 
     if (deckControls != null) {
-        ButtonsRow(stageInputButtons(true, 0.0), deckControls)
+        ButtonsRow(stageInputButtons(true, 0.0), rest = deckControls)
     } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val buttons = stageInputButtons(model.canSplitStage, maxWidth.value.toDouble())
             // Beside the three inputs: Servers, Windows, Menus, Paste (its room is kept without it), the touch mode, the options.
-            val minimum = buttonsBarMinimumDp(6 + buttons.size)
+            val count = 6 + buttons.size
+            // And the × at the right end.
+            val minimum = buttonsBarMinimumDp(count + 1)
+            val hasRoomForHideButton = maxWidth >= ((count + 2) * 46 + 116).dp
             when {
-                maxWidth >= (minimum + TITLE_MINIMUM_DP).dp -> ButtonsRow(buttons) { WindowTitle(Modifier.weight(1f)) }
-                maxWidth >= minimum.dp -> ButtonsRow(buttons) {}
+                maxWidth >= (minimum + TITLE_MINIMUM_DP).dp -> ButtonsRow(buttons) {
+                    WindowTitle(Modifier.weight(1f))
+                    if (hasRoomForHideButton) HideButton()
+                }
+                maxWidth >= minimum.dp -> ButtonsRow(buttons) { Spacer(Modifier.weight(1f)) }
+                // A narrow phone: side by side without gaps.
+                maxWidth >= buttonsBarMinimumDp(count + 1, spacing = 0).dp -> ButtonsRow(buttons, spacing = 0) { Spacer(Modifier.weight(1f)) }
                 else -> Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ServersButton()
                         Switcher()
                         OptionsButton()
                         WindowTitle(Modifier.weight(1f))
+                        StopButton()
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -732,7 +759,7 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
                                     onClick = { onDismiss(); model.switchStage(entry.serverId, window.stageId) },
                                     onLongClick = { isRowMenuOpen = true },
                                 )
-                                .padding(horizontal = 16.dp),
+                                .padding(start = 16.dp, end = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -743,6 +770,13 @@ private fun WindowSwitcherSheet(model: ClientViewModel, onDismiss: () -> Unit) {
                             )
                             if (entry.serverId == model.stageServerId && window.stageId == model.stageWindowId) {
                                 Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.brand.brand)
+                            }
+                            IconButton(onClick = stop) {
+                                Icon(
+                                    Icons.Filled.Close,
+                                    contentDescription = stringResource(R.string.menu_stop_viewing),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                             DropdownMenu(expanded = isRowMenuOpen, onDismissRequest = { isRowMenuOpen = false }) {
                                 DropdownMenuItem(

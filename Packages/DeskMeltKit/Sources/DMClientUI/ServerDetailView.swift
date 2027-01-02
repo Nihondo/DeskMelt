@@ -532,15 +532,17 @@ private struct WindowCard: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topLeading) {
-            if isHovered, isOpen, !window.isDisplay {
+            if showsStopButton {
                 Button(action: onStopViewing) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 20))
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(.white, Color.black.opacity(0.65))
+                        .padding(Self.stopButtonMargin)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(18)
+                .padding(18 - Self.stopButtonMargin)
                 .offset(y: liftOffset)
                 .help(L10n.text("Stop Viewing"))
                 .accessibilityLabel(L10n.text("Stop Viewing"))
@@ -560,6 +562,24 @@ private struct WindowCard: View {
                 if window.bundleID != nil { Button(L10n.text("Quit \(window.appName)"), role: .destructive, action: onQuit) }
             }
         }
+    }
+
+    /// Around the circle, part of the button: fingers need more than a pointer.
+    private static var stopButtonMargin: CGFloat {
+        #if os(macOS)
+        0
+        #else
+        12
+        #endif
+    }
+
+    /// A Mac shows it under the pointer, a touch screen always.
+    private var showsStopButton: Bool {
+        #if os(macOS)
+        isHovered && isOpen && !window.isDisplay
+        #else
+        isOpen
+        #endif
     }
 
     private var cardShape: RoundedRectangle { RoundedRectangle(cornerRadius: DeskMeltTheme.Radius.card) }

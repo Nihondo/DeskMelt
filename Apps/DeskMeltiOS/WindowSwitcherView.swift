@@ -2,7 +2,7 @@ import DMClient
 import DMLocalization
 import SwiftUI
 
-/// The open remote windows, by server and app. Choosing one puts it on the stage; swiping stops viewing it.
+/// The open remote windows, by server and app. Choosing one puts it on the stage; its × stops viewing it, as a swipe does.
 struct WindowSwitcherView: View {
     let stage: WindowStage
     let dismiss: () -> Void
@@ -24,21 +24,33 @@ struct WindowSwitcherView: View {
     }
 
     private func row(_ surface: RemoteSurface) -> some View {
-        Button {
-            stage.show(surface)
-            dismiss()
-        } label: {
-            HStack {
-                Text(surface.title)
-                    .lineLimit(1)
-                Spacer()
-                if surface === stage.current {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
+        HStack {
+            Button {
+                stage.show(surface)
+                dismiss()
+            } label: {
+                HStack {
+                    Text(surface.title)
+                        .lineLimit(1)
+                    Spacer()
+                    if surface === stage.current {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(Color.accentColor)
+                    }
                 }
+                .contentShape(Rectangle())
             }
+            Button { surface.close() } label: {
+                Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(L10n.text("Stop Viewing"))
+            .accessibilityValue(surface.title)
+            .accessibilityIdentifier("SwitcherStopViewing")
         }
+        // Two buttons of one row, each with its own touches.
+        .buttonStyle(.borderless)
         .tint(.primary)
+        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 8))
         .swipeActions {
             Button(L10n.text("Stop Viewing"), role: .destructive) { surface.close() }
         }

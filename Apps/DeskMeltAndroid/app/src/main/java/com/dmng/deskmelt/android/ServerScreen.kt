@@ -561,6 +561,17 @@ private fun WindowCard(model: ClientViewModel, window: WindowSummary) {
                     if (window.isMinimized) Badge(stringResource(R.string.window_minimized), isBrand = false)
                     if (window.isOpen) Badge(stringResource(R.string.open_window), isBrand = true)
                 }
+                if (window.isOpen) {
+                    // As the iPad's card: a dark circle with the touches of a whole button.
+                    IconButton(onClick = { model.stopViewing(window.stageId) }, modifier = Modifier.align(Alignment.TopStart)) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.menu_stop_viewing),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp).background(Color.Black.copy(alpha = 0.65f), CircleShape).padding(4.dp),
+                        )
+                    }
+                }
             }
             Column(modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)) {
                 Text(window.appName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
