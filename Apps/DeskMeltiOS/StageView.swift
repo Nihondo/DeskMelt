@@ -583,13 +583,14 @@ private struct ThreeFingerSwipe: UIGestureRecognizerRepresentable {
     }
 }
 
-/// Giving the native control its actual bounds avoids PasteButton keeping a smaller intrinsic touch target.
+/// The native control, since PasteButton keeps a smaller intrinsic touch target. Its disc fills the control, so the control is
+/// smaller than its place, clear of the buttons beside it, and takes the touches of the whole place.
 private struct StagePasteButton: UIViewRepresentable {
     let onPaste: ([NSItemProvider]) -> Void
 
     func makeCoordinator() -> PasteTarget { PasteTarget(onPaste: onPaste) }
 
-    func makeUIView(context: Context) -> UIPasteControl {
+    func makeUIView(context: Context) -> UIView {
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconOnly
         configuration.cornerStyle = .capsule
@@ -597,16 +598,29 @@ private struct StagePasteButton: UIViewRepresentable {
         // than the bars; in the dark the bars are as black as the secondary background.
         configuration.baseForegroundColor = UIColor(DeskMeltTheme.brand)
         configuration.baseBackgroundColor = UIColor { $0.userInterfaceStyle == .dark ? .systemGray4 : .secondarySystemBackground }
-        let control = UIPasteControl(configuration: configuration)
+        let control = Control(configuration: configuration)
         control.target = context.coordinator
         control.accessibilityIdentifier = "StagePaste"
-        return control
+        let place = UIView(frame: CGRect(origin: .zero, size: Self.size))
+        control.frame = place.bounds.insetBy(dx: Control.margin, dy: Control.margin)
+        place.addSubview(control)
+        return place
     }
 
-    func updateUIView(_ view: UIPasteControl, context: Context) { context.coordinator.onPaste = onPaste }
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.onPaste = onPaste }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPasteControl, context: Context) -> CGSize? {
-        CGSize(width: 44, height: 44)
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? { Self.size }
+
+    private static let size = CGSize(width: 44, height: 44)
+
+    private final class Control: UIPasteControl {
+        static let margin: CGFloat = 5
+        private var place: CGRect { bounds.insetBy(dx: -Self.margin, dy: -Self.margin) }
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { place.contains(point) }
+        override var accessibilityFrame: CGRect {
+            get { UIAccessibility.convertToScreenCoordinates(place, in: self) }
+            set {}
+        }
     }
 
     final class PasteTarget: UIView {

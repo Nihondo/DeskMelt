@@ -149,7 +149,9 @@ final class ClientMenuUITests: XCTestCase {
         XCTAssertTrue(paste.waitForExistence(timeout: 5))
         let enabled = NSPredicate(format: "enabled == true")
         wait(for: [expectation(for: enabled, evaluatedWith: paste)], timeout: 3)
-        paste.tap()
+        // Beside the disc, which is smaller than what takes the touch.
+        XCTAssertGreaterThanOrEqual(paste.frame.width, 44)
+        paste.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
         let received = NSPredicate(format: "label CONTAINS %@", "pasted text: DeskMelt paste probe")
         wait(for: [expectation(for: received, evaluatedWith: app.staticTexts["InputLog"])], timeout: 5)
     }
