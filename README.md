@@ -58,9 +58,9 @@ A client that cannot decode HEVC receives H.264. **Settings › About** on a Win
 - **Remote Notifications**: Notifications that arrive on the remote Mac or Windows PC appear as notifications on your device; click or tap one to open the app.
 - **Game Controllers**: Use a controller connected to your device with remote apps. Its buttons can send keys, and Windows games can receive it as a virtual Xbox 360 controller. On iPad, iPhone and Android you can also use the on-screen game pad.
 - **Made for iPad, iPhone and Android**: Pair by scanning a QR code, choose between two touch modes (Touch and Trackpad), and use key palettes chosen per app.
-- **Two Halves**: On an iPad or an Android tablet, tap the **Two Halves** button in the toolbar. The remote window stays in the upper half; the lower half has the same buttons, the key palette and a keyboard (JIS, US or ISO, with a Mac's keys or a PC's) with a trackpad, mouse buttons and a wheel, the on-screen game pad, or this device's own keyboard. A half-folded iPhone Duo (iOS 27.1 or later) shows them by itself.
+- **Handheld Mode**: On an iPad or an Android tablet, tap the button of the keyboard with the trackpad in the toolbar. The remote window stays in the upper half; the lower half has the same buttons, the key palette and a keyboard (JIS, US or ISO, with a Mac's keys or a PC's) with a trackpad, mouse buttons and a wheel, the on-screen game pad, or this device's own keyboard. A half-folded iPhone Duo (iOS 27.1 or later) shows them by itself.
 - **Picture in Picture**: On an iPad, an iPhone or an Android device, keep watching a remote window in a small floating window while you use other apps.
-- **Controls Only**: Turn an iPad, an iPhone or an Android device into a keyboard, trackpad and game pad for the remote machine, without a picture. Use it by itself in front of the remote screen, or beside a second device that shows the picture.
+- **Headless Mode**: Turn an iPad, an iPhone or an Android device into a keyboard, trackpad and game pad for the remote machine, without a picture. Use it by itself in front of the remote screen, or beside a second device that shows the picture.
 
 ---
 
@@ -158,7 +158,7 @@ Remote windows appear on your screen with their familiar visual appearance and c
 - **Resize**: Drag any window border or corner. The remote window resizes in real time to match. Resizing the window on the server also updates your local view.
 - **Odd Window Sizes (Windows server)**: Video needs an even number of pixels on each side. When a window is shown at its own size and is an odd number of pixels wide or high, the Windows server makes it one pixel smaller (or larger, if it cannot shrink) once it stops changing, so the picture stays sharp. Maximized, snapped and full-screen windows are left as they are.
 - **Minimize**: Minimizing a window minimizes it both locally and on the remote machine. Restoring it from your local taskbar or Dock restores the remote window. Minimized windows are badged as **Minimized** in the server list and can be restored via **Restore and Open**.
-- **Close (Stop Viewing vs. Remote Close)**: Clicking the close button stops viewing the window locally by default while keeping it open on the remote machine. To close the window on the remote machine, hold the Option key on Mac or the Alt key on Windows while you click the close button (or select **Close Window on Remote Machine**), or touch and hold the close button on iPad, iPhone and Android. To always close it there, change **Settings › General › Close Button**.
+- **Close (Stop Viewing vs. Remote Close)**: Clicking the close button stops viewing the window locally by default while keeping it open on the remote machine. To close the window on the remote machine, hold the Option key on Mac or the Alt key on Windows while you click the close button (or select **Close Window on Remote Machine**), or touch and hold the close button on iPad, iPhone and Android. On iPad, iPhone and Android the × at the right end of the toolbar always stops viewing only; the list of windows and the cards on the server's screen have the same ×. To always close it there with the close button, change **Settings › General › Close Button**.
 - **Window Border**: Enable **Settings › Display › Window Border** (**Accent Color** or **Color per Server**) to draw a colored inner border around remote windows so you never confuse them with local windows.
 - **Sub-windows & Dialogs**: Open/save sheets, confirmation dialogs, popup menus, and IME candidate lists automatically follow their parent window in their exact relative positions as native sub-windows.
   - On Mac and Windows clients, Windows IME candidate windows retain the correct scale as the list grows or shrinks, showing only the visible content.
@@ -175,7 +175,7 @@ Remote windows appear on your screen with their familiar visual appearance and c
   - **On iPad, iPhone and Android Clients**:
     - **Fit to Screen**: Resizes the remote window to your device's screen while you view it, and puts it back afterwards.
     - **Keep Remote Size**: Leaves the remote window's size alone and scales the picture down to fit. Pinch to zoom in; a small map in the corner shows which part you see.
-    - **Hide Toolbar**: Hide the toolbar from the window options (⋯, or ⋮ on Android) to use the whole screen; tap the handle at the top edge to bring it back.
+    - **Hide Toolbar**: To use the whole screen, hide the toolbar with the ⌃ button beside the × (on a screen with room for it) or from the window options (⋯, or ⋮ on Android); tap the handle at the top edge to bring it back.
 
 ### 3. Desktop & System Integration
 
@@ -198,7 +198,7 @@ DeskMelt integrates remote applications directly into your local desktop environ
     - **Windows Server Menus**: Windows from a Windows server include a compact floating **DeskMelt** button over the viewer (movable to any of the four corners), an extended system menu (Alt+Space), and the **Ctrl+Alt+Shift+D** shortcut to access window commands and settings.
   - **On iOS / iPadOS Client**:
     - In iPadOS 26 or later, an additional **DeskMelt** menu appears in the system menu bar while viewing a remote window.
-    - The window options menu (⋯) groups its commands by topic: **More Window Actions** (window picture, send files, keep remote size, show whole window, minimize and close on remote), **Keyboard** (use this device's input method), **Touch**, **Key Palette**, **Game Controller** and **Help**, then **Show Servers** and **Settings…**. The in-app window switcher picks another remote window.
+    - The window options menu (⋯) groups its commands by topic: **Window Actions** (stop viewing, window picture, send files, minimize and close on remote), **Display** (keep remote size, show whole window, Handheld Mode, Picture in Picture), **Keyboard** (use this device's input method, the drawn keyboard's layout), **Touch**, **Key Palette**, **Game Controller**, **Headless Mode** and **Help**, and **Show Servers** and **Settings…**. The in-app window switcher picks another remote window.
 
 - **On Android Client**: The window options (⋮) are arranged as on iPad. On Mac windows, the yellow button minimizes the window on the remote machine and the green button switches between **Fit to Screen** and **Keep Remote Size**. Dialogs a remote window opens appear over it and take your touches and typing.
 - **Controls for Each App (iPad, iPhone and Android)**: **App Controls…** gathers the touch mode, the key preset, the game controller settings and **Show On-Screen Game Pad** for one app. Open it from the key palette's menu or from **Settings › App Settings**.
@@ -244,7 +244,7 @@ You can use a mouse or trackpad, touch, and game controllers. On iPad, iPhone an
 
 An iPad, an iPhone or an Android device can also keep the window in a small window over other apps, or become the controls alone. An iPad or an Android tablet can split its screen, with the window above and the controls below. Each is described below.
 
-![Three ways to use a window on a tablet or a phone. Two Halves: the window in the upper half, and a keyboard with a trackpad in the lower half, on a tablet and on a half-folded phone that stands like a laptop. Picture in Picture: the remote window in a small window over another app. Controls Only: a tablet with no picture, used as the keyboard and trackpad in front of the remote Mac's own screen, or as a game pad beside another device that shows the picture.](images/deskmelt/fig-tablet-modes-en.jpg)
+![Three ways to use a window on a tablet or a phone. Handheld Mode: the window in the upper half, and a keyboard with a trackpad in the lower half, on a tablet and on a half-folded phone that stands like a laptop. Picture in Picture: the remote window in a small window over another app. Headless Mode: a tablet with no picture, used as the keyboard and trackpad in front of the remote Mac's own screen, or as a game pad beside another device that shows the picture.](images/deskmelt/fig-tablet-modes-en.jpg)
 
 - **Platform Specifics**:
   - **On Mac and Windows Clients**:
@@ -258,28 +258,29 @@ An iPad, an iPhone or an Android device can also keep the window in a small wind
     - **Long Press Time**: How long a finger must rest before it counts as a long press (the ring around the finger closes). If long presses fire by mistake while your finger rests, make it longer; if you find yourself waiting, make it shorter. Set it in **Settings › Touch** (0.3–1.2 seconds, 0.5 by default); open windows change at once.
     - **Game Controllers**: Connect an Xbox, PlayStation, or Switch Pro controller to control remote windows via profiles: **Arrow Keys and Z/X** (default), **WASD**, or **Novel Game**. Manage profiles in **Settings › Game Controller**, which also lists the connected controllers; choose one for the current app from **Game Controller** in the window options (⋯, or ⋮ on Android). **Settings › App Settings** lists the apps that have settings of their own.
     - **On-Screen Game Pad**: Turn on **Show On-Screen Game Pad** (in **Game Controller** of the window options: ⋯, or ⋮ on Android; or in the app controls) to overlay a virtual D-pad, action buttons and left and right analog sticks directly over the window. A stick follows the finger that started on it until you lift it. To press a stick in (L3 / R3), tap the small button above it, or tap the stick twice quickly and keep your finger down on the second tap: the stick stays pressed in until you lift that finger, and you can push it at the same time.
-- **Two Halves (iPad and Android Tablets)**:
-    - **Open and Close**: Tap the **Two Halves** button in the toolbar, and tap it again to go back to one screen. **Two Halves** is also in the window options (⋯, or ⋮ on Android). The toolbar's buttons move to the lower half and keep their order.
-    - **Panels**: Beside the buttons, choose the keyboard with the trackpad or the game pad. Tap the keyboard's button once more to choose its layout and its key arrangement (**Mac** or **Windows**).
-    - **This Device's Keyboard**: The keyboard button in the toolbar always turns this device's own keyboard on and off. In two halves, turning it off brings back the keyboard with the trackpad.
+- **Handheld Mode (iPad and Android Tablets)**: The window in the upper half of the screen, and what you type and point with in the lower half.
+    - **Open and Close**: Tap the button of the keyboard with the trackpad in the toolbar, and tap it again to go back to one screen. **Handheld Mode** is also under **Display** in the window options (⋯, or ⋮ on Android). The toolbar's buttons move to the lower half and keep their order.
+    - **Panels**: Three buttons side by side choose what is in the lower half: this device's own keyboard, the keyboard with the trackpad, or the game pad. The lit one is what is shown; tap it again to go back to one screen.
+    - **Layout of the Keyboard**: Choose its layout and its key arrangement (**Mac** or **Windows**) under **Keyboard** in the window options, or in **Settings › Touch**.
+    - **On One Screen**: The keyboard button shows and hides this device's own keyboard, and the game pad button the game pad over the window. On a phone held upright the game pad is under **Game Controller** in the window options.
     - **Touch Mode**: The touch button is dimmed while the trackpad of the lower half is shown.
     - **Modifier Keys**: Hold one while you press another key, tap it for the next key only, or tap it twice to keep it down.
     - **Mouse Buttons**: Hold one down and move a finger on the trackpad to drag.
     - **Size of the Halves**: Drag the grip between them. Tap it twice for equal halves.
     - **Room Needed**: The screen must be at least 600 points wide, with 240 points for each half. Smaller screens do not have the button.
 - **Picture in Picture (iPad, iPhone and Android)**:
-    - **Start**: Choose **Picture in Picture** in the window options (⋯, or ⋮ on Android), then switch to another app. To start it whenever you leave DeskMelt with a window open, turn on **Start When Leaving the App** in **Settings › Display**.
+    - **Start**: Choose **Display › Picture in Picture** in the window options (⋯, or ⋮ on Android), then switch to another app. To start it whenever you leave DeskMelt with a window open, turn on **Start When Leaving the App** in **Settings › Display**.
     - **Go Back**: Open DeskMelt again, or use the button in the small window.
     - **View Only**: It shows the whole window, and you cannot control the window from there. Dialogs are not shown, and small text in a large window is hard to read. The remote window keeps its size.
     - **Sound**: Remote sound plays only while the small window is shown.
     - **Pause and Close**: On an iPad or iPhone, pausing the small window stops both the picture and the sound. When the remote window closes, the small window closes too. On Android it stays and says that the window was closed.
-- **Controls Only (iPad, iPhone and Android)**: The device becomes the remote machine's keyboard, trackpad and game pad, and shows no picture. Use it where you can see the remote machine's own screen, or beside another device that shows the picture.
-    - **Open and Close**: Choose **Controls Only** on the server's screen or in the window options (⋯, or ⋮ on Android). The button at the top left goes back.
+- **Headless Mode (iPad, iPhone and Android)**: The device becomes the remote machine's keyboard, trackpad and game pad, and shows no picture. Use it where you can see the remote machine's own screen, or beside another device that shows the picture.
+    - **Open and Close**: Choose **Headless Mode** on the server's screen or in the window options (⋯, or ⋮ on Android). The button at the top left goes back.
     - **By Itself**: The controls work the server's entire screen: keys go to the window in front, and the pointer moves on to the next monitor. The device shows no picture and plays no sound.
     - **With a Second Device**: Open a window or the entire screen in DeskMelt on the other device (iPad, iPhone, Android, Mac or Windows). The controls work the window it shows, change with it when it shows another one, and what you open from the controls appears there. The pointer is drawn there too, until you use that device's own mouse or touch its screen.
     - **Choosing the Window**: Tap the title to keep the controls on one window or one monitor instead of **Automatic**.
     - **Panels**: The keyboard with the trackpad, the game pad, and this device's own keyboard. On a narrow screen, such as an iPhone held upright, the trackpad is large and you type with the device's own keyboard.
-    - **Older Servers**: With a server that does not have **Controls Only** yet, **Automatic** is always the entire screen, and the pointer is not drawn on the other device. Update the server and both devices to use the two together.
+    - **Older Servers**: With a server that does not have **Headless Mode** yet, **Automatic** is always the entire screen, and the pointer is not drawn on the other device. Update the server and both devices to use the two together.
 - **Sending as a Game Controller (Windows Servers)**: By default, a connected controller or the on-screen game pad is sent as the keys of the chosen profile. For Windows games that expect a controller, turn on **Send as Game Controller** in the **Game Controller** menu: the remote PC then sees a virtual Xbox 360 controller. This works from every client, including the on-screen game pad on iPad, iPhone and Android, and is remembered for each app.
   - The Windows PC running the server needs the [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) driver. It is not included with DeskMelt, and its development has ended. After installing it, reconnect from the client. **Settings › About** on the Windows server shows whether it is installed (**Virtual Controller (ViGEmBus)**).
   - Without the driver, and on Mac servers, this option is not available and controllers are sent as keys.
@@ -294,8 +295,8 @@ Share text and files between machines, and hear remote audio on your device.
 - **Platform Specifics**:
   - **On Mac Client**: Send and receive files by drag and drop with Finder.
   - **On Windows Client**: Send and receive files by drag and drop with File Explorer.
-  - **On iOS / iPadOS Client**: Supports sending files by dragging and dropping onto a remote window or choosing **More Window Actions › Send Files…** in the window options (⋯) (with progress badge and cancel button); dragging files out of a remote window is not yet supported. Clipboard sharing is fully available.
-  - **On Android Client**: Clipboard sharing carries text and images: the remote clipboard is copied to the device while DeskMelt is in front, and the **Paste** button in a window's bar sends the device's clipboard to the remote machine and pastes it there. Choose **More Window Actions › Send Files…** in the window options (⋮) to pick files and send them to the window, with a progress badge and cancel button; dragging files out of a remote window is not supported.
+  - **On iOS / iPadOS Client**: Supports sending files by dragging and dropping onto a remote window or choosing **Window Actions › Send Files…** in the window options (⋯) (with progress badge and cancel button); dragging files out of a remote window is not yet supported. Clipboard sharing is fully available.
+  - **On Android Client**: Clipboard sharing carries text and images: the remote clipboard is copied to the device while DeskMelt is in front, and the **Paste** button in a window's bar sends the device's clipboard to the remote machine and pastes it there. Choose **Window Actions › Send Files…** in the window options (⋮) to pick files and send them to the window, with a progress badge and cancel button; dragging files out of a remote window is not supported.
 - **Audio Output Modes**: Select audio playback behavior in **Settings › General › Sound**:
   - **Apps of Open Windows** (default): Plays only the apps of windows you have open.
   - **Entire Remote Machine**: Plays everything the remote machine plays, including system sounds.
@@ -320,7 +321,7 @@ DeskMelt provides practical productivity utilities accessible from each window's
 - **Keep Window on Top**: Pins the remote window above all other local application windows.
 - **Fade Window While Inactive**: Makes the remote window semi-transparent whenever it loses focus. Adjust visibility from 20% to 90% in **Settings › Display › Faded Window Opacity**.
 - **Copy / Save Window Picture**: Captures a lossless, full-resolution PNG screenshot of the remote window taken directly before video compression, without borders or overlays. Copy it to your clipboard or save it to your local Pictures folder (its DeskMelt folder on Windows).
-  - **On iPad, iPhone and Android**: Choose **More Window Actions › Window Picture…** from the window options (⋯, or ⋮ on Android), then **Save to Files…** or **Share…** in the preview. Both use the original server PNG; only the preview is reduced in size. You can cancel while the picture is being fetched.
+  - **On iPad, iPhone and Android**: Choose **Window Actions › Window Picture…** from the window options (⋯, or ⋮ on Android), then **Save to Files…** or **Share…** in the preview. Both use the original server PNG; only the preview is reduced in size. You can cancel while the picture is being fetched.
 - **Statistics**: Shows the frame rate (fps), latency, network round trip, video and audio data rates, audio dropouts and more in a corner of the picture, as **Compact** or **Detailed**. While the picture does not change, less video is sent, so the frame rate and the data rate go down.
 - **Platform Access & Shortcuts**:
   - **On Mac Client**: Accessible from the **DeskMelt** menu in the menu bar. Shortcuts: **⌃⌥⌘T** (Pin), **⌃⌥⌘C** (Copy Picture), **⌃⌥⌘S** (Save Picture), **⌃⌥⌘I** (Statistics).
