@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -65,7 +64,6 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +77,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -155,7 +154,7 @@ fun StageToolbar(
     @Composable
     fun ServersButton() {
         IconButton(onClick = { model.leaveStage() }, modifier = Modifier.size(StageButtonSize)) {
-            Icon(Icons.AutoMirrored.Filled.ViewSidebar, contentDescription = stringResource(R.string.stage_servers))
+            Icon(ServersIcon, contentDescription = stringResource(R.string.stage_servers))
         }
     }
 
@@ -175,7 +174,14 @@ fun StageToolbar(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Text(
             subtitle,
             style = MaterialTheme.typography.labelSmall,
@@ -194,7 +200,7 @@ fun StageToolbar(
             .clickable(role = Role.Button) { isSwitcherOpen = true }
             .semantics { contentDescription = "$title — $subtitle" },
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Filled.Window, contentDescription = stringResource(R.string.windows_title)) }
+    ) { Icon(WindowsIcon, contentDescription = stringResource(R.string.windows_title)) }
 
     @Composable
     fun InputButtons(buttons: List<StageInputButton>) {
@@ -303,8 +309,8 @@ fun StageToolbar(
     }
 
     if (deckControls != null) {
-        ButtonsRow(stageInputButtons(true, 0.0), rest = deckControls)
-    } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+        BrandContent { ButtonsRow(stageInputButtons(true, 0.0), rest = deckControls) }
+    } else Surface(color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.brand.brand, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val buttons = stageInputButtons(model.canSplitStage, maxWidth.value.toDouble())
             // Beside the three inputs: Servers, Windows, Menus, Paste (its room is kept without it), the touch mode, the options.
@@ -359,6 +365,11 @@ private fun TouchMenuItems(model: ClientViewModel, onDismiss: () -> Unit) {
         model.chooseAppTouchMode(null)
     }
 }
+
+/** The buttons of the stage's bars are in the brand's blue, as the iPad's; a disabled one is faded by the button itself. */
+@Composable
+internal fun BrandContent(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.brand.brand, content = content)
 
 /** A button of the stage that stays filled while it is on. */
 @Composable
@@ -495,7 +506,7 @@ internal fun StageOptionsMenu(
 
         fun icon(id: String): ImageVector? = when (id) {
             "stopViewing" -> Icons.Filled.Close
-            "windowActions" -> Icons.Filled.Window
+            "windowActions" -> WindowsIcon
             "picture" -> Icons.Filled.Image
             "sendFiles" -> Icons.Filled.UploadFile
             "showWholeWindow" -> Icons.Filled.FitScreen
@@ -511,7 +522,7 @@ internal fun StageOptionsMenu(
             "managePresets" -> Icons.AutoMirrored.Filled.ListAlt
             "gameController" -> Icons.Filled.SportsEsports
             "widgets", "chooseWidgets" -> Icons.Filled.Widgets
-            "servers" -> Icons.AutoMirrored.Filled.ViewSidebar
+            "servers" -> ServersIcon
             "settings" -> Icons.Filled.Settings
             "help" -> Icons.AutoMirrored.Filled.HelpOutline
             "shortcuts" -> Icons.Filled.TouchApp

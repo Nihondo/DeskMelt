@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -232,7 +231,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
                 StageInputButtons(input, stageInputButtons(true, 0.0), hasKeyboard = !isNarrow, onPress = pressInput)
                 PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
                     MenuCap(onClick = open) {
-                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.brand.brand)
                     }
                 }
                 Row(
@@ -242,25 +241,27 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
                 ) { PaletteKeys(model, isEnabled = !isInputStopped) }
             }
             Column(modifier = Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    IconButton(onClick = { model.leaveControlsOnly() }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.leave_controls_only))
-                    }
-                    ControlTarget(model, windowId, if (isNarrow) Modifier.weight(1f) else Modifier.widthIn(max = 260.dp))
-                    ControlButtons(model, windowId, canDrawKeyboard = !isNarrow, manageKeyPalette, pressInput)
-                    if (!isNarrow) panelsAndPalette()
-                }
-                if (isNarrow) {
+                BrandContent {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        content = panelsAndPalette,
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        IconButton(onClick = { model.leaveControlsOnly() }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.leave_controls_only))
+                        }
+                        ControlTarget(model, windowId, if (isNarrow) Modifier.weight(1f) else Modifier.widthIn(max = 260.dp))
+                        ControlButtons(model, windowId, canDrawKeyboard = !isNarrow, manageKeyPalette, pressInput)
+                        if (!isNarrow) panelsAndPalette()
+                    }
+                    if (isNarrow) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            content = panelsAndPalette,
+                        )
+                    }
                 }
                 Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
                     if (windowId != null) {
@@ -375,13 +376,16 @@ private fun ControlTarget(model: ClientViewModel, windowId: UInt?, modifier: Mod
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             @Composable
@@ -402,7 +406,7 @@ private fun ControlTarget(model: ClientViewModel, windowId: UInt?, modifier: Mod
             if (displays.isNotEmpty()) HorizontalDivider()
             displays.forEach { row(nameOf(it), Icons.Filled.Monitor, it.windowId) }
             if (windows.isNotEmpty()) HorizontalDivider()
-            windows.forEach { row(nameOf(it), Icons.Filled.Window, it.windowId) }
+            windows.forEach { row(nameOf(it), WindowsIcon, it.windowId) }
         }
     }
 }

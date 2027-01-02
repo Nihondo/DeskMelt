@@ -114,6 +114,30 @@ private val KeyboardTrackpadIcon: ImageVector = ImageVector.Builder(
     box(8f, 14f, 16f, 18f, 1f, width = 1.6f)
 }.build()
 
+/** The server's page, with its list at the left, as the iPad's `sidebar.left`; Material's has it at the right. */
+val ServersIcon: ImageVector = ImageVector.Builder(
+    name = "Servers", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+).apply {
+    box(3f, 4f, 21f, 20f, 2f, width = 2f)
+    line(2f) { moveTo(9f, 4f); lineTo(9f, 20f) }
+}.build()
+
+/** One window over another, as the iPad's `macwindow.on.rectangle`; Material's window looks like the Windows logo. */
+val WindowsIcon: ImageVector = ImageVector.Builder(
+    name = "Windows", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+).apply {
+    // What the window in front leaves of the one behind.
+    line(2f) {
+        moveTo(3f, 14f)
+        lineTo(3f, 6f)
+        quadTo(3f, 4f, 5f, 4f)
+        lineTo(15f, 4f)
+        quadTo(17f, 4f, 17f, 6f)
+    }
+    box(7f, 9f, 21f, 20f, 2f, width = 2f)
+    line(2f) { moveTo(7f, 12.5f); lineTo(21f, 12.5f) }
+}.build()
+
 /** The two halves: a screen with a line across, as the iPad's. Material's filled one is too close to the menu button's bars. */
 val TwoHalvesIcon: ImageVector = ImageVector.Builder(
     name = "TwoHalves", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,

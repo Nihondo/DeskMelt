@@ -748,7 +748,7 @@ fun StageScreen(model: ClientViewModel) {
                 deckControls = {
                     PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
                         MenuCap(onClick = open) {
-                            Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.brand.brand)
                         }
                     }
                     Row(
@@ -1217,7 +1217,7 @@ private fun androidx.compose.foundation.layout.BoxScope.FloatingPalette(
                 }
                 PaletteMenu(model, isKeyboardShown = isPaletteDocked, onManage = onManage) { open ->
                     MenuCap(onClick = open) {
-                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.brand.brand)
                     }
                 }
                 // The keys at their own width while they fit, else a row that scrolls.

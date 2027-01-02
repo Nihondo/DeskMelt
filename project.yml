@@ -343,6 +343,8 @@ targets:
         PRODUCT_NAME: DeskMelt
         PRODUCT_BUNDLE_IDENTIFIER: com.dmng.deskmelt.DeskMeltiOS
         ASSETCATALOG_COMPILER_APPICON_NAME: deskmelt
+        # The brand's blue (`DeskMeltTheme.brand`) for every control of the app.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
         # macOS only.
         ENABLE_HARDENED_RUNTIME: NO

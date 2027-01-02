@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.DragIndicator
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewDay
-import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,8 +69,8 @@ private data class WelcomePage(val icon: ImageVector?, val title: Int, val text:
  * name and what it does. The tutorial's picture and the gesture list's section use it (the iPad's `toolbarButtons`, G-80 / A-54).
  */
 private val TOOLBAR_BUTTONS = listOf(
-    Triple(Icons.AutoMirrored.Filled.ViewSidebar, R.string.stage_servers, R.string.gesture_servers_action),
-    Triple(Icons.Filled.Window, R.string.windows_title, R.string.gesture_windows_action),
+    Triple(ServersIcon, R.string.stage_servers, R.string.gesture_servers_action),
+    Triple(WindowsIcon, R.string.windows_title, R.string.gesture_windows_action),
     Triple(Icons.Filled.Menu, R.string.menus_title, R.string.gesture_menus_action),
     Triple(Icons.Filled.ContentPaste, R.string.stage_paste, R.string.gesture_paste_action),
     Triple(Icons.Filled.Keyboard, R.string.stage_keyboard, R.string.gesture_keyboard_action),

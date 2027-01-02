@@ -526,7 +526,6 @@ struct StageView: View {
         Button { showsSwitcher = true } label: {
             Image(systemName: "macwindow.on.rectangle").frame(minWidth: 44, minHeight: 44)
         }
-        .tint(.primary)
         .accessibilityLabel(L10n.text("Windows"))
         .accessibilityValue((stage.current?.title ?? "") + " — " + subtitle)
         .help((stage.current?.title ?? "") + " — " + subtitle)
@@ -591,6 +590,9 @@ private struct StagePasteButton: UIViewRepresentable {
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconOnly
         configuration.cornerStyle = .capsule
+        // As the buttons beside it. The system draws no clear background (it comes out black), so it is one close to the bars'.
+        configuration.baseForegroundColor = UIColor(DeskMeltTheme.brand)
+        configuration.baseBackgroundColor = .secondarySystemBackground
         let control = UIPasteControl(configuration: configuration)
         control.target = context.coordinator
         control.accessibilityIdentifier = "StagePaste"

@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -75,7 +74,7 @@ internal fun RowScope.StageAndSettingsButtons(model: ClientViewModel) {
     val openCount = model.openWindowCount()
     if (openCount > 0) {
         BrandButton(onClick = { model.returnToStage() }) {
-            Icon(Icons.Filled.Window, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(WindowsIcon, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.windows_with_count, openCount), maxLines = 1)
         }
     }
