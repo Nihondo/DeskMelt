@@ -120,7 +120,7 @@ fn key_layout(layout: KeyboardLayout) -> KeyLayout {
     }
 }
 
-fn keyboard_layout(layout: KeyLayout) -> KeyboardLayout {
+pub(crate) fn keyboard_layout(layout: KeyLayout) -> KeyboardLayout {
     match layout {
         KeyLayout::Automatic => KeyboardLayout::Automatic,
         KeyLayout::Jis => KeyboardLayout::Jis,

@@ -1,6 +1,8 @@
 //! The stage's "…" menu for Kotlin (G-95): the rows come from `dm_client_core::stage_menu_layout`, the same rule as the
 //! iPad's `StageMenuLayout` (P-stage-menu); `StageChrome.kt` gives them their words and pictures by `id`.
 
+use crate::screen_keyboard::ScreenKeyboardStyle;
+use crate::settings::{keyboard_layout, KeyLayout};
 use dm_client_core::stage_menu_layout::{self as layout, AppTouch, Choice, Context, Item};
 
 /// A preset or a profile in the menu's lists, and whether it is the app's.
@@ -25,13 +27,17 @@ pub struct StageMenuContext {
     /// The app's own touch mode: `Some(true)` trackpad, `Some(false)` touch, `None` the default.
     pub app_touch_is_trackpad: Option<bool>,
     pub uses_local_input_method: bool,
+    /// The stage has room for the drawn keyboard, so its layout and its keys can be chosen here.
+    pub can_draw_keyboard: bool,
+    pub screen_keyboard_layout: KeyLayout,
+    pub screen_keyboard_style: ScreenKeyboardStyle,
     pub is_palette_floating: bool,
     pub presets: Vec<StageMenuChoice>,
     pub shows_on_screen_gamepad: bool,
     pub can_send_as_controller: bool,
     pub sends_as_controller: bool,
     pub profiles: Vec<StageMenuChoice>,
-    /// The stage has room for two halves, the window above and the controls below (A-75).
+    /// The stage has room for Handheld Mode, the window above and the controls below (A-75).
     pub can_split_stage: bool,
     pub is_stage_split: bool,
     /// The device can show the window's picture over other apps (A-79).
@@ -95,6 +101,9 @@ pub fn stage_menu_rows(context: StageMenuContext) -> Vec<StageMenuRow> {
         is_zoomed_in: context.is_zoomed_in,
         app_touch: context.app_touch_is_trackpad.map(|is_trackpad| if is_trackpad { AppTouch::Trackpad } else { AppTouch::Touch }),
         uses_local_input_method: context.uses_local_input_method,
+        can_draw_keyboard: context.can_draw_keyboard,
+        screen_keyboard_layout: keyboard_layout(context.screen_keyboard_layout),
+        screen_keyboard_style: context.screen_keyboard_style.into(),
         is_palette_floating: context.is_palette_floating,
         presets: choices(context.presets),
         shows_on_screen_gamepad: context.shows_on_screen_gamepad,
@@ -139,6 +148,9 @@ mod tests {
             is_zoomed_in: false,
             app_touch_is_trackpad: Some(true),
             uses_local_input_method: false,
+            can_draw_keyboard: true,
+            screen_keyboard_layout: KeyLayout::Jis,
+            screen_keyboard_style: ScreenKeyboardStyle::Mac,
             is_palette_floating: false,
             presets: vec![StageMenuChoice { id: "a".into(), is_chosen: true }],
             shows_on_screen_gamepad: false,
@@ -154,10 +166,14 @@ mod tests {
         };
         let rows = stage_menu_rows(context);
         assert!(rows.iter().any(|row| row.id == "chooseWidgets" && row.is_enabled));
-        assert!(rows.iter().any(|row| row.id == "splitStage" && row.is_checked));
-        assert!(rows.iter().any(|row| row.id == "pictureInPicture" && row.is_enabled));
         assert!(rows.iter().any(|row| row.id == "controlsOnly" && !row.is_checked));
-        assert_eq!(rows[0].id, "stopViewing");
+        assert_eq!(rows[0].id, "windowActions");
+        assert_eq!(rows[0].children[0].id, "stopViewing");
+        let display = rows.iter().find(|row| row.id == "display").unwrap();
+        assert!(display.children.iter().any(|leaf| leaf.id == "splitStage" && leaf.is_checked));
+        assert!(display.children.iter().any(|leaf| leaf.id == "pictureInPicture" && leaf.is_enabled));
+        let keyboard = rows.iter().find(|row| row.id == "keyboard").unwrap();
+        assert!(keyboard.children.iter().any(|leaf| leaf.id == "screenKeyboardJIS" && leaf.is_checked));
         let touch = rows.iter().find(|row| row.id == "touch").unwrap();
         assert!(touch.is_submenu);
         assert!(touch.children.iter().any(|leaf| leaf.id == "touchTrackpad" && leaf.is_checked));

@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.TouchApp
@@ -98,10 +99,12 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import uniffi.dm_android.KeyLayout
 import uniffi.dm_android.MenuEntry
 import uniffi.dm_android.MenuStep
 import uniffi.dm_android.OverlaySeverity
 import uniffi.dm_android.Snapshot
+import uniffi.dm_android.ScreenKeyboardStyle
 import uniffi.dm_android.StatisticsCorner
 import uniffi.dm_android.WindowSummary
 
@@ -368,6 +371,8 @@ internal fun StageOptionsMenu(
     onResetZoom: () -> Unit,
     onManagePresets: () -> Unit,
     isInDeck: Boolean,
+    /** The stage has or can have the drawn keyboard, whose layout the menu then offers. */
+    canDrawKeyboard: Boolean = isInDeck || model.canSplitStage,
 ) {
     var submenu by remember { mutableStateOf<String?>(null) }
     // A menu opened again starts at the list.
@@ -393,6 +398,9 @@ internal fun StageOptionsMenu(
                 isZoomedIn = canResetZoom,
                 appTouchIsTrackpad = model.appTouchMode?.let { it == TouchMode.Trackpad },
                 usesLocalInputMethod = model.usesLocalInputMethod,
+                canDrawKeyboard = canDrawKeyboard,
+                screenKeyboardLayout = model.settings?.screenKeyboardLayout ?: KeyLayout.AUTOMATIC,
+                screenKeyboardStyle = model.settings?.screenKeyboardStyle ?: ScreenKeyboardStyle.MAC,
                 isPaletteFloating = model.paletteIsFloating,
                 presets = presets.map { StageMenuChoice(it.id, it.id == model.palettePresetId) },
                 showsOnScreenGamepad = model.showsVirtualGamepad,
@@ -407,8 +415,6 @@ internal fun StageOptionsMenu(
                 isControlsOnly = isControlsOnly,
             ),
         )
-        // In the lower half the toolbar has nothing to hide and the key palette its own place (the iPad's `withoutDeckRows`).
-        fun isShownHere(id: String) = !isInDeck || (id != "toolbar" && id != "floatKeyPalette")
         val isWide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
         val platform = stringResource(platformNameRes(model.snapshot?.platform))
         val defaultTouch = stringResource(if (model.defaultTouchMode == TouchMode.Trackpad) R.string.touch_trackpad else R.string.touch_touch)
@@ -420,13 +426,14 @@ internal fun StageOptionsMenu(
                 profiles.firstOrNull { it.id == id.removePrefix(PROFILE_PREFIX) }?.let { gamepadProfileDisplayName(it.name, it.isBuiltIn) }.orEmpty()
             else -> when (id) {
                 "stopViewing" -> stringResource(R.string.stop_viewing)
-                "windowActions" -> stringResource(R.string.menu_more_window_actions)
+                "windowActions" -> stringResource(R.string.menu_window_actions)
                 "picture" -> stringResource(R.string.window_picture_ellipsis)
                 "sendFiles" -> stringResource(R.string.send_files_ellipsis)
                 "keepSize" -> stringResource(R.string.window_size_keep)
                 "showWholeWindow" -> stringResource(R.string.show_whole_window)
                 "minimizeRemote" -> stringResource(R.string.menu_minimize_remote_on, platform)
                 "closeRemote" -> stringResource(R.string.menu_close_remote_on, platform)
+                "display" -> stringResource(R.string.settings_display)
                 "toolbar" -> stringResource(R.string.hide_toolbar)
                 "splitStage" -> stringResource(R.string.two_halves)
                 "pictureInPicture" -> stringResource(R.string.picture_in_picture)
@@ -443,6 +450,11 @@ internal fun StageOptionsMenu(
                 "showOnScreenGamepad" -> stringResource(R.string.show_virtual_gamepad)
                 "sendAsController" -> stringResource(R.string.gamepad_send_as_controller)
                 "localInput" -> stringResource(R.string.local_input_method_title)
+                in SCREEN_KEYBOARD_LAYOUT_ROWS -> stringResource(layoutNameResource(SCREEN_KEYBOARD_LAYOUT_ROWS.getValue(id)))
+                in SCREEN_KEYBOARD_STYLE_ROWS -> SCREEN_KEYBOARD_STYLES.first { it.first == SCREEN_KEYBOARD_STYLE_ROWS[id] }.second
+                // The headings of the rows after a separator.
+                "separator:screenKeyboardLayout" -> stringResource(R.string.on_screen_keyboard)
+                "separator:screenKeyboardStyle" -> stringResource(R.string.key_arrangement)
                 "widgets" -> stringResource(R.string.widgets_show)
                 "chooseWidgets" -> stringResource(R.string.widgets_choose)
                 "servers" -> stringResource(R.string.menu_show_servers)
@@ -461,6 +473,7 @@ internal fun StageOptionsMenu(
             "sendFiles" -> Icons.Filled.UploadFile
             "showWholeWindow" -> Icons.Filled.FitScreen
             "minimizeRemote" -> Icons.Filled.IndeterminateCheckBox
+            "display" -> Icons.Filled.Monitor
             "toolbar" -> Icons.Filled.ExpandLess
             "splitStage" -> TwoHalvesIcon
             "pictureInPicture" -> Icons.Filled.PictureInPictureAlt
@@ -509,6 +522,8 @@ internal fun StageOptionsMenu(
                     "sendAsController" -> model.setSendsControllerDirectly(!model.sendsControllerDirectly())
                     // A physical keyboard types with this device's input method, or sends its keys (A-43).
                     "localInput" -> model.chooseLocalInputMethod(!model.usesLocalInputMethod)
+                    in SCREEN_KEYBOARD_LAYOUT_ROWS -> model.updateSettings { it.copy(screenKeyboardLayout = SCREEN_KEYBOARD_LAYOUT_ROWS.getValue(id)) }
+                    in SCREEN_KEYBOARD_STYLE_ROWS -> model.updateSettings { it.copy(screenKeyboardStyle = SCREEN_KEYBOARD_STYLE_ROWS.getValue(id)) }
                     "widgets" -> model.toggleWidgets()
                     "chooseWidgets" -> model.stageServerId?.let { model.chooseWidgets(it, showsAfter = true) }
                     "servers" -> model.leaveStage()
@@ -543,12 +558,13 @@ internal fun StageOptionsMenu(
         }
 
         // Rows that show a check (and keep its place when off).
-        val checkable = setOf("keepSize", "touchOneFinger", "touchTrackpad", "touchDefault", "floatKeyPalette", "showOnScreenGamepad", "sendAsController", "localInput")
+        val checkable = setOf("keepSize", "touchOneFinger", "touchTrackpad", "touchDefault", "floatKeyPalette", "showOnScreenGamepad", "sendAsController", "localInput") +
+            SCREEN_KEYBOARD_LAYOUT_ROWS.keys + SCREEN_KEYBOARD_STYLE_ROWS.keys
         fun isCheckable(id: String) = id in checkable || id.startsWith(PRESET_PREFIX) || id.startsWith(PROFILE_PREFIX)
 
         val open = submenu?.let { id -> rows.firstOrNull { it.id == id && it.isSubmenu } }
         if (open == null) {
-            rows.filter { isShownHere(it.id) }.forEach { row ->
+            rows.forEach { row ->
                 when {
                     row.isSeparator -> HorizontalDivider()
                     row.isSubmenu -> SubmenuRow(icon(row.id) ?: Icons.Filled.Tune, title(row.id), isEnabled = row.isEnabled) { submenu = row.id }
@@ -557,10 +573,31 @@ internal fun StageOptionsMenu(
             }
         } else {
             BackRow(title(open.id)) { submenu = null }
-            open.children.filter { isShownHere(it.id) }.forEach { leaf ->
-                if (leaf.isSeparator) HorizontalDivider() else leafRow(leaf.id, leaf.isEnabled, leaf.isChecked, leaf.isDestructive, isCheckable(leaf.id))
+            open.children.forEach { leaf ->
+                if (leaf.isSeparator) MenuSeparator(title(leaf.id).takeIf { it != leaf.id }) else leafRow(leaf.id, leaf.isEnabled, leaf.isChecked, leaf.isDestructive, isCheckable(leaf.id))
             }
         }
+    }
+}
+
+/** The rows that choose the keyboard drawn on the stage: its layout, and whose keys it has. */
+private val SCREEN_KEYBOARD_LAYOUT_ROWS = mapOf(
+    "screenKeyboardAutomatic" to KeyLayout.AUTOMATIC, "screenKeyboardJIS" to KeyLayout.JIS,
+    "screenKeyboardANSI" to KeyLayout.ANSI, "screenKeyboardISO" to KeyLayout.ISO,
+)
+private val SCREEN_KEYBOARD_STYLE_ROWS = mapOf("screenKeyboardMac" to ScreenKeyboardStyle.MAC, "screenKeyboardWindows" to ScreenKeyboardStyle.WINDOWS)
+
+/** A line between rows, with the heading of those after it when they have one. */
+@Composable
+private fun MenuSeparator(heading: String?) {
+    HorizontalDivider()
+    if (heading != null) {
+        Text(
+            heading,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        )
     }
 }
 

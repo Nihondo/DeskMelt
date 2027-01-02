@@ -97,6 +97,10 @@ final class WindowStage {
     var canSplit = false {
         didSet { if canSplit != oldValue { onClientMenusChanged?() } }
     }
+    /// The stage has room for the keyboard drawn on it, whose layout the "…" menu offers; told by `StageView`.
+    var canDrawKeyboard = false {
+        didSet { if canDrawKeyboard != oldValue { onClientMenusChanged?() } }
+    }
     /// "Controls Only" (I-72): the server this device's keyboard, trackpad and game pad work while no picture of it is shown;
     /// `HostConnection.controls` decides which of its windows gets the input. Nil while the mode is off.
     private(set) var controlled: HostConnection?

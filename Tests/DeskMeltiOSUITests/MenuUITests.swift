@@ -127,7 +127,7 @@ final class ClientMenuUITests: XCTestCase {
         }
         // The stage's touch menu continues to work through the existing shared command model.
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        XCTAssertTrue(app.buttons["StageMenu.stopViewing"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["StageMenu.settings"].waitForExistence(timeout: 3))
         app.buttons["StageMenu.settings"].tap()
         let settingsBar = app.navigationBars["Settings"]
         XCTAssertTrue(settingsBar.waitForExistence(timeout: 3))
@@ -165,17 +165,23 @@ final class ClientMenuUITests: XCTestCase {
             XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
             app.textFields["TextInput"].tap()
             app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-            let stop = app.descendants(matching: .any).matching(identifier: "StageMenu.stopViewing").firstMatch
-            XCTAssertTrue(stop.waitForExistence(timeout: 3))
-            XCTAssertTrue(stop.isHittable, "no swipe or scroll is required")
+            let actions = app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch
+            XCTAssertTrue(actions.waitForExistence(timeout: 3))
+            XCTAssertTrue(actions.isHittable, "no swipe or scroll is required")
+            actions.tap()
+            XCTAssertTrue(app.buttons["Window Picture…"].firstMatch.waitForExistence(timeout: 3))
+            // The keyboard shortcut's hidden button under the menu has the same words.
+            let sameWords = app.buttons.matching(NSPredicate(format: "label == %@", "Stop Viewing Window")).allElementsBoundByIndex
+            guard let stop = sameWords.first(where: \.isHittable) else {
+                XCTFail("no swipe or scroll is required")
+                return
+            }
             let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             screenshot.name = "DeskMelt menu \(orientation.rawValue)"
             screenshot.lifetime = .keepAlways
             add(screenshot)
-            // Stop Viewing comes first: above the next row of the root (Keep Remote Size moved into it with G-95).
-            let actions = app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch
-            XCTAssertTrue(actions.exists)
-            XCTAssertLessThan(stop.frame.minY, actions.frame.minY)
+            // Stop Viewing comes first in the window's submenu (G-121), far from Close on Remote.
+            XCTAssertLessThan(stop.frame.minY, app.buttons["Window Picture…"].firstMatch.frame.minY)
             stop.tap()
             XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForNonExistence(timeout: 5))
             XCTAssertFalse(app.staticTexts["InputLog"].label.contains("close remote"))
@@ -254,8 +260,7 @@ final class ClientMenuUITests: XCTestCase {
         switcher.tap()
         app.buttons["DemoDisplay"].tap()
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        XCTAssertTrue(app.buttons["StageMenu.stopViewing"].exists)
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         XCTAssertTrue(app.buttons["Show Whole Window"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["Keep Remote Size"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND identifier == %@", "Minimize on Remote", "")).firstMatch.exists)
@@ -365,7 +370,7 @@ final class ClientMenuUITests: XCTestCase {
         XCTAssertEqual(log.label, before, "pinching sends nothing to the remote window")
         let options = app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch
         options.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         let whole = app.buttons["Show Whole Window"]
         XCTAssertTrue(whole.waitForExistence(timeout: 3))
         XCTAssertTrue(whole.isEnabled)
@@ -374,7 +379,7 @@ final class ClientMenuUITests: XCTestCase {
         wait(for: [expectation(for: reset, evaluatedWith: canvas)], timeout: 3)
         XCTAssertEqual(log.label, before)
         options.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         XCTAssertTrue(app.buttons["Show Whole Window"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["Show Whole Window"].isEnabled, "nothing to reset at the whole window")
     }

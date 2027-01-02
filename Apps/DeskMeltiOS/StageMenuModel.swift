@@ -55,7 +55,8 @@ struct StageMenuEntry: Identifiable {
     var isEnabled = true
     var isChecked = false
     var isDestructive = false
-    var isSeparator: Bool { title.isEmpty && action == nil && children == nil }
+    /// A separator with a title heads the rows that follow it.
+    var isSeparator: Bool { action == nil && children == nil }
 }
 
 /// The stage button and iPad menu bar share one command tree and dispatch through a captured window target.
@@ -229,6 +230,9 @@ final class StageMenuModel {
         context.isModalOpen = sheet != nil || isFilePickerPresented
         context.hasWindow = isValid(snapshot)
         context.usesLocalInputMethod = stage.keyInputMode == .text
+        context.canDrawKeyboard = stage.canDrawKeyboard
+        context.screenKeyboardLayout = settings.screenKeyboardLayout
+        context.screenKeyboardStyle = settings.screenKeyboardStyle
         context.canSplitStage = stage.canSplit
         context.isStageSplit = stage.isDeckShown
         context.canUsePictureInPicture = StagePictureInPicture.isSupported
@@ -260,21 +264,20 @@ final class StageMenuModel {
     }
 
     func entries(in snapshot: Snapshot) -> [StageMenuEntry] {
-        let entries = StageMenuLayout.items(context(in: snapshot)).map { entry($0, in: snapshot) }
-        // Below the fold the buttons and the key palette have their place: there is nothing to hide or to float.
-        return stage.isDeckShown ? entries.compactMap(Self.withoutDeckRows) : entries
+        StageMenuLayout.items(context(in: snapshot)).map { entry($0, in: snapshot) }
     }
 
-    private static func withoutDeckRows(_ entry: StageMenuEntry) -> StageMenuEntry? {
-        if entry.id == StageMenuLayout.Row.toolbar.rawValue || entry.id == StageMenuLayout.Row.floatKeyPalette.rawValue { return nil }
-        guard let children = entry.children else { return entry }
-        var entry = entry
-        entry.children = children.compactMap(withoutDeckRows)
-        return entry
+    /// The heading of the rows after a separator; most have none.
+    private static func heading(_ id: String) -> String {
+        switch String(id.dropFirst(StageMenuLayout.Item.separatorPrefix.count)) {
+        case "screenKeyboardLayout": L10n.text("On-Screen Keyboard")
+        case "screenKeyboardStyle": L10n.text("Key Arrangement")
+        default: ""
+        }
     }
 
     private func entry(_ item: StageMenuLayout.Item, in snapshot: Snapshot) -> StageMenuEntry {
-        if item.isSeparator { return StageMenuEntry(id: item.id) }
+        if item.isSeparator { return StageMenuEntry(id: item.id, title: Self.heading(item.id)) }
         guard let action = StageMenuAction(key: item.id) else { return StageMenuEntry(id: item.id) }
         let (title, image) = label(action, in: snapshot)
         return StageMenuEntry(id: item.id, title: title, image: image, action: item.children == nil ? action : nil,
@@ -296,7 +299,7 @@ final class StageMenuModel {
             let platform = snapshot.surface?.serverPlatform.displayName
             switch row {
             case .stopViewing: return (L10n.text("Stop Viewing Window"), "xmark")
-            case .windowActions: return (L10n.text("More Window Actions"), "macwindow")
+            case .windowActions: return (L10n.text("Window Actions"), "macwindow")
             case .picture: return (L10n.text("Window Picture…"), "photo")
             case .sendFiles: return (L10n.text("Send Files…"), "doc.badge.arrow.up")
             case .keepSize: return (L10n.text("Keep Remote Size"), "arrow.up.left.and.arrow.down.right")
@@ -305,11 +308,12 @@ final class StageMenuModel {
                 return (platform.map { L10n.text("Minimize on Remote \($0)") } ?? L10n.text("Minimize on Remote Machine"), "minus.square")
             case .closeRemote:
                 return (platform.map { L10n.text("Close on Remote \($0)") } ?? L10n.text("Close on Remote Machine"), "xmark.square")
+            case .display: return (L10n.text("Display"), "display")
             case .toolbar:
                 return stage.isBarHidden ? (L10n.text("Show Toolbar"), "chevron.down") : (L10n.text("Hide Toolbar"), "chevron.up")
-            case .splitStage: return (L10n.text("Two Halves"), "rectangle.split.1x2")
+            case .splitStage: return (L10n.text("Handheld Mode"), "rectangle.split.1x2")
             case .pictureInPicture: return (L10n.text("Picture in Picture"), "pip.enter")
-            case .controlsOnly: return (L10n.text("Controls Only"), Self.controlsOnlyImage)
+            case .controlsOnly: return (L10n.text("Headless Mode"), Self.controlsOnlyImage)
             case .touch:
                 let mode = snapshot.appKey.map { library.touchMode(forApp: $0, default: settings.touchMode) } ?? settings.touchMode
                 return (L10n.text("Touch"), Self.touchImage(mode))
@@ -324,6 +328,13 @@ final class StageMenuModel {
             case .sendAsController: return (L10n.text("Send as Game Controller"), "arrow.up.forward.app")
             case .keyboard: return (L10n.text("Keyboard"), "keyboard")
             case .localInput: return (L10n.text("Use This Device's Input Method"), "character.cursor.ibeam")
+            case .screenKeyboardAutomatic: return (KeyboardLayout.automatic.displayName, "")
+            case .screenKeyboardJIS: return (KeyboardLayout.jis.displayName, "")
+            case .screenKeyboardANSI: return (KeyboardLayout.ansi.displayName, "")
+            case .screenKeyboardISO: return (KeyboardLayout.iso.displayName, "")
+            // Names of products, not looked up, as in `ScreenKeyboardPickers`.
+            case .screenKeyboardMac: return ("Mac", "")
+            case .screenKeyboardWindows: return ("Windows", "")
             case .servers: return (L10n.text("Show Servers"), "sidebar.left")
             case .settings: return (L10n.text("Settings…"), "gearshape")
             case .help: return (L10n.text("Help"), "questionmark.circle")
@@ -390,6 +401,12 @@ final class StageMenuModel {
             guard let key = snapshot.appKey else { return }
             let mode: TouchMode? = switch action { case .touchOneFinger: .oneFingerScroll; case .touchTrackpad: .trackpad; default: nil }
             settings.keyPaletteLibrary.setTouchMode(mode, forApp: key, appName: snapshot.appName)
+        case .row(.screenKeyboardAutomatic): settings.screenKeyboardLayout = .automatic
+        case .row(.screenKeyboardJIS): settings.screenKeyboardLayout = .jis
+        case .row(.screenKeyboardANSI): settings.screenKeyboardLayout = .ansi
+        case .row(.screenKeyboardISO): settings.screenKeyboardLayout = .iso
+        case .row(.screenKeyboardMac): settings.screenKeyboardStyle = .mac
+        case .row(.screenKeyboardWindows): settings.screenKeyboardStyle = .windows
         case .row(.floatKeyPalette):
             guard let key = snapshot.appKey else { return }
             let isFloating = !library.isFloating(forApp: key)
@@ -416,9 +433,9 @@ final class StageMenuModel {
             nativeSnapshotOrder.append(snapshot.id)
             if nativeSnapshotOrder.count > 16 { nativeSnapshots.removeValue(forKey: nativeSnapshotOrder.removeFirst()) }
         }
-        var groups: [[UIMenuElement]] = [[]]
+        var groups: [[UIMenuElement]] = [[]], headings = [""]
         for entry in entries {
-            if entry.isSeparator { groups.append([]); continue }
+            if entry.isSeparator { groups.append([]); headings.append(entry.title); continue }
             if let children = entry.children {
                 // UIKit cannot disable a submenu; use a disabled item, as for remote menus.
                 if entry.isEnabled {
@@ -436,7 +453,7 @@ final class StageMenuModel {
                 groups[groups.count - 1].append(command)
             }
         }
-        return groups.filter { !$0.isEmpty }.map { UIMenu(options: .displayInline, children: $0) }
+        return zip(headings, groups).filter { !$0.1.isEmpty }.map { UIMenu(title: $0.0, options: .displayInline, children: $0.1) }
     }
     func perform(_ command: UICommand) {
         guard let value = command.propertyList as? [String: String], let raw = value["action"],
@@ -469,7 +486,21 @@ final class StageMenuModel {
 struct StageMenuRows: View {
     let entries: [StageMenuEntry]
     let perform: (StageMenuAction) -> Void
+
+    /// The rows from a separator with a title to the next one; the first has none.
+    private var sections: [(heading: StageMenuEntry?, rows: [StageMenuEntry])] {
+        entries.reduce(into: [(nil, [])]) { sections, entry in
+            if entry.isSeparator, !entry.title.isEmpty { sections.append((entry, [])) } else { sections[sections.count - 1].rows.append(entry) }
+        }
+    }
+
     var body: some View {
+        ForEach(sections, id: \.heading?.id) { section in
+            if let heading = section.heading { Section(heading.title) { rows(section.rows) } } else { rows(section.rows) }
+        }
+    }
+
+    private func rows(_ entries: [StageMenuEntry]) -> some View {
         ForEach(entries) { entry in
             if entry.isSeparator { Divider() }
             else if let children = entry.children {

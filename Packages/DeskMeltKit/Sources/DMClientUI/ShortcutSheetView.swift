@@ -85,7 +85,7 @@ public struct ShortcutSheetSection: Identifiable, Sendable {
         #if os(iOS)
         guard UIDevice.current.userInterfaceIdiom == .pad else { return [] }
         #endif
-        return [("rectangle.split.1x2", L10n.text("Two Halves"), L10n.text("Put a keyboard and a trackpad in the lower half, or go back to one screen"))]
+        return [("rectangle.split.1x2", L10n.text("Handheld Mode"), L10n.text("Put a keyboard and a trackpad in the lower half, or go back to one screen"))]
     }
 }
 

@@ -75,7 +75,7 @@ final class StageUITests: XCTestCase {
         let canvas = app.otherElements["RemoteCanvas"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 5))
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         app.buttons["Keep Remote Size"].tap()
         sleep(2)
         let start = try zoom(canvas)
@@ -102,13 +102,13 @@ final class StageUITests: XCTestCase {
         wait(for: [expectation(for: start, evaluatedWith: nil)], timeout: 5)
         let fitted = try XCTUnwrap(resizes().first)
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         app.buttons["Keep Remote Size"].tap()
         // Keep gives the remote window its own size back (the demo window is 1400 x 1000).
         let restored = NSPredicate { _, _ in resizes().last == "resize 1400x1000" }
         wait(for: [expectation(for: restored, evaluatedWith: nil)], timeout: 5)
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         app.buttons["Keep Remote Size"].tap()  // checked: the same row switches back to Fit
         let refitted = NSPredicate { _, _ in resizes().last == fitted }
         wait(for: [expectation(for: refitted, evaluatedWith: nil)], timeout: 5)

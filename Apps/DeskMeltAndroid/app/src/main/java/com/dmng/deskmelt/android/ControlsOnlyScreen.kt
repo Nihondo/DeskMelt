@@ -247,7 +247,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.leave_controls_only))
                     }
                     ControlTarget(model, windowId, if (isNarrow) Modifier.weight(1f) else Modifier.widthIn(max = 260.dp))
-                    ControlButtons(model, windowId, manageKeyPalette)
+                    ControlButtons(model, windowId, canDrawKeyboard = !isNarrow, manageKeyPalette)
                     if (!isNarrow) panelsAndPalette()
                 }
                 if (isNarrow) {
@@ -312,7 +312,7 @@ private fun CursorFollower(model: ClientViewModel, cursor: StageCursor, pointer:
 
 /** The remote app's menus, paste, and the window's options. */
 @Composable
-private fun ControlButtons(model: ClientViewModel, windowId: UInt?, onManagePresets: () -> Unit) {
+private fun ControlButtons(model: ClientViewModel, windowId: UInt?, canDrawKeyboard: Boolean, onManagePresets: () -> Unit) {
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
     IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = model.hasMenu(), modifier = Modifier.size(48.dp)) {
@@ -338,6 +338,7 @@ private fun ControlButtons(model: ClientViewModel, windowId: UInt?, onManagePres
             onResetZoom = {},
             onManagePresets = onManagePresets,
             isInDeck = true,
+            canDrawKeyboard = canDrawKeyboard,
         )
     }
     if (isMenuOpen) RemoteMenuSheet(model, onDismiss = { isMenuOpen = false })

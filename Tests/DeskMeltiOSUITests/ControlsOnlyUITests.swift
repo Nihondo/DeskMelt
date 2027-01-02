@@ -1,6 +1,6 @@
 import XCTest
 
-/// "Controls Only" (I-72) with the server inside the app (`DemoServer`): the controls without a picture, on what another client
+/// Headless Mode (I-72) with the server inside the app (`DemoServer`): the controls without a picture, on what another client
 /// shows, on the entire screen, or on a window chosen here.
 final class ControlsOnlyUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -99,16 +99,15 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForLog("resize Letter"), log)
         element("WindowOptions").tap()
-        app.buttons["Controls Only"].firstMatch.tap()
+        app.buttons["Headless Mode"].firstMatch.tap()
         XCTAssertTrue(waitForLog("suspended Letter"), log)
         XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
         // Its menu leaves out what is about the picture.
         element("WindowOptions").tap()
-        let row = app.buttons["Controls Only"].firstMatch
+        let row = app.buttons["Headless Mode"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["StageMenu.stopViewing"].exists)
         XCTAssertFalse(app.buttons["StageMenu.toolbar"].exists)
-        XCTAssertFalse(app.buttons["StageMenu.splitStage"].exists)
+        XCTAssertFalse(element("StageMenu.display").exists)
         row.tap()
         XCTAssertTrue(canvas.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForLog("active Letter"), log)
@@ -125,7 +124,7 @@ final class ControlsOnlyUITests: XCTestCase {
         app.staticTexts["Letter"].firstMatch.tap()
         XCTAssertTrue(waitForLog("active Settings"), log)
         element("WindowOptions").tap()
-        app.buttons["Controls Only"].firstMatch.tap()
+        app.buttons["Headless Mode"].firstMatch.tap()
         XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
         element("ControlTarget").tap()
         XCTAssertTrue(app.buttons["Letter — TextEdit"].firstMatch.waitForExistence(timeout: 3))
@@ -150,7 +149,7 @@ final class ControlsOnlyUITests: XCTestCase {
         app.staticTexts["Letter"].firstMatch.tap()
         XCTAssertTrue(waitForLog("active Settings"), log)
         element("WindowOptions").tap()
-        app.buttons["Controls Only"].firstMatch.tap()
+        app.buttons["Headless Mode"].firstMatch.tap()
         XCTAssertTrue(waitForTarget("Screen 1 — Automatic"), log)
         // A click of the wheel makes the server end the stream of the settings window (`DemoServer`).
         tap("DeckWheel")

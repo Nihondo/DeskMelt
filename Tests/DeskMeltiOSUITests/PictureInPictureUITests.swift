@@ -41,6 +41,7 @@ final class PictureInPictureUITests: XCTestCase {
     @MainActor
     private func startFromMenu() {
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
+        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
         let row = app.buttons["Picture in Picture"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3))
         shot("menu")

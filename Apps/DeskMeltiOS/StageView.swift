@@ -36,6 +36,11 @@ struct StageView: View {
     private var upperShare: CGFloat { draggedShare ?? FoldLayout.clampedShare(manager.settings.stageSplitShare) }
     private var canSplit: Bool { FoldLayout.canSplit(area.size) && FoldLayout(size: area.size, folds: area.folds) == nil }
 
+    /// The stage has or can have the drawn keyboard: in Headless Mode where it is wide enough, otherwise in the lower half.
+    private var canDrawKeyboard: Bool {
+        stage.isControlsOnly ? area.size.width >= FoldLayout.minimumWidth : canSplit || deck != nil
+    }
+
     var body: some View {
         let deck = deck
         // The window with the bar above it and what floats over it.
@@ -129,6 +134,7 @@ struct StageView: View {
         .animation(draggedShare == nil ? DeskMeltTheme.animation : nil, value: deck)
         .onChange(of: !isWhole, initial: true) { _, isShown in stage.isDeckShown = isShown }
         .onChange(of: canSplit, initial: true) { _, canSplit in stage.canSplit = canSplit }
+        .onChange(of: canDrawKeyboard, initial: true) { _, canDraw in stage.canDrawKeyboard = canDraw }
         .onDisappear { stage.isDeckShown = false }
         .animation(DeskMeltTheme.animation, value: stage.keyInputMode)
         .animation(DeskMeltTheme.animation, value: stage.isBarHidden)
@@ -480,7 +486,7 @@ struct StageView: View {
 
     /// The two halves: on and off with the same button.
     private var splitButton: some View {
-        stageToggle(L10n.text("Two Halves"), image: "rectangle.split.1x2", isOn: stage.isSplitRequested) { stage.isSplitRequested.toggle() }
+        stageToggle(L10n.text("Handheld Mode"), image: "rectangle.split.1x2", isOn: stage.isSplitRequested) { stage.isSplitRequested.toggle() }
             .accessibilityIdentifier("StageSplit")
     }
 

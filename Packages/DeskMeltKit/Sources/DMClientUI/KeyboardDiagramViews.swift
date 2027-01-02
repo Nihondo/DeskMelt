@@ -94,7 +94,7 @@ struct KeyboardLayoutPicker: View {
 
 extension KeyboardLayout {
     /// What the settings call the layout (also under its thumbnail).
-    var displayName: String {
+    public var displayName: String {
         switch self {
         case .automatic: L10n.text("Automatic")
         case .jis: L10n.text("JIS (Japanese)")

@@ -1,6 +1,8 @@
 //! `Packages/DeskMeltKit/Tests/Fixtures/stage/stage-menu.json` (P-stage-menu), written by the Swift tests
 //! `StageMenuLayoutTests`: the iPad's and Android's "…" menus have the same rows.
 
+use dm_client_core::keys::KeyboardLayout;
+use dm_client_core::on_screen_keyboard_layout::Style;
 use dm_client_core::stage_menu_layout::{items, AppTouch, Choice, Context, Item};
 use serde_json::{json, Value};
 
@@ -34,6 +36,19 @@ fn context(value: &Value) -> Context {
             Some(other) => panic!("unknown touch mode {other}"),
         },
         uses_local_input_method: flag(value, "usesLocalInputMethod"),
+        can_draw_keyboard: flag(value, "canDrawKeyboard"),
+        screen_keyboard_layout: match value["screenKeyboardLayout"].as_str().unwrap() {
+            "automatic" => KeyboardLayout::Automatic,
+            "jis" => KeyboardLayout::Jis,
+            "ansi" => KeyboardLayout::Ansi,
+            "iso" => KeyboardLayout::Iso,
+            other => panic!("unknown layout {other}"),
+        },
+        screen_keyboard_style: match value["screenKeyboardStyle"].as_str().unwrap() {
+            "mac" => Style::Mac,
+            "windows" => Style::Windows,
+            other => panic!("unknown style {other}"),
+        },
         is_palette_floating: flag(value, "isPaletteFloating"),
         presets: choices(&value["presets"]),
         shows_on_screen_gamepad: flag(value, "showsOnScreenGamepad"),

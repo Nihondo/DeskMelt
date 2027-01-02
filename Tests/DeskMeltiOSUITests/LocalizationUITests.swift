@@ -46,11 +46,10 @@ final class LocalizationUITests: XCTestCase {
         touch.tap()
         XCTAssertTrue((touch.value as? String)?.contains("トラックパッド") == true)
         app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        let stop = app.buttons["StageMenu.stopViewing"]
-        XCTAssertEqual(stop.label, "ウィンドウの表示を終了")
-        XCTAssertTrue(stop.isHittable)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.label, "表示")
+        XCTAssertEqual(app.buttons["StageMenu.controlsOnly"].label, "ヘッドレスモード")
         // G-95: the app's controls are submenus; the rows inside a submenu are found by their words.
-        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.label, "その他のウィンドウ操作")
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "StageMenu.windowActions").firstMatch.label, "ウィンドウ操作")
         app.descendants(matching: .any).matching(identifier: "StageMenu.keyPalette").firstMatch.tap()
         XCTAssertTrue(app.buttons["キーパレットを浮かせる"].waitForExistence(timeout: 3))
     }

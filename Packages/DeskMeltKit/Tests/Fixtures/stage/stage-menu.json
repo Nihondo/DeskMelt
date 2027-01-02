@@ -3,6 +3,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -39,19 +40,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -63,24 +72,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -107,13 +98,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -248,6 +253,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -296,6 +307,7 @@
     {
       "context" : {
         "appTouchMode" : "trackpad",
+        "canDrawKeyboard" : false,
         "canSendAsController" : true,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -332,19 +344,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : true,
         "showsOnScreenGamepad" : true,
         "usesLocalInputMethod" : true
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -353,24 +373,6 @@
             },
             {
               "id" : "sendFiles",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : true,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
@@ -400,13 +402,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -541,6 +557,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -589,6 +611,7 @@
     {
       "context" : {
         "appTouchMode" : "touch",
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -625,19 +648,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : true,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -649,24 +680,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -693,13 +706,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -834,6 +861,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -882,6 +915,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : false,
         "canSplitStage" : false,
@@ -918,19 +952,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -942,18 +984,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : false
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             }
           ],
           "id" : "windowActions",
@@ -962,13 +992,21 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -1103,6 +1141,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -1151,6 +1195,7 @@
     {
       "context" : {
         "appTouchMode" : "trackpad",
+        "canDrawKeyboard" : false,
         "canSendAsController" : true,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -1187,19 +1232,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : true,
         "showsOnScreenGamepad" : true,
         "usesLocalInputMethod" : true
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : false
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -1208,24 +1261,6 @@
             },
             {
               "id" : "sendFiles",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : true,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "showWholeWindow",
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : false
@@ -1255,13 +1290,27 @@
           "isEnabled" : false
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -1396,6 +1445,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -1444,6 +1499,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : false,
         "canSplitStage" : false,
@@ -1473,19 +1529,27 @@
         "profiles" : [
 
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : false
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -1494,24 +1558,6 @@
             },
             {
               "id" : "sendFiles",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "showWholeWindow",
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : false
@@ -1541,13 +1587,27 @@
           "isEnabled" : false
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -1670,6 +1730,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -1718,6 +1784,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : false,
         "canSplitStage" : false,
@@ -1754,19 +1821,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -1775,24 +1850,6 @@
             },
             {
               "id" : "sendFiles",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : false
@@ -1822,13 +1879,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -1963,6 +2034,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2011,6 +2088,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -2047,19 +2125,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -2071,18 +2157,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -2103,13 +2177,21 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2244,6 +2326,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2292,6 +2380,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -2328,19 +2417,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -2352,24 +2449,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -2396,13 +2475,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2537,6 +2630,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2591,6 +2690,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -2627,19 +2727,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -2651,24 +2759,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -2695,13 +2785,27 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2836,6 +2940,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -2890,6 +3000,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -2926,19 +3037,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : false
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -2947,24 +3066,6 @@
             },
             {
               "id" : "sendFiles",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "showWholeWindow",
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : false
@@ -2994,13 +3095,27 @@
           "isEnabled" : false
         },
         {
-          "id" : "toolbar",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
         },
         {
-          "id" : "controlsOnly",
+          "id" : "toolbar",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -3135,6 +3250,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : false
@@ -3189,6 +3310,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : true,
@@ -3225,19 +3347,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -3249,24 +3379,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -3293,19 +3405,39 @@
           "isEnabled" : true
         },
         {
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:modes",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "splitStage",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "display",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
           "id" : "toolbar",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "splitStage",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -3440,6 +3572,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -3488,6 +3626,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : true,
@@ -3524,19 +3663,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -3548,24 +3695,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -3592,19 +3721,33 @@
           "isEnabled" : true
         },
         {
-          "id" : "toolbar",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "splitStage",
-          "isChecked" : true,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:modes",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "splitStage",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "display",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -3663,18 +3806,6 @@
         },
         {
           "children" : [
-            {
-              "id" : "floatKeyPalette",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "separator:presets",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
             {
               "id" : "preset:standard",
               "isChecked" : true,
@@ -3739,6 +3870,12 @@
             }
           ],
           "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -3787,6 +3924,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : false,
@@ -3823,6 +3961,8 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
@@ -3857,12 +3997,6 @@
           ],
           "id" : "windowActions",
           "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
-          "isChecked" : true,
           "isDestructive" : false,
           "isEnabled" : true
         },
@@ -3953,6 +4087,12 @@
           ],
           "id" : "gameController",
           "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
+          "isChecked" : true,
           "isDestructive" : false,
           "isEnabled" : true
         },
@@ -4000,6 +4140,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : false,
         "canSplitStage" : false,
@@ -4036,6 +4177,8 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
@@ -4058,12 +4201,6 @@
           ],
           "id" : "windowActions",
           "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
-          "isChecked" : true,
           "isDestructive" : false,
           "isEnabled" : true
         },
@@ -4158,6 +4295,12 @@
           "isEnabled" : true
         },
         {
+          "id" : "controlsOnly",
+          "isChecked" : true,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
           "id" : "separator:navigation",
           "isChecked" : false,
           "isDestructive" : false,
@@ -4201,6 +4344,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : true,
@@ -4237,19 +4381,27 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
       },
       "items" : [
         {
-          "id" : "stopViewing",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
           "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
             {
               "id" : "picture",
               "isChecked" : false,
@@ -4261,24 +4413,6 @@
               "isChecked" : false,
               "isDestructive" : false,
               "isEnabled" : true
-            },
-            {
-              "id" : "separator:size",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
-            },
-            {
-              "id" : "keepSize",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : true
-            },
-            {
-              "id" : "showWholeWindow",
-              "isChecked" : false,
-              "isDestructive" : false,
-              "isEnabled" : false
             },
             {
               "id" : "separator:remote",
@@ -4305,25 +4439,45 @@
           "isEnabled" : true
         },
         {
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:modes",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "splitStage",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "pictureInPicture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "display",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
           "id" : "toolbar",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "splitStage",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "pictureInPicture",
-          "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
           "isChecked" : false,
           "isDestructive" : false,
           "isEnabled" : true
@@ -4463,6 +4617,12 @@
           "isEnabled" : true
         },
         {
+          "id" : "controlsOnly",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
           "id" : "separator:navigation",
           "isChecked" : false,
           "isDestructive" : false,
@@ -4506,6 +4666,7 @@
     {
       "context" : {
         "appTouchMode" : null,
+        "canDrawKeyboard" : false,
         "canSendAsController" : false,
         "canSendFiles" : true,
         "canSplitStage" : true,
@@ -4542,6 +4703,8 @@
             "isChosen" : true
           }
         ],
+        "screenKeyboardLayout" : "automatic",
+        "screenKeyboardStyle" : "mac",
         "sendsAsController" : false,
         "showsOnScreenGamepad" : false,
         "usesLocalInputMethod" : false
@@ -4576,12 +4739,6 @@
           ],
           "id" : "windowActions",
           "isChecked" : false,
-          "isDestructive" : false,
-          "isEnabled" : true
-        },
-        {
-          "id" : "controlsOnly",
-          "isChecked" : true,
           "isDestructive" : false,
           "isEnabled" : true
         },
@@ -4676,6 +4833,12 @@
           "isEnabled" : true
         },
         {
+          "id" : "controlsOnly",
+          "isChecked" : true,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
           "id" : "separator:navigation",
           "isChecked" : false,
           "isDestructive" : false,
@@ -4715,6 +4878,950 @@
         }
       ],
       "name" : "the controls only, with Picture in Picture"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canDrawKeyboard" : true,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canSplitStage" : true,
+        "canTakePicture" : true,
+        "canUsePictureInPicture" : false,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isControlsOnly" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isStageSplit" : true,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "screenKeyboardLayout" : "iso",
+        "screenKeyboardStyle" : "windows",
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:modes",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "splitStage",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "display",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardLayout",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardAutomatic",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardJIS",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardANSI",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardISO",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardStyle",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardMac",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardWindows",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a stage in two halves, with a drawn keyboard"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canDrawKeyboard" : true,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canSplitStage" : false,
+        "canTakePicture" : true,
+        "canUsePictureInPicture" : false,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isControlsOnly" : false,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isStageSplit" : true,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "screenKeyboardLayout" : "iso",
+        "screenKeyboardStyle" : "windows",
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "children" : [
+            {
+              "id" : "stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:stopViewing",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "minimizeRemote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "keepSize",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "showWholeWindow",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            }
+          ],
+          "id" : "display",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardLayout",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardAutomatic",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardJIS",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardANSI",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardISO",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardStyle",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardMac",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardWindows",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "touchOneFinger",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "touchTrackpad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:touchDefault",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "touchDefault",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "touch",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "a stage at a fold"
+    },
+    {
+      "context" : {
+        "appTouchMode" : null,
+        "canDrawKeyboard" : true,
+        "canSendAsController" : false,
+        "canSendFiles" : true,
+        "canSplitStage" : false,
+        "canTakePicture" : true,
+        "canUsePictureInPicture" : false,
+        "hasChosenWidgets" : false,
+        "hasWidgets" : false,
+        "hasWindow" : true,
+        "isChild" : false,
+        "isControlsOnly" : true,
+        "isDisplay" : false,
+        "isModalOpen" : false,
+        "isPaletteFloating" : false,
+        "isStageSplit" : false,
+        "isZoomedIn" : false,
+        "keepsRemoteSize" : false,
+        "presets" : [
+          {
+            "id" : "standard",
+            "isChosen" : true
+          },
+          {
+            "id" : "terminal",
+            "isChosen" : false
+          }
+        ],
+        "profiles" : [
+          {
+            "id" : "arrows",
+            "isChosen" : false
+          },
+          {
+            "id" : "mine",
+            "isChosen" : true
+          }
+        ],
+        "screenKeyboardLayout" : "jis",
+        "screenKeyboardStyle" : "mac",
+        "sendsAsController" : false,
+        "showsOnScreenGamepad" : false,
+        "usesLocalInputMethod" : false
+      },
+      "items" : [
+        {
+          "children" : [
+            {
+              "id" : "picture",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendFiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:remote",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "closeRemote",
+              "isChecked" : false,
+              "isDestructive" : true,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "windowActions",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:topics",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "children" : [
+            {
+              "id" : "localInput",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardLayout",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardAutomatic",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardJIS",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardANSI",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardISO",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:screenKeyboardStyle",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "screenKeyboardMac",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "screenKeyboardWindows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyboard",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "preset:standard",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "preset:terminal",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "separator:managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "managePresets",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "keyPalette",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "showOnScreenGamepad",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "sendAsController",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "separator:profiles",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : false
+            },
+            {
+              "id" : "profile:arrows",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "profile:mine",
+              "isChecked" : true,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "gameController",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "controlsOnly",
+          "isChecked" : true,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "separator:navigation",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : false
+        },
+        {
+          "id" : "servers",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "id" : "settings",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        },
+        {
+          "children" : [
+            {
+              "id" : "shortcuts",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            },
+            {
+              "id" : "tutorial",
+              "isChecked" : false,
+              "isDestructive" : false,
+              "isEnabled" : true
+            }
+          ],
+          "id" : "help",
+          "isChecked" : false,
+          "isDestructive" : false,
+          "isEnabled" : true
+        }
+      ],
+      "name" : "the controls only, with a drawn keyboard"
     }
   ]
 }

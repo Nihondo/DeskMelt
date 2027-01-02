@@ -407,7 +407,7 @@
     <string name="sysinfo_max_concurrent_decoders">同時デコーダ上限</string>
     <!-- G-95: menu and settings pages -->
     <string name="settings_app_settings">アプリごとの設定</string>
-    <string name="menu_more_window_actions">その他のウィンドウ操作</string>
+    <string name="menu_window_actions">ウィンドウ操作</string>
     <string name="menu_help">ヘルプ</string>
     <string name="gamepad_profiles_header">プロファイル</string>
     <string name="gamepad_connected_header">接続中のコントローラ</string>
@@ -436,9 +436,9 @@
     <string name="gesture_show_widgets">サーバのウィジェットを表示</string>
 
     <!-- The stage in two halves (A-75) -->
-    <string name="two_halves">上下2段</string>
-    <string name="controls_only">操作だけ</string>
-    <string name="leave_controls_only">「操作だけ」を終わる</string>
+    <string name="two_halves">ハンドヘルドモード</string>
+    <string name="controls_only">ヘッドレスモード</string>
+    <string name="leave_controls_only">ヘッドレスモードを終わる</string>
     <string name="picture_in_picture">ピクチャ・イン・ピクチャ</string>
     <string name="picture_in_picture_on_leave">アプリを離れたときに始める</string>
     <string name="picture_in_picture_footer">ウィンドウの「…」メニューからピクチャ・イン・ピクチャを始めると、ほかのアプリを使いながらウィンドウを見られます。見るだけで操作はできません。音は表示している間だけ鳴ります。オンにすると、ウィンドウを表示したままDeskMeltを離れたときにも始まります。</string>
@@ -453,5 +453,5 @@
     <string name="mouse_wheel">マウスホイール</string>
     <string name="on_screen_keyboard">画面上のキーボード</string>
     <string name="key_arrangement">キーの並び</string>
-    <string name="on_screen_keyboard_footer">画面を上下2段にしたとき、下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。WindowsにはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。</string>
+    <string name="on_screen_keyboard_footer">ハンドヘルドモードの下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。WindowsにはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。</string>
 </resources>

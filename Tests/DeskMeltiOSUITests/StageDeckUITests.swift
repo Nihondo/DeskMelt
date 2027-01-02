@@ -116,10 +116,12 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertTrue(field.waitForNonExistence(timeout: 3))
     }
 
-    /// The row of the "…" menu; the button of the toolbar has the same label.
+    /// The row of the "…" menu, in its submenu Display.
     @MainActor
     private var halvesRow: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'StageMenu.' AND label == 'Two Halves'")).firstMatch
+        // The rows inside a submenu are found by their words.
+        element("StageMenu.display").tap()
+        return app.buttons.matching(NSPredicate(format: "label == 'Handheld Mode' AND identifier != 'StageSplit'")).firstMatch
     }
 
     @MainActor
@@ -180,8 +182,10 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertFalse(element("StageSplit").exists)
         XCTAssertFalse(element("StageSplitGrip").exists)
         element("WindowOptions").tap()
-        XCTAssertTrue(app.buttons["Stop Viewing Window"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["Two Halves"].exists)
+        XCTAssertTrue(element("StageMenu.display").waitForExistence(timeout: 3))
+        element("StageMenu.display").tap()
+        XCTAssertTrue(app.buttons["Show Whole Window"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Handheld Mode"].exists)
     }
 
     @MainActor

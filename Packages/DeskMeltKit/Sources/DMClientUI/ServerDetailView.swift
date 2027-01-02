@@ -24,7 +24,7 @@ struct ServerDetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     header
                     if let startControlsOnly, let connection = entry.connection, connection.state == .connected {
-                        Button { startControlsOnly(connection) } label: { Label(L10n.text("Controls Only"), systemImage: "av.remote") }
+                        Button { startControlsOnly(connection) } label: { Label(L10n.text("Headless Mode"), systemImage: "av.remote") }
                             .buttonStyle(.bordered)
                             .controlSize(.large)
                             .accessibilityIdentifier("ControlsOnlyButton")

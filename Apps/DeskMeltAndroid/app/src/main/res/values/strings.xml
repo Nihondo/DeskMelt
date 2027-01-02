@@ -409,7 +409,7 @@
     <string name="sysinfo_max_concurrent_decoders">Max Concurrent Decoders</string>
     <!-- G-95: menu and settings pages -->
     <string name="settings_app_settings">App Settings</string>
-    <string name="menu_more_window_actions">More Window Actions</string>
+    <string name="menu_window_actions">Window Actions</string>
     <string name="menu_help">Help</string>
     <string name="gamepad_profiles_header">Profiles</string>
     <string name="gamepad_connected_header">Connected Controllers</string>
@@ -438,9 +438,9 @@
     <string name="gesture_show_widgets">Show the server\'s widgets</string>
 
     <!-- The stage in two halves (A-75) -->
-    <string name="two_halves">Two Halves</string>
-    <string name="controls_only">Controls Only</string>
-    <string name="leave_controls_only">Leave Controls Only</string>
+    <string name="two_halves">Handheld Mode</string>
+    <string name="controls_only">Headless Mode</string>
+    <string name="leave_controls_only">Leave Headless Mode</string>
     <string name="picture_in_picture">Picture in Picture</string>
     <string name="picture_in_picture_on_leave">Start When Leaving the App</string>
     <string name="picture_in_picture_footer">Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen.</string>
@@ -455,5 +455,5 @@
     <string name="mouse_wheel">Mouse Wheel</string>
     <string name="on_screen_keyboard">On-Screen Keyboard</string>
     <string name="key_arrangement">Key Arrangement</string>
-    <string name="on_screen_keyboard_footer">The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device\'s language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.</string>
+    <string name="on_screen_keyboard_footer">The keyboard in the lower half in Handheld Mode. Automatic follows the layout of the attached keyboard, or this device\'s language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.</string>
 </resources>

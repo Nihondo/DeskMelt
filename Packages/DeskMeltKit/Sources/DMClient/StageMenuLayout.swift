@@ -6,9 +6,9 @@ import DMInput
 /// and does what they ask. The Rust side is `dm_client_core::stage_menu_layout`; both are checked against
 /// `Tests/Fixtures/stage/stage-menu.json`.
 ///
-/// The top level holds what is used most (stop viewing, the other window actions, the toolbar), one row per topic
-/// in the order of the settings pages (keyboard, touch, key palette, game controller), then the server's widgets (only
-/// when it offers them), the servers, the settings and the help.
+/// The top level holds what acts on the window, how it is shown and the toolbar, one row per topic of the input in the order
+/// of the settings pages (keyboard, touch, key palette, game controller) with Headless Mode after them, then the server's
+/// widgets (only when it offers them), the servers, the settings and the help (G-121).
 public enum StageMenuLayout {
     /// A preset or a profile in a list, and whether it is the app's.
     public struct Choice: Equatable, Sendable {
@@ -39,6 +39,10 @@ public enum StageMenuLayout {
         /// The app's own touch mode; nil follows the default.
         public var appTouchMode: TouchMode?
         public var usesLocalInputMethod = false
+        /// The stage has room for the drawn keyboard, so its layout and its keys can be chosen here.
+        public var canDrawKeyboard = false
+        public var screenKeyboardLayout = KeyboardLayout.automatic
+        public var screenKeyboardStyle = OnScreenKeyboardLayout.Style.mac
         public var isPaletteFloating = false
         public var presets: [Choice] = []
         public var showsOnScreenGamepad = false
@@ -46,12 +50,13 @@ public enum StageMenuLayout {
         public var canSendAsController = false
         public var sendsAsController = false
         public var profiles: [Choice] = []
-        /// The stage has room for two halves, the window above and the controls below (I-71 / A-75).
+        /// The stage has room for Handheld Mode, the window above and the controls below (I-71 / A-75).
         public var canSplitStage = false
+        /// It is in two halves, as the user asked or as its fold decides: the buttons and the key palette have their place there.
         public var isStageSplit = false
         /// The device can show the window's picture over other apps (Picture in Picture, G-119).
         public var canUsePictureInPicture = false
-        /// The stage has the controls and no picture ("Controls Only", G-118): the rows about the picture and about where
+        /// The stage has the controls and no picture (Headless Mode, G-118): the rows about the picture and about where
         /// the controls are have nothing to act on.
         public var isControlsOnly = false
         /// The window's server offers its desktop widgets (G-102).
@@ -92,10 +97,12 @@ public enum StageMenuLayout {
     /// The rows' ids.
     public enum Row: String, CaseIterable, Sendable {
         case stopViewing, windowActions, picture, sendFiles, keepSize, showWholeWindow, minimizeRemote, closeRemote
-        case toolbar, splitStage, pictureInPicture, controlsOnly, touch, touchOneFinger, touchTrackpad, touchDefault
+        case display, toolbar, splitStage, pictureInPicture, controlsOnly, touch, touchOneFinger, touchTrackpad, touchDefault
         case keyPalette, floatKeyPalette, managePresets
         case gameController, showOnScreenGamepad, sendAsController
-        case keyboard, localInput, widgets, chooseWidgets, servers, settings, help, shortcuts, tutorial
+        case keyboard, localInput, screenKeyboardAutomatic, screenKeyboardJIS, screenKeyboardANSI, screenKeyboardISO
+        case screenKeyboardMac, screenKeyboardWindows
+        case widgets, chooseWidgets, servers, settings, help, shortcuts, tutorial
     }
 
     public static func items(_ context: Context) -> [Item] {
@@ -108,16 +115,30 @@ public enum StageMenuLayout {
             Item(id: row.rawValue, isEnabled: isEnabled, children: children)
         }
 
-        var window = [row(.picture, enabled && context.canTakePicture), row(.sendFiles, enabled && context.canSendFiles)]
-        if !context.isControlsOnly {
-            window.append(.separator("size"))
-            if !context.isDisplay, !context.isChild { window.append(row(.keepSize, enabled, checked: context.keepsRemoteSize)) }
-            window.append(row(.showWholeWindow, enabled && context.isZoomedIn))
-        }
+        var window = context.isControlsOnly ? [] : [row(.stopViewing, enabled), .separator("stopViewing")]
+        window += [row(.picture, enabled && context.canTakePicture), row(.sendFiles, enabled && context.canSendFiles)]
         if !context.isDisplay {
             window.append(.separator("remote"))
             if !context.isChild, !context.isControlsOnly { window.append(row(.minimizeRemote, enabled)) }
             window.append(row(.closeRemote, enabled, destructive: true))
+        }
+
+        var display: [Item] = []
+        if !context.isDisplay, !context.isChild { display.append(row(.keepSize, enabled, checked: context.keepsRemoteSize)) }
+        display.append(row(.showWholeWindow, enabled && context.isZoomedIn))
+        if context.canSplitStage || context.canUsePictureInPicture { display.append(.separator("modes")) }
+        if context.canSplitStage { display.append(row(.splitStage, enabled, checked: context.isStageSplit)) }
+        if context.canUsePictureInPicture { display.append(row(.pictureInPicture, enabled)) }
+
+        var keyboard = [row(.localInput, enabled, checked: context.usesLocalInputMethod)]
+        if context.canDrawKeyboard {
+            let layouts: [(Row, KeyboardLayout)] = [(.screenKeyboardAutomatic, .automatic), (.screenKeyboardJIS, .jis),
+                                                    (.screenKeyboardANSI, .ansi), (.screenKeyboardISO, .iso)]
+            let styles: [(Row, OnScreenKeyboardLayout.Style)] = [(.screenKeyboardMac, .mac), (.screenKeyboardWindows, .windows)]
+            keyboard.append(.separator("screenKeyboardLayout"))
+            keyboard += layouts.map { row($0.0, enabled, checked: context.screenKeyboardLayout == $0.1) }
+            keyboard.append(.separator("screenKeyboardStyle"))
+            keyboard += styles.map { row($0.0, enabled, checked: context.screenKeyboardStyle == $0.1) }
         }
 
         let touch = [row(.touchOneFinger, enabled, checked: context.appTouchMode == .oneFingerScroll),
@@ -125,7 +146,8 @@ public enum StageMenuLayout {
                      .separator("touchDefault"),
                      row(.touchDefault, enabled, checked: context.appTouchMode == nil)]
 
-        let palette = (context.isControlsOnly ? [] : [row(.floatKeyPalette, enabled, checked: context.isPaletteFloating), .separator("presets")])
+        // In the lower half the key palette has its place: nothing floats.
+        let palette = (context.isControlsOnly || context.isStageSplit ? [] : [row(.floatKeyPalette, enabled, checked: context.isPaletteFloating), .separator("presets")])
             + context.presets.map { Item(id: Item.presetPrefix + $0.id, isEnabled: enabled, isChecked: $0.isChosen) }
             + [.separator("managePresets"), row(.managePresets, free)]
 
@@ -135,18 +157,18 @@ public enum StageMenuLayout {
                        .separator("profiles")]
             + context.profiles.map { Item(id: Item.profilePrefix + $0.id, isEnabled: enabled, isChecked: $0.isChosen) }
 
-        let controlsOnly = row(.controlsOnly, enabled, checked: context.isControlsOnly)
-        let first = context.isControlsOnly
-            ? [submenu(.windowActions, enabled, window), controlsOnly]
-            : [row(.stopViewing, enabled), submenu(.windowActions, enabled, window), row(.toolbar, enabled)]
-                + (context.canSplitStage ? [row(.splitStage, enabled, checked: context.isStageSplit)] : [])
-                + (context.canUsePictureInPicture ? [row(.pictureInPicture, enabled)] : []) + [controlsOnly]
-        return first
-            + [.separator("topics"),
-                submenu(.keyboard, enabled, [row(.localInput, enabled, checked: context.usesLocalInputMethod)])]
-            + (context.isControlsOnly ? [] : [submenu(.touch, enabled, touch)])
+        var items = [submenu(.windowActions, enabled, window)]
+        if !context.isControlsOnly {
+            items.append(submenu(.display, enabled, display))
+            // The lower half's bar cannot be hidden.
+            if !context.isStageSplit { items.append(row(.toolbar, enabled)) }
+        }
+        items += [.separator("topics"), submenu(.keyboard, enabled, keyboard)]
+        if !context.isControlsOnly { items.append(submenu(.touch, enabled, touch)) }
+        return items
             + [submenu(.keyPalette, enabled, palette),
                 submenu(.gameController, enabled, gamepad),
+                row(.controlsOnly, enabled, checked: context.isControlsOnly),
                 .separator("navigation")]
             + (context.hasWidgets ? [row(context.hasChosenWidgets ? .widgets : .chooseWidgets, enabled)] : [])
             + [row(.servers, free),

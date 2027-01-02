@@ -582,12 +582,12 @@
 "Paste what this device copied into the remote window" = "Paste what this device copied into the remote window";
 "Start or stop typing with this device's keyboard" = "Start or stop typing with this device's keyboard";
 "Put a keyboard and a trackpad in the lower half, or go back to one screen" = "Put a keyboard and a trackpad in the lower half, or go back to one screen";
-"Two Halves" = "Two Halves";
-"Controls Only" = "Controls Only";
+"Handheld Mode" = "Handheld Mode";
+"Headless Mode" = "Headless Mode";
 "Picture in Picture" = "Picture in Picture";
 "Start When Leaving the App" = "Start When Leaving the App";
 "Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen." = "Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen.";
-"Leave Controls Only" = "Leave Controls Only";
+"Leave Headless Mode" = "Leave Headless Mode";
 "Window to Control" = "Window to Control";
 "Divider Between the Halves" = "Divider Between the Halves";
 "Palette keys" = "Palette keys";
@@ -635,7 +635,7 @@
 "Shares this Mac's windows with DeskMelt on your other devices." = "Shares this Mac's windows with DeskMelt on your other devices.";
 
 /* G-95: menu and settings pages */
-"More Window Actions" = "More Window Actions";
+"Window Actions" = "Window Actions";
 "Help" = "Help";
 "Detail" = "Detail";
 "App Settings" = "App Settings";
@@ -703,4 +703,4 @@
 "Mouse Wheel" = "Mouse Wheel";
 "Key Arrangement" = "Key Arrangement";
 "On-Screen Keyboard" = "On-Screen Keyboard";
-"The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.";
+"The keyboard in the lower half in Handheld Mode. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "The keyboard in the lower half in Handheld Mode. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘.";

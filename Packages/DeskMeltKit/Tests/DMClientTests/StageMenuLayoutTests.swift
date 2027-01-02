@@ -66,6 +66,18 @@ import Testing
         var controls = window
         controls.isControlsOnly = true
 
+        var drawnKeyboard = split
+        drawnKeyboard.canDrawKeyboard = true
+        drawnKeyboard.screenKeyboardLayout = .iso
+        drawnKeyboard.screenKeyboardStyle = .windows
+        // The fold of an iPhone Duo decides: nothing to leave, and the bar has its place.
+        var folded = drawnKeyboard
+        folded.canSplitStage = false
+
+        var controlsWithKeyboard = controls
+        controlsWithKeyboard.canDrawKeyboard = true
+        controlsWithKeyboard.screenKeyboardLayout = .jis
+
         var controlsOfDisplay = display
         controlsOfDisplay.isControlsOnly = true
 
@@ -82,7 +94,9 @@ import Testing
                 ("widgets under a sheet", widgetsUnderSheet),
                 ("a stage with room for two halves", canSplit), ("a stage in two halves", split),
                 ("the controls only", controls), ("the controls only, of an entire screen", controlsOfDisplay),
-                ("a device with Picture in Picture", canFloat), ("the controls only, with Picture in Picture", controlsOfFloating)]
+                ("a device with Picture in Picture", canFloat), ("the controls only, with Picture in Picture", controlsOfFloating),
+                ("a stage in two halves, with a drawn keyboard", drawnKeyboard), ("a stage at a fold", folded),
+                ("the controls only, with a drawn keyboard", controlsWithKeyboard)]
     }
 
     private static func touchName(_ mode: TouchMode?) -> Any {
@@ -103,6 +117,8 @@ import Testing
          "canTakePicture": context.canTakePicture, "canSendFiles": context.canSendFiles,
          "keepsRemoteSize": context.keepsRemoteSize, "isZoomedIn": context.isZoomedIn,
          "appTouchMode": touchName(context.appTouchMode), "usesLocalInputMethod": context.usesLocalInputMethod,
+         "canDrawKeyboard": context.canDrawKeyboard, "screenKeyboardLayout": context.screenKeyboardLayout.rawValue,
+         "screenKeyboardStyle": context.screenKeyboardStyle.rawValue,
          "isPaletteFloating": context.isPaletteFloating, "presets": json(context.presets),
          "showsOnScreenGamepad": context.showsOnScreenGamepad, "canSendAsController": context.canSendAsController,
          "sendsAsController": context.sendsAsController, "profiles": json(context.profiles),
@@ -147,25 +163,56 @@ import Testing
 
     @Test func theTopLevelIsShortAndKeepsTheWindowActionsTogether() {
         let items = Layout.items(Self.cases[0].context)
-        #expect(Self.ids(items) == ["stopViewing", "windowActions", "toolbar", "controlsOnly", "separator:topics", "keyboard", "touch",
-                                    "keyPalette", "gameController", "separator:navigation", "servers", "settings", "help"])
+        #expect(Self.ids(items) == ["windowActions", "display", "toolbar", "separator:topics", "keyboard", "touch", "keyPalette",
+                                    "gameController", "controlsOnly", "separator:navigation", "servers", "settings", "help"])
         let window = Self.find("windowActions", in: items)?.children ?? []
-        #expect(Self.ids(window) == ["picture", "sendFiles", "separator:size", "keepSize", "showWholeWindow",
+        #expect(Self.ids(window) == ["stopViewing", "separator:stopViewing", "picture", "sendFiles",
                                      "separator:remote", "minimizeRemote", "closeRemote"])
+        #expect(Self.ids(Self.find("display", in: items)?.children ?? []) == ["keepSize", "showWholeWindow"])
         #expect(Self.find("closeRemote", in: items)?.isDestructive == true)
     }
 
     @Test func theTwoHalvesAreOfferedOnlyWhereTheyFit() {
         #expect(Self.find("splitStage", in: Layout.items(Self.cases[0].context)) == nil)
         let items = Layout.items(Self.cases[12].context)
-        #expect(Self.ids(items).prefix(4) == ["stopViewing", "windowActions", "toolbar", "splitStage"])
+        #expect(Self.ids(Self.find("display", in: items)?.children ?? []) == ["keepSize", "showWholeWindow", "separator:modes", "splitStage"])
         #expect(Self.find("splitStage", in: items)?.isChecked == true)
         #expect(Self.find("splitStage", in: Layout.items(Self.cases[11].context))?.isChecked == false)
     }
 
+    /// The lower half has its own place for the bar and the key palette: nothing to hide, nothing to float.
+    @Test func inTwoHalvesNothingIsHiddenOrFloats() {
+        for index in [12, 18] {
+            let items = Layout.items(Self.cases[index].context)
+            #expect(Self.ids(items).prefix(3) == ["windowActions", "display", "separator:topics"])
+            #expect(Self.ids(Self.find("keyPalette", in: items)?.children ?? []).first == "preset:standard")
+        }
+        #expect(Self.find("splitStage", in: Layout.items(Self.cases[18].context)) == nil)
+    }
+
+    @Test func theDrawnKeyboardIsChosenWhereItCanBeShown() {
+        #expect(Self.ids(Self.find("keyboard", in: Layout.items(Self.cases[0].context))?.children ?? []) == ["localInput"])
+        let keyboard = Self.find("keyboard", in: Layout.items(Self.cases[17].context))?.children ?? []
+        #expect(Self.ids(keyboard) == ["localInput", "separator:screenKeyboardLayout", "screenKeyboardAutomatic", "screenKeyboardJIS",
+                                       "screenKeyboardANSI", "screenKeyboardISO", "separator:screenKeyboardStyle", "screenKeyboardMac",
+                                       "screenKeyboardWindows"])
+        #expect(keyboard.filter(\.isChecked).map(\.id) == ["screenKeyboardISO", "screenKeyboardWindows"])
+        #expect(Self.find("screenKeyboardJIS", in: Layout.items(Self.cases[19].context))?.isChecked == true)
+    }
+
+    /// A separator never stands at an end of a list or beside another.
+    @Test func everySeparatorIsBetweenRows() {
+        func check(_ items: [Layout.Item], _ name: String) {
+            #expect(items.first?.isSeparator != true && items.last?.isSeparator != true, "\(name)")
+            #expect(!zip(items, items.dropFirst()).contains { $0.isSeparator && $1.isSeparator }, "\(name)")
+            for item in items { item.children.map { check($0, name + " / " + item.id) } }
+        }
+        for (name, context) in Self.cases where !context.presets.isEmpty && !context.profiles.isEmpty { check(Layout.items(context), name) }
+    }
+
     @Test func theControlsWithoutAPictureHaveNoRowsAboutIt() {
         let items = Layout.items(Self.cases[13].context)
-        #expect(Self.ids(items) == ["windowActions", "controlsOnly", "separator:topics", "keyboard", "keyPalette", "gameController",
+        #expect(Self.ids(items) == ["windowActions", "separator:topics", "keyboard", "keyPalette", "gameController", "controlsOnly",
                                     "separator:navigation", "servers", "settings", "help"])
         #expect(Self.find("controlsOnly", in: items)?.isChecked == true)
         #expect(Self.ids(Self.find("windowActions", in: items)?.children ?? []) == ["picture", "sendFiles", "separator:remote", "closeRemote"])
@@ -174,7 +221,7 @@ import Testing
     @Test func pictureInPictureIsOfferedWhereThereIsAPictureToShow() {
         #expect(Self.find("pictureInPicture", in: Layout.items(Self.cases[0].context)) == nil)
         let items = Layout.items(Self.cases[15].context)
-        #expect(Self.ids(items).prefix(6) == ["stopViewing", "windowActions", "toolbar", "splitStage", "pictureInPicture", "controlsOnly"])
+        #expect(Self.ids(Self.find("display", in: items)?.children ?? []).suffix(3) == ["separator:modes", "splitStage", "pictureInPicture"])
         #expect(Self.find("pictureInPicture", in: Layout.items(Self.cases[16].context)) == nil)
     }
 
@@ -189,7 +236,8 @@ import Testing
 
     @Test func anEntireScreenHasNoSizeOfItsOwnAndNothingToMinimizeOrClose() {
         let items = Layout.items(Self.cases[3].context)
-        #expect(Self.ids(Self.find("windowActions", in: items)?.children ?? []) == ["picture", "sendFiles", "separator:size", "showWholeWindow"])
+        #expect(Self.ids(Self.find("windowActions", in: items)?.children ?? []) == ["stopViewing", "separator:stopViewing", "picture", "sendFiles"])
+        #expect(Self.ids(Self.find("display", in: items)?.children ?? []) == ["showWholeWindow"])
     }
 
     @Test func sendingAsAControllerNeedsAServerThatHasOne() {

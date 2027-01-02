@@ -582,12 +582,12 @@
 "Paste what this device copied into the remote window" = "この端末でコピーした内容を、リモートのウィンドウに貼り付ける";
 "Start or stop typing with this device's keyboard" = "この端末のキーボードでの入力を始める・やめる";
 "Put a keyboard and a trackpad in the lower half, or go back to one screen" = "下段にキーボードとトラックパッドを出す・1画面に戻す";
-"Two Halves" = "上下2段";
-"Controls Only" = "操作だけ";
+"Handheld Mode" = "ハンドヘルドモード";
+"Headless Mode" = "ヘッドレスモード";
 "Picture in Picture" = "ピクチャ・イン・ピクチャ";
 "Start When Leaving the App" = "アプリを離れたときに始める";
 "Start Picture in Picture from a window’s “…” menu to watch the window while you use other apps. It is only to watch, and its sound plays while it is shown. With this on, it also starts when you leave DeskMelt with a window on the screen." = "ウィンドウの「…」メニューからピクチャ・イン・ピクチャを始めると、ほかのアプリを使いながらウィンドウを見られます。見るだけで操作はできません。音は表示している間だけ鳴ります。オンにすると、ウィンドウを表示したままDeskMeltを離れたときにも始まります。";
-"Leave Controls Only" = "「操作だけ」を終わる";
+"Leave Headless Mode" = "ヘッドレスモードを終わる";
 "Window to Control" = "操作するウィンドウ";
 "Divider Between the Halves" = "上下の境目";
 "Palette keys" = "パレットのキー";
@@ -635,7 +635,7 @@
 "Shares this Mac's windows with DeskMelt on your other devices." = "この Mac のウィンドウを、ほかのデバイスの DeskMelt に共有します。";
 
 /* G-95: menu and settings pages */
-"More Window Actions" = "その他のウィンドウ操作";
+"Window Actions" = "ウィンドウ操作";
 "Help" = "ヘルプ";
 "Detail" = "表示の詳しさ";
 "App Settings" = "アプリごとの設定";
@@ -703,4 +703,4 @@
 "Mouse Wheel" = "マウスホイール";
 "Key Arrangement" = "キーの並び";
 "On-Screen Keyboard" = "画面上のキーボード";
-"The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "画面を上下2段にしたとき、下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。WindowsにはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。";
+"The keyboard in the lower half in Handheld Mode. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘." = "ハンドヘルドモードの下段に出すキーボードです。自動では、接続中のキーボードの配列か、この端末の言語に合わせます。WindowsにはPCと同じWin・Alt・Ctrlキーがあります。Winは、次に接続したときからWindowsサーバのWindowsキーになり、接続中のキーボードの右⌘も同じ扱いになります。Macでは⌘として働きます。";

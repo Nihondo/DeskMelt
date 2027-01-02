@@ -556,7 +556,7 @@ private struct TouchSettings: View {
                 } header: {
                     Text(L10n.text("On-Screen Keyboard"))
                 } footer: {
-                    Text(L10n.text("The keyboard in the lower half when the screen is split. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘."))
+                    Text(L10n.text("The keyboard in the lower half in Handheld Mode. Automatic follows the layout of the attached keyboard, or this device's language. Windows has the Win, Alt and Ctrl keys of a PC. Win is the Windows key on Windows servers from the next time you connect, and so is the right ⌘ of an attached keyboard; on a Mac it is ⌘."))
                 }
             }
             Section {

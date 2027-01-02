@@ -15,7 +15,7 @@ extension StageView {
             VStack(spacing: 6) {
                 HStack(spacing: 2) {
                     Button { stage.leaveControlsOnly() } label: {
-                        Label(L10n.text("Leave Controls Only"), systemImage: "chevron.backward").frame(minWidth: 44, minHeight: 44)
+                        Label(L10n.text("Leave Headless Mode"), systemImage: "chevron.backward").frame(minWidth: 44, minHeight: 44)
                     }
                     .font(.title3)
                     .accessibilityIdentifier("ControlsClose")
@@ -113,7 +113,7 @@ private struct ControlTargetMenu: View {
         } label: {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(surface?.title ?? L10n.text("Controls Only")).font(.headline)
+                    Text(surface?.title ?? L10n.text("Headless Mode")).font(.headline)
                     Text(subtitle(isAutomatic: choice == .automatic)).font(.caption).foregroundStyle(.secondary)
                 }
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary).accessibilityHidden(true)
