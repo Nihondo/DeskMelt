@@ -16,8 +16,8 @@ settings:
     CODE_SIGN_IDENTITY: Apple Development
     ENABLE_HARDENED_RUNTIME: YES
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: 0.9.4
-    CURRENT_PROJECT_VERSION: 8
+    MARKETING_VERSION: 0.9.5
+    CURRENT_PROJECT_VERSION: 9
   configs:
     Release:
       # Strip the linker's debug map before signing the app, including its absolute object-file paths.

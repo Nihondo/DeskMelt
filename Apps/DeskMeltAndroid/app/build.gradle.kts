@@ -12,8 +12,8 @@ android {
         // Android 13: the Retroid Pocket 4 Pro, the first test device (docs/plan/android-client-plan.md §5).
         minSdk = 33
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.9.4"
+        versionCode = 8
+        versionName = "0.9.5"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
