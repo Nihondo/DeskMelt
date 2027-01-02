@@ -35,6 +35,22 @@ data class WatchedPicture(val width: Double, val height: Double, val place: Rect
 internal fun isNothingWatched(isAppStopped: Boolean, isInPictureInPicture: Boolean, hasStageWindow: Boolean): Boolean =
     isAppStopped || (isInPictureInPicture && !hasStageWindow)
 
+/**
+ * Whether the stage is only watched: its window stays, and nothing of it changes the server. From Picture in Picture until the
+ * app itself is on screen again: the system's window closed with its × leaves the app stopped, and nobody is back yet.
+ */
+internal class StageHold {
+    var isHeld = false
+        private set
+
+    /** Picture in Picture began or ended, or the app stopped or came back. True when the stage is the user's again. */
+    fun update(isAppStopped: Boolean, isInPictureInPicture: Boolean): Boolean {
+        val wasHeld = isHeld
+        isHeld = isInPictureInPicture || (wasHeld && isAppStopped)
+        return wasHeld && !isHeld
+    }
+}
+
 /** Android refuses a shape beyond these with an exception. */
 private const val WIDEST_SHAPE = 2.39
 

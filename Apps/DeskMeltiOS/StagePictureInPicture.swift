@@ -41,8 +41,10 @@ final class StagePictureInPicture: NSObject {
             updateSource()
         }
     }
-    /// The user chose the menu item, and the system has not started it yet.
-    private var isStartRequested = false
+    /// The user chose the menu item for the window on the stage, and the system has not started it yet. With a source that was
+    /// just set the system says that it is possible and ignores the start without a word, so it is asked again until it starts
+    /// (`will start`).
+    private let startRequest = RepeatedStart(attempts: 15, interval: .milliseconds(200))
 
     init(stage: WindowStage) {
         self.stage = stage
@@ -52,7 +54,9 @@ final class StagePictureInPicture: NSObject {
     /// The window on the stage changed, came or went (also whether its picture is shown at all).
     func stageDidChange() {
         let wanted = stage.isPresented && !stage.isControlsOnly ? stage.current : nil
-        guard wanted !== surface || (wanted == nil) != (controller == nil) else { return }
+        guard wanted !== surface || (wanted == nil && controller != nil) else { return }
+        // Asked for the window that was there, not for the one that comes.
+        if wanted !== surface { startRequest.end() }
         // The window that is shown over the other apps closed or left the stage: another window does not take its place there.
         // Without a source the system ends it also in the background, where it ignores `stopPictureInPicture`. `ended` goes on.
         if isActive, wanted == nil || surface?.isOpen != true {
@@ -74,7 +78,7 @@ final class StagePictureInPicture: NSObject {
             if !isActive { controller = nil }
             return
         }
-        guard startsOnLeave || isStartRequested || isActive else {
+        guard startsOnLeave || startRequest.isWaiting || isActive else {
             controller?.contentSource = nil
             return
         }
@@ -96,26 +100,16 @@ final class StagePictureInPicture: NSObject {
 
     var canStart: Bool { Self.isSupported && surface != nil && !isActive }
 
-    /// Only for a menu item the user chose: iOS apps must not start it by themselves. With a source that was just set the system
-    /// says that it is possible and ignores the start without a word, so it is asked again until it starts (`will start`).
+    /// Only for a menu item the user chose: iOS apps must not start it by themselves.
     func start() {
-        guard canStart, !isStartRequested else { return }
-        isStartRequested = true
-        updateSource()
-        Task { [weak self] in
-            for attempt in 1...15 {
-                guard let self, self.isStartRequested else { return }
-                self.note("start \(attempt): possible=\(self.controller?.isPictureInPicturePossible ?? false)")
-                if self.controller?.isPictureInPicturePossible == true { self.controller?.startPictureInPicture() }
-                try? await Task.sleep(for: .milliseconds(200))
-            }
-            self?.endRequest()
+        guard canStart, !startRequest.isWaiting else { return }
+        startRequest.begin { [weak self] attempt in
+            guard let self else { return }
+            note("start \(attempt): possible=\(controller?.isPictureInPicturePossible ?? false)")
+            if controller?.isPictureInPicturePossible == true { controller?.startPictureInPicture() }
+        } gaveUp: { [weak self] in
+            self?.updateSource()
         }
-    }
-
-    private func endRequest() {
-        guard isStartRequested else { return }
-        isStartRequested = false
         updateSource()
     }
 
@@ -128,7 +122,7 @@ final class StagePictureInPicture: NSObject {
     private func ended() {
         isPausedValue.withLock { $0 = false }
         isActive = false
-        isStartRequested = false
+        startRequest.end()
         updateSource()
         stageDidChange()
     }
@@ -148,7 +142,7 @@ final class StagePictureInPicture: NSObject {
 
 extension StagePictureInPicture: AVPictureInPictureControllerDelegate {
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
-        onMain { self.note("will start"); self.isActive = true; self.endRequest() }
+        onMain { self.note("will start"); self.isActive = true; self.startRequest.end(); self.updateSource() }
     }
 
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {

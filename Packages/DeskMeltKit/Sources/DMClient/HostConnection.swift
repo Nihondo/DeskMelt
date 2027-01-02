@@ -499,14 +499,12 @@ public final class HostConnection: Identifiable {
         send(.quitApp(bundleID: bundleID))
     }
 
-    /// Closes this client's top-level session while leaving the remote window open.
+    /// Closes this client's session while leaving the remote window open. A child window the list has too (a settings window)
+    /// is closed by itself: its parent stays.
     public func stopViewing(windowID: UInt32) {
-        if let session = windowSessions.values.first(where: { $0.windowID == windowID && $0.parentStreamID == nil }) {
-            session.close()
-        } else {
-            // It waits for its stream after a reconnect, which is closed when it comes (`windowClosed`).
-            pendingReattach[windowID]?.close()
-        }
+        let sessions = windowSessions.values.filter { $0.windowID == windowID }
+        // One of `pendingReattach` waits for its stream after a reconnect, which is closed when it comes (`windowClosed`).
+        (sessions.first { $0.parentStreamID == nil } ?? pendingReattach[windowID] ?? sessions.first)?.close()
     }
 
     /// Something the user pasted on purpose makes the server's clipboard: where reading the pasteboard shows a

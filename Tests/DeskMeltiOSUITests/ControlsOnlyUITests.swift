@@ -221,6 +221,25 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertTrue(waitForLog("down left 1, up left 1"), log)
     }
 
+    /// The review ba6c972..1a6a7df (agy R3): the lit keyboard button brings back the keyboard that was put away.
+    @MainActor
+    func testTheKeyboardPutAwayComesBackWithItsButton() throws {
+        launch()
+        showServer()
+        element("ControlsOnlyButton").tap()
+        XCTAssertTrue(waitForTarget("Screen 1"), log)
+        element("StageKeyboard").tap()
+        let keyboard = app.keyboards.firstMatch
+        try XCTSkipUnless(keyboard.waitForExistence(timeout: 5), "The simulator has a hardware keyboard")
+        let hide = app.keyboards.buttons["Hide keyboard"]
+        try XCTSkipUnless(hide.exists, "An iPhone's keyboard has no key that puts it away")
+        hide.tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["TextInput"].exists)
+        element("StageKeyboard").tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+    }
+
     /// Another panel, or a turn of the device, brings another trackpad: it works as the one before it did.
     @MainActor
     func testTheTrackpadWorksAfterThePanelChanges() {

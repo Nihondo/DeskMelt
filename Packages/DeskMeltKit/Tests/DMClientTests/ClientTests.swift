@@ -993,6 +993,16 @@ private func started(streamID: UInt32, windowID: UInt32, parent: UInt32? = nil, 
         connection.closeRemote(display)
         try await waitUntil { messages.withLock { $0.contains(.closeStream(streamID: 1)) } }
 
+        // A child window that the list has too, with its × (the review ba6c972..1a6a7df, codex R5): only the child ends.
+        connection.handle(.streamStarted(started(streamID: 3, windowID: 50, parent: 2)))
+        let child = try #require(platform.windows.last)
+        #expect(connection.openWindowIDs.isSuperset(of: [43, 50]))
+        connection.stopViewing(windowID: 50)
+        #expect(child.isClosed)
+        #expect(connection.openWindowIDs.contains(43) && !connection.openWindowIDs.contains(50))
+        try await waitUntil { messages.withLock { $0.contains(.closeStream(streamID: 3)) } }
+        #expect(!messages.withLock { $0.contains(.closeStream(streamID: 2)) })
+
         // The list's × always stops viewing, even when the native close button closes remotely.
         let otherWindow = try #require(platform.windows.first)
         connection.stopViewing(windowID: 43)

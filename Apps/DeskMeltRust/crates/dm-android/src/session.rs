@@ -1826,6 +1826,17 @@ impl Session {
         self.window_event(window_id, WindowEvent::Focused);
     }
 
+    /// The stage is only watched from now on (Picture in Picture): no window comes to the front on the server by itself when
+    /// the connection is made again. `focus_window` ends it.
+    pub fn resign_focus(&self) {
+        let keys: Vec<_> = self.window_keys.lock().map(|keys| keys.values().copied().collect()).unwrap_or_default();
+        self.handle.call(move |connection| {
+            for key in keys {
+                connection.window_event(key, WindowEvent::Unfocused);
+            }
+        });
+    }
+
     /// The window takes the stage's size (`width` × `height` in points, as the server counts): the server resizes the
     /// remote window, so that its picture fills the stage.
     pub fn resize_window(&self, window_id: u32, width: f64, height: f64) {
@@ -2475,6 +2486,41 @@ mod tests {
         Session::new(config, listener, None, None).unwrap()
     }
 
+    fn send_control(stream: &mut TcpStream, message: dm_protocol::ControlMessage) {
+        stream.write_all(&dm_protocol::encode(&dm_protocol::WireMessage::Control(message)).unwrap()).unwrap();
+    }
+
+    const TEST_ENCODING: dm_protocol::EncodingProfile =
+        dm_protocol::EncodingProfile { codec: VideoCodec::H264, low_latency: true, scale: Scale::Native, max_frame_rate: 60 };
+
+    /// The server's side of the start: reads the hello and answers it.
+    fn greet(stream: &mut TcpStream, instance: uuid::Uuid) {
+        assert!(matches!(read_control(stream), dm_protocol::ControlMessage::Hello { .. }));
+        send_control(stream, dm_protocol::ControlMessage::HelloAck { value: dm_protocol::HelloAck {
+            protocol_version: dm_protocol::PROTOCOL_VERSION, server_id: uuid::Uuid::new_v4(), server_name: "test".into(),
+            default_encoding: TEST_ENCODING, supported_codecs: vec![VideoCodec::H264], server_platform: None,
+            capabilities: Some(vec![]), server_instance_id: Some(instance), server_build: None, pairing_code: None, supports_controls_only: None,
+        } });
+    }
+
+    fn test_stream(stream_id: u32, window_id: u32) -> dm_protocol::ControlMessage {
+        let window = serde_json::from_value(serde_json::json!({ "windowID": window_id, "processID": 1, "appName": "Test", "title": "", "frame": [[0, 0], [640, 480]] })).unwrap();
+        dm_protocol::ControlMessage::StreamStarted { value: StreamStarted { stream_id, window, encoding: TEST_ENCODING, parent_stream_id: None, video_canvas_size: None } }
+    }
+
+    /// Reads what the client sends up to the message that fits.
+    fn wait_for_message(stream: &mut TcpStream, fits: &dyn Fn(&dm_protocol::ControlMessage) -> bool) {
+        while !fits(&read_control(stream)) {}
+    }
+
+    fn wait_until(session: &Session, what: &str, ready: &dyn Fn(&Snapshot) -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !ready(&session.snapshot()) {
+            assert!(Instant::now() < deadline, "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
     /// A port nothing listens on: bind, note the port, close.
     fn unused_port() -> u16 {
         TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
@@ -2803,6 +2849,15 @@ mod tests {
             ids
         };
         assert_eq!(stage_ids(&session.snapshot()), [(7, 7, false), (12, 7, true)]);
+        // The review ba6c972..1a6a7df (codex R1, agy R1): each of them is closed by the server's ID.
+        session.close_remote(12);
+        session.close_remote(7);
+        for expected in [12, 7] {
+            let closed = loop {
+                if let ControlMessage::CloseRemoteWindow { window_id } = read_control(&mut reader) { break window_id; }
+            };
+            assert_eq!(closed, expected);
+        }
         send(ControlMessage::StreamStarted { value: StreamStarted { stream_id: 2, window: window(20, "Other", 640), encoding, parent_stream_id: None, video_canvas_size: None } });
         wait_for("the other window", &|_| session.key_of(20).is_some());
         session.open_window(20);
@@ -2831,6 +2886,78 @@ mod tests {
         }
         assert!(session.key_of(7).is_none());
         wait_for("no view of it", &|snapshot| !snapshot.windows.iter().any(|w| w.is_open));
+        session.stop();
+    }
+
+    /// The review ba6c972..1a6a7df (codex R4): the × of the bar while the window's stream is on its way.
+    #[test]
+    fn a_window_stopped_before_its_stream_came_does_not_come_back() {
+        use dm_protocol::ControlMessage;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let session = session_to(listener.local_addr().unwrap().port(), Arc::new(CountingListener(AtomicUsize::new(0))));
+        let (mut peer, _) = listener.accept().unwrap();
+        greet(&mut peer, uuid::Uuid::new_v4());
+        wait_until(&session, "the connection", &|snapshot| matches!(snapshot.state, ConnectionState::Connected));
+        session.open_window(7);
+        session.stop_viewing(7);
+        wait_for_message(&mut peer, &|message| matches!(message, ControlMessage::OpenStream { value } if value.window_id == 7));
+        send_control(&mut peer, test_stream(1, 7));
+        wait_for_message(&mut peer, &|message| matches!(message, ControlMessage::CloseStream { stream_id: 1 }));
+        assert!(session.key_of(7).is_none());
+        assert_eq!(session.snapshot().auto_open_seq, 0, "the app would show it again");
+        // Asked for again before it came: it is the user's.
+        session.open_window(7);
+        session.stop_viewing(7);
+        session.open_window(7);
+        wait_for_message(&mut peer, &|message| matches!(message, ControlMessage::OpenStream { value } if value.window_id == 7));
+        send_control(&mut peer, test_stream(2, 7));
+        wait_until(&session, "the window", &|_| session.key_of(7).is_some());
+        assert_eq!(session.snapshot().auto_open_seq, 0);
+        session.stop();
+    }
+
+    /// The review ba6c972..1a6a7df (codex R3): watched in Picture in Picture, a reconnect changes nothing on the server.
+    #[test]
+    fn a_reconnect_brings_no_window_to_the_front_after_the_focus_was_resigned() {
+        use dm_protocol::ControlMessage;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let session = session_to(listener.local_addr().unwrap().port(), Arc::new(CountingListener(AtomicUsize::new(0))));
+        let instance = uuid::Uuid::new_v4();
+        let mut peer = listener.accept().unwrap().0;
+        greet(&mut peer, instance);
+        for (stream_id, window_id) in [(1, 7), (2, 20)] {
+            send_control(&mut peer, test_stream(stream_id, window_id));
+            wait_until(&session, "the window", &|_| session.key_of(window_id).is_some());
+            session.focus_window(window_id);
+        }
+        for (resigns, expected) in [(false, vec![11, 12]), (true, vec![])] {
+            if resigns { session.resign_focus(); }
+            // What was asked for before is done once the server hears of something later.
+            session.quit_app("marker".into());
+            wait_for_message(&mut peer, &|message| matches!(message, ControlMessage::QuitApp { .. }));
+            drop(peer);
+            wait_until(&session, "the loss", &|snapshot| !matches!(snapshot.state, ConnectionState::Connected));
+            session.reconnect_now();
+            peer = listener.accept().unwrap().0;
+            greet(&mut peer, instance);
+            send_control(&mut peer, test_stream(11, 7));
+            send_control(&mut peer, test_stream(12, 20));
+            let mut focused = Vec::new();
+            let mut key_frames = 0;
+            loop {
+                match read_control(&mut peer) {
+                    ControlMessage::RequestKeyFrame { .. } => {
+                        key_frames += 1;
+                        // The focus of the last one comes after its key frame, and before this.
+                        if key_frames == 2 { session.quit_app("marker".into()); }
+                    }
+                    ControlMessage::FocusWindow { stream_id } => focused.push(stream_id),
+                    ControlMessage::QuitApp { .. } => break,
+                    _ => {}
+                }
+            }
+            assert_eq!(focused, expected, "resigned: {resigns}");
+        }
         session.stop();
     }
 

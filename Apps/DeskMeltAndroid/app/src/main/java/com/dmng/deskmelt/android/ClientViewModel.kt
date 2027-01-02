@@ -764,8 +764,8 @@ class ClientViewModel : ViewModel() {
      * or the window was resized while away) and the stage's has not changed, so it asks for the stage's size again.
      */
     fun refitStage() {
-        // The stage asks for its size again when the app is back ([resizeStage]).
-        if (isInPictureInPicture) return
+        // The stage asks for its size again when the app is back ([focusStage]).
+        if (stageHold.isHeld) return
         val windowId = stageWindowId ?: return
         lastStageSizeDp?.let { (width, height) -> session?.resizeWindow(windowId, width.toDouble(), height.toDouble()) }
     }
@@ -816,15 +816,23 @@ class ClientViewModel : ViewModel() {
                 lastStageSizeDp = settledStageSizeDp
             }
             releaseKeys()
+            // A reconnect brings no window to the front on the server; the stage's does when the user is back.
+            connections.values.forEach { it.session?.resignFocus() }
+            isStageFocusPending = stageWindowId != null
         }
         val sessions = connections.values.mapNotNull { it.session }
         viewModelScope.launch(watchDispatcher) { sessions.forEach { it.setInPictureInPicture(isIn) } }
         updateWatching()
-        if (!isIn) {
-            if (isStageFocusPending) focusStage()
-            // What opened meanwhile, or the parent of a window that closed, goes on the stage now.
-            refresh.trySend(Unit)
-        }
+        updateStageHold()
+    }
+
+    private val stageHold = StageHold()
+
+    private fun updateStageHold() {
+        if (!stageHold.update(isAppStopped, isInPictureInPicture)) return
+        if (isStageFocusPending) focusStage()
+        // What opened meanwhile, or the parent of a window that closed, goes on the stage now.
+        refresh.trySend(Unit)
     }
 
     /** The app is not on screen at all (stopped): neither itself nor as Picture in Picture. */
@@ -835,6 +843,9 @@ class ClientViewModel : ViewModel() {
 
     /** The order in which the sessions are told who watches is the order it changed in. */
     private val watchDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    /** A window is opened, shown, left and stopped in the order the user did it: a stop must not overtake its opening. */
+    private val stageDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     /** Tells every session when nobody watches it any more, or somebody does again: no video, and no sound either (A-79). */
     private fun updateWatching() {
@@ -887,7 +898,7 @@ class ClientViewModel : ViewModel() {
         val current = serverId?.let { connections[it] }?.session ?: return
         setStage(windowId, serverId)
         current.setKeepsSizeByDefault(keepsWindowSize)
-        viewModelScope.launch(Dispatchers.IO) { current.openWindow(windowId) }
+        viewModelScope.launch(stageDispatcher) { current.openWindow(windowId) }
     }
 
     /**
@@ -908,7 +919,7 @@ class ClientViewModel : ViewModel() {
         setStage(null)
         resizeJob?.cancel()
         if (current == null) return
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(stageDispatcher) {
             current.detachPad(windowId)
             // The server list shows: the open windows are in the background, which saves the servers' frames.
             current.setStageVisible(false)
@@ -941,7 +952,7 @@ class ClientViewModel : ViewModel() {
         // The window is let go before the next one opens, in one coroutine (agy R23): two would run in either order, and
         // a child's stop coming after its parent's open would leave the server's stage activity on the child.
         if (next != null && switchStage(next.serverId, next.window.stageId, from = null, first = stop)) return
-        viewModelScope.launch(Dispatchers.IO) { stop() }
+        viewModelScope.launch(stageDispatcher) { stop() }
     }
 
     private var lastBarStop = 0L
@@ -1680,8 +1691,8 @@ class ClientViewModel : ViewModel() {
     /** The window's stream is up: it comes to the front and gets the stage's size (asked for before, it was not known yet). */
     fun focusStage() {
         // Watching changes nothing on the server.
-        isStageFocusPending = isInPictureInPicture
-        if (isInPictureInPicture) return
+        isStageFocusPending = stageHold.isHeld
+        if (stageHold.isHeld) return
         val windowId = stageWindowId ?: return
         session?.focusWindow(windowId)
         lastStageSizeDp?.let { (width, height) -> session?.resizeWindow(windowId, width.toDouble(), height.toDouble()) }
@@ -1700,6 +1711,8 @@ class ClientViewModel : ViewModel() {
         resizeJob = viewModelScope.launch {
             kotlinx.coroutines.delay(150)
             settledStageSizeDp = widthDp to heightDp
+            // The small window was closed and the stage is measured at its full size, but nobody is back: [focusStage] sends it then.
+            if (stageHold.isHeld) return@launch
             session?.resizeWindow(windowId, widthDp.toDouble(), heightDp.toDouble())
         }
     }
@@ -1766,7 +1779,7 @@ class ClientViewModel : ViewModel() {
             return
         }
         // Picture in Picture stays with its window: what opens meanwhile goes on the stage when the app is back.
-        if (isInPictureInPicture) {
+        if (stageHold.isHeld) {
             val opened = current.autoOpenedWindow?.takeIf { previous != null && previous != seq } ?: return
             if (opened == connection.expectedDisplayWindow) {
                 connection.expectedDisplayWindow = null
@@ -1810,7 +1823,7 @@ class ClientViewModel : ViewModel() {
         val shown = stageWindowId ?: return
         val shownParent = current.windows.onStage(shown)?.parentWindowId
         if (shown != parent && shownParent != parent) return
-        if (isInPictureInPicture) connection.expectedNotificationWindow = windowId else putOnStage(connection, session, windowId)
+        if (stageHold.isHeld) connection.expectedNotificationWindow = windowId else putOnStage(connection, session, windowId)
     }
 
     /**
@@ -1850,7 +1863,7 @@ class ClientViewModel : ViewModel() {
             val windowId = current.notificationOpenedWindow
             if (windowId == null) {
                 connection.expectedNotificationWindow = null
-            } else if (current.windows.isOpenOnStage(windowId) && !isInPictureInPicture) {
+            } else if (current.windows.isOpenOnStage(windowId) && !stageHold.isHeld) {
                 // Already open: no new window arrives as an auto-open.
                 showNotificationWindow(connection, session, windowId)
             } else {
@@ -2050,7 +2063,7 @@ class ClientViewModel : ViewModel() {
         val gone = current.closedWindows.firstOrNull { it.seq > previous && it.windowId == stage } ?: return
         resizeJob?.cancel()
         val parent = gone.parentWindowId?.takeIf { id -> current.windows.isOpenOnStage(id) }
-        if (parent == null || isInPictureInPicture) {
+        if (parent == null || stageHold.isHeld) {
             setStage(null)
             // Picture in Picture ends with its window; the parent is on the stage when the app is back.
             if (parent != null && connection.expectedNotificationWindow == null) connection.expectedNotificationWindow = parent
@@ -2202,7 +2215,7 @@ class ClientViewModel : ViewModel() {
         setStage(windowId, serverId)
         resizeJob?.cancel()
         target.setKeepsSizeByDefault(keepsWindowSize)
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(stageDispatcher) {
             first?.invoke()
             if (from != null) previousSession?.detachPad(from)
             // Another server's stage is no longer shown: its windows go to the background.
@@ -2266,8 +2279,7 @@ class ClientViewModel : ViewModel() {
         // gone (an app may ask to save first, and that dialog has to stay reachable). Stopping to view it as well would end
         // the stream before the dialog shows, and a stop that runs first drops the window's key, so the close is never sent.
         if (closeButtonClosesRemote(settings?.closesRemoteWindow == true, reachable, forced)) {
-            // The server's ID: the one the stage has may be another window's now (a native tab dragged out of this one).
-            closeRemote(snapshot?.windows?.onStage(windowId)?.windowId ?: windowId)
+            closeRemote(snapshot?.windows?.remoteId(windowId) ?: windowId)
         } else {
             stopViewing(windowId)
         }
@@ -2401,6 +2413,7 @@ class ClientViewModel : ViewModel() {
         val sessions = connections.values.mapNotNull { it.session }
         viewModelScope.launch(watchDispatcher) { sessions.forEach { it.reconnectNow() } }
         updateWatching()
+        updateStageHold()
     }
 
     /** The app is no longer on screen: the servers stop sending frames of every window until it is back. */

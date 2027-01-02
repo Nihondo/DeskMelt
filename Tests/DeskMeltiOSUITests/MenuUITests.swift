@@ -299,15 +299,35 @@ final class ClientMenuUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-DMDemoWindow", "-DMMenuTestWindows"]
         app.launchInEnglish()
+        func open(_ submenu: String) {
+            app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
+            app.descendants(matching: .any).matching(identifier: submenu).firstMatch.tap()
+        }
+        func row(_ title: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        }
+        func closeMenu() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap() }
         let switcher = app.buttons["WindowSwitcher"]
         XCTAssertTrue(switcher.waitForExistence(timeout: 5))
+        // An ordinary window has them all, found the same way.
+        open("StageMenu.display")
+        XCTAssertTrue(row("Keep Remote Size").waitForExistence(timeout: 3))
+        closeMenu()
+        open("StageMenu.windowActions")
+        XCTAssertTrue(row("Minimize on Remote").waitForExistence(timeout: 3))
+        XCTAssertTrue(row("Close on Remote").exists)
+        closeMenu()
+
         switcher.tap()
         app.buttons["DemoDisplay"].tap()
-        app.descendants(matching: .any).matching(identifier: "WindowOptions").firstMatch.tap()
-        app.descendants(matching: .any).matching(identifier: "StageMenu.display").firstMatch.tap()
-        XCTAssertTrue(app.buttons["Show Whole Window"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["Keep Remote Size"].exists)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND identifier == %@", "Minimize on Remote", "")).firstMatch.exists)
+        open("StageMenu.display")
+        XCTAssertTrue(row("Show Whole Window").waitForExistence(timeout: 3))
+        XCTAssertFalse(row("Keep Remote Size").exists)
+        closeMenu()
+        open("StageMenu.windowActions")
+        XCTAssertTrue(row("Stop Viewing").waitForExistence(timeout: 3))
+        XCTAssertFalse(row("Minimize on Remote").exists)
+        XCTAssertFalse(row("Close on Remote").exists)
     }
 
     @MainActor

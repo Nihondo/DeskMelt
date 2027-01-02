@@ -546,7 +546,11 @@ internal fun StageOptionsMenu(
                     // Closing on the remote side is the whole action (as on the iPad): the window leaves the stage when the
                     // server reports it gone, so a save dialog stays reachable. A stop as well would drop the window's key
                     // first and the close would never be sent (see `closeFromButton`).
-                    "closeRemote" -> windowId?.let { if (isControlsOnly) model.closeRemote(it) else model.closeFromButton(it, forced = true) }
+                    "closeRemote" -> if (isControlsOnly) {
+                        model.snapshot?.windows?.remoteId(windowId)?.let(model::closeRemote)
+                    } else {
+                        windowId?.let { model.closeFromButton(it, forced = true) }
+                    }
                     "toolbar" -> onHide()
                     "splitStage" -> onInput(StageInputButton.HANDHELD_MODE)
                     "pictureInPicture" -> model.enterPictureInPicture?.invoke()

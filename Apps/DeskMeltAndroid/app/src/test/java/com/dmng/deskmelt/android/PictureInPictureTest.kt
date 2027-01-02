@@ -37,6 +37,32 @@ class PictureInPictureTest {
         assertEquals(StageRect(0, 0, 400, 300), wholePictureRect(0.0, 0.0, 400, 300))
     }
 
+    /** The review ba6c972..1a6a7df (agy R2). */
+    @Test
+    fun theStageIsTheUsersAgainOnlyWithTheApp() {
+        val hold = StageHold()
+        // An app that only stops and comes back holds nothing.
+        assertFalse(hold.update(isAppStopped = true, isInPictureInPicture = false))
+        assertFalse(hold.isHeld)
+        assertFalse(hold.update(isAppStopped = false, isInPictureInPicture = false))
+        // Made large again: the app is on screen.
+        assertFalse(hold.update(isAppStopped = false, isInPictureInPicture = true))
+        assertTrue(hold.isHeld)
+        assertTrue(hold.update(isAppStopped = false, isInPictureInPicture = false))
+        assertFalse(hold.isHeld)
+        // Closed with its ×: the app stops first, and comes back later.
+        hold.update(isAppStopped = false, isInPictureInPicture = true)
+        assertFalse(hold.update(isAppStopped = true, isInPictureInPicture = true))
+        assertFalse(hold.update(isAppStopped = true, isInPictureInPicture = false))
+        assertTrue(hold.isHeld)
+        assertTrue(hold.update(isAppStopped = false, isInPictureInPicture = false))
+        // The screen went off and on during it.
+        hold.update(isAppStopped = false, isInPictureInPicture = true)
+        hold.update(isAppStopped = true, isInPictureInPicture = true)
+        assertFalse(hold.update(isAppStopped = false, isInPictureInPicture = true))
+        assertTrue(hold.isHeld)
+    }
+
     @Test
     fun nothingIsWatchedOnceTheAppIsAwayOrItsPictureIsGone() {
         assertFalse(isNothingWatched(isAppStopped = false, isInPictureInPicture = false, hasStageWindow = false))

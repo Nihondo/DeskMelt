@@ -9,5 +9,11 @@ import uniffi.dm_android.WindowSummary
 internal fun List<WindowSummary>.onStage(id: UInt?): WindowSummary? =
     firstOrNull { it.isOpen && it.stageId == id } ?: firstOrNull { it.windowId == id }
 
+/**
+ * The server's ID of the window the stage has under [id], to close it there: [id] itself may be another window's by now (a
+ * native tab dragged out of this one). Null when there is no such window.
+ */
+internal fun List<WindowSummary>.remoteId(id: UInt?): UInt? = onStage(id)?.windowId
+
 /** The window the stage has under [id] is open here. */
 internal fun List<WindowSummary>.isOpenOnStage(id: UInt): Boolean = any { it.isOpen && it.stageId == id }

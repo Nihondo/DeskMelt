@@ -119,7 +119,11 @@ final class WindowStage {
     /// One of the three buttons, or the menu's row "Handheld Mode".
     func press(_ button: StageInputState.Button) {
         let old = input, new = old.pressing(button)
-        guard new != old else { return }
+        guard new != old else {
+            // Headless Mode's keyboard is there already: one that was put away comes up again, as on Android.
+            if button == .deviceKeyboard, new.isTyping { textModeEntries += 1 }
+            return
+        }
         screenKeyboard.releaseAll()
         screenKeyboard.noteHardwareKey()
         if new.layout != old.layout { isSplitRequested = new.layout == .split }

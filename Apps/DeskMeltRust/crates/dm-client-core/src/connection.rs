@@ -1488,11 +1488,14 @@ impl HostConnection {
         Some(request_id)
     }
 
-    /// Closes this client's top-level window while leaving the remote window open.
+    /// Closes this client's top-level window while leaving the remote window open. One whose stream is still on its way is
+    /// given up: the stream is closed when it comes, unless the window is opened again before that.
     pub fn stop_viewing(&mut self, window_id: u32) {
         if let Some(key) = self.top_level_window(window_id) {
             self.window_command(key, WindowCommand::Close);
             self.window_closed(key);
+        } else if self.pending_open_window_ids.contains(&window_id) {
+            self.abandoned_open_window_ids.insert(window_id);
         }
     }
 

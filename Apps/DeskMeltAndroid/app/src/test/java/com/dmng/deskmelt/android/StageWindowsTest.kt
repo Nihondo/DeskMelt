@@ -22,6 +22,10 @@ class StageWindowsTest {
         assertEquals(12u, windows.onStage(7u)?.windowId)
         assertEquals(20u, windows.onStage(20u)?.windowId)
         assertTrue(windows.isOpenOnStage(7u))
+        // "Close on Remote" in Headless Mode (the review ba6c972..1a6a7df, codex R1).
+        assertEquals(12u, windows.remoteId(7u))
+        assertNull(windows.remoteId(8u))
+        assertNull(windows.remoteId(null))
     }
 
     @Test

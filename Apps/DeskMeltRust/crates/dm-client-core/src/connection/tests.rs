@@ -1180,6 +1180,33 @@ fn stopping_to_view_closes_the_local_window_and_the_stream_but_not_the_remote_wi
     assert!(c.take_outputs().is_empty());
 }
 
+/// The review ba6c972..1a6a7df (codex R4): Android shows the stage, with its ×, before the stream is up.
+#[test]
+fn a_window_stopped_while_its_stream_is_on_its_way_is_closed_when_it_comes() {
+    let mut c = connected();
+    c.open_window_id(10, false);
+    c.take_outputs();
+    c.stop_viewing(10);
+    assert!(c.take_outputs().is_empty());
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    let outputs = c.take_outputs();
+    assert!(opened(&outputs).is_empty());
+    assert_eq!(messages(&outputs), [&ControlMessage::CloseStream { stream_id: 1 }]);
+
+    // Opened again before it came: that stream is the user's, and is asked for once.
+    c.open_window_id(10, false);
+    c.stop_viewing(10);
+    c.open_window_id(10, false);
+    assert_eq!(streams_asked_for(&c.take_outputs()), [10]);
+    c.message(ControlMessage::StreamStarted { value: started(2, 10) });
+    assert_eq!(opened(&c.take_outputs()).len(), 1);
+
+    // A window nobody asked for is not remembered.
+    c.stop_viewing(20);
+    c.message(ControlMessage::StreamStarted { value: started(3, 20) });
+    assert_eq!(opened(&c.take_outputs()).len(), 1);
+}
+
 #[test]
 fn a_dialog_can_be_stopped_or_closed_on_the_remote_machine_by_itself() {
     let mut c = connected();
