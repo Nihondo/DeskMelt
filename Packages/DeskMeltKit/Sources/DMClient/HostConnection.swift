@@ -1271,7 +1271,7 @@ public final class HostConnection: Identifiable {
         bind(session, to: started.streamID)
         noteStatusFacts(of: started.window)
         showStatus(of: session)
-        if session.isKey { send(.focusWindow(streamID: started.streamID)) }
+        if session.takesFocusAfterReconnect { send(.focusWindow(streamID: started.streamID)) }
     }
 
     /// Connects a window to its stream: callbacks that address the stream, and the renderer for its video.

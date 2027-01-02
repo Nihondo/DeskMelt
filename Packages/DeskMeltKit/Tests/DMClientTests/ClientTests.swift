@@ -18,6 +18,8 @@ private final class FakeWindow: RemoteWindowSession {
     var displayScale = 2.0
     var isOpen = true
     var isKey = false
+    var isHeldBack = false
+    var takesFocusAfterReconnect: Bool { isKey && !isHeldBack }
     let videoRenderer = AVSampleBufferDisplayLayer().sampleBufferRenderer
     var onClose: (() -> Void)?
     var onFocus: (() -> Void)?
@@ -2615,6 +2617,9 @@ private final class TestServer: @unchecked Sendable {
         connection.handle(.streamStarted(started(streamID: 1, windowID: 10)))
         connection.handle(.streamStarted(started(streamID: 2, windowID: 11)))
         let firstWindow = try #require(platform.windows.first)
+        // Both would have the focus again after the reconnect; the first one's app is in the background.
+        platform.windows.forEach { $0.isKey = true }
+        firstWindow.isHeldBack = true
         peers.withLock { $0.first }?.cancel()
         try await waitUntil { received.withLock { $0.contains { index, message in
             if case .hello = message { return index == 1 }; return false
@@ -2642,6 +2647,10 @@ private final class TestServer: @unchecked Sendable {
             }
             return false
         } } }
+        let focused = received.withLock { list in list.compactMap { index, message -> UInt32? in
+            if index == 1, case .focusWindow(let id) = message { id } else { nil }
+        } }
+        #expect(focused == [1], "Window 11 comes to the front again, window 10 does not")
     }
 
     @Test func closingAWaitingWindowDoesNotEndAnotherWindowsStream() async throws {

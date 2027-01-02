@@ -239,7 +239,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         isAppInBackground = inBackground
         #if DEBUG
         PictureInPictureProbe.note("background=\(inBackground)")
+        if DemoServer.isRequested { DemoServer.shared.appMoved(toBackground: inBackground) }
         #endif
+        stage.isAppInBackground = inBackground
         applyVisibility()
         updateIdleTimer()
         if !inBackground { endsPictureInPicture = true }

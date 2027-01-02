@@ -1070,7 +1070,7 @@ class ClientViewModel : ViewModel() {
     /** The window that takes the controls' input is up: it comes to the front, and keeps its size. */
     fun focusControlled() {
         val windowId = stageWindowId ?: return
-        session?.focusWindow(windowId)
+        giveFocus(windowId)
         session?.requestMenuBar(windowId)
         refreshPalette()
     }
@@ -1694,8 +1694,15 @@ class ClientViewModel : ViewModel() {
         isStageFocusPending = stageHold.isHeld
         if (stageHold.isHeld) return
         val windowId = stageWindowId ?: return
-        session?.focusWindow(windowId)
+        giveFocus(windowId)
         lastStageSizeDp?.let { (width, height) -> session?.resizeWindow(windowId, width.toDouble(), height.toDouble()) }
+    }
+
+    /** The stage's window comes to the front on its server. The other servers' windows do not by themselves when they reconnect. */
+    private fun giveFocus(windowId: UInt) {
+        val current = session
+        connections.values.forEach { connection -> connection.session?.takeIf { it !== current }?.resignFocus() }
+        current?.focusWindow(windowId)
     }
 
     /**

@@ -1754,7 +1754,7 @@ impl Session {
         // The dialog stays open on the remote machine, and one inside its parent would go on showing in the parent's picture:
         // the parent is brought to the front there, as the Mac client's window becomes key when its dialog closes.
         if let Some(parent) = parent {
-            self.window_event(parent, WindowEvent::Focused);
+            self.focus_window(parent);
         }
     }
 
@@ -1821,13 +1821,21 @@ impl Session {
         }
     }
 
-    /// The stage shows this window now: the server brings it to the front.
+    /// The stage shows this window now: the server brings it to the front. Only the last one has the focus: a reconnect
+    /// brings the windows that have it to the front again, and the stage shows one.
     pub fn focus_window(&self, window_id: u32) {
-        self.window_event(window_id, WindowEvent::Focused);
+        let Some(keys) = self.window_keys.lock().ok().map(|keys| keys.clone()) else { return };
+        let Some(&focused) = keys.get(&window_id) else { return };
+        self.handle.call(move |connection| {
+            for key in keys.into_values().filter(|&key| key != focused) {
+                connection.window_event(key, WindowEvent::Unfocused);
+            }
+            connection.window_event(focused, WindowEvent::Focused);
+        });
     }
 
-    /// The stage is only watched from now on (Picture in Picture): no window comes to the front on the server by itself when
-    /// the connection is made again. `focus_window` ends it.
+    /// The stage is only watched from now on (Picture in Picture), or shows a window of another server: no window comes to
+    /// the front on this one by itself when the connection is made again. `focus_window` ends it.
     pub fn resign_focus(&self) {
         let keys: Vec<_> = self.window_keys.lock().map(|keys| keys.values().copied().collect()).unwrap_or_default();
         self.handle.call(move |connection| {
@@ -2930,7 +2938,7 @@ mod tests {
             wait_until(&session, "the window", &|_| session.key_of(window_id).is_some());
             session.focus_window(window_id);
         }
-        for (resigns, expected) in [(false, vec![11, 12]), (true, vec![])] {
+        for (resigns, expected) in [(false, vec![12]), (true, vec![])] {
             if resigns { session.resign_focus(); }
             // What was asked for before is done once the server hears of something later.
             session.quit_app("marker".into());

@@ -1499,6 +1499,24 @@ impl HostConnection {
         }
     }
 
+    /// Stop Viewing on a window's card: the top-level window, or else the child window with a card of its own (a settings
+    /// window the list has too), which ends by itself while its parent stays (as Swift's `stopViewing`).
+    pub fn stop_viewing_listed(&mut self, window_id: u32) {
+        let is_top_level = self.top_level_window(window_id).is_some() || self.pending_open_window_ids.contains(&window_id);
+        let child = self
+            .records
+            .iter()
+            .find(|(_, record)| record.parent_stream_id.is_some() && (record.current_id == window_id || record.window_id == window_id))
+            .map(|(&key, _)| key);
+        match child {
+            Some(key) if !is_top_level => {
+                self.window_command(key, WindowCommand::Close);
+                self.window_closed(key);
+            }
+            _ => self.stop_viewing(window_id),
+        }
+    }
+
     /// Closes a dialog (a child window) on this client while leaving it open on the remote machine: only its stream
     /// ends, its parent stays (Android's close button over a Mac server's dialog, A-65; the iPad closes the dialog's own
     /// surface, which ends it through `WindowEvent::Closed`).

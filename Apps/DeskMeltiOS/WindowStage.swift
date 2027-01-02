@@ -30,6 +30,16 @@ final class WindowStage {
     var viewing = StageActivity.Viewing.stage {
         didSet { if viewing != oldValue { updateActivities() } }
     }
+    /// Nobody works on the stage: its windows do not come to the front on the server, also while one is watched in Picture in
+    /// Picture. What was held back is done once for the window the input goes to when the app is back.
+    var isAppInBackground = false {
+        didSet {
+            guard oldValue, !isAppInBackground, isFocusPending else { return }
+            isFocusPending = false
+            keySurface?.takeFocus()
+        }
+    }
+    @ObservationIgnored var isFocusPending = false
     /// The window switcher or Unlock is up over the stage (`StageView`).
     var isStageSheetShown = false
     /// The window input goes to: `current` or one of its dialogs.

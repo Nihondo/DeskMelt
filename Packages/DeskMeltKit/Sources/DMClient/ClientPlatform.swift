@@ -93,6 +93,9 @@ public protocol RemoteWindowSession: AnyObject {
     /// Visible or minimized (not closed by the user).
     var isOpen: Bool { get }
     var isKey: Bool { get }
+    /// Whether the server brings the window to the front when it gets its stream again after a reconnect. The key window,
+    /// but on the iPad not while the app is in the background.
+    var takesFocusAfterReconnect: Bool { get }
     var videoRenderer: AVSampleBufferVideoRenderer { get }
     /// Pictures are shown on the main queue, after the window changes that came before them: for windows that take
     /// each new size with its first picture (the IME's candidates of a Windows server), which otherwise showed the new
@@ -181,6 +184,8 @@ public protocol RemoteWindowSession: AnyObject {
 /// Windows without a software keyboard over them (the Mac's) never track the caret.
 extension RemoteWindowSession {
     public var showsVideoAfterWindowChanges: Bool { false }
+
+    public var takesFocusAfterReconnect: Bool { isKey }
 
     public func setRemotePointer(_ position: NormalizedPoint?) {}
 

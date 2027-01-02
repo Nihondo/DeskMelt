@@ -1233,6 +1233,33 @@ fn a_dialog_can_be_stopped_or_closed_on_the_remote_machine_by_itself() {
     assert!(c.take_outputs().is_empty(), "no longer viewed");
 }
 
+#[test]
+fn stop_viewing_on_a_card_ends_a_child_window_by_itself() {
+    let mut c = connected();
+    c.message(ControlMessage::StreamStarted { value: started(1, 10) });
+    let parent = opened(&c.take_outputs())[0].key;
+    c.message(ControlMessage::StreamStarted { value: dialog(2, 11, 1) });
+    let child = opened(&c.take_outputs())[0].key;
+    assert_eq!(c.open_window_ids(), BTreeSet::from([10, 11]), "both cards say that they are open");
+    c.stop_viewing_listed(11);
+    let outputs = c.take_outputs();
+    assert_eq!(commands(&outputs, child), [&WindowCommand::Close]);
+    assert!(commands(&outputs, parent).is_empty());
+    assert_eq!(messages(&outputs), [&ControlMessage::CloseStream { stream_id: 2 }]);
+    assert_eq!(c.open_window_ids(), BTreeSet::from([10]));
+    // The top-level window's card, and one of a window that is not viewed.
+    c.stop_viewing_listed(20);
+    assert!(c.take_outputs().is_empty());
+    c.stop_viewing_listed(10);
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::CloseStream { stream_id: 1 }]);
+    // One whose stream is still on its way is given up, as by `stop_viewing`.
+    c.open_window_id(30, false);
+    c.stop_viewing_listed(30);
+    c.take_outputs();
+    c.message(ControlMessage::StreamStarted { value: started(3, 30) });
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::CloseStream { stream_id: 3 }]);
+}
+
 // MARK: What a window sends
 
 #[test]

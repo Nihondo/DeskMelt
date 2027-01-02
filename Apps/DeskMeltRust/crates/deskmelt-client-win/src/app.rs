@@ -558,7 +558,7 @@ pub fn launch_app(id: u32, bundle_id: String) {
 }
 
 pub fn stop_viewing(id: u32, window_id: u32) {
-    with_handle(id, move |handle| handle.call(move |connection| connection.stop_viewing(window_id)));
+    with_handle(id, move |handle| handle.call(move |connection| connection.stop_viewing_listed(window_id)));
 }
 
 /// Presses the remote window's close button (the app may ask to save).

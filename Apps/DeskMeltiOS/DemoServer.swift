@@ -9,6 +9,7 @@ import Network
 /// and two windows without a picture, and lists what it is told in `DemoInputLog`. A right click makes another client show
 /// Notes, a click of the wheel makes it stop, so that a test can walk through "Headless Mode". `-DMDemoSettings` gives Letter a
 /// settings window, which has a stage of its own and closes at a click of the wheel; with `-DMDemoLocked` the screen is locked as soon as the controls work it.
+/// `-DMDemoDropInBackground` cuts the connection once when the app goes to the background.
 @MainActor
 final class DemoServer {
     static let shared = DemoServer()
@@ -62,6 +63,16 @@ final class DemoServer {
             // One after the other, in the order they came.
             DispatchQueue.main.async { MainActor.assumeIsolated { DemoServer.shared.handle(message) } }
         }
+    }
+
+    private var hasDropped = false
+
+    func appMoved(toBackground isInBackground: Bool) {
+        guard Self.isAsked("-DMDemoDropInBackground") else { return }
+        DemoInputLog.shared.note(isInBackground ? "app away" : "app back")
+        guard isInBackground, !hasDropped else { return }
+        hasDropped = true
+        peer?.cancel()
     }
 
     private func send(_ message: ControlMessage) { peer?.send(.control(message)) }

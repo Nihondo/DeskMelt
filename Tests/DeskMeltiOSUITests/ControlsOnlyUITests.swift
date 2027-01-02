@@ -90,6 +90,27 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertFalse(element("ControlsOnly").exists)
     }
 
+    /// A reconnect while the user is in another app (Picture in Picture goes on there) brings no window to the front on the
+    /// server; the stage's comes to the front once when the user is back.
+    @MainActor
+    func testAReconnectInTheBackgroundLeavesTheFocusUntilTheAppIsBack() {
+        launch(["-DMDemoDropInBackground"])
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("focus Letter"), log)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5) || app.state == .runningBackgroundSuspended)
+        sleep(8)
+        app.activate()
+        let isBack = NSPredicate(format: "label MATCHES %@", ".*app back.*focus Letter.*")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: isBack, object: app.staticTexts["InputLog"])], timeout: 8), .completed, log)
+        let parts = log.components(separatedBy: "app away").last!.components(separatedBy: "app back")
+        XCTAssertTrue(parts[0].contains("open Letter"), "reconnected while away: \(log)")
+        XCTAssertFalse(parts[0].contains("focus"), log)
+        XCTAssertEqual(parts[1].components(separatedBy: "focus Letter").count, 2, log)
+    }
+
     @MainActor
     func testTheWindowComesBackAfterTheControls() {
         launch()
@@ -233,6 +254,8 @@ final class ControlsOnlyUITests: XCTestCase {
         try XCTSkipUnless(keyboard.waitForExistence(timeout: 5), "The simulator has a hardware keyboard")
         let hide = app.keyboards.buttons["Hide keyboard"]
         try XCTSkipUnless(hide.exists, "An iPhone's keyboard has no key that puts it away")
+        // With a hardware keyboard it can be there, but below the screen.
+        try XCTSkipUnless(app.frame.contains(hide.frame), "The simulator has a hardware keyboard")
         hide.tap()
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.textFields["TextInput"].exists)

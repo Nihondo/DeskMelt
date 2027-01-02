@@ -114,6 +114,7 @@ final class RemoteSurface: RemoteWindowSession {
     }
     var isOpen: Bool { !isClosed }
     var isKey: Bool { stage?.keySurface === self }
+    var takesFocusAfterReconnect: Bool { isKey && stage?.isAppInBackground != true }
     var videoRenderer: AVSampleBufferVideoRenderer { canvas.videoView.displayLayer.sampleBufferRenderer }
     var title: String { remoteWindow.title.isEmpty ? remoteWindow.appName : remoteWindow.title }
 
@@ -232,6 +233,7 @@ final class RemoteSurface: RemoteWindowSession {
         // and the stage's size has not changed, so the canvas would not ask for a fit by itself.
         sizes.reconnected()
         fitToStage()
+        if isKey, !takesFocusAfterReconnect { stage?.isFocusPending = true }
     }
 
     func apply(_ change: WindowChanged) {
@@ -344,9 +346,14 @@ final class RemoteSurface: RemoteWindowSession {
     }
 
     func didBecomeKey() {
-        onFocus?()
+        takeFocus()
         keyInputModeChanged()
         if isRemoteMinimized { onMinimize?(false) }
+    }
+
+    /// The server brings the window to the front; only once the app is back when nobody works in it now.
+    func takeFocus() {
+        if stage?.isAppInBackground == true { stage?.isFocusPending = true } else { onFocus?() }
     }
 
     /// Keys come to the video view in keys mode; in text mode the text field keeps them.
