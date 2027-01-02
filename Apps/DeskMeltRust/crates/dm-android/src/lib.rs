@@ -31,6 +31,7 @@ mod settings;
 mod settings_thumbnail;
 mod stage_geometry;
 mod stage_input;
+mod stage_input_state;
 mod stage_menu;
 mod stage_share;
 mod stage_viewport;

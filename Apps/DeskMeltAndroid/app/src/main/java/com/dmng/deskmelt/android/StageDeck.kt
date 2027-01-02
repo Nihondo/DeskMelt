@@ -23,15 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +62,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,10 +74,13 @@ import uniffi.dm_android.ScreenWheelDrag
 import uniffi.dm_android.ServerKind
 import uniffi.dm_android.StageButton
 import uniffi.dm_android.StageInput
+import uniffi.dm_android.StageInputButton
+import uniffi.dm_android.StageInputState
 import uniffi.dm_android.screenWheelInput
 import uniffi.dm_android.screenKeyboardRowCount
 import uniffi.dm_android.screenKeyboardUnitsWide
 import uniffi.dm_android.screenWheelNotchLength
+import uniffi.dm_android.stageInputIsOn
 import uniffi.dm_android.stageSplitDefaultShare
 import uniffi.dm_android.stageSplitShare
 
@@ -127,14 +124,22 @@ val TwoHalvesIcon: ImageVector = ImageVector.Builder(
 
 /** What is in the lower half of the stage while it is in two halves (A-75, the iPad's `DeckPanel`). */
 enum class DeckPanel(val title: Int, val icon: ImageVector) {
+    /** This device's own keyboard: the picture of a keyboard is this one, here and in the toolbar. */
+    Text(R.string.type_with_device_keyboard, Icons.Filled.Keyboard),
+
     /** Keys and a trackpad, as on a laptop. */
     Keyboard(R.string.keyboard_and_trackpad, KeyboardTrackpadIcon),
 
     /** The on-screen game pad, as on a handheld console. */
-    Gamepad(R.string.on_screen_game_pad, Icons.Filled.SportsEsports),
+    Gamepad(R.string.on_screen_game_pad, Icons.Filled.SportsEsports);
 
-    /** This device's own keyboard: the picture of a keyboard is this one, here and in the toolbar. */
-    Text(R.string.type_with_device_keyboard, Icons.Filled.Keyboard),
+    companion object {
+        fun of(button: StageInputButton): DeckPanel = when (button) {
+            StageInputButton.DEVICE_KEYBOARD -> Text
+            StageInputButton.GAMEPAD -> Gamepad
+            StageInputButton.KEYBOARD_TRACKPAD, StageInputButton.HANDHELD_MODE -> Keyboard
+        }
+    }
 }
 
 /** The room, in dp, of the lower half's buttons and its text row: what the software keyboard must leave in sight. */
@@ -227,44 +232,20 @@ fun DeckGrip(share: Double, stageHeightDp: Double, gripHeightDp: Double, modifie
 }
 
 /**
- * The panels, side by side. The drawn keyboard's button chooses the kind of keyboard while that is shown (the iPad's
- * `DeckPanelPicker`). The lower half leaves this device's keyboard to its button among the stage's. [hasKeyboard] false: on a narrow screen the first panel is only the trackpad.
+ * The buttons of this device's keyboard, the drawn keyboard with the trackpad and the game pad, side by side: in the bar, in the
+ * lower half and in Headless Mode. A lit one is what is shown now, and pressed again it goes (`stage_input_state`, the iPad's
+ * `StageInputButtons`). [hasKeyboard] false: on a narrow screen the drawn keyboard's button is only the trackpad's.
  */
 @Composable
-fun DeckPanelPicker(
-    model: ClientViewModel,
-    shown: DeckPanel,
-    panels: List<DeckPanel> = DeckPanel.entries,
-    hasKeyboard: Boolean = true,
-    onChoose: (DeckPanel) -> Unit,
-) {
-    var isKindOpen by remember { mutableStateOf(false) }
-    Row(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, BrandShapes.Medium)) {
-        panels.forEach { panel ->
-            val isShown = panel == shown
-            val isTrackpad = panel == DeckPanel.Keyboard && !hasKeyboard
-            val hasMenu = panel == DeckPanel.Keyboard && isShown && hasKeyboard
-            val title = stringResource(if (isTrackpad) R.string.touch_trackpad else panel.title)
-            Box {
-                Row(
-                    modifier = Modifier
-                        .size(width = if (hasMenu) 56.dp else 48.dp, height = 40.dp)
-                        .background(if (isShown) MaterialTheme.brand.brand else Color.Transparent, BrandShapes.Medium)
-                        .clickable(role = Role.Button) { if (hasMenu) isKindOpen = true else if (!isShown) onChoose(panel) }
-                        .semantics {
-                            contentDescription = title
-                            selected = isShown
-                        },
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val tint = if (isShown) Color.White else MaterialTheme.brand.brand
-                    Icon(if (isTrackpad) Icons.Filled.Mouse else panel.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-                    if (hasMenu) Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-                }
-                if (hasMenu) ScreenKeyboardMenu(model, isKindOpen) { isKindOpen = false }
-            }
-        }
+fun StageInputButtons(state: StageInputState, buttons: List<StageInputButton>, hasKeyboard: Boolean = true, onPress: (StageInputButton) -> Unit) {
+    buttons.forEach { button ->
+        val panel = DeckPanel.of(button)
+        val isTrackpad = panel == DeckPanel.Keyboard && !hasKeyboard
+        StageToggle(
+            if (isTrackpad) Icons.Filled.Mouse else panel.icon,
+            stringResource(if (isTrackpad) R.string.touch_trackpad else panel.title),
+            stageInputIsOn(state, button),
+        ) { onPress(button) }
     }
 }
 
@@ -274,29 +255,6 @@ fun screenKeyboardLayouts(): List<Pair<KeyLayout, String>> =
     listOf(KeyLayout.AUTOMATIC, KeyLayout.JIS, KeyLayout.ANSI, KeyLayout.ISO).map { it to stringResource(layoutNameResource(it)) }
 
 val SCREEN_KEYBOARD_STYLES = listOf(ScreenKeyboardStyle.MAC to "Mac", ScreenKeyboardStyle.WINDOWS to "Windows")
-
-@Composable
-private fun ScreenKeyboardMenu(model: ClientViewModel, isOpen: Boolean, onDismiss: () -> Unit) {
-    val settings = model.settings ?: return
-    DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
-        @Composable
-        fun choice(name: String, isChosen: Boolean, choose: () -> Unit) = DropdownMenuItem(
-            text = { Text(name) },
-            leadingIcon = { if (isChosen) Icon(Icons.Filled.Check, contentDescription = null) else Box(Modifier.size(24.dp)) },
-            onClick = {
-                onDismiss()
-                choose()
-            },
-        )
-        screenKeyboardLayouts().forEach { (layout, name) ->
-            choice(name, settings.screenKeyboardLayout == layout) { model.updateSettings { it.copy(screenKeyboardLayout = layout) } }
-        }
-        HorizontalDivider()
-        SCREEN_KEYBOARD_STYLES.forEach { (style, name) ->
-            choice(name, settings.screenKeyboardStyle == style) { model.updateSettings { it.copy(screenKeyboardStyle = style) } }
-        }
-    }
-}
 
 /** The keyboard with the trackpad under it, and the mouse buttons and the wheel beside that (the iPad's `DeckKeyboardPanel`). */
 @Composable

@@ -42,10 +42,10 @@ final class StageDeckUITests: XCTestCase {
         }
     }
 
-    /// Two halves from their button, which is the way back too.
+    /// Two halves from the drawn keyboard's button, which is the way back too.
     @MainActor
     private func chooseHalves() {
-        let button = app.buttons["StageSplit"]
+        let button = app.buttons["DeckKeyboard"]
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         XCTAssertFalse(button.isSelected)
         button.tap()
@@ -53,7 +53,7 @@ final class StageDeckUITests: XCTestCase {
 
     @MainActor
     private func leaveHalves() {
-        let button = app.buttons["StageSplit"]
+        let button = app.buttons["DeckKeyboard"]
         XCTAssertTrue(button.isSelected)
         button.tap()
         XCTAssertTrue(element("DeckTrackpad").waitForNonExistence(timeout: 3))
@@ -62,11 +62,11 @@ final class StageDeckUITests: XCTestCase {
     /// The buttons over the whole window and in the lower half are the same, in the same order and at the same place.
     @MainActor
     func testTheButtonsStayWhereTheyAre() throws {
-        let buttons = ["StageServers", "WindowSwitcher", "Menus", "StagePaste", "StageKeyboard", "StageSplit", "TouchMode", "WindowOptions"]
+        let buttons = ["StageServers", "WindowSwitcher", "Menus", "StagePaste", "StageKeyboard", "DeckKeyboard", "DeckGamepad", "TouchMode", "WindowOptions"]
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             try launch(["-shareClipboard", "YES"], orientation: orientation)
             defer { XCUIDevice.shared.orientation = .portrait }
-            XCTAssertTrue(app.buttons["StageSplit"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["DeckKeyboard"].waitForExistence(timeout: 5))
             sleep(1)
             let whole = buttons.map { element($0).frame }
             for (left, right) in zip(whole, whole.dropFirst()) { XCTAssertLessThan(left.midX, right.midX) }
@@ -91,7 +91,8 @@ final class StageDeckUITests: XCTestCase {
         add(screenshot)
     }
 
-    /// The keyboard button is this device's keyboard in one piece and in the lower half, whatever was chosen before.
+    /// The keyboard button is this device's keyboard in one piece and in the lower half; put away there, the stage is in one
+    /// piece without it.
     @MainActor
     func testTheKeyboardButtonIsThisDevicesKeyboard() throws {
         try launch()
@@ -104,11 +105,9 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         XCTAssertTrue(button.isSelected)
         XCTAssertFalse(element("DeckTrackpad").exists)
-        // Off again: the drawn keyboard is back.
         button.tap()
-        assertHalves()
-        XCTAssertFalse(field.exists)
-        leaveHalves()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+        XCTAssertFalse(element("StageSplitGrip").exists)
         button.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         XCTAssertFalse(element("DeckTrackpad").exists)
@@ -121,7 +120,7 @@ final class StageDeckUITests: XCTestCase {
     private var halvesRow: XCUIElement {
         // The rows inside a submenu are found by their words.
         element("StageMenu.display").tap()
-        return app.buttons.matching(NSPredicate(format: "label == 'Handheld Mode' AND identifier != 'StageSplit'")).firstMatch
+        return app.buttons["Handheld Mode"].firstMatch
     }
 
     @MainActor
@@ -135,6 +134,58 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Hide Toolbar"].exists)
         halvesRow.tap()
         XCTAssertTrue(element("DeckTrackpad").waitForNonExistence(timeout: 5))
+    }
+
+    /// A lit button is what is shown, and pressed again it goes: over the window the game pad and this device's keyboard, in the
+    /// halves the one below, with this device's keyboard back when it was up before (I-77).
+    @MainActor
+    func testALitButtonGoesWhenItIsPressedAgain() throws {
+        try launch()
+        let keyboard = app.buttons["StageKeyboard"], drawn = app.buttons["DeckKeyboard"], gamepad = app.buttons["DeckGamepad"]
+        let field = app.textFields["TextInput"], left = element("VirtualGamepadLeft")
+        keyboard.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        gamepad.tap()
+        XCTAssertTrue(left.waitForExistence(timeout: 3))
+        XCTAssertTrue(keyboard.isSelected && gamepad.isSelected && !drawn.isSelected)
+        attach("one screen, both")
+        // The halves begin with the drawn keyboard, whatever was over the window.
+        drawn.tap()
+        assertHalves()
+        XCTAssertTrue(drawn.isSelected && !keyboard.isSelected && !gamepad.isSelected)
+        XCTAssertFalse(left.exists)
+        gamepad.tap()
+        XCTAssertTrue(left.waitForExistence(timeout: 3))
+        XCTAssertTrue(element("StageSplitGrip").exists)
+        gamepad.tap()
+        XCTAssertTrue(element("StageSplitGrip").waitForNonExistence(timeout: 3))
+        XCTAssertFalse(left.exists)
+        XCTAssertTrue(field.waitForExistence(timeout: 3), "This device's keyboard is back")
+        XCTAssertTrue(keyboard.isSelected)
+        keyboard.tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+    }
+
+    /// A phone has no halves: its game pad's button is there when it is held on its side.
+    @MainActor
+    func testAPhoneOnItsSideHasTheGamePadsButton() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "For an iPhone")
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app = XCUIApplication()
+        app.launchArguments = ["-DMDemoWindow", "-shareClipboard", "YES"]
+        XCUIDevice.shared.orientation = .portrait
+        app.launchInEnglish()
+        XCTAssertTrue(element("StageKeyboard").waitForExistence(timeout: 5))
+        XCTAssertFalse(element("DeckGamepad").exists)
+        XCTAssertFalse(element("DeckKeyboard").exists)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(element("DeckGamepad").waitForExistence(timeout: 5))
+        XCTAssertFalse(element("DeckKeyboard").exists)
+        element("DeckGamepad").tap()
+        XCTAssertTrue(element("VirtualGamepadLeft").waitForExistence(timeout: 3))
+        attach("phone on its side")
+        element("DeckGamepad").tap()
+        XCTAssertTrue(element("VirtualGamepadLeft").waitForNonExistence(timeout: 3))
     }
 
     @MainActor
@@ -179,8 +230,14 @@ final class StageDeckUITests: XCTestCase {
     func testAFoldDecidesByItself() throws {
         try launch(["-DMFolded"])
         assertHalves()
-        XCTAssertFalse(element("StageSplit").exists)
         XCTAssertFalse(element("StageSplitGrip").exists)
+        // The fold is not left: the lit button does nothing, and the others lit go back to the drawn keyboard.
+        element("DeckKeyboard").tap()
+        assertHalves()
+        element("DeckGamepad").tap()
+        XCTAssertTrue(element("VirtualGamepadLeft").waitForExistence(timeout: 3))
+        element("DeckGamepad").tap()
+        assertHalves()
         element("WindowOptions").tap()
         XCTAssertTrue(element("StageMenu.display").waitForExistence(timeout: 3))
         element("StageMenu.display").tap()
@@ -219,7 +276,7 @@ final class StageDeckUITests: XCTestCase {
     }
 
     @MainActor
-    func testTheKeyboardsKindIsChosenOnItsButton() throws {
+    func testTheKeyboardsKindIsChosenInTheMenu() throws {
         try launch(["-DMFolded", "-screenKeyboardStyle", "windows"])
         assertHalves()
         // 半角/全角 and 変換, keys of a Japanese PC.
@@ -227,17 +284,24 @@ final class StageDeckUITests: XCTestCase {
         XCTAssertTrue(waitForLog("key 258 down"), log)
         element("ScreenKey.8A").tap()
         XCTAssertTrue(waitForLog("key 256 down"), log)
-        element("DeckKeyboard").tap()
-        app.buttons["ISO (International)"].firstMatch.tap()
+        chooseInKeyboardMenu("ISO (International)")
         // The key only an ISO keyboard has.
         XCTAssertTrue(element("ScreenKey.64").waitForExistence(timeout: 3))
         XCTAssertFalse(element("ScreenKey.8A").exists)
         element("ScreenKey.64").tap()
         XCTAssertTrue(waitForLog("key 10 down"), log)
         XCTAssertTrue(element("ScreenKey.39").exists)
-        element("DeckKeyboard").tap()
-        app.buttons["Mac"].firstMatch.tap()
+        chooseInKeyboardMenu("Mac")
         XCTAssertTrue(element("ScreenKey.39").waitForNonExistence(timeout: 3))
+    }
+
+    @MainActor
+    private func chooseInKeyboardMenu(_ title: String) {
+        element("WindowOptions").tap()
+        element("StageMenu.keyboard").tap()
+        let row = app.buttons[title].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.tap()
     }
 
     @MainActor
@@ -354,7 +418,7 @@ final class StageDeckUITests: XCTestCase {
         element("StageKeyboard").tap()
         try assertTheKeyboardStaysAway()
         // Chosen again it comes up by itself.
-        element("StageKeyboard").tap()
+        element("DeckKeyboard").tap()
         assertHalves()
         element("StageKeyboard").tap()
         XCTAssertTrue(waitForKeyboard(isUp: true))

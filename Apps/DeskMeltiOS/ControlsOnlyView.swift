@@ -48,7 +48,7 @@ extension StageView {
 
     /// The kinds of panel and the key palette.
     @ViewBuilder private func controlsRow(isNarrow: Bool) -> some View {
-        DeckPanelPicker(stage: stage, settings: manager.settings, hasKeyboard: !isNarrow)
+        HStack(spacing: 2) { StageInputButtons(stage: stage, buttons: StageInputState.buttons(hasHalves: true, width: 0), hasKeyboard: !isNarrow) }
             .padding(.leading, isNarrow ? 8 : 0)
         paletteRow
     }

@@ -6,13 +6,21 @@ import SwiftUI
 import UIKit
 
 /// What is below the fold while the stage is in two halves.
-enum DeckPanel: CaseIterable {
+enum DeckPanel {
+    /// This device's own keyboard, with the text bar.
+    case text
     /// Keys and a trackpad, as on a laptop.
     case keyboard
     /// The on-screen game pad, as on a handheld console.
     case gamepad
-    /// This device's own keyboard, with the text bar.
-    case text
+
+    init(_ button: StageInputState.Button) {
+        switch button {
+        case .deviceKeyboard: self = .text
+        case .gamepad: self = .gamepad
+        case .keyboardTrackpad, .handheldMode: self = .keyboard
+        }
+    }
 
     var title: String {
         switch self {
@@ -22,21 +30,11 @@ enum DeckPanel: CaseIterable {
         }
     }
 
-    /// The keyboard's picture is this device's keyboard, here and in the toolbar; the drawn one has a picture of its own
-    /// (`KeyboardTrackpadShape`).
-    var image: String {
-        switch self {
-        case .keyboard: "keyboard"
-        case .gamepad: "gamecontroller"
-        case .text: "keyboard"
-        }
-    }
-
     var identifier: String {
         switch self {
         case .keyboard: "DeckKeyboard"
         case .gamepad: "DeckGamepad"
-        case .text: "DeckText"
+        case .text: "StageKeyboard"
         }
     }
 }
@@ -183,50 +181,40 @@ struct KeyboardTrackpadShape: Shape {
     }
 }
 
-/// The panels, side by side. The drawn keyboard's button chooses the kind of keyboard while that is shown.
-struct DeckPanelPicker: View {
+/// The buttons of this device's keyboard, the drawn keyboard with the trackpad and the game pad, side by side: in the bar, in
+/// the lower half and in Headless Mode. A lit one is what is shown now, and pressed again it goes (`StageInputState`).
+struct StageInputButtons: View {
     let stage: WindowStage
-    let settings: ClientSettings
-    /// The lower half leaves this device's keyboard to its button among the stage's.
-    var panels = DeckPanel.allCases
-    /// There is room for a drawn keyboard; otherwise the first panel is a trackpad alone.
+    let buttons: [StageInputState.Button]
+    /// There is room for a drawn keyboard; otherwise its button is the trackpad's.
     var hasKeyboard = true
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(panels, id: \.self) { panel in
-                let isShown = stage.deckPanel == panel
-                Group {
-                    if panel == .keyboard, isShown, hasKeyboard {
-                        Menu { ScreenKeyboardPickers(settings: settings) } label: { label(panel, isShown: true, hasMenu: true) }
-                    } else {
-                        Button { stage.deckPanel = panel } label: { label(panel, isShown: isShown, hasMenu: false) }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(panel.identifier)
-                .accessibilityAddTraits(isShown ? .isSelected : [])
+        ForEach(buttons, id: \.self) { button in
+            let isOn = stage.input.isOn(button)
+            let panel = DeckPanel(button)
+            let title = panel == .keyboard && !hasKeyboard ? L10n.text("Trackpad") : panel.title
+            Button { stage.press(button) } label: {
+                picture(panel)
+                    .foregroundStyle(isOn ? Color.white : Color.accentColor)
+                    .frame(width: 42, height: 36)
+                    .background { if isOn { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            .accessibilityIdentifier(panel.identifier)
+            .help(title)
         }
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemFill)))
     }
 
-    private func label(_ panel: DeckPanel, isShown: Bool, hasMenu: Bool) -> some View {
-        HStack(spacing: 3) {
-            if panel == .keyboard, hasKeyboard {
-                KeyboardTrackpadShape().frame(width: 24, height: 24).accessibilityLabel(panel.title)
-            } else {
-                Label(panel == .keyboard ? L10n.text("Trackpad") : panel.title,
-                      systemImage: panel == .keyboard ? StageMenuModel.touchImage(.trackpad) : panel.image)
-                    .labelStyle(.iconOnly)
-                    .font(.system(size: 17, weight: .medium))
-            }
-            if hasMenu { Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).accessibilityHidden(true) }
+    @ViewBuilder private func picture(_ panel: DeckPanel) -> some View {
+        switch panel {
+        case .text: Image(systemName: "keyboard")
+        case .gamepad: Image(systemName: "gamecontroller")
+        case .keyboard: if hasKeyboard { KeyboardTrackpadShape().frame(width: 24, height: 24) } else { Image(systemName: StageMenuModel.touchImage(.trackpad)) }
         }
-        .foregroundStyle(isShown ? Color.white : Color.accentColor)
-        .frame(width: hasMenu ? 52 : 44, height: 36)
-        .background { if isShown { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
-        .contentShape(Rectangle())
     }
 }
 

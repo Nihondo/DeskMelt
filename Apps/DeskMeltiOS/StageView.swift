@@ -86,7 +86,7 @@ struct StageView: View {
                             .onDisappear { stage.textBarTop = nil }
                             .offset(y: -lift)
                             .zIndex(2)
-                        lowerHalf(surface, canLeave: deck.origin != .fold)
+                        lowerHalf(surface)
                             .frame(height: deck.layout.lower.height)
                             .offset(y: -lift)
                             .zIndex(1)
@@ -213,12 +213,11 @@ struct StageView: View {
         }
     }
 
-    /// The stage's buttons with the key palette, and the panel. `canLeave`: no fold holds the stage in two halves.
-    private func lowerHalf(_ surface: RemoteSurface, canLeave: Bool) -> some View {
+    /// The stage's buttons with the key palette, and the panel.
+    private func lowerHalf(_ surface: RemoteSurface) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 2) {
-                stageButtons(isInDeck: true, canSplit: canLeave).font(.title3)
-                DeckPanelPicker(stage: stage, settings: manager.settings, panels: [.keyboard, .gamepad]).padding(.leading, 6)
+                stageButtons(isInDeck: true).font(.title3)
                 paletteRow
             }
             .labelStyle(.iconOnly)
@@ -314,7 +313,7 @@ struct StageView: View {
                             optionsButton
                             titleButton
                         }
-                        HStack(spacing: 12) { inputButtons(isInDeck: false, canSplit: false) }.frame(maxWidth: .infinity)
+                        HStack(spacing: 12) { inputButtons(isInDeck: false) }.frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 8)
                 }
@@ -331,10 +330,10 @@ struct StageView: View {
     /// upright, has only the buttons.
     private func barRow(showsTitle: Bool) -> some View {
         // Budget for Paste even when sharing is off, so that toggling it does not change the chosen row layout.
-        let itemCount: CGFloat = (showsMenuButton ? 7 : 6) + (canSplit ? 1 : 0)
+        let itemCount = CGFloat((showsMenuButton ? 6 : 5) + keyboardButtons.count)
         let buttonsWidth = itemCount * 44 + (itemCount - 1) * 2
         return HStack(spacing: 2) {
-            stageButtons(isInDeck: false, canSplit: canSplit)
+            stageButtons(isInDeck: false)
             if showsTitle { titleButton }
         }
         .frame(minWidth: buttonsWidth + (showsTitle ? 2 + Self.minimumTitleWidth : 0), maxWidth: .infinity, alignment: .leading)
@@ -362,10 +361,10 @@ struct StageView: View {
     }
 
     /// The same buttons in the same order and at the same place in one piece and in the lower half (I-73).
-    @ViewBuilder private func stageButtons(isInDeck: Bool, canSplit: Bool) -> some View {
+    @ViewBuilder private func stageButtons(isInDeck: Bool) -> some View {
         serversButton
         switcherButton
-        inputButtons(isInDeck: isInDeck, canSplit: canSplit)
+        inputButtons(isInDeck: isInDeck)
         optionsButton
     }
 
@@ -376,11 +375,15 @@ struct StageView: View {
         .accessibilityIdentifier("StageServers")
     }
 
-    @ViewBuilder private func inputButtons(isInDeck: Bool, canSplit: Bool) -> some View {
+    /// This device's keyboard, the drawn one with the trackpad where the stage can be in two halves, and the game pad.
+    private var keyboardButtons: [StageInputState.Button] {
+        StageInputState.buttons(hasHalves: canSplit || deck != nil, width: area.size.width)
+    }
+
+    @ViewBuilder private func inputButtons(isInDeck: Bool) -> some View {
         if isInDeck || showsMenuButton { RemoteMenuButton(model: stage.menus).frame(minWidth: 44, minHeight: 44) }
         if manager.settings.sharesClipboard { pasteButton.frame(minWidth: 44, minHeight: 44) }
-        keyInputModeButton(isInDeck: isInDeck)
-        if canSplit { splitButton }
+        StageInputButtons(stage: stage, buttons: keyboardButtons)
         // The trackpad in the lower half has its own way to point.
         touchButton.disabled(isInDeck && stage.deckPanel == .keyboard)
     }
@@ -472,36 +475,6 @@ struct StageView: View {
             }
         }
         .frame(width: 44, height: 44)
-    }
-
-    /// This device's keyboard, whose input method composes: on and off, over the whole window and in the lower half, where the
-    /// drawn keyboard comes back. Without it, hardware keys go to the remote input method.
-    private func keyInputModeButton(isInDeck: Bool) -> some View {
-        let isTyping = isInDeck ? stage.deckPanel == .text : stage.keyInputMode == .text
-        return stageToggle(DeckPanel.text.title, image: DeckPanel.text.image, isOn: isTyping) {
-            if isInDeck { stage.deckPanel = isTyping ? .keyboard : .text } else { stage.keyInputMode = isTyping ? .keys : .text }
-        }
-        .accessibilityIdentifier("StageKeyboard")
-    }
-
-    /// The two halves: on and off with the same button.
-    private var splitButton: some View {
-        stageToggle(L10n.text("Handheld Mode"), image: "rectangle.split.1x2", isOn: stage.isSplitRequested) { stage.isSplitRequested.toggle() }
-            .accessibilityIdentifier("StageSplit")
-    }
-
-    /// A button of the stage that stays filled while it is on, as the panels' buttons (`DeckPanelPicker`).
-    private func stageToggle(_ title: String, image: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: image)
-                .foregroundStyle(isOn ? Color.white : Color.accentColor)
-                .frame(width: 42, height: 36)
-                .background { if isOn { RoundedRectangle(cornerRadius: 8).fill(Color.accentColor) } }
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .help(title)
     }
 
     private var switcherButton: some View {

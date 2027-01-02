@@ -10,6 +10,9 @@ import android.graphics.BitmapFactory
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.compose.foundation.Canvas
+import uniffi.dm_android.StageInputButton
+import uniffi.dm_android.StageInputState
+import uniffi.dm_android.StageHalves
 import uniffi.dm_android.floatingPalettePosition
 import uniffi.dm_android.floatingPaletteCenter
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +36,9 @@ import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.IconButton
 import uniffi.dm_android.stageCanSplit
+import uniffi.dm_android.stageInputMoved
+import uniffi.dm_android.stageInputPanel
+import uniffi.dm_android.stageInputPressing
 import uniffi.dm_android.stageSplit
 import uniffi.dm_android.stageSplitDefaultShare
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -217,11 +223,12 @@ fun StageScreen(model: ClientViewModel) {
     val upperShare = draggedShare ?: model.settings?.stageSplitShare ?: stageSplitDefaultShare()
     val deck = if (model.isSplitRequested && !isInPictureInPicture) stageSplit(areaWidthDp, areaHeightDp, upperShare) else null
     val isInDeck = deck != null
-    val deckPanel = when {
-        model.showsVirtualGamepad -> DeckPanel.Gamepad
-        isPaletteDocked -> DeckPanel.Text
-        else -> DeckPanel.Keyboard
-    }
+    // What the stage types, points and plays with, as its three buttons see it (`stage_input_state`).
+    var returnsToDeviceKeyboard by rememberSaveable { mutableStateOf(false) }
+    val stageLayout = if (isInDeck) StageHalves.SPLIT else StageHalves.WHOLE
+    val inputIn = { layout: StageHalves -> StageInputState(layout, isPaletteDocked, model.showsVirtualGamepad, returnsToDeviceKeyboard) }
+    val input = inputIn(stageLayout)
+    val deckPanel = DeckPanel.of(stageInputPanel(input))
     val deckLiftDp = if (deck != null && deckPanel == DeckPanel.Text && keyboardPx > 0) {
         (DECK_TEXT_PANEL_DP - (deck.lowerHeight.toFloat() - keyboardPx / density.density)).coerceIn(0f, deck.upperHeight.toFloat())
     } else {
@@ -417,27 +424,31 @@ fun StageScreen(model: ClientViewModel) {
         // Locked modifiers are let go when no palette is left (the iPad's `WindowStage.keyInputMode`).
         if (!model.paletteIsFloating) model.releaseKeys()
     }
-    val chooseDeckPanel: (DeckPanel) -> Unit = { panel ->
-        model.releaseScreenKeys()
-        if (model.showsVirtualGamepad != (panel == DeckPanel.Gamepad)) model.chooseShowsVirtualGamepad(panel == DeckPanel.Gamepad)
-        if (panel == DeckPanel.Text) openDeviceKeyboard() else if (isPaletteDocked) closeDeviceKeyboard()
+    val takeInput = { next: StageInputState ->
+        returnsToDeviceKeyboard = next.returnsToTyping
+        if (model.showsVirtualGamepad != next.showsGamepad) model.chooseShowsVirtualGamepad(next.showsGamepad)
+        if (next.isTyping != isPaletteDocked) { if (next.isTyping) openDeviceKeyboard() else closeDeviceKeyboard() }
+    }
+    // One of the three buttons, or the menu's row "Handheld Mode" (the iPad's `WindowStage.press`).
+    val pressInput: (StageInputButton) -> Unit = { button ->
+        val old = inputIn(stageLayout)
+        val next = stageInputPressing(old, button)
+        if (next != old) {
+            model.releaseScreenKeys()
+            if (next.layout != old.layout) model.isSplitRequested = next.layout == StageHalves.SPLIT
+            takeInput(next)
+        }
     }
     // A device that types with its own keyboard comes into the two halves with the one drawn there, and has its own again when it
     // leaves them (the iPad's `WindowStage.isDeckShown`).
     var wasInDeck by rememberSaveable { mutableStateOf(false) }
-    var returnsToDeviceKeyboard by rememberSaveable { mutableStateOf(false) }
     // Turning the device makes this screen again, without a size at first: that is not leaving the two halves.
     val isAreaKnown = areaSize != IntSize.Zero
     LaunchedEffect(isInDeck, isAreaKnown, isInPictureInPicture) {
         if (!isAreaKnown || isInDeck == wasInDeck || isInPictureInPicture) return@LaunchedEffect
+        // A button that opened or left them has done this already, which changes nothing then.
+        takeInput(stageInputMoved(inputIn(if (wasInDeck) StageHalves.SPLIT else StageHalves.WHOLE), stageLayout))
         wasInDeck = isInDeck
-        if (isInDeck) {
-            returnsToDeviceKeyboard = isPaletteDocked
-            if (isPaletteDocked) closeDeviceKeyboard()
-        } else if (returnsToDeviceKeyboard) {
-            returnsToDeviceKeyboard = false
-            openDeviceKeyboard()
-        }
     }
     val deckPointer = remember(cursor) { DeckPointer(cursor) }
     val sendStageInput = { input: StageInput ->
@@ -456,9 +467,9 @@ fun StageScreen(model: ClientViewModel) {
         StageToolbar(
             model = model,
             windowId = windowId,
-            isPaletteDocked = isPaletteDocked,
-            // The iPad's keyboard button: the docked bar and the keyboard come and go together.
-            onToggleKeyboard = { if (isPaletteDocked) closeDeviceKeyboard() else openDeviceKeyboard() },
+            // The keyboard button is on while the docked bar is there, keyboard shown or not (A-52): they come and go together.
+            input = input,
+            onInput = pressInput,
             onHide = { isBarHidden = true },
             onManagePresets = manageKeyPalette,
             canResetZoom = { viewport.canResetZoom() },
@@ -724,8 +735,8 @@ fun StageScreen(model: ClientViewModel) {
             StageToolbar(
                 model = model,
                 windowId = windowId,
-                isPaletteDocked = deckPanel == DeckPanel.Text,
-                onToggleKeyboard = { chooseDeckPanel(if (deckPanel == DeckPanel.Text) DeckPanel.Keyboard else DeckPanel.Text) },
+                input = input,
+                onInput = pressInput,
                 onHide = {},
                 onManagePresets = manageKeyPalette,
                 canResetZoom = { viewport.canResetZoom() },
@@ -735,8 +746,6 @@ fun StageScreen(model: ClientViewModel) {
                 },
                 isTouchButtonEnabled = deckPanel != DeckPanel.Keyboard,
                 deckControls = {
-                    Spacer(Modifier.width(4.dp))
-                    DeckPanelPicker(model, deckPanel, panels = listOf(DeckPanel.Keyboard, DeckPanel.Gamepad), onChoose = chooseDeckPanel)
                     PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
                         MenuCap(onClick = open) {
                             Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)

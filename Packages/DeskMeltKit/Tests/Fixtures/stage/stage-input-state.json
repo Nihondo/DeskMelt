@@ -1,0 +1,1864 @@
+{
+  "about" : "P-stage-input-state, written by Swift StageInputStateTests (DM_UPDATE_FIXTURES=1), read by Rust dm-client-core stage_input_state: every state of the stage, which buttons are lit in it, what each button makes of it, and what it becomes when the stage comes into another layout by itself.",
+  "buttons" : [
+    {
+      "buttons" : [
+        "deviceKeyboard"
+      ],
+      "hasHalves" : false,
+      "width" : 360
+    },
+    {
+      "buttons" : [
+        "deviceKeyboard"
+      ],
+      "hasHalves" : false,
+      "width" : 479
+    },
+    {
+      "buttons" : [
+        "deviceKeyboard",
+        "gamepad"
+      ],
+      "hasHalves" : false,
+      "width" : 480
+    },
+    {
+      "buttons" : [
+        "deviceKeyboard",
+        "gamepad"
+      ],
+      "hasHalves" : false,
+      "width" : 900
+    },
+    {
+      "buttons" : [
+        "deviceKeyboard",
+        "keyboardTrackpad",
+        "gamepad"
+      ],
+      "hasHalves" : true,
+      "width" : 600
+    },
+    {
+      "buttons" : [
+        "deviceKeyboard",
+        "keyboardTrackpad",
+        "gamepad"
+      ],
+      "hasHalves" : true,
+      "width" : 1180
+    }
+  ],
+  "cases" : [
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "whole",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "whole",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "whole",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "deviceKeyboard",
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "gamepad" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "whole",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad",
+        "handheldMode"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "split",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard",
+        "handheldMode"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "split",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "split",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "split",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad",
+        "handheldMode"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "split",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard",
+        "handheldMode"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "split",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "split",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "split",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad",
+        "handheldMode"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "fold",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard",
+        "handheldMode"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "fold",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "fold",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "fold",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad",
+        "handheldMode"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "fold",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard",
+        "handheldMode"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "fold",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "fold",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad",
+        "handheldMode"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "fold",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "controls",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "controls",
+        "returnsToTyping" : false,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : false,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "controls",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "controls",
+        "returnsToTyping" : false,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "keyboardTrackpad"
+      ],
+      "panel" : "keyboardTrackpad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "controls",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : false
+        }
+      },
+      "on" : [
+        "deviceKeyboard"
+      ],
+      "panel" : "deviceKeyboard",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "controls",
+        "returnsToTyping" : true,
+        "showsGamepad" : false
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : false,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : false,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : false,
+        "layout" : "controls",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    },
+    {
+      "moved" : {
+        "controls" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "fold" : {
+          "isTyping" : true,
+          "layout" : "fold",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "split" : {
+          "isTyping" : true,
+          "layout" : "split",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "whole" : {
+          "isTyping" : true,
+          "layout" : "whole",
+          "returnsToTyping" : false,
+          "showsGamepad" : true
+        }
+      },
+      "on" : [
+        "gamepad"
+      ],
+      "panel" : "gamepad",
+      "pressing" : {
+        "deviceKeyboard" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        },
+        "gamepad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "handheldMode" : {
+          "isTyping" : true,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : true
+        },
+        "keyboardTrackpad" : {
+          "isTyping" : false,
+          "layout" : "controls",
+          "returnsToTyping" : true,
+          "showsGamepad" : false
+        }
+      },
+      "state" : {
+        "isTyping" : true,
+        "layout" : "controls",
+        "returnsToTyping" : true,
+        "showsGamepad" : true
+      }
+    }
+  ]
+}

@@ -379,10 +379,11 @@ final class StageMenuModel {
             filePickerTarget = target
             isFilePickerPresented = true
         case .keepSize: if surface.parentStreamID == nil { surface.sizeMode = surface.sizeMode == .keep ? .fit : .keep }
-        case .localInput: stage.keyInputMode = stage.keyInputMode == .keys ? .text : .keys
+        // The buttons' rows do what the buttons do (`StageInputState`); Headless Mode's rows go back to the trackpad.
+        case .localInput: stage.press(stage.isControlsOnly && stage.deckPanel == .text ? .keyboardTrackpad : .deviceKeyboard)
         case .showWholeWindow: surface.canvas.resetZoom()
         case .toolbar: stage.isBarHidden.toggle()
-        case .splitStage: stage.isSplitRequested.toggle()
+        case .splitStage: stage.press(.handheldMode)
         case .pictureInPicture: if surface === stage.current { pictureInPicture.start() }
         case .controlsOnly:
             if stage.isControlsOnly { stage.leaveControlsOnly() } else if let connection = connection(surface.hostKey) { stage.enterControlsOnly(connection) }
@@ -416,6 +417,10 @@ final class StageMenuModel {
             settings.keyPaletteLibrary.assign(presetID, toApp: key, appName: snapshot.appName)
         case .row(.showOnScreenGamepad):
             guard let key = snapshot.appKey else { return }
+            if key == stage.keyPalette.appKey {
+                stage.press(stage.isControlsOnly && stage.deckPanel == .gamepad ? .keyboardTrackpad : .gamepad)
+                return
+            }
             settings.keyPaletteLibrary.setShowsVirtualGamepad(!library.showsVirtualGamepad(forApp: key), forApp: key, appName: snapshot.appName)
         case .row(.sendAsController):
             guard let key = snapshot.appKey, let live, live.canSendAsController() else { return }

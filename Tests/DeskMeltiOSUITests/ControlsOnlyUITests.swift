@@ -201,7 +201,7 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertTrue(waitForTarget("Screen 1"), log)
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
         XCTAssertEqual(element("ScreenKey.04").exists, !isPhone)
-        element("DeckText").tap()
+        element("StageKeyboard").tap()
         let field = app.textFields["TextInput"]
         XCTAssertTrue(field.waitForExistence(timeout: 3))
         XCTAssertGreaterThan(element("DeckTrackpad").frame.height, 80)
@@ -230,7 +230,7 @@ final class ControlsOnlyUITests: XCTestCase {
         element("ControlsOnlyButton").tap()
         XCTAssertTrue(waitForTarget("Screen 1"), log)
         assertTrackpadWorks("at first")
-        element("DeckText").tap()
+        element("StageKeyboard").tap()
         XCTAssertTrue(app.textFields["TextInput"].waitForExistence(timeout: 3))
         assertTrackpadWorks("beside the text field")
         element("DeckKeyboard").tap()

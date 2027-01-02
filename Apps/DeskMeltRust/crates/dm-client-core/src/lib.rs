@@ -69,6 +69,7 @@ pub mod settings_form;
 pub use dm_core::settings_scroll;
 pub mod size_ledger;
 pub mod stage_activity;
+pub mod stage_input_state;
 pub mod stage_menu_layout;
 pub mod stats_idle;
 pub mod stats_meter;

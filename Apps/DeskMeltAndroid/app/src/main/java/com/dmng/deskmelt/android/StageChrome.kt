@@ -105,19 +105,22 @@ import uniffi.dm_android.MenuStep
 import uniffi.dm_android.OverlaySeverity
 import uniffi.dm_android.Snapshot
 import uniffi.dm_android.ScreenKeyboardStyle
+import uniffi.dm_android.StageInputButton
+import uniffi.dm_android.StageInputState
 import uniffi.dm_android.StatisticsCorner
 import uniffi.dm_android.WindowSummary
+import uniffi.dm_android.stageInputButtons
 
-/** The room, in dp, a row of the bar needs: seven buttons, and with the title of the window after them (the iPad's `barRow`). */
-private const val BUTTONS_BAR_MINIMUM_DP = 7 * 44 + 6 * 2 + 8
-private const val TITLE_BAR_MINIMUM_DP = BUTTONS_BAR_MINIMUM_DP + 2 + 100
+/** The room, in dp, a row of the bar needs for [count] buttons, and for the window's title after them (the iPad's `barRow`). */
+private fun buttonsBarMinimumDp(count: Int) = count * 44 + (count - 1) * 2 + 8
+private const val TITLE_MINIMUM_DP = 2 + 100
 
 /** A button of the bar: as wide as the iPad's, so that they stand as close, and as high as Android's targets. */
 private val StageButtonSize = DpSize(44.dp, 48.dp)
 
 /**
  * The bar above the stage, as the iPad's (`StageView`): Servers, the window switcher, the remote app's menus, paste, the
- * keyboard, the two halves where they fit, the touch mode and the window's options from the left, and the window's title at
+ * three inputs ([StageInputButtons]), the touch mode and the window's options from the left, and the window's title at
  * the right end (A-78). Without the room for a title there are only the buttons, and with still less the
  * buttons of the input go to a second row. The menus button is always there (dimmed when the app has no menu), so that the
  * bar does not change with the app.
@@ -127,23 +130,20 @@ private val StageButtonSize = DpSize(44.dp, 48.dp)
 fun StageToolbar(
     model: ClientViewModel,
     windowId: UInt,
-    /** Whether the key palette's bar is docked (A-52), or its panel is in the lower half: the keyboard button is on while it
-     * is, keyboard shown or not. */
-    isPaletteDocked: Boolean,
-    onToggleKeyboard: () -> Unit,
+    input: StageInputState,
+    onInput: (StageInputButton) -> Unit,
     onHide: () -> Unit,
     canResetZoom: () -> Boolean,
     onResetZoom: () -> Unit,
     /** The key palette's "Manage Presets…" (also in the window options' Key Palette submenu, G-95). */
     onManagePresets: () -> Unit,
-    /** In the lower half of the stage: the panels and the key palette, behind the same buttons as over the whole window (A-77). */
+    /** In the lower half of the stage: the key palette, behind the same buttons as over the whole window (A-77). */
     deckControls: (@Composable RowScope.() -> Unit)? = null,
     /** The trackpad in the lower half has its own way to point. */
     isTouchButtonEnabled: Boolean = true,
 ) {
     val snapshot = model.snapshot
     val isInDeck = deckControls != null
-    val hasSplitButton = isInDeck || model.canSplitStage
     var isSwitcherOpen by remember { mutableStateOf(false) }
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
@@ -195,7 +195,7 @@ fun StageToolbar(
     ) { Icon(Icons.Filled.Window, contentDescription = stringResource(R.string.windows_title)) }
 
     @Composable
-    fun InputButtons() {
+    fun InputButtons(buttons: List<StageInputButton>) {
         val hasMenu = model.hasMenu()
         IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = hasMenu, modifier = Modifier.size(StageButtonSize)) {
             Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.menus_title))
@@ -207,11 +207,7 @@ fun StageToolbar(
                 Icon(Icons.Filled.ContentPaste, contentDescription = stringResource(R.string.stage_paste))
             }
         }
-        // This device's keyboard, on and off, over the whole window and in the lower half (the iPad's `keyInputModeButton`).
-        StageToggle(Icons.Filled.Keyboard, stringResource(R.string.type_with_device_keyboard), isPaletteDocked, onToggleKeyboard)
-        if (hasSplitButton) {
-            StageToggle(TwoHalvesIcon, stringResource(R.string.two_halves), isInDeck) { model.isSplitRequested = !model.isSplitRequested }
-        }
+        StageInputButtons(input, buttons, onPress = onInput)
         // A tap switches between pointing with the finger and the cursor; a long press opens the menu, which also offers the
         // app's default (the iPad's `touchButton`).
         val touchName = stringResource(if (model.touchMode == TouchMode.Trackpad) R.string.touch_trackpad else R.string.touch_touch)
@@ -267,34 +263,37 @@ fun StageToolbar(
                 canResetZoom = canResetZoom(),
                 onResetZoom = onResetZoom,
                 onManagePresets = onManagePresets,
+                onInput = onInput,
                 isInDeck = isInDeck,
             )
         }
     }
 
     // The buttons are the same, in the same order and at the same place, in one piece and in the lower half; behind them are the
-    // window's title, or the panels and the key palette.
+    // window's title, or the key palette.
     @Composable
-    fun ButtonsRow(rest: @Composable RowScope.() -> Unit) = Row(
+    fun ButtonsRow(buttons: List<StageInputButton>, rest: @Composable RowScope.() -> Unit) = Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         ServersButton()
         Switcher()
-        InputButtons()
+        InputButtons(buttons)
         OptionsButton()
         rest()
     }
 
     if (deckControls != null) {
-        ButtonsRow(deckControls)
+        ButtonsRow(stageInputButtons(true, 0.0), deckControls)
     } else Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val buttons = stageInputButtons(model.canSplitStage, maxWidth.value.toDouble())
+            // Beside the three inputs: Servers, Windows, Menus, Paste (its room is kept without it), the touch mode, the options.
+            val minimum = buttonsBarMinimumDp(6 + buttons.size)
             when {
-                // The two halves need more room than this.
-                maxWidth >= TITLE_BAR_MINIMUM_DP.dp -> ButtonsRow { WindowTitle(Modifier.weight(1f)) }
-                maxWidth >= BUTTONS_BAR_MINIMUM_DP.dp -> ButtonsRow {}
+                maxWidth >= (minimum + TITLE_MINIMUM_DP).dp -> ButtonsRow(buttons) { WindowTitle(Modifier.weight(1f)) }
+                maxWidth >= minimum.dp -> ButtonsRow(buttons) {}
                 else -> Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ServersButton()
@@ -306,7 +305,7 @@ fun StageToolbar(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    ) { InputButtons() }
+                    ) { InputButtons(buttons) }
                 }
             }
         }
@@ -334,9 +333,9 @@ private fun TouchMenuItems(model: ClientViewModel, onDismiss: () -> Unit) {
     }
 }
 
-/** A button of the stage that stays filled while it is on, as the panels' buttons ([DeckPanelPicker]; the iPad's `stageToggle`). */
+/** A button of the stage that stays filled while it is on. */
 @Composable
-private fun StageToggle(icon: ImageVector, label: String, isOn: Boolean, onToggle: () -> Unit) {
+internal fun StageToggle(icon: ImageVector, label: String, isOn: Boolean, onToggle: () -> Unit) {
     Box(
         modifier = Modifier
             .size(StageButtonSize)
@@ -370,6 +369,7 @@ internal fun StageOptionsMenu(
     canResetZoom: Boolean,
     onResetZoom: () -> Unit,
     onManagePresets: () -> Unit,
+    onInput: (StageInputButton) -> Unit,
     isInDeck: Boolean,
     /** The stage has or can have the drawn keyboard, whose layout the menu then offers. */
     canDrawKeyboard: Boolean = isInDeck || model.canSplitStage,
@@ -510,7 +510,7 @@ internal fun StageOptionsMenu(
                     // first and the close would never be sent (see `closeFromButton`).
                     "closeRemote" -> windowId?.let { if (isControlsOnly) model.closeRemote(it) else model.closeFromButton(it, forced = true) }
                     "toolbar" -> onHide()
-                    "splitStage" -> model.isSplitRequested = !model.isSplitRequested
+                    "splitStage" -> onInput(StageInputButton.HANDHELD_MODE)
                     "pictureInPicture" -> model.enterPictureInPicture?.invoke()
                     "controlsOnly" -> if (isControlsOnly) model.leaveControlsOnly() else model.stageServerId?.let(model::startControlsOnly)
                     "touchOneFinger" -> model.chooseAppTouchMode(TouchMode.Touch)
@@ -518,7 +518,9 @@ internal fun StageOptionsMenu(
                     "touchDefault" -> model.chooseAppTouchMode(null)
                     "floatKeyPalette" -> model.setPaletteFloating(!model.paletteIsFloating, isKeyboardShown = false)
                     "managePresets" -> onManagePresets()
-                    "showOnScreenGamepad" -> model.chooseShowsVirtualGamepad(!model.showsVirtualGamepad)
+                    // As the button; Headless Mode's goes back to the trackpad.
+                    "showOnScreenGamepad" ->
+                        onInput(if (isControlsOnly && model.showsVirtualGamepad) StageInputButton.KEYBOARD_TRACKPAD else StageInputButton.GAMEPAD)
                     "sendAsController" -> model.setSendsControllerDirectly(!model.sendsControllerDirectly())
                     // A physical keyboard types with this device's input method, or sends its keys (A-43).
                     "localInput" -> model.chooseLocalInputMethod(!model.usesLocalInputMethod)

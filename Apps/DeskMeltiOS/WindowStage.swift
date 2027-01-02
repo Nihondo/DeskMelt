@@ -79,18 +79,15 @@ final class WindowStage {
             guard isDeckShown != oldValue else { return }
             screenKeyboard.releaseAll()
             screenKeyboard.noteHardwareKey()
-            if isDeckShown {
-                returnsToTextMode = keyInputMode == .text
-                if returnsToTextMode { keyInputMode = .keys }
-            } else if returnsToTextMode {
-                returnsToTextMode = false
-                keyInputMode = .text
-            }
+            // A button that opened or left them has done this already (`press`), which changes nothing then.
+            var state = input
+            state.layout = oldValue ? .split : .whole
+            take(state.moved(to: isDeckShown ? .split : .whole))
             onClientMenusChanged?()
         }
     }
     @ObservationIgnored private var returnsToTextMode = false
-    /// The user asked for the two halves (the toolbar's "Two Halves"). They stay when another window comes, and go
+    /// The user asked for the two halves (Handheld Mode). They stay when another window comes, and go
     /// when the app starts again; a stage that got too small for them shows them again when it has the room.
     var isSplitRequested = false
     /// The stage has room for two halves and no fold that decides about them; told by `StageView`.
@@ -110,17 +107,30 @@ final class WindowStage {
     /// The keyboard drawn below the fold.
     @ObservationIgnored let screenKeyboard = ScreenKeyboard()
 
-    /// What is below the fold. The game pad is remembered per app, as over the window.
-    var deckPanel: DeckPanel {
-        get { keyPalette.showsVirtualGamepad ? .gamepad : keyInputMode == .text ? .text : .keyboard }
-        set {
-            guard newValue != deckPanel else { return }
-            screenKeyboard.releaseAll()
-            screenKeyboard.noteHardwareKey()
-            if keyPalette.showsVirtualGamepad != (newValue == .gamepad) { keyPalette.setShowsVirtualGamepad(newValue == .gamepad) }
-            let mode: KeyInputMode = newValue == .text ? .text : .keys
-            if keyInputMode != mode { keyInputMode = mode }
-        }
+    /// What the stage types, points and plays with, as the three buttons see it. The game pad is remembered per app.
+    var input: StageInputState {
+        StageInputState(layout: isControlsOnly ? .controls : !isDeckShown ? .whole : canSplit ? .split : .fold,
+                        isTyping: keyInputMode == .text, showsGamepad: keyPalette.showsVirtualGamepad, returnsToTyping: returnsToTextMode)
+    }
+
+    /// What is below the fold.
+    var deckPanel: DeckPanel { DeckPanel(input.panel) }
+
+    /// One of the three buttons, or the menu's row "Handheld Mode".
+    func press(_ button: StageInputState.Button) {
+        let old = input, new = old.pressing(button)
+        guard new != old else { return }
+        screenKeyboard.releaseAll()
+        screenKeyboard.noteHardwareKey()
+        if new.layout != old.layout { isSplitRequested = new.layout == .split }
+        take(new)
+    }
+
+    private func take(_ state: StageInputState) {
+        returnsToTextMode = state.returnsToTyping
+        if keyPalette.showsVirtualGamepad != state.showsGamepad { keyPalette.setShowsVirtualGamepad(state.showsGamepad) }
+        let mode: KeyInputMode = state.isTyping ? .text : .keys
+        if keyInputMode != mode { keyInputMode = mode }
     }
 
     /// The modifiers of the keyboard below the fold for the fingers on the trackpad: held there, or locked.

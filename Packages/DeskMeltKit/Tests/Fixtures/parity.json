@@ -1427,6 +1427,26 @@
       ]
     },
     {
+      "id": "P-stage-input-state",
+      "title": "Stage: the buttons of this device's keyboard, the drawn keyboard with the trackpad and the game pad on the iPad / iPhone and Android, which are lit and what each does (I-77 / A-80)",
+      "status": "fixture",
+      "fixtures": [
+        "stage/stage-input-state.json"
+      ],
+      "swift": [
+        {
+          "path": "Packages/DeskMeltKit/Sources/DMInput/StageInputState.swift",
+          "symbol": "StageInputState"
+        }
+      ],
+      "rust": [
+        {
+          "path": "Apps/DeskMeltRust/crates/dm-client-core/src/stage_input_state.rs",
+          "symbol": "StageInputState"
+        }
+      ]
+    },
+    {
       "id": "P-stage-menu",
       "title": "Stage: the rows of the \"…\" menu of the iPad / iPhone and Android, their order, submenus, enabled and checked states (G-95, the first part of A-62)",
       "status": "fixture",

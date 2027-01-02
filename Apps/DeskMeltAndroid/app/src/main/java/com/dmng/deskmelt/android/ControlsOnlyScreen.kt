@@ -73,11 +73,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 import uniffi.dm_android.ConnectionState
 import uniffi.dm_android.Pair
 import uniffi.dm_android.StageInput
+import uniffi.dm_android.StageInputButton
+import uniffi.dm_android.StageInputState
+import uniffi.dm_android.StageHalves
 import uniffi.dm_android.StageRect
 import uniffi.dm_android.WindowSummary
 import uniffi.dm_android.controlsOnlyPointsPerFingerPoint
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import uniffi.dm_android.stageInputButtons
+import uniffi.dm_android.stageInputPanel
+import uniffi.dm_android.stageInputPressing
 
 /** Narrower than this (dp) there is no drawn keyboard: the trackpad is large (the iPad's `FoldLayout.minimumWidth`). */
 private const val CONTROLS_WIDE_DP = 600
@@ -200,15 +206,13 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
     LaunchedEffect(isInputStopped, areWidgetsShown) {
         if (isInputStopped || areWidgetsShown) hideKeyboard() else if (isTyping) textInput?.showKeyboard()
     }
-    val panel = when {
-        model.showsVirtualGamepad -> DeckPanel.Gamepad
-        isTyping -> DeckPanel.Text
-        else -> DeckPanel.Keyboard
-    }
-    val choosePanel: (DeckPanel) -> Unit = { chosen ->
+    val input = StageInputState(StageHalves.CONTROLS, isTyping, model.showsVirtualGamepad, returnsToTyping = false)
+    val panel = DeckPanel.of(stageInputPanel(input))
+    val pressInput: (StageInputButton) -> Unit = { button ->
+        val next = stageInputPressing(input, button)
         model.releaseScreenKeys()
-        if (model.showsVirtualGamepad != (chosen == DeckPanel.Gamepad)) model.chooseShowsVirtualGamepad(chosen == DeckPanel.Gamepad)
-        isTyping = chosen == DeckPanel.Text
+        if (model.showsVirtualGamepad != next.showsGamepad) model.chooseShowsVirtualGamepad(next.showsGamepad)
+        isTyping = next.isTyping
         if (isTyping) { if (!isInputStopped) textInput?.showKeyboard() } else hideKeyboard()
     }
     val isWideScreen = LocalConfiguration.current.screenWidthDp >= CONTROLS_WIDE_DP
@@ -225,7 +229,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize().imePadding()) {
             val isNarrow = maxWidth < CONTROLS_WIDE_DP.dp
             val panelsAndPalette: @Composable RowScope.() -> Unit = {
-                DeckPanelPicker(model, panel, hasKeyboard = !isNarrow, onChoose = choosePanel)
+                StageInputButtons(input, stageInputButtons(true, 0.0), hasKeyboard = !isNarrow, onPress = pressInput)
                 PaletteMenu(model, isKeyboardShown = true, canFloat = false, onManage = manageKeyPalette) { open ->
                     MenuCap(onClick = open) {
                         Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.palette_key_presets), tint = MaterialTheme.colorScheme.onSurface)
@@ -247,7 +251,7 @@ fun ControlsOnlyScreen(model: ClientViewModel) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.leave_controls_only))
                     }
                     ControlTarget(model, windowId, if (isNarrow) Modifier.weight(1f) else Modifier.widthIn(max = 260.dp))
-                    ControlButtons(model, windowId, canDrawKeyboard = !isNarrow, manageKeyPalette)
+                    ControlButtons(model, windowId, canDrawKeyboard = !isNarrow, manageKeyPalette, pressInput)
                     if (!isNarrow) panelsAndPalette()
                 }
                 if (isNarrow) {
@@ -312,7 +316,7 @@ private fun CursorFollower(model: ClientViewModel, cursor: StageCursor, pointer:
 
 /** The remote app's menus, paste, and the window's options. */
 @Composable
-private fun ControlButtons(model: ClientViewModel, windowId: UInt?, canDrawKeyboard: Boolean, onManagePresets: () -> Unit) {
+private fun ControlButtons(model: ClientViewModel, windowId: UInt?, canDrawKeyboard: Boolean, onManagePresets: () -> Unit, onInput: (StageInputButton) -> Unit) {
     var isMenuOpen by remember { mutableStateOf(false) }
     var isOptionsOpen by remember { mutableStateOf(false) }
     IconButton(onClick = { isMenuOpen = true; model.requestMenuBar() }, enabled = model.hasMenu(), modifier = Modifier.size(48.dp)) {
@@ -337,6 +341,7 @@ private fun ControlButtons(model: ClientViewModel, windowId: UInt?, canDrawKeybo
             canResetZoom = false,
             onResetZoom = {},
             onManagePresets = onManagePresets,
+            onInput = onInput,
             isInDeck = true,
             canDrawKeyboard = canDrawKeyboard,
         )

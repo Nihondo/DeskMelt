@@ -306,7 +306,7 @@ final class ClientMenuUITests: XCTestCase {
             let row = buttons.sorted { $0.frame.minX < $1.frame.minX }
             XCTAssertEqual(row.prefix(2).map(\.identifier), ["StageServers", "WindowSwitcher"])
             XCTAssertEqual(row.last?.identifier, "WindowOptions")
-            XCTAssertLessThan(options.frame.maxX - app.buttons["StageServers"].frame.minX, 8 * 46 + 8)
+            XCTAssertLessThan(options.frame.maxX - app.buttons["StageServers"].frame.minX, 9 * 46 + 8)
             XCTAssertTrue((switcher.value as? String)?.contains("Demo") == true)
             let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             screenshot.name = "DeskMelt toolbar \(orientation.rawValue) clipboard \(sharesClipboard)"
