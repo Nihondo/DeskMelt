@@ -92,6 +92,9 @@ pub struct WindowSummary {
     /// The ID the stage has this window under when it is open: the one it was opened with, also after a native tab took its
     /// place and the tab of before became a window of its own (then `window_id` is the tab's). Otherwise `window_id`.
     pub stage_id: u32,
+    /// The ID the server has for the window this is about, whatever `window_id` is: the one to close it by there. Taken with
+    /// what the user saw: looked up later, another window may have the ID.
+    pub remote_id: u32,
     pub app_name: String,
     pub title: String,
     pub is_minimized: bool,
@@ -587,6 +590,14 @@ pub struct Session {
     forget_window: Arc<dyn Fn(u32) + Send + Sync>,
     /// The app's private files folder and this server's `host:port`: where its chosen widgets are kept (`widgets.json`).
     widget_store: (String, String),
+}
+
+/// The focus is this window's alone (`Session::focus_window`).
+fn give_focus(connection: &mut dm_client_core::connection::HostConnection, keys: &HashMap<u32, WindowKey>, focused: WindowKey) {
+    for &key in keys.values().filter(|&&key| key != focused) {
+        connection.window_event(key, WindowEvent::Unfocused);
+    }
+    connection.window_event(focused, WindowEvent::Focused);
 }
 
 /// The window the stage has under `opened` is the server's `current` now (the same ID: no native tab took its place).
@@ -1313,6 +1324,7 @@ impl Session {
                     WindowSummary {
                         window_id: id,
                         stage_id,
+                        remote_id: window.window_id,
                         app_name: window.app_name.clone(),
                         title: window.title.clone(),
                         is_minimized: window.is_minimized == Some(true),
@@ -1656,11 +1668,11 @@ impl Session {
     }
 
     /// Presses the close button of a window on the remote machine (its app may ask to save first). A dialog being viewed
-    /// is no window of the list but is closed the same way (its close button drawn over it, A-65).
+    /// is no window of the list but is closed the same way (its close button drawn over it, A-65). `window_id` is the
+    /// server's (`WindowSummary::remote_id`), and only that window is closed.
     pub fn close_remote(&self, window_id: u32) {
         self.handle.call(move |connection| {
-            let listed = connection.listed_id(window_id);
-            match connection.windows().iter().find(|window| window.window_id == listed).cloned() {
+            match connection.windows().iter().find(|window| window.window_id == window_id).cloned() {
                 Some(window) => connection.close_remote(&window),
                 None => connection.close_remote_dialog(window_id),
             }
@@ -1716,6 +1728,7 @@ impl Session {
     pub fn set_app_in_background(&self, is_in_background: bool) {
         self.stage.set_app_in_background(is_in_background);
         self.audio.set_silent(is_in_background);
+        self.handle.call(move |connection| connection.set_user_away(is_in_background));
         self.refresh_activities();
     }
 
@@ -1749,13 +1762,22 @@ impl Session {
             .ok()
             .and_then(|dialogs| dialogs.parent_of(window_id))
             .or_else(|| self.staged.lock().ok().and_then(|staged| staged.get(&window_id).map(|child| child.parent_window_id)));
+        let keys = self.window_keys.lock().map(|keys| keys.clone()).unwrap_or_default();
         (self.forget_window)(window_id);
-        self.handle.call(move |connection| if parent.is_some() { connection.stop_viewing_dialog(window_id) } else { connection.stop_viewing(window_id) });
-        // The dialog stays open on the remote machine, and one inside its parent would go on showing in the parent's picture:
-        // the parent is brought to the front there, as the Mac client's window becomes key when its dialog closes.
-        if let Some(parent) = parent {
-            self.focus_window(parent);
-        }
+        let Some(parent) = parent else {
+            self.handle.call(move |connection| connection.stop_viewing(window_id));
+            return;
+        };
+        self.handle.call(move |connection| {
+            let has_focus = [window_id, parent].iter().filter_map(|id| keys.get(id)).any(|&key| connection.has_focus(key));
+            connection.stop_viewing_dialog(window_id);
+            // The dialog stays open on the remote machine, and one inside its parent would go on showing in the parent's
+            // picture: the parent is brought to the front there, as the Mac client's window becomes key when its dialog closes.
+            // Not when the user works in another window, or in none: a child can be stopped in the list of open windows too.
+            if has_focus && let Some(&parent) = keys.get(&parent) {
+                give_focus(connection, &keys, parent);
+            }
+        });
     }
 
     /// Input for a window that is being viewed (ignored when it is not, or its stream is not up).
@@ -1826,16 +1848,11 @@ impl Session {
     pub fn focus_window(&self, window_id: u32) {
         let Some(keys) = self.window_keys.lock().ok().map(|keys| keys.clone()) else { return };
         let Some(&focused) = keys.get(&window_id) else { return };
-        self.handle.call(move |connection| {
-            for key in keys.into_values().filter(|&key| key != focused) {
-                connection.window_event(key, WindowEvent::Unfocused);
-            }
-            connection.window_event(focused, WindowEvent::Focused);
-        });
+        self.handle.call(move |connection| give_focus(connection, &keys, focused));
     }
 
-    /// The stage is only watched from now on (Picture in Picture), or shows a window of another server: no window comes to
-    /// the front on this one by itself when the connection is made again. `focus_window` ends it.
+    /// The stage is only watched from now on (Picture in Picture), went away, or shows a window of another server: no window
+    /// comes to the front on this one by itself when the connection is made again. `focus_window` ends it.
     pub fn resign_focus(&self) {
         let keys: Vec<_> = self.window_keys.lock().map(|keys| keys.values().copied().collect()).unwrap_or_default();
         self.handle.call(move |connection| {
@@ -2845,7 +2862,9 @@ mod tests {
         wait_for("the list", &|snapshot| snapshot.windows.len() == 2);
         assert!(cards(&session.snapshot()).contains(&card(3)[0]));
         // The remote window to close is the one the server knows.
-        session.close_remote(7);
+        let card_before = session.snapshot().windows.into_iter().find(|w| w.window_id == 7).unwrap();
+        assert_eq!(card_before.remote_id, 12);
+        session.close_remote(card_before.remote_id);
         while !matches!(read_control(&mut reader), ControlMessage::CloseRemoteWindow { window_id: 12 }) {}
         // The tab of before is a window of its own again: two cards.
         send(ControlMessage::WindowList { value: vec![window(12, "Two", 800), window(7, "One", 640)] });
@@ -2857,10 +2876,13 @@ mod tests {
             ids
         };
         assert_eq!(stage_ids(&session.snapshot()), [(7, 7, false), (12, 7, true)]);
-        // The review ba6c972..1a6a7df (codex R1, agy R1): each of them is closed by the server's ID.
-        session.close_remote(12);
-        session.close_remote(7);
-        for expected in [12, 7] {
+        // The review ba6c972..1a6a7df (codex R1, agy R1): each of them is closed by the server's ID. Also from a card read before
+        // the tab was dragged out (the review 1a6a7df..bd4f175, codex R1): its `window_id` is the other window's by now.
+        session.close_remote(card_before.remote_id);
+        for card in session.snapshot().windows.iter().filter(|w| w.window_id != 20) { session.close_remote(card.remote_id); }
+        let mut expected = vec![12];
+        expected.extend(session.snapshot().windows.iter().map(|w| w.window_id).filter(|&id| id != 20));
+        for expected in expected {
             let closed = loop {
                 if let ControlMessage::CloseRemoteWindow { window_id } = read_control(&mut reader) { break window_id; }
             };
@@ -2969,6 +2991,64 @@ mod tests {
         session.stop();
     }
 
+    /// The review 1a6a7df..bd4f175: a child stopped in the list of open windows (codex R2), and the app away without Picture in
+    /// Picture (agy R1).
+    #[test]
+    fn only_the_window_the_user_works_in_comes_to_the_front() {
+        use dm_protocol::ControlMessage;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let session = session_to(listener.local_addr().unwrap().port(), Arc::new(CountingListener(AtomicUsize::new(0))));
+        let instance = uuid::Uuid::new_v4();
+        let mut peer = listener.accept().unwrap().0;
+        greet(&mut peer, instance);
+        let child = |stream_id, window_id, parent| {
+            let ControlMessage::StreamStarted { mut value } = test_stream(stream_id, window_id) else { unreachable!() };
+            value.parent_stream_id = Some(parent);
+            ControlMessage::StreamStarted { value }
+        };
+        for (message, window_id) in [(test_stream(1, 10), 10), (child(2, 11, 1), 11), (child(3, 12, 1), 12), (test_stream(4, 20), 20)] {
+            send_control(&mut peer, message);
+            wait_until(&session, "the window", &|_| session.key_of(window_id).is_some());
+        }
+        // What the server was told to bring to the front up to now.
+        let focused = |peer: &mut TcpStream| {
+            session.quit_app("marker".into());
+            let mut focused = Vec::new();
+            loop {
+                match read_control(peer) {
+                    ControlMessage::FocusWindow { stream_id } => focused.push(stream_id),
+                    ControlMessage::QuitApp { .. } => return focused,
+                    _ => {}
+                }
+            }
+        };
+        session.focus_window(20);
+        session.stop_viewing(11);
+        assert_eq!(focused(&mut peer), [4], "the parent of a child nobody works in stays where it is");
+        session.resign_focus();
+        session.stop_viewing(12);
+        assert!(focused(&mut peer).is_empty(), "nor while the stage is another server's");
+        session.focus_window(20);
+        assert_eq!(focused(&mut peer), [4]);
+        session.set_app_in_background(true);
+        assert!(focused(&mut peer).is_empty());
+        session.set_app_in_background(false);
+        assert!(focused(&mut peer).is_empty(), "nothing was held back");
+        session.set_app_in_background(true);
+        drop(peer);
+        wait_until(&session, "the loss", &|snapshot| !matches!(snapshot.state, ConnectionState::Connected));
+        session.reconnect_now();
+        peer = listener.accept().unwrap().0;
+        greet(&mut peer, instance);
+        send_control(&mut peer, test_stream(11, 10));
+        send_control(&mut peer, test_stream(12, 20));
+        for _ in 0..2 { wait_for_message(&mut peer, &|message| matches!(message, ControlMessage::RequestKeyFrame { .. })); }
+        assert!(focused(&mut peer).is_empty(), "the user is away");
+        session.set_app_in_background(false);
+        assert_eq!(focused(&mut peer), [12], "once, for the window the user worked in");
+        session.stop();
+    }
+
     #[test]
     fn a_dialog_stream_is_listed_over_its_parent_and_is_not_an_automatic_open() {
         use dm_protocol::{ControlMessage, EncodingProfile, HelloAck};
@@ -3061,6 +3141,7 @@ mod tests {
         };
         session.close_remote(9);
         assert_eq!(next_close(&mut peer), ControlMessage::CloseRemoteWindow { window_id: 9 });
+        session.focus_window(9);
         session.stop_viewing(9);
         assert_eq!(next_close(&mut peer), ControlMessage::CloseStream { stream_id: 3 });
         // The parent is brought to the front on the remote machine, where the dialog stays open.

@@ -989,6 +989,32 @@ fn a_window_that_is_not_shown_says_so_to_the_stream_it_gets_after_a_reconnect() 
 }
 
 #[test]
+fn a_reconnect_while_the_user_is_away_brings_the_window_to_the_front_when_they_are_back() {
+    let mut c = connected();
+    c.message(ControlMessage::StreamStarted { value: started(4, 10) });
+    let key = opened(&c.take_outputs())[0].key;
+    c.window_event(key, WindowEvent::Focused);
+    c.set_user_away(true);
+    c.take_outputs();
+    c.closed(Some("lost".into()));
+    c.message(ack(Uuid::from_u128(1)));
+    c.message(ControlMessage::StreamStarted { value: started(5, 10) });
+    let is_focus = |message: &&ControlMessage| matches!(message, ControlMessage::FocusWindow { .. });
+    assert!(!messages(&c.take_outputs()).iter().any(|message| is_focus(message)));
+    c.set_user_away(false);
+    assert_eq!(messages(&c.take_outputs()), [&ControlMessage::FocusWindow { stream_id: 5 }]);
+    c.set_user_away(true);
+    c.set_user_away(false);
+    assert!(c.take_outputs().is_empty(), "nothing was held back");
+    // Shown meanwhile, and left again before the user was back.
+    c.set_user_away(true);
+    c.window_event(key, WindowEvent::Focused);
+    c.window_event(key, WindowEvent::Unfocused);
+    c.set_user_away(false);
+    assert!(c.take_outputs().is_empty());
+}
+
+#[test]
 fn a_shown_window_says_nothing_after_a_reconnect() {
     let mut c = connected();
     c.message(ControlMessage::StreamStarted { value: started(4, 10) });

@@ -9,7 +9,8 @@ import Network
 /// and two windows without a picture, and lists what it is told in `DemoInputLog`. A right click makes another client show
 /// Notes, a click of the wheel makes it stop, so that a test can walk through "Headless Mode". `-DMDemoSettings` gives Letter a
 /// settings window, which has a stage of its own and closes at a click of the wheel; with `-DMDemoLocked` the screen is locked as soon as the controls work it.
-/// `-DMDemoDropInBackground` cuts the connection once when the app goes to the background.
+/// `-DMDemoDropInBackground` cuts the connection once when the app goes to the background, `-DMDemoDropInList` when the stage gives
+/// way to the server list.
 @MainActor
 final class DemoServer {
     static let shared = DemoServer()
@@ -66,11 +67,16 @@ final class DemoServer {
     }
 
     private var hasDropped = false
+    private var wasShown = false
 
     func appMoved(toBackground isInBackground: Bool) {
         guard Self.isAsked("-DMDemoDropInBackground") else { return }
         DemoInputLog.shared.note(isInBackground ? "app away" : "app back")
-        guard isInBackground, !hasDropped else { return }
+        if isInBackground { drop() }
+    }
+
+    private func drop() {
+        guard !hasDropped else { return }
         hasDropped = true
         peer?.cancel()
     }
@@ -101,8 +107,12 @@ final class DemoServer {
             }
         case .closeStream(let streamID):
             if let window = streams.removeValue(forKey: streamID) { log.note("close \(window.title)") }
-        case .focusWindow(let streamID): log.note("focus \(streams[streamID]?.title ?? "?")")
-        case .setStreamActivity(let streamID, let activity): log.note("\(activity) \(streams[streamID]?.title ?? "?")")
+        case .focusWindow(let streamID): log.note("focus \(streams[streamID]?.title ?? "?")", countsRepeats: true)
+        case .setStreamActivity(let streamID, let activity):
+            log.note("\(activity) \(streams[streamID]?.title ?? "?")")
+            // A window that opens says so too, before it is on the stage.
+            if activity == .background, wasShown, Self.isAsked("-DMDemoDropInList") { drop() }
+            if activity == .active { wasShown = true }
         case .resizeWindow(let streamID, _): log.note("resize \(streams[streamID]?.title ?? "?")")
         case .setAudio(let mode): log.note("audio \(mode)")
         case .setControlsOnly(let isEnabled):

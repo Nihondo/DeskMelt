@@ -603,7 +603,7 @@ private fun WindowCard(model: ClientViewModel, window: WindowSummary) {
                 // Also for a window the server cannot send input to (W-45): the close it posts reaches an elevated window.
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.menu_close_remote), color = MaterialTheme.colorScheme.error) },
-                    onClick = { isMenuOpen = false; model.closeRemote(window.windowId) },
+                    onClick = { isMenuOpen = false; model.closeRemote(window.remoteId) },
                 )
                 if (window.appId.isNotEmpty()) {
                     DropdownMenuItem(

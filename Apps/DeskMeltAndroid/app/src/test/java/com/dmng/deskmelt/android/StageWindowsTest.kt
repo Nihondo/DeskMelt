@@ -9,8 +9,8 @@ import uniffi.dm_android.WindowSummary
 
 /** The stage's window among the server's, by the ID it was opened with (the review 1230eaa..ba6c972, codex R2 / R3). */
 class StageWindowsTest {
-    private fun window(id: Int, stageId: Int, isOpen: Boolean) = WindowSummary(
-        windowId = id.toUInt(), stageId = stageId.toUInt(), appName = "Test", title = "Window $id", isMinimized = false, appId = "test",
+    private fun window(id: Int, stageId: Int, isOpen: Boolean, remoteId: Int = id) = WindowSummary(
+        windowId = id.toUInt(), stageId = stageId.toUInt(), remoteId = remoteId.toUInt(), appName = "Test", title = "Window $id", isMinimized = false, appId = "test",
         isDisplay = false, isOpen = isOpen, thumbnailBytes = 0u, frameWidth = 640.0, frameHeight = 480.0, buttonX = null, buttonY = null,
         buttonBackground = null, closeBounds = null, parentWindowId = null, isListed = true,
     )
@@ -26,6 +26,12 @@ class StageWindowsTest {
         assertEquals(12u, windows.remoteId(7u))
         assertNull(windows.remoteId(8u))
         assertNull(windows.remoteId(null))
+    }
+
+    @Test
+    fun aTabsWindowIsClosedByItsOwnIdAlsoBeforeTheListHasTheOtherOne() {
+        // The card keeps the ID it was opened with; 7 may be another window's once the server hears of it (the review 1a6a7df..bd4f175, codex R1).
+        assertEquals(12u, listOf(window(7, 7, isOpen = true, remoteId = 12)).remoteId(7u))
     }
 
     @Test

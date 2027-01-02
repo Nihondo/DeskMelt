@@ -114,7 +114,7 @@ final class RemoteSurface: RemoteWindowSession {
     }
     var isOpen: Bool { !isClosed }
     var isKey: Bool { stage?.keySurface === self }
-    var takesFocusAfterReconnect: Bool { isKey && stage?.isAppInBackground != true }
+    var takesFocusAfterReconnect: Bool { isKey && stage?.isInUse == true }
     var videoRenderer: AVSampleBufferVideoRenderer { canvas.videoView.displayLayer.sampleBufferRenderer }
     var title: String { remoteWindow.title.isEmpty ? remoteWindow.appName : remoteWindow.title }
 
@@ -351,9 +351,9 @@ final class RemoteSurface: RemoteWindowSession {
         if isRemoteMinimized { onMinimize?(false) }
     }
 
-    /// The server brings the window to the front; only once the app is back when nobody works in it now.
+    /// The server brings the window to the front; only once the user is back when nobody works on the stage now.
     func takeFocus() {
-        if stage?.isAppInBackground == true { stage?.isFocusPending = true } else { onFocus?() }
+        if stage?.isInUse == false { stage?.isFocusPending = true } else { onFocus?() }
     }
 
     /// Keys come to the video view in keys mode; in text mode the text field keeps them.

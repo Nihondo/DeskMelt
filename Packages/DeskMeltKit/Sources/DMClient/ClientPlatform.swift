@@ -94,7 +94,7 @@ public protocol RemoteWindowSession: AnyObject {
     var isOpen: Bool { get }
     var isKey: Bool { get }
     /// Whether the server brings the window to the front when it gets its stream again after a reconnect. The key window,
-    /// but on the iPad not while the app is in the background.
+    /// but on the iPad not while the server list is shown or the app is in the background.
     var takesFocusAfterReconnect: Bool { get }
     var videoRenderer: AVSampleBufferVideoRenderer { get }
     /// Pictures are shown on the main queue, after the window changes that came before them: for windows that take

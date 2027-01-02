@@ -111,6 +111,57 @@ final class ControlsOnlyUITests: XCTestCase {
         XCTAssertEqual(parts[1].components(separatedBy: "focus Letter").count, 2, log)
     }
 
+    /// The same while the server list is shown, also when the user leaves the app there and is back: the window comes to the front
+    /// once it is on the stage again.
+    @MainActor
+    func testAReconnectInTheListLeavesTheFocusUntilTheStageIsBack() {
+        launch(["-DMDemoDropInList"])
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("focus Letter"), log)
+        element("StageServers").tap()
+        XCTAssertTrue(waitForLog("background Letter, open Letter", timeout: 10), log)
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        sleep(2)
+        let inList = log.components(separatedBy: "background Letter, open Letter").last ?? ""
+        XCTAssertFalse(inList.contains("focus"), log)
+        app.buttons["Windows (1)"].firstMatch.tap()
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        sleep(2)
+        let after = log.components(separatedBy: "background Letter, open Letter").last ?? ""
+        XCTAssertEqual(after.components(separatedBy: "focus Letter").count, 2, log)
+    }
+
+    /// The × on the card of a settings window in the server list: the list stays, and so does the window it belongs to.
+    /// On the stage the × goes back to that window.
+    @MainActor
+    func testAChildClosedInTheListLeavesTheListThere() {
+        launch(["-DMDemoSettings"])
+        showServer()
+        app.staticTexts["Letter"].firstMatch.tap()
+        XCTAssertTrue(waitForLog("active Settings"), log)
+        element("StageServers").tap()
+        let card = app.staticTexts["Settings"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        // Its window's card has a × of the same name.
+        let crosses = app.buttons.matching(NSPredicate(format: "label == %@", "Stop Viewing")).allElementsBoundByIndex
+        XCTAssertEqual(crosses.count, 2)
+        crosses.min { abs($0.frame.minX - card.frame.minX) + abs($0.frame.minY - card.frame.minY)
+            < abs($1.frame.minX - card.frame.minX) + abs($1.frame.minY - card.frame.minY) }?.tap()
+        XCTAssertTrue(waitForLog("close Settings"), log)
+        sleep(1)
+        XCTAssertTrue(element("ControlsOnlyButton").isHittable, "the list is still there")
+        XCTAssertFalse(log.contains("close Letter"), log)
+        app.buttons["Windows (1)"].firstMatch.tap()
+        XCTAssertTrue(app.otherElements["RemoteCanvas"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLog("active Letter"), log)
+        XCTAssertTrue(log.hasSuffix("focus Letter") || waitForLog("focus Letter"), log)
+    }
+
     @MainActor
     func testTheWindowComesBackAfterTheControls() {
         launch()

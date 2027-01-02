@@ -916,6 +916,8 @@ class ClientViewModel : ViewModel() {
         lastStageWindowId = windowId
         lastStageServerId = stageServerId
         current?.releaseKeys(windowId)
+        // Nobody works in it: a reconnect does not bring it to the front. The stage does when it shows it again.
+        current?.resignFocus()
         setStage(null)
         resizeJob?.cancel()
         if (current == null) return
@@ -1031,6 +1033,7 @@ class ClientViewModel : ViewModel() {
             lastStageServerId = serverId
         }
         setStage(shown, serverId)
+        if (shown == null) current?.resignFocus()
         refreshPalette()
         if (current == null) return
         viewModelScope.launch(Dispatchers.IO) {
@@ -1057,7 +1060,7 @@ class ClientViewModel : ViewModel() {
             viewModelScope.launch(Dispatchers.IO) { session.detachPad(previous) }
         }
         setStage(windowId, connection.serverId)
-        if (windowId != null) session.showWindow(windowId)
+        if (windowId != null) session.showWindow(windowId) else session.resignFocus()
         refreshPalette()
     }
 
@@ -2286,7 +2289,9 @@ class ClientViewModel : ViewModel() {
         // gone (an app may ask to save first, and that dialog has to stay reachable). Stopping to view it as well would end
         // the stream before the dialog shows, and a stop that runs first drops the window's key, so the close is never sent.
         if (closeButtonClosesRemote(settings?.closesRemoteWindow == true, reachable, forced)) {
-            closeRemote(snapshot?.windows?.remoteId(windowId) ?: windowId)
+            // A dialog is no window of the list, and its ID is the server's.
+            val remoteId = snapshot?.windows?.remoteId(windowId) ?: windowId.takeIf { id -> snapshot?.dialogs?.any { it.windowId == id } == true }
+            remoteId?.let(::closeRemote)
         } else {
             stopViewing(windowId)
         }
@@ -2296,9 +2301,10 @@ class ClientViewModel : ViewModel() {
         stopViewing(windowId, minimizesRemote = true)
     }
 
-    fun closeRemote(windowId: UInt) {
+    /** [remoteId] is the server's ID of the window (`WindowSummary.remoteId`). */
+    fun closeRemote(remoteId: UInt) {
         val current = session ?: return
-        viewModelScope.launch(Dispatchers.IO) { current.closeRemote(windowId) }
+        viewModelScope.launch(Dispatchers.IO) { current.closeRemote(remoteId) }
     }
 
     /** The JPEG of a window's thumbnail (call off the main thread), or null while there is none. */

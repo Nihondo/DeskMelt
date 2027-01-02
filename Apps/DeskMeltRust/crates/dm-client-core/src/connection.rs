@@ -494,6 +494,9 @@ pub struct HostConnection {
     controls_open_window_ids: HashSet<u32>,
     /// Those nobody wants any more: the stream is closed when it comes, unless the window is asked for again before.
     abandoned_open_window_ids: HashSet<u32>,
+    /// The app is not on the screen: no window comes to the front on the server until the user is back (`set_user_away`).
+    is_user_away: bool,
+    is_focus_held_back: bool,
     /// The windows the user opened while they waited for their stream after a reconnect: that goes into the history.
     opened_while_waiting: HashSet<u32>,
     /// The top-level streams closed here on this connection: a child of theirs that was on its way is closed as well.
@@ -610,6 +613,8 @@ impl HostConnection {
             pending_open_window_ids: HashSet::new(),
             controls_open_window_ids: HashSet::new(),
             abandoned_open_window_ids: HashSet::new(),
+            is_user_away: false,
+            is_focus_held_back: false,
             opened_while_waiting: HashSet::new(),
             closed_parent_streams: HashSet::new(),
             window_list_seq: 0,
@@ -1682,6 +1687,24 @@ impl HostConnection {
         }
     }
 
+    /// The user left the app, or is back. Meanwhile no window comes to the front on the server, also after a reconnect; what was
+    /// held back is done once for the window that has the focus then (the iPad's `WindowStage.isAppInBackground`).
+    pub fn set_user_away(&mut self, is_away: bool) {
+        self.is_user_away = is_away;
+        if is_away || !std::mem::take(&mut self.is_focus_held_back) {
+            return;
+        }
+        let focused = self.records.iter().find(|(_, record)| record.is_key).map(|(&key, _)| key);
+        if let Some(stream_id) = focused.and_then(|key| self.live_stream(key)) {
+            self.send(ControlMessage::FocusWindow { stream_id });
+        }
+    }
+
+    /// The user works in this window: a reconnect brings it to the front again.
+    pub fn has_focus(&self, key: WindowKey) -> bool {
+        self.records.get(&key).is_some_and(|record| record.is_key)
+    }
+
     /// Something happened to a local window.
     pub fn window_event(&mut self, key: WindowKey, event: WindowEvent) {
         if let WindowEvent::Input(input) = event {
@@ -1698,7 +1721,9 @@ impl HostConnection {
             }
             WindowEvent::Focused => {
                 self.records.get_mut(&key).expect("checked").is_key = true;
-                if let Some(stream_id) = self.live_stream(key) {
+                if self.is_user_away {
+                    self.is_focus_held_back = true;
+                } else if let Some(stream_id) = self.live_stream(key) {
                     self.send(ControlMessage::FocusWindow { stream_id });
                 }
             }
@@ -2477,7 +2502,9 @@ impl HostConnection {
         self.window_command(key, WindowCommand::Rebind(started));
         self.show_status(key);
         self.send(ControlMessage::RequestKeyFrame { stream_id });
-        if is_key {
+        if is_key && self.is_user_away {
+            self.is_focus_held_back = true;
+        } else if is_key {
             self.send(ControlMessage::FocusWindow { stream_id });
         }
         // The new stream starts shown: a window that is not says so again.

@@ -246,12 +246,13 @@ final class DemoInputLog {
         append("menu " + path.map(\.title).joined(separator: " > "))
     }
 
-    func note(_ entry: String) {
-        append(entry)
+    /// `countsRepeats`: the same entry again is another one, for a test that counts them.
+    func note(_ entry: String, countsRepeats: Bool = false) {
+        append(entry, countsRepeats: countsRepeats)
     }
 
-    private func append(_ entry: String) {
-        guard entries.last != entry else { return }
+    private func append(_ entry: String, countsRepeats: Bool = false) {
+        guard countsRepeats || entries.last != entry else { return }
         entries.append(entry)
         if entries.count > 30 { entries.removeFirst() }
     }

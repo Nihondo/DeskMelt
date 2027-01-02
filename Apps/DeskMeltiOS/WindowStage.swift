@@ -30,15 +30,13 @@ final class WindowStage {
     var viewing = StageActivity.Viewing.stage {
         didSet { if viewing != oldValue { updateActivities() } }
     }
-    /// Nobody works on the stage: its windows do not come to the front on the server, also while one is watched in Picture in
-    /// Picture. What was held back is done once for the window the input goes to when the app is back.
     var isAppInBackground = false {
-        didSet {
-            guard oldValue, !isAppInBackground, isFocusPending else { return }
-            isFocusPending = false
-            keySurface?.takeFocus()
-        }
+        didSet { takeHeldFocus() }
     }
+    /// The user works on the stage. Else its windows do not come to the front on the server: the server list is shown, or the app
+    /// is in the background, also while a window is watched in Picture in Picture.
+    var isInUse: Bool { isPresented && !isAppInBackground }
+    /// A window was to come to the front meanwhile: the one the input goes to does, once, when the stage is in use again.
     @ObservationIgnored var isFocusPending = false
     /// The window switcher or Unlock is up over the stage (`StageView`).
     var isStageSheetShown = false
@@ -64,6 +62,7 @@ final class WindowStage {
             if isPresented {
                 keyPalette.gamepadChanged(GamepadMonitor.shared.state)
             }
+            takeHeldFocus()
         }
     }
     /// The stage covers the server list: with a window, or with the controls that wait for one.
@@ -393,6 +392,12 @@ final class WindowStage {
         isPresented = true
     }
 
+    private func takeHeldFocus() {
+        guard isInUse, isFocusPending else { return }
+        isFocusPending = false
+        keySurface?.takeFocus()
+    }
+
     /// Makes `surface` the window input goes to; the server brings the remote window to the front.
     func focus(_ surface: RemoteSurface) {
         guard keySurface !== surface else { return }
@@ -447,13 +452,11 @@ final class WindowStage {
         if isControlsOnly { return }
         // Back to the window a child came from; never to a child of a window that is closing with it.
         let remaining = surfaces.filter { $0.parent !== surface }
-        if let parent = surface.parent, remaining.contains(where: { $0 === parent }) {
-            show(parent)
-        } else if remaining.isEmpty {
-            isPresented = false
-        } else {
-            show(remaining[min(index, remaining.count - 1)])
-        }
+        let parent = remaining.first { $0 === surface.parent }
+        let next = parent ?? (remaining.isEmpty ? nil : remaining[min(index, remaining.count - 1)])
+        guard let next else { return isPresented = false }
+        // The server list stays when the window was closed there; `present` goes on with this one.
+        if isPresented { show(next) } else { current = next.stageSurface }
     }
 
     // MARK: Headless Mode
@@ -542,7 +545,7 @@ final class WindowStage {
 
     /// The stage comes back from the server list, with a window on it.
     func present() {
-        if current == nil, let last = surfaces.last { show(last) } else { isPresented = true }
+        if keySurface == nil, let surface = current ?? surfaces.last { show(surface) } else { isPresented = true }
     }
 
     func showNext() { step(by: 1) }
