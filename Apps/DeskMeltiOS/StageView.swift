@@ -20,6 +20,7 @@ struct StageView: View {
     /// The hint shown over the stage (G-76): the stage's the first time a window is on it, then the key palette's.
     @State private var hint: OnboardingHint?
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.colorScheme) private var colorScheme
     /// The size of the stage and its fold.
     @State private var area = StageAreaReader.Area()
     /// The upper half's share while the grip is dragged; the setting has it afterwards.
@@ -519,6 +520,8 @@ struct StageView: View {
                 }
             }
         }
+        // The system's control keeps the colors it was made with: made again when the appearance changes.
+        .id(colorScheme)
         .frame(width: 44, height: 44)
     }
 
@@ -590,9 +593,10 @@ private struct StagePasteButton: UIViewRepresentable {
         let configuration = UIPasteControl.Configuration()
         configuration.displayMode = .iconOnly
         configuration.cornerStyle = .capsule
-        // As the buttons beside it. The system draws no clear background (it comes out black), so it is one close to the bars'.
+        // As the buttons beside it. The system draws no clear background (it comes out black), so it is a disc a little lighter
+        // than the bars; in the dark the bars are as black as the secondary background.
         configuration.baseForegroundColor = UIColor(DeskMeltTheme.brand)
-        configuration.baseBackgroundColor = .secondarySystemBackground
+        configuration.baseBackgroundColor = UIColor { $0.userInterfaceStyle == .dark ? .systemGray4 : .secondarySystemBackground }
         let control = UIPasteControl(configuration: configuration)
         control.target = context.coordinator
         control.accessibilityIdentifier = "StagePaste"
