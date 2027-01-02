@@ -500,7 +500,7 @@
     },
     {
       "id": "P-control-target",
-      "title": "Server: Controls Only (G-118): the window another client shows (what a controls-only client works on), whose operation its input counts as, who draws the pointer, and the pointer's place told to each client",
+      "title": "Server: Headless Mode (G-118): the window another client shows (what a controls-only client works on), whose operation its input counts as, who draws the pointer, and the pointer's place told to each client",
       "status": "fixture",
       "fixtures": [
         "server/control-target.json"
@@ -528,7 +528,7 @@
     },
     {
       "id": "P-control-follow",
-      "title": "Controls Only on the client that has the controls (G-118): the window its input goes to (another client's, an entire screen or a chosen one), the streams opened and closed for that, and the screens beside one",
+      "title": "Headless Mode on the client that has the controls (G-118): the window its input goes to (another client's, an entire screen or a chosen one), the streams opened and closed for that, and the screens beside one",
       "status": "fixture",
       "fixtures": [
         "stage/control-follow.json"

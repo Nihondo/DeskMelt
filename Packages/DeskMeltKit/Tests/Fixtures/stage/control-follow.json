@@ -1,5 +1,5 @@
 {
- "comment": "Controls Only on the client that has the controls (P-control-follow): DMClient/ControlFollow.swift and dm-client-core/src/control_follow.rs. Written by hand.",
+ "comment": "Headless Mode on the client that has the controls (P-control-follow): DMClient/ControlFollow.swift and dm-client-core/src/control_follow.rs. Written by hand.",
  "walks": [
   {
    "name": "alone: an entire screen once the server says that nobody shows anything",

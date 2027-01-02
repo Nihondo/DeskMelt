@@ -22,6 +22,9 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
@@ -74,15 +77,18 @@ private val TOOLBAR_BUTTONS = listOf(
     Triple(Icons.Filled.Menu, R.string.menus_title, R.string.gesture_menus_action),
     Triple(Icons.Filled.ContentPaste, R.string.stage_paste, R.string.gesture_paste_action),
     Triple(Icons.Filled.Keyboard, R.string.stage_keyboard, R.string.gesture_keyboard_action),
-    Triple(TwoHalvesIcon, R.string.two_halves, R.string.gesture_split_action),
+    Triple(KeyboardTrackpadIcon, R.string.keyboard_and_trackpad, R.string.gesture_split_action),
+    Triple(Icons.Filled.SportsEsports, R.string.on_screen_game_pad, R.string.gesture_pad_action),
     Triple(Icons.Filled.TouchApp, R.string.touch_button, R.string.gesture_touch_action),
     Triple(Icons.Filled.MoreVert, R.string.window_options, R.string.gesture_options_action),
+    Triple(Icons.Filled.KeyboardArrowUp, R.string.hide_toolbar, R.string.gesture_hide_action),
+    Triple(Icons.Filled.Close, R.string.stop_viewing, R.string.gesture_stop_action),
     Triple(Icons.Filled.KeyboardArrowDown, R.string.gesture_handle, R.string.gesture_handle_action),
 )
 
-/** Only a tablet has the room for the two halves, and the button for them. */
+/** Only a tablet has the room for the two halves, and the button of what is in the lower one. */
 @Composable
-private fun isOnThisToolbar(name: Int?): Boolean = name != R.string.two_halves || LocalConfiguration.current.smallestScreenWidthDp >= 600
+private fun isOnThisToolbar(name: Int?): Boolean = name != R.string.keyboard_and_trackpad || LocalConfiguration.current.smallestScreenWidthDp >= 600
 
 /** The iPad's five pages (`WelcomeView` with the stage style), in its order and wording. */
 private val WELCOME_PAGES = listOf(
@@ -228,7 +234,7 @@ private fun ToolbarPicture(items: List<Pair<ImageVector, Int>>) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            maxLines = 3,
                         )
                     }
                 }

@@ -6,7 +6,7 @@ import Foundation
 public enum ControlMessage: Codable, Sendable, Equatable {
     case hello(Hello)
     case helloAck(HelloAck)
-    /// `windowID` is the window that could not be opened, when that is what failed. Servers before "Controls Only" (0.9.3 and
+    /// `windowID` is the window that could not be opened, when that is what failed. Servers before "Headless Mode" (0.9.3 and
     /// older) never say it.
     case error(message: String, windowID: UInt32? = nil)
     case listWindows

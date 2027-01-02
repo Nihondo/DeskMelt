@@ -93,7 +93,7 @@ final class ClientSession: @unchecked Sendable {
     /// The listing of the widgets under way (`listWidgets`), which the next one waits for. Confined to the connection queue.
     private var widgetListing: Task<Void, Never>?
 
-    /// "Controls Only" (G-118): what this client and the others show and move.
+    /// "Headless Mode" (G-118): what this client and the others show and move.
     private let controls: ControlTargetBook
     /// The client takes `remotePointer` (`Hello.drawsRemotePointer`).
     private var drawsRemotePointer = false
@@ -510,7 +510,7 @@ final class ClientSession: @unchecked Sendable {
         }
     }
 
-    // MARK: Controls Only (G-118)
+    // MARK: Headless Mode (G-118)
 
     private func setControlsOnly(_ isEnabled: Bool) {
         guard isEnabled != isControlsOnly else { return }

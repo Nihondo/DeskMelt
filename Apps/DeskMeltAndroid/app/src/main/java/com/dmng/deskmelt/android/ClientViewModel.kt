@@ -957,7 +957,7 @@ class ClientViewModel : ViewModel() {
         stopViewing(windowId)
     }
 
-    // MARK: Controls Only (A-76, the iPad's `WindowStage.enterControlsOnly`)
+    // MARK: Headless Mode (A-76, the iPad's `WindowStage.enterControlsOnly`)
 
     /**
      * The server this device's keyboard, trackpad and game pad work while no picture of it is shown ([ControlsOnlyScreen]); null
@@ -1171,7 +1171,7 @@ class ClientViewModel : ViewModel() {
             }
         }
         val session = connections[serverId]?.session ?: return
-        // The trackpad's cursor goes on to the screens beside the one "Controls Only" works on.
+        // The trackpad's cursor goes on to the screens beside the one "Headless Mode" works on.
         if (isOnStage && controlsServerId != null) session.sendInputOnScreens(windowId, input) else session.sendInput(windowId, input)
     }
 
@@ -1409,7 +1409,7 @@ class ClientViewModel : ViewModel() {
     // MARK: The stage in two halves and the keyboard drawn in the lower one (A-75, the iPad's `StageDeck` / `ScreenKeyboard`)
 
     /**
-     * The user asked for the two halves (the keyboard button's menu, "Two Halves"). They stay when another window comes and go
+     * The user asked for the two halves (Handheld Mode: the button of the keyboard with the trackpad, or the menu's row). They stay when another window comes and go
      * when the app starts again; a stage that got too small for them shows them again when it has the room.
      */
     var isSplitRequested by mutableStateOf(false)

@@ -6,7 +6,7 @@ import DMProtocol
 import SwiftUI
 
 extension StageView {
-    /// "Controls Only" (I-72): what is below the fold in two halves takes the whole screen, over the window that takes the input,
+    /// "Headless Mode" (I-72): what is below the fold in two halves takes the whole screen, over the window that takes the input,
     /// whose picture is not shown. On a narrow screen (an iPhone upright) there is no drawn keyboard: the trackpad is large, and
     /// text comes from this device's own keyboard.
     func controlsOnly(_ connection: HostConnection) -> some View {

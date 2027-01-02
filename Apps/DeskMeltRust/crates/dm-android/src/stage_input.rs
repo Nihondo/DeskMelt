@@ -110,7 +110,7 @@ impl StageInput {
         self.converted(point)
     }
 
-    /// For an entire screen in "Controls Only", where the pointer goes on to the screens beside it.
+    /// For an entire screen in "Headless Mode", where the pointer goes on to the screens beside it.
     pub fn to_input_event_on_screens(&self) -> InputEvent {
         self.converted(place_on_screens)
     }

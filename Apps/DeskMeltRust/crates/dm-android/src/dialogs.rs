@@ -149,7 +149,7 @@ impl DialogBoard {
     }
 
     /// The dialogs with the windows that have a stage of their own (`staged`, each with its parent) among them, and what is
-    /// drawn over such a window over its parent ("Controls Only", A-76). The dialogs are in front.
+    /// drawn over such a window over its parent ("Headless Mode", A-76). The dialogs are in front.
     pub(crate) fn infos_with_staged(&self, staged: &[(u32, u32)]) -> Vec<DialogInfo> {
         let parent_of = |id: u32| staged.iter().find(|&&(child, _)| child == id).map_or(id, |&(_, parent)| parent);
         staged

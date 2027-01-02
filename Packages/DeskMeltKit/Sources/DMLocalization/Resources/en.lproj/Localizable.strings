@@ -570,7 +570,7 @@
 "Bring back the hidden toolbar" = "Bring back the hidden toolbar";
 "Show or Hide Statistics" = "Show or Hide Statistics";
 "DeskMelt Menu" = "DeskMelt Menu";
-"The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from the menu of the button at its right end, and bring it back with the handle at the top edge." = "The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from the menu of the button at its right end, and bring it back with the handle at the top edge.";
+"The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from Window Options, and bring it back with the handle at the top edge." = "The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from Window Options, and bring it back with the handle at the top edge.";
 "The Server Screen" = "The Server Screen";
 "Tap a window to show it on the stage, or an app's icon to launch the app on the remote computer. Touch and hold a window or an icon for more, such as Close on Remote Machine and Quit." = "Tap a window to show it on the stage, or an app's icon to launch the app on the remote computer. Touch and hold a window or an icon for more, such as Close on Remote Machine and Quit.";
 "Click a window to open it, or an app's icon to launch the app on the remote computer. Right-click a window or an icon for more, such as Close on Remote Machine and Quit." = "Click a window to open it, or an app's icon to launch the app on the remote computer. Right-click a window or an icon for more, such as Close on Remote Machine and Quit.";
@@ -581,7 +581,10 @@
 "Open the remote app's menus" = "Open the remote app's menus";
 "Paste what this device copied into the remote window" = "Paste what this device copied into the remote window";
 "Start or stop typing with this device's keyboard" = "Start or stop typing with this device's keyboard";
-"Put a keyboard and a trackpad in the lower half, or go back to one screen" = "Put a keyboard and a trackpad in the lower half, or go back to one screen";
+"Start or stop Handheld Mode: a keyboard and a trackpad in the lower half" = "Start or stop Handheld Mode: a keyboard and a trackpad in the lower half";
+"Show or hide the on-screen game pad" = "Show or hide the on-screen game pad";
+"Hide the toolbar to give the window more room" = "Hide the toolbar to give the window more room";
+"Stop viewing; the window stays open on the remote machine" = "Stop viewing; the window stays open on the remote machine";
 "Handheld Mode" = "Handheld Mode";
 "Headless Mode" = "Headless Mode";
 "Picture in Picture" = "Picture in Picture";

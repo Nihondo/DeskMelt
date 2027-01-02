@@ -1,4 +1,4 @@
-//! `DMClient/ControlFollow.swift` (G-118): "Controls Only" on the client that has the keyboard, the trackpad and the game
+//! `DMClient/ControlFollow.swift` (G-118): "Headless Mode" on the client that has the keyboard, the trackpad and the game
 //! pad: which remote window its input goes to, and which streams are opened and closed for that. Both are checked against
 //! `Packages/DeskMeltKit/Tests/Fixtures/stage/control-follow.json`.
 //!

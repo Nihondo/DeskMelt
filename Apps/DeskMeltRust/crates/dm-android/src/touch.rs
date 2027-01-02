@@ -117,7 +117,7 @@ impl ClickCounter {
 }
 
 /// How many points of the remote window the cursor and a scroll go for one point of a finger when the picture is not seen
-/// ("Controls Only", P-control-follow).
+/// ("Headless Mode", P-control-follow).
 #[uniffi::export]
 pub fn controls_only_points_per_finger_point() -> f64 {
     dm_client_core::control_follow::ControlFollow::REMOTE_POINTS_PER_FINGER_POINT

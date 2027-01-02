@@ -570,7 +570,7 @@
 "Bring back the hidden toolbar" = "隠したツールバーを戻す";
 "Show or Hide Statistics" = "統計の表示・非表示";
 "DeskMelt Menu" = "DeskMelt メニュー";
-"The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from the menu of the button at its right end, and bring it back with the handle at the top edge." = "ツールバーのボタンで、表示するウィンドウ、キー入力の方法、タッチ操作の方法を切り替えられます。ツールバーは右端のボタンのメニューから隠せます。隠したツールバーは、上端の取っ手をタップすると戻ります。";
+"The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from Window Options, and bring it back with the handle at the top edge." = "ツールバーのボタンで、表示するウィンドウ、キー入力の方法、タッチ操作の方法を切り替えられます。ツールバーは「ウィンドウのオプション」から隠せます。隠したツールバーは、上端の取っ手をタップすると戻ります。";
 "The Server Screen" = "サーバの画面";
 "Tap a window to show it on the stage, or an app's icon to launch the app on the remote computer. Touch and hold a window or an icon for more, such as Close on Remote Machine and Quit." = "ウィンドウをタップするとステージに表示され、アプリのアイコンをタップするとそのアプリがリモートで起動します。ウィンドウやアイコンを長押しすると、「リモートマシンで閉じる」や「終了」などを選べます。";
 "Click a window to open it, or an app's icon to launch the app on the remote computer. Right-click a window or an icon for more, such as Close on Remote Machine and Quit." = "ウィンドウをクリックすると開き、アプリのアイコンをクリックするとそのアプリがリモートで起動します。ウィンドウやアイコンを右クリックすると、「リモートマシンで閉じる」や「終了」などを選べます。";
@@ -581,7 +581,10 @@
 "Open the remote app's menus" = "リモートアプリのメニューを開く";
 "Paste what this device copied into the remote window" = "この端末でコピーした内容を、リモートのウィンドウに貼り付ける";
 "Start or stop typing with this device's keyboard" = "この端末のキーボードでの入力を始める・やめる";
-"Put a keyboard and a trackpad in the lower half, or go back to one screen" = "下段にキーボードとトラックパッドを出す・1画面に戻す";
+"Start or stop Handheld Mode: a keyboard and a trackpad in the lower half" = "ハンドヘルドモード（下段にキーボードとトラックパッド）を始める・終わる";
+"Show or hide the on-screen game pad" = "画面のゲームパッドを表示する・隠す";
+"Hide the toolbar to give the window more room" = "ツールバーを隠してウィンドウを広げる";
+"Stop viewing; the window stays open on the remote machine" = "リモートでは閉じずに表示を終了する";
 "Handheld Mode" = "ハンドヘルドモード";
 "Headless Mode" = "ヘッドレスモード";
 "Picture in Picture" = "ピクチャ・イン・ピクチャ";

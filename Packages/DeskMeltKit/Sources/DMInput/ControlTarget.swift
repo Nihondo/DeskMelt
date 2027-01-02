@@ -10,7 +10,7 @@ public enum PointerRole: String, Codable, Sendable {
     case controller
 }
 
-/// "Controls Only" (G-118): one client works the server without a picture while another one shows it. What the server
+/// "Headless Mode" (G-118): one client works the server without a picture while another one shows it. What the server
 /// keeps about its connections for that, and what follows from it. The Windows server has the same rule
 /// (`dm_core::control_target`).
 ///

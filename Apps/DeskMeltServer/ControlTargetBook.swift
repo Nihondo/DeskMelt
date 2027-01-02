@@ -3,7 +3,7 @@ import DMProtocol
 import Foundation
 import Synchronization
 
-/// What the server's connections tell each other for "Controls Only" (G-118, `ControlTarget`): which window a client shows
+/// What the server's connections tell each other for "Headless Mode" (G-118, `ControlTarget`): which window a client shows
 /// (what a client without a picture works on) and who moved the pointer last. Any thread.
 final class ControlTargetBook: Sendable {
     static let shared = ControlTargetBook()

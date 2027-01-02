@@ -41,7 +41,7 @@ public enum StageActivity {
     }
 
     /// `isStageVisible` is false while the server list is shown; `isControlsOnly` is true for a window this device works
-    /// without a picture ("Controls Only").
+    /// without a picture ("Headless Mode").
     public static func level(viewing: Viewing, place: Place, isStageVisible: Bool, isControlsOnly: Bool) -> StreamActivity {
         guard !isControlsOnly else { return .suspended }
         switch viewing {

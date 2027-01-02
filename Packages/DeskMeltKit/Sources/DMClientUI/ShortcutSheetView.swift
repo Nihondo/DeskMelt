@@ -74,18 +74,22 @@ public struct ShortcutSheetSection: Identifiable, Sendable {
          ("filemenu.and.selection", L10n.text("Menus"), L10n.text("Open the remote app's menus")),
          ("doc.on.clipboard", L10n.text("Paste"), L10n.text("Paste what this device copied into the remote window")),
          ("keyboard", L10n.text("Keyboard"), L10n.text("Start or stop typing with this device's keyboard"))]
-            + splitButton +
-        [("hand.point.up.left", L10n.text("Touch"), L10n.text("Tap to switch between Touch and Trackpad; touch and hold to choose one for this app")),
+            + keyboardTrackpadButton +
+        [("gamecontroller", L10n.text("On-Screen Game Pad"), L10n.text("Show or hide the on-screen game pad")),
+         ("hand.point.up.left", L10n.text("Touch"), L10n.text("Tap to switch between Touch and Trackpad; touch and hold to choose one for this app")),
          ("ellipsis.circle", L10n.text("Window Options"), L10n.text("The window's commands, settings and this list")),
+         ("chevron.up", L10n.text("Hide Toolbar"), L10n.text("Hide the toolbar to give the window more room")),
+         ("xmark", L10n.text("Stop Viewing Window"), L10n.text("Stop viewing; the window stays open on the remote machine")),
          ("chevron.compact.down", L10n.text("Handle at the top edge"), L10n.text("Bring back the hidden toolbar"))]
     }
 
     /// Only an iPad has the room for two halves.
-    private static var splitButton: [(symbol: String, name: String, action: String)] {
+    private static var keyboardTrackpadButton: [(symbol: String, name: String, action: String)] {
         #if os(iOS)
         guard UIDevice.current.userInterfaceIdiom == .pad else { return [] }
         #endif
-        return [("rectangle.split.1x2", L10n.text("Handheld Mode"), L10n.text("Put a keyboard and a trackpad in the lower half, or go back to one screen"))]
+        return [(ButtonPicture.keyboardTrackpad, L10n.text("Keyboard and Trackpad"),
+                 L10n.text("Start or stop Handheld Mode: a keyboard and a trackpad in the lower half"))]
     }
 }
 
@@ -223,7 +227,7 @@ public struct ShortcutSheetView: View {
             Label {
                 Text(row.action)
             } icon: {
-                Image(systemName: symbol).foregroundStyle(DeskMeltTheme.brand)
+                ButtonPicture(symbol: symbol).foregroundStyle(DeskMeltTheme.brand)
             }
         } else {
             Text(row.action)

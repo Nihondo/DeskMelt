@@ -28,7 +28,7 @@ pub enum Place {
 
 // parity: P-stage-activity
 /// `is_stage_visible` is false while the server list is shown; `is_controls_only` is true for a window this device works
-/// without a picture ("Controls Only").
+/// without a picture ("Headless Mode").
 pub fn level(viewing: Viewing, place: Place, is_stage_visible: bool, is_controls_only: bool) -> StreamActivity {
     if is_controls_only {
         return StreamActivity::Suspended;

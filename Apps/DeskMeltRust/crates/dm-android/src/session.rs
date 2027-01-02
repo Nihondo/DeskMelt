@@ -275,7 +275,7 @@ pub struct RemotePointer {
     pub y: f64,
 }
 
-/// "Controls Only" (A-76): this device works the server and shows no picture.
+/// "Headless Mode" (A-76): this device works the server and shows no picture.
 #[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
 pub struct ControlsState {
     /// The window or entire screen the input goes to; none until its stream is up.
@@ -289,7 +289,7 @@ pub struct ControlsState {
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct Snapshot {
-    /// While the connection is in "Controls Only".
+    /// While the connection is in "Headless Mode".
     pub controls: Option<ControlsState>,
     pub state: ConnectionState,
     pub server_name: String,
@@ -1465,7 +1465,7 @@ impl Session {
             .unwrap_or_else(closed_snapshot)
     }
 
-    // MARK: Controls Only (A-76)
+    // MARK: Headless Mode (A-76)
 
     /// This device's keyboard, trackpad and game pad work the server from now on and no picture is shown (`Snapshot::controls`).
     /// `window_id`: the window they work on already, if any. False when the connection is not up. Blocks until the driver's
@@ -1766,7 +1766,7 @@ impl Session {
         self.send_events(window_id, vec![input.to_input_event()]);
     }
 
-    /// The same for the window or screen "Controls Only" works on: the pointer may be on a screen beside it (A-76).
+    /// The same for the window or screen "Headless Mode" works on: the pointer may be on a screen beside it (A-76).
     pub fn send_input_on_screens(&self, window_id: u32, input: StageInput) {
         if input.is_empty() {
             return;

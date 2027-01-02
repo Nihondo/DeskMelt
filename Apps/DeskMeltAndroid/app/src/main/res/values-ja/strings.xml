@@ -367,7 +367,7 @@
     <string name="gesture_mouse">マウス・トラックパッド</string>
     <string name="gesture_mouse_action">どちらのモードでも指した位置で動く</string>
     <string name="onboarding_toolbar_title">ツールバー</string>
-    <string name="onboarding_toolbar_text">ツールバーのボタンで、表示するウィンドウ、キー入力の方法、タッチ操作の方法を切り替えられます。ツールバーは右端のボタンのメニューから隠せます。隠したツールバーは、上端の取っ手をタップすると戻ります。</string>
+    <string name="onboarding_toolbar_text">ツールバーのボタンで、表示するウィンドウ、キー入力の方法、タッチ操作の方法を切り替えられます。ツールバーは「ウィンドウのオプション」から隠せます。隠したツールバーは、上端の取っ手をタップすると戻ります。</string>
     <string name="onboarding_gestures">ジェスチャとボタン</string>
     <string name="hint_server_title">サーバの画面</string>
     <string name="hint_server_text">ウィンドウをタップするとステージに表示され、アプリのアイコンをタップするとそのアプリがリモートで起動します。ウィンドウやアイコンを長押しすると、「リモートマシンで閉じる」や「終了」などを選べます。</string>
@@ -376,7 +376,10 @@
     <string name="gesture_windows_action">表示するウィンドウを切り替える</string>
     <string name="gesture_menus_action">リモートアプリのメニューを開く</string>
     <string name="gesture_keyboard_action">この端末のキーボードでの入力を始める・やめる</string>
-    <string name="gesture_split_action">下段にキーボードとトラックパッドを出す・1画面に戻す</string>
+    <string name="gesture_split_action">ハンドヘルドモード（下段にキーボードとトラックパッド）を始める・終わる</string>
+    <string name="gesture_pad_action">画面のゲームパッドを表示する・隠す</string>
+    <string name="gesture_hide_action">ツールバーを隠してウィンドウを広げる</string>
+    <string name="gesture_stop_action">リモートでは閉じずに表示を終了する</string>
     <string name="gesture_paste_action">この端末でコピーした内容を、リモートのウィンドウに貼り付ける</string>
     <string name="gesture_touch_action">タップでタッチ操作とトラックパッドを切り替える。長押しで、このアプリに使う方法を選ぶ</string>
     <string name="gesture_options_action">ウィンドウのコマンド、設定、この一覧</string>

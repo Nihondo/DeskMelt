@@ -490,7 +490,7 @@ pub struct HostConnection {
     is_icon_check_timer_set: bool,
     /// The windows whose stream was asked for, also after a reconnect, and has not come: none is asked for twice.
     pending_open_window_ids: HashSet<u32>,
-    /// Those of them only "Controls Only" asked for: nobody wants them once the mode is over.
+    /// Those of them only "Headless Mode" asked for: nobody wants them once the mode is over.
     controls_open_window_ids: HashSet<u32>,
     /// Those nobody wants any more: the stream is closed when it comes, unless the window is asked for again before.
     abandoned_open_window_ids: HashSet<u32>,
@@ -513,7 +513,7 @@ pub struct HostConnection {
     widget_keys: Vec<String>,
     widget_picture_count: u64,
 
-    /// "Controls Only" (G-118): this client works the server and shows no picture. What its input goes to; none while the
+    /// "Headless Mode" (G-118): this client works the server and shows no picture. What its input goes to; none while the
     /// mode is off.
     controls: Option<ControlFollow>,
     /// The server tells what the other clients show and takes `SetControlsOnly` (one that does not would close the
@@ -1748,7 +1748,7 @@ impl HostConnection {
         }
     }
 
-    // MARK: Controls Only (G-118)
+    // MARK: Headless Mode (G-118)
 
     /// This client's keyboard, trackpad and game pad work the server from now on, without a picture. `window_id` is the
     /// window they work on already, if any. The mode is over at `end_controls_only`, or when the connection is gone.

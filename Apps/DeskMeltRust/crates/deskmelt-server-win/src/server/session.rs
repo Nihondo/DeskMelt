@@ -124,7 +124,7 @@ struct Streams {
     listener: Option<u64>,
     /// Opens the windows the client's operations bring up (W-126), from hello on.
     auto_open: Option<Watcher>,
-    /// This connection's part in "Controls Only" (G-118), from hello on.
+    /// This connection's part in "Headless Mode" (G-118), from hello on.
     controls: Option<Participant>,
     /// The client draws a video larger than its window (`Hello.acceptsVideoCanvas`).
     accepts_video_canvas: bool,

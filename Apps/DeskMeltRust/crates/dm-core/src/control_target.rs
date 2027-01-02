@@ -1,4 +1,4 @@
-//! `DMInput/ControlTarget.swift` (G-118): "Controls Only", where one client works the server without a picture while
+//! `DMInput/ControlTarget.swift` (G-118): "Headless Mode", where one client works the server without a picture while
 //! another one shows it. What the server keeps about its connections for that, and what follows from it.
 //!
 //! A client that shows a window says so with `FocusWindow`; the MCP helper never does, so it is never taken for one.

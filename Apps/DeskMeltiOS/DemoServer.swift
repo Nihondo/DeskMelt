@@ -7,7 +7,7 @@ import Network
 
 /// A server inside the app for UI tests of what needs a connection: `-DMDemoServer` with `-DMDemoWindow`. It has two screens
 /// and two windows without a picture, and lists what it is told in `DemoInputLog`. A right click makes another client show
-/// Notes, a click of the wheel makes it stop, so that a test can walk through "Controls Only". `-DMDemoSettings` gives Letter a
+/// Notes, a click of the wheel makes it stop, so that a test can walk through "Headless Mode". `-DMDemoSettings` gives Letter a
 /// settings window, which has a stage of its own and closes at a click of the wheel; with `-DMDemoLocked` the screen is locked as soon as the controls work it.
 @MainActor
 final class DemoServer {

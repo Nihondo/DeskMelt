@@ -78,7 +78,7 @@ final class RemotePointerInput: NSObject, UIGestureRecognizerDelegate, UIPointer
     var overlays: (() -> [RemotePointerInput])?
     /// Trackpad mode: more places for the cursor, in shares of the video (`RemoteCanvasView.neighborAreas`).
     var neighborAreas: (() -> [CGRect])?
-    /// The window's picture is not seen ("Controls Only"): the cursor and a scroll go as far as this says, not by the picture's scale.
+    /// The window's picture is not seen ("Headless Mode"): the cursor and a scroll go as far as this says, not by the picture's scale.
     var remotePointsPerFingerPoint: (() -> Double?)?
     /// Touch mode: where another client's pointer is over this window (G-118); drawn until this device points here itself.
     var remotePointer: NormalizedPoint? {

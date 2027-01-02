@@ -104,7 +104,7 @@ private fun ImageVector.Builder.box(left: Float, top: Float, right: Float, botto
 }
 
 /** The picture of the drawn keyboard: keys with a trackpad under them (the iPad's `KeyboardTrackpadShape`). */
-private val KeyboardTrackpadIcon: ImageVector = ImageVector.Builder(
+val KeyboardTrackpadIcon: ImageVector = ImageVector.Builder(
     name = "KeyboardTrackpad", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
 ).apply {
     box(3f, 3f, 21f, 21f, 3f, width = 1.6f)

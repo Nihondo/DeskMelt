@@ -93,7 +93,7 @@ pub struct StageShare {
     is_app_in_background: AtomicBool,
     /// The app is in its Picture in Picture window (A-79): only the window on the stage is watched.
     is_in_picture_in_picture: AtomicBool,
-    /// This device only works the server ("Controls Only", A-76): no picture is watched.
+    /// This device only works the server ("Headless Mode", A-76): no picture is watched.
     is_controls_only: AtomicBool,
     /// What each window was last told (a window not here is `Active`, the server's default).
     told: Mutex<HashMap<u32, StreamActivity>>,

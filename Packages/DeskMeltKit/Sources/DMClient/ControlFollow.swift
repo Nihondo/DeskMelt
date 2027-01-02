@@ -1,7 +1,7 @@
 import CoreGraphics
 
 // parity: P-control-follow
-/// "Controls Only" (G-118) on the client that has the keyboard, the trackpad and the game pad: which remote window its input
+/// "Headless Mode" (G-118) on the client that has the keyboard, the trackpad and the game pad: which remote window its input
 /// goes to, and which streams are opened and closed for that. The Rust side is `dm_client_core::control_follow`; both are
 /// checked against `Tests/Fixtures/stage/control-follow.json`.
 ///

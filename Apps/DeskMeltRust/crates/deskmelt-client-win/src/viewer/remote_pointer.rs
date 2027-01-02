@@ -1,4 +1,4 @@
-//! The server's pointer over the video while another client moves it with "Controls Only" (W-137): the picture never has it,
+//! The server's pointer over the video while another client moves it with "Headless Mode" (W-137): the picture never has it,
 //! and this PC's own pointer is somewhere else. A visual of its own between the video and the overlay, so that a move only
 //! changes its transform: neither the picture nor the overlay is drawn again.
 

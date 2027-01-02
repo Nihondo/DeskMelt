@@ -95,7 +95,7 @@ private object NoEdges : StageEdges {
 }
 
 /**
- * "Controls Only" (A-76, the iPad's `StageView.controlsOnly`): what is in the lower half of the stage takes the whole screen, and
+ * "Headless Mode" (A-76, the iPad's `StageView.controlsOnly`): what is in the lower half of the stage takes the whole screen, and
  * the picture of the window that gets the input is not shown. On a narrow screen there is no drawn keyboard: the trackpad is
  * large, and text comes from this device's own keyboard. The window is never asked to change its size from here.
  */

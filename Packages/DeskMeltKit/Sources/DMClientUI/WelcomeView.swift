@@ -92,7 +92,7 @@ public struct WelcomeView: View {
                    text: L10n.text("Tap a window in the server's list to show it on the stage. Tap to click, drag one finger to scroll, and touch and hold to right-click."))]
         if style == .stage {
             pages.append(Page(symbol: "menubar.rectangle", title: L10n.text("Toolbar"),
-                              text: L10n.text("The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from the menu of the button at its right end, and bring it back with the handle at the top edge."),
+                              text: L10n.text("The toolbar's buttons switch windows and change how keys and touches work. You can hide the toolbar from Window Options, and bring it back with the handle at the top edge."),
                               legend: ShortcutSheetSection.toolbarButtons.map { ($0.symbol, $0.name) }))
         }
         return pages
@@ -185,7 +185,7 @@ public struct WelcomeView: View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 10) {
             ForEach(items, id: \.symbol) { item in
                 VStack(spacing: 4) {
-                    Image(systemName: item.symbol)
+                    ButtonPicture(symbol: item.symbol)
                         .font(.title3)
                         .foregroundStyle(DeskMeltTheme.brand)
                         .frame(height: 26)

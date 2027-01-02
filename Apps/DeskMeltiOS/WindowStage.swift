@@ -98,7 +98,7 @@ final class WindowStage {
     var canDrawKeyboard = false {
         didSet { if canDrawKeyboard != oldValue { onClientMenusChanged?() } }
     }
-    /// "Controls Only" (I-72): the server this device's keyboard, trackpad and game pad work while no picture of it is shown;
+    /// "Headless Mode" (I-72): the server this device's keyboard, trackpad and game pad work while no picture of it is shown;
     /// `HostConnection.controls` decides which of its windows gets the input. Nil while the mode is off.
     private(set) var controlled: HostConnection?
     var isControlsOnly: Bool { controlled != nil }
@@ -442,7 +442,7 @@ final class WindowStage {
         }
     }
 
-    // MARK: Controls Only
+    // MARK: Headless Mode
 
     func isControlled(_ surface: RemoteSurface) -> Bool { controlled.map { $0.hostKey == surface.hostKey } ?? false }
 

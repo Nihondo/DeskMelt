@@ -248,7 +248,7 @@ struct StageView: View {
         }
         ScrollView(.horizontal) {
             KeyPaletteKeys(keyPalette: stage.keyPalette)
-                // Beside the panel a message covers in "Controls Only".
+                // Beside the panel a message covers in "Headless Mode".
                 .disabled(stage.isControlsOnly && isInputStopped)
         }
         .scrollIndicators(.hidden)
@@ -942,7 +942,7 @@ private struct DialogPlacement: Identifiable {
 
 /// Puts a canvas, which lives as long as its remote window, into SwiftUI.
 private struct CanvasView: UIViewRepresentable {
-    /// False under the controls of "Controls Only", where VoiceOver must not find it (SwiftUI does not hide a UIKit view's element).
+    /// False under the controls of "Headless Mode", where VoiceOver must not find it (SwiftUI does not hide a UIKit view's element).
     let isSeen: Bool
     let canvas: RemoteCanvasView
     let touchMode: TouchMode

@@ -2965,7 +2965,7 @@ fn widgets_are_not_asked_for_before_the_connection_is_up() {
     assert_eq!(widget_requests(&c.take_outputs()), [ControlMessage::ListWidgets {}]);
 }
 
-// MARK: Controls Only (G-118)
+// MARK: Headless Mode (G-118)
 
 fn ack_with_controls(instance: Uuid) -> ControlMessage {
     let ControlMessage::HelloAck { mut value } = ack(instance) else { unreachable!() };

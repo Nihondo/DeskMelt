@@ -1,7 +1,7 @@
 import AppKit
 import DMInput
 
-/// The server's pointer over the video while another client moves it with "Controls Only" (G-118): the picture itself never
+/// The server's pointer over the video while another client moves it with "Headless Mode" (G-118): the picture itself never
 /// has it, and this Mac's own pointer is somewhere else. A layer takes no clicks.
 @MainActor
 final class RemotePointerLayer: CALayer {

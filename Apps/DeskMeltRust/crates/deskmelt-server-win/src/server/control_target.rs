@@ -1,4 +1,4 @@
-//! "Controls Only" (G-118, `ControlTargetBook` and the same part of `ClientSession` on the Mac): one client works this PC
+//! "Headless Mode" (G-118, `ControlTargetBook` and the same part of `ClientSession` on the Mac): one client works this PC
 //! without a picture while another one shows it. The shared rule is `dm_core::control_target`; here are the connections
 //! that take part, and for each of them a thread that tells it the window another client shows and where the pointer is.
 

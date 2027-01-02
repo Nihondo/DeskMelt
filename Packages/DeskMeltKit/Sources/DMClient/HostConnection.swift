@@ -90,7 +90,7 @@ public final class HostConnection: Identifiable {
     private var hasElevatedConsent = false
     /// Remote window IDs that are open here (for marking them in the window list).
     public private(set) var openWindowIDs: Set<UInt32> = []
-    /// "Controls Only" (G-118): this client works the server and shows no picture. What its input goes to; nil while the
+    /// "Headless Mode" (G-118): this client works the server and shows no picture. What its input goes to; nil while the
     /// mode is off.
     public private(set) var controls: ControlFollow?
     @ObservationIgnored private var onControlsOnlyEnd: (() -> Void)?
@@ -194,7 +194,7 @@ public final class HostConnection: Identifiable {
     static let notificationIconWait: Duration = .milliseconds(700)
     /// The windows whose stream was asked for, also after a reconnect, and has not come: none is asked for twice.
     @ObservationIgnored private var pendingOpenWindowIDs: Set<UInt32> = []
-    /// Those of them only "Controls Only" asked for: nobody wants them once the mode is over.
+    /// Those of them only "Headless Mode" asked for: nobody wants them once the mode is over.
     @ObservationIgnored private var controlsOpenWindowIDs: Set<UInt32> = []
     /// Those nobody wants any more: the stream is closed when it comes, unless the window is asked for again before.
     @ObservationIgnored private var abandonedOpenWindowIDs: Set<UInt32> = []
@@ -1485,7 +1485,7 @@ public final class HostConnection: Identifiable {
     /// the setting stays as it is.
     private var audioMode: AudioMode { controls == nil ? settings.audioMode : .off }
 
-    // MARK: Controls Only (G-118)
+    // MARK: Headless Mode (G-118)
 
     /// This client's keyboard, trackpad and game pad work the server from now on, without a picture. `windowID` is the window
     /// they work on already, if any. `onEnd` is called when the mode is over: `endControlsOnly()`, or the connection is gone.
